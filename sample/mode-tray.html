@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=1180">
+<style>
+body{margin:0;font-family:Fredoka,system-ui,sans-serif}
+.stage{position:relative;width:1180px;height:820px;overflow:hidden;background-size:1180px 820px}
+/* light: peach soft UI, surfaces raised and pressed, same colour as the page */
+.light{--pg:#FBE5D8;--hi:rgba(255,255,255,.75);--sh:rgba(170,110,85,.38);--ink:#956A5C;--inkOn:#3E2621;--veil:rgba(251,229,216,.55)}
+.dark{--pg:rgba(18,13,31,.55);--hi:rgba(255,255,255,.08);--sh:rgba(0,0,0,.55);--ink:rgba(255,255,255,.38);--inkOn:#fff;--veil:rgba(10,7,18,.35)}
+.veil{position:absolute;inset:0;background:var(--veil)}
+.dock{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;gap:16px}
+.gb{width:62px;height:62px;border-radius:50%;display:grid;place-items:center}
+.light .gb{background:var(--pg);box-shadow:-5px -5px 10px var(--hi),5px 6px 12px var(--sh)}
+.dark .gb{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 16px rgba(0,0,0,.25)}
+.gb.on{transform:translateY(2px)}
+.light .gb.on{box-shadow:inset 4px 5px 9px var(--sh),inset -4px -4px 8px var(--hi)}
+.dark .gb.on{background:rgba(0,0,0,.28);box-shadow:inset 0 3px 8px rgba(0,0,0,.55)}
+svg{overflow:visible}svg *{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}svg .f{fill:currentColor;stroke:none}
+.gb svg{width:30px;height:30px;color:var(--ink);opacity:.8}.gb.on svg{color:var(--inkOn);opacity:1}
+.panel{position:absolute;top:98px;left:50%;transform:translateX(-50%);padding:20px 22px 16px;border-radius:34px}
+.light .panel{background:var(--pg);box-shadow:-8px -8px 18px var(--hi),10px 14px 28px var(--sh)}
+.dark .panel{background:var(--pg);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(14px);box-shadow:inset 0 3px 10px rgba(0,0,0,.45),0 18px 40px rgba(0,0,0,.35)}
+.row{display:flex;gap:12px}
+.t{width:96px;height:104px;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ink);font-size:15px;font-weight:600}
+.t svg{width:40px;height:40px}
+.light .t{background:var(--pg);box-shadow:-5px -5px 10px var(--hi),5px 7px 12px var(--sh)}
+.dark .t{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 0 rgba(0,0,0,.35)}
+.t.sel{transform:translateY(4px);color:var(--inkOn)}
+.light .t.sel{box-shadow:inset 5px 6px 12px var(--sh),inset -5px -5px 10px var(--hi)}
+.dark .t.sel{background:rgba(0,0,0,.35);box-shadow:inset 0 5px 12px rgba(0,0,0,.6)}
+.gate{position:relative;height:14px;margin:20px 6px 4px;border-radius:7px}
+.light .gate{box-shadow:inset 3px 3px 6px var(--sh),inset -3px -3px 6px var(--hi)}
+.dark .gate{background:rgba(0,0,0,.4);box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.gate i{position:absolute;top:4px;width:2px;height:6px;border-radius:1px;background:var(--ink);opacity:.35}
+.knob{position:absolute;top:-8px;width:58px;height:30px;margin-left:-29px;border-radius:15px}
+.light .knob{background:var(--pg);box-shadow:-3px -3px 6px var(--hi),4px 5px 9px var(--sh)}
+.dark .knob{background:linear-gradient(#5A5070,#3A3150);box-shadow:0 3px 0 #1E1830,inset 0 1px 0 rgba(255,255,255,.25)}
+.cr{margin-top:10px;text-align:center;font-size:11px;color:var(--ink);opacity:.7}
+</style></head><body>
+<div class="stage" id="st"><div class="veil"></div>
+ <div class="dock"><div class="gb on"><svg viewBox="0 0 30 30"><rect x="4" y="4" width="9" height="9" rx="2.5"/><rect x="17" y="4" width="9" height="9" rx="2.5"/><rect x="4" y="17" width="9" height="9" rx="2.5"/><rect x="17" y="17" width="9" height="9" rx="2.5"/></svg></div><span id="extra"></span></div>
+ <div class="panel"><div class="row" id="row"></div><div class="gate" id="gate"><div class="knob" id="knob"></div></div>
+  <div class="cr">Sounds: Salamander Grand Piano (Alexander Holm) · VSCO2 &amp; Freesound via tonejs-instruments (Nicholaus Brosowsky) · FluidR3 GM (Frank Wen) · CC BY 3.0</div></div>
+</div>
+<script>
+const I={
+rec:'<rect x="14" y="4" width="12" height="20" rx="6"/><path d="M9 18a11 11 0 0 0 22 0M20 29v6M14 35h12"/>',
+beats:'<rect x="4" y="6" width="9" height="9" rx="2.5" class="f"/><rect x="15.5" y="6" width="9" height="9" rx="2.5"/><rect x="27" y="6" width="9" height="9" rx="2.5" class="f"/><rect x="4" y="21" width="9" height="9" rx="2.5"/><rect x="15.5" y="21" width="9" height="9" rx="2.5" class="f"/><rect x="27" y="21" width="9" height="9" rx="2.5"/>',
+tunes:'<rect x="4" y="16" width="6" height="16" rx="3"/><rect x="13" y="12" width="6" height="20" rx="3"/><rect x="22" y="8" width="6" height="24" rx="3"/><rect x="31" y="4" width="6" height="28" rx="3"/>',
+piano:'<rect x="4" y="6" width="32" height="28" rx="5"/><path d="M12 34V21M20 34V21M28 34V21"/><rect x="10" y="6" width="4" height="15" rx="1.5" class="f"/><rect x="18" y="6" width="4" height="15" rx="1.5" class="f"/><rect x="26" y="6" width="4" height="15" rx="1.5" class="f"/>',
+drums:'<ellipse cx="20" cy="13" rx="14" ry="6"/><path d="M6 13v12c0 3.3 6.3 6 14 6s14-2.7 14-6V13"/><path d="M12 4l6 7M28 4l-6 7"/>',
+voices:'<circle cx="20" cy="20" r="15"/><circle cx="14" cy="16" r="2" class="f"/><path d="M24 14l4 3-4 3"/><path d="M13 25q7 6 14 0"/><path d="M19 28q2 5 5 2"/>',
+copy:'<path d="M12 33c-3-6-2-15 5-20 5-3 12-2 15 3l-6 3c4 3 4 9 0 13"/><circle cx="25" cy="13" r="1.8" class="f"/><path d="M32 16l4 2-4 1"/><path d="M14 33l-4 4M18 34l-1 4"/>',
+paint:'<path d="M27 5l8 8-18 18H9v-8z"/><path d="M23 9l8 8"/><path d="M5 36q6-4 12 0t14 0"/>',
+song:'<rect x="4" y="9" width="32" height="22" rx="4"/><circle cx="14" cy="19" r="3.5"/><circle cx="26" cy="19" r="3.5"/><path d="M11 31l3-5h12l3 5"/>',
+dj:'<circle cx="20" cy="20" r="15"/><circle cx="20" cy="20" r="4" class="f"/><path d="M20 9a11 11 0 0 1 11 11"/>'};
+const M=[['rec','Record'],['beats','Beats'],['tunes','Tunes'],['piano','Piano'],['drums','Drums'],['voices','Voices'],['copy','Copy Me'],['paint','Paint'],['song','Songs'],['dj','DJ']];
+const th=location.hash.slice(1)||'light',selI=th==='dark'?3:1;
+st.className='stage '+th;st.style.backgroundImage=`url(${th==='dark'?'layout_bg.jpg':'beats_bg.jpg'})`;
+row.innerHTML=M.map(([k,n],i)=>`<div class="t${i===selI?' sel':''}"><svg viewBox="0 0 40 40">${I[k]}</svg>${n}</div>`).join('');
+gate.insertAdjacentHTML('afterbegin',M.map((_,i)=>`<i style="left:${42+i*108}px"></i>`).join(''));knob.style.left=(42+selI*108+1)+'px';
+if(th==='dark')extra.outerHTML='<div class="gb"><svg viewBox="0 0 30 30"><path d="M12 22V6l12-3v16"/><ellipse class="f" cx="8.5" cy="22.5" rx="4.5" ry="3.5"/><ellipse class="f" cx="20.5" cy="19.5" rx="4.5" ry="3.5"/></svg></div><div class="gb"><svg viewBox="0 0 30 30"><path d="M25 15a10 10 0 1 1-3-7.1"/><path d="M23 3.5v5h-5"/><circle class="f" cx="15" cy="15" r="4.2"/></svg></div>';
+
+// ---- gear-shift timeline for the clip: setT(seconds) draws that moment
+const tiles=[...row.children],panel=document.querySelector('.panel'),mb=document.querySelector('.gb'),X=i=>42+i*108+1;
+const fing=document.createElement('div');fing.style.cssText='position:absolute;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 3px rgba(120,80,60,.25);pointer-events:none;opacity:0;transform:translate(-50%,-50%)';st.append(fing);
+const ease=k=>k<0?0:k>1?1:k*k*(3-2*k),easeIn=k=>k<0?0:k>1?1:k*k*k;
+window.KN=[1,4];window.setT=t=>{const [a,b]=KN;
+  // finger
+  const tr=tiles[b].getBoundingClientRect();fing.style.left=(tr.left+tr.width/2)+'px';fing.style.top=(tr.top+tr.height/2+(t>.4&&t<.55?4:0))+'px';fing.style.opacity=t>.32&&t<.62?(t<.4?(t-.32)/.08:t>.55?(.62-t)/.07:1)*.9:0;
+  // tiles: new one sinks, old one springs back up
+  tiles.forEach((el,i)=>{el.classList.remove('sel');el.style.transform=''});
+  const sink=ease((t-.40)/.07),rise=ease((t-.40)/.10);
+  if(t<.40){tiles[a].classList.add('sel')}else{tiles[b].classList.add('sel');tiles[b].style.transform=`translateY(${4*sink}px)`;tiles[a].style.transform=`translateY(${-3*Math.sin(Math.PI*rise)}px)`}
+  // knob: slides and snaps into the notch
+  const k=easeIn((t-.42)/.24);knob.style.left=(X(a)+(X(b)-X(a))*k)+'px';
+  // the clunk: shelf jolts down and settles
+  const j=t>=.66?Math.exp(-(t-.66)*28)*Math.cos((t-.66)*55)*6:0;
+  // tuck away
+  const up=ease((t-1.05)/.30);panel.style.transform=`translateX(-50%) translateY(${j-up*260}px)`;panel.style.opacity=1-up;
+  mb.classList.toggle('on',t<1.15)};
+</script></body></html>

@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;font-family:Fredoka,system-ui,sans-serif;background:#2a1d24}
+.dev{position:relative;overflow:hidden;background:#120D1F;border-radius:28px;box-shadow:0 0 0 10px #0c0a10,0 0 0 12px #3a3340}
+.vis{position:absolute;left:0;right:0;top:0;background-size:cover;background-position:center}
+.dock{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:3}
+.gb{width:var(--b);height:var(--b);border-radius:50%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);display:grid;place-items:center;backdrop-filter:blur(6px)}
+.gb svg{width:52%;height:52%}svg.i *{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}svg.i .f{fill:currentColor;stroke:none}
+.gb{color:rgba(255,255,255,.45)}
+.keys{position:absolute;left:0;right:0;bottom:0;display:flex;padding:0 6px 6px;gap:3px}
+.w{flex:1;border-radius:0 0 10px 10px;position:relative;display:flex;align-items:flex-end;justify-content:center;color:rgba(255,255,255,.8);font-weight:600;font-size:11px;padding-bottom:5px}
+.b{position:absolute;top:0;width:58%;height:60%;right:-31%;z-index:2;border-radius:0 0 7px 7px;background:linear-gradient(#07050D,#0E0A18 70%,var(--c));box-shadow:0 0 0 1px var(--c)}
+.strip{position:absolute;left:6px;right:6px;height:10px;border-radius:4px;background:linear-gradient(90deg,#E5484D,#F07B3F,#F2B233,#8CC63F,#2FB6A8,#4B9BE8,#6C63E0,#A35BD6,#E5484D);opacity:.55}
+/* peach lower deck for Drums */
+.deck{position:absolute;left:0;right:0;bottom:0;background:#FBE5D8;border-radius:26px 26px 0 0;box-shadow:0 -8px 18px rgba(0,0,0,.25);padding:10px 12px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px}
+.pads{flex:1;display:grid;gap:10px}
+.pad{border-radius:22%;background:#FBE5D8;box-shadow:-4px -4px 8px rgba(255,255,255,.8),4px 5px 10px rgba(170,110,85,.35);display:grid;place-items:center}
+.pad svg{width:74%;height:74%}
+.bar{display:flex;align-items:center;gap:10px;height:var(--bh)}
+.play{width:var(--bh);height:var(--bh);border-radius:50%;background:#2FB67C;display:grid;place-items:center;flex:none}
+.play svg{width:42%;height:42%;color:#fff}
+.well{height:78%;border-radius:999px;box-shadow:inset 3px 4px 8px rgba(170,110,85,.38),inset -3px -3px 7px rgba(255,255,255,.8);display:flex;align-items:center;gap:8px;padding:0 10px;color:#956A5C}
+.pill{height:76%;aspect-ratio:1.1;border-radius:30%;background:#FBE5D8;box-shadow:-3px -3px 6px rgba(255,255,255,.85),3px 4px 8px rgba(170,110,85,.35);display:grid;place-items:center;color:#3E2621}
+.pill svg,.ic svg{width:60%;height:60%}.ic{height:70%;aspect-ratio:1;display:grid;place-items:center}
+.groove{flex:1;height:10px;border-radius:5px;box-shadow:inset 2px 2px 4px rgba(170,110,85,.45),inset -2px -2px 4px rgba(255,255,255,.8);position:relative}
+.knob{position:absolute;left:45%;top:-11px;width:32px;height:32px;border-radius:50%;background:#F2B233;box-shadow:0 3px 0 #C68A14}
+.clear{height:78%;aspect-ratio:1.25;border-radius:28%;background:#FBE5D8;box-shadow:-3px -3px 7px rgba(255,255,255,.85),4px 5px 9px rgba(170,110,85,.35);display:grid;place-items:center;color:#956A5C}
+.clear svg{width:48%;height:48%}
+.lbl{color:#fff;font-size:22px;margin:0 0 14px 4px}
+</style></head><body><div id="root" style="padding:30px;display:inline-block"></div><script>
+const I={grid:'<rect x="4" y="4" width="9" height="9" rx="2.5"/><rect x="17" y="4" width="9" height="9" rx="2.5"/><rect x="4" y="17" width="9" height="9" rx="2.5"/><rect x="17" y="17" width="9" height="9" rx="2.5"/>',
+ note:'<path d="M12 22V6l12-3v16"/><ellipse class="f" cx="8.5" cy="22.5" rx="4.5" ry="3.5"/><ellipse class="f" cx="20.5" cy="19.5" rx="4.5" ry="3.5"/>',
+ rec:'<path d="M25 15a10 10 0 1 1-3-7.1"/><path d="M23 3.5v5h-5"/><circle class="f" cx="15" cy="15" r="4.2"/>',
+ speed:'<path d="M5 22a10 10 0 1 1 20 0"/><path d="M15 22l5-7"/>',
+ play:'<path class="f" d="M9 5l16 10-16 10z"/>',
+ beats:'<rect x="4" y="6" width="9" height="9" rx="2.5" class="f"/><rect x="15.5" y="6" width="9" height="9" rx="2.5"/><rect x="27" y="6" width="9" height="9" rx="2.5" class="f"/><rect x="4" y="21" width="9" height="9" rx="2.5"/><rect x="15.5" y="21" width="9" height="9" rx="2.5" class="f"/><rect x="27" y="21" width="9" height="9" rx="2.5"/>',
+ tunes:'<rect x="4" y="16" width="6" height="16" rx="3"/><rect x="13" y="12" width="6" height="20" rx="3"/><rect x="22" y="8" width="6" height="24" rx="3"/><rect x="31" y="4" width="6" height="28" rx="3"/>',
+ piano:'<rect x="4" y="6" width="32" height="28" rx="5"/><path d="M12 34V21M20 34V21M28 34V21"/><rect x="10" y="6" width="4" height="15" rx="1.5" class="f"/><rect x="18" y="6" width="4" height="15" rx="1.5" class="f"/><rect x="26" y="6" width="4" height="15" rx="1.5" class="f"/>',
+ snail:'<path d="M6 30h24c3 0 4-3 4-5"/><circle cx="20" cy="20" r="9"/><path d="M20 20a4 4 0 1 1 4-4"/><path d="M33 25l2-8M30 24l-1-7"/>',
+ rocket:'<path d="M20 4c6 5 8 12 6 22h-12c-2-10 0-17 6-22z"/><circle cx="20" cy="15" r="3"/><path d="M14 22l-5 6 6 0M26 22l5 6-6 0M17 30l3 6 3-6"/>',
+ eraser:'<path d="M6 26l14-16 12 10-12 14H11z"/><path d="M13 19l10 9M10 34h22"/>'};
+const sv=(k,vb=30)=>`<svg class="i" viewBox="0 0 ${vb} ${vb}">${I[k]}</svg>`;
+const COLS=['#8B7FE8','#2FB6A8','#F07B4F','#E8679A','#5DA9E9','#8CC63F','#F2B233','#A56BD6'];
+const FACES=[['d','d','s'],['a','a','s'],['d','w','g'],['d','d','t'],['d','d','c'],['l','l','s'],['d','d','s'],['a','a','g']];
+function eye(t,x){if(t==='d')return`<ellipse cx="${x}" cy="64" rx="4.4" ry="5.2" fill="#2E2220"/>`;if(t==='a')return`<path d="M${x-6} 66 q6-8 12 0" stroke="#2E2220" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;if(t==='l')return`<path d="M${x-6} 65h12" stroke="#2E2220" stroke-width="3.4" stroke-linecap="round"/>`;return`<path d="M${x+5} 59l-9 5 9 5" stroke="#2E2220" stroke-width="3.6" fill="none" stroke-linecap="round"/>`}
+function mouth(t){if(t==='g')return'<path d="M44 72h12q0 8-6 8q-6 0-6-8z" fill="#6B2430"/>';if(t==='t')return'<ellipse cx="50" cy="74" rx="2.6" ry="2.2" fill="#6B2430"/>';if(t==='c')return'<path d="M43 73q3.5 4 7 0q3.5 4 7 0" stroke="#2E2220" stroke-width="3" fill="none" stroke-linecap="round"/>';return'<path d="M46 73q4 5 8 0" stroke="#2E2220" stroke-width="3" fill="none" stroke-linecap="round"/>'}
+function buddy(i){const f=FACES[i],c=COLS[i];return`<svg viewBox="0 0 100 100"><defs><radialGradient id="ck${i}${Math.random()}"></radialGradient></defs><rect x="6" y="6" width="88" height="88" rx="28" fill="${c}"/><ellipse cx="26" cy="72" rx="10" ry="6.5" fill="#FF7A9A" opacity=".35"/><ellipse cx="74" cy="72" rx="10" ry="6.5" fill="#FF7A9A" opacity=".35"/>${eye(f[0],30)}${eye(f[1],70)}${mouth(f[2])}</svg>`}
+const KEYC=['#E5484D','#F07B3F','#F2B233','#8CC63F','#2FB6A8','#4B9BE8','#A35BD6'];
+function keyboard(n,h){let s='';for(let i=0;i<n;i++){const d=i%7,c=KEYC[d],blk=[0,1,3,4,5].includes(d)&&i<n-1;
+  s+=`<div class="w" style="background:linear-gradient(${c}55,${c}aa)">${'CDEFGAB'[d]}${blk?`<div class="b" style="--c:${c}"></div>`:''}</div>`}return `<div class="keys" style="height:${h}px">${s}</div>`}
+function device(name,W,H,mode,o){const d=document.createElement('div');d.style.cssText='display:inline-block;vertical-align:top;margin:0 34px 34px 0';
+  const b=Math.max(34,Math.min(48,W*.05));
+  let inner=`<div class="dock" style="--b:${b}px"><div class="gb">${sv('grid')}</div>${mode==='piano'?`<div class="gb">${sv('note')}</div><div class="gb">${sv('rec')}</div>`:`<div class="gb">${sv('speed')}</div>`}</div>`;
+  if(mode==='piano'){const kh=o.kh;inner=`<div class="vis" style="bottom:${kh+14}px;background-image:url(smoke_still.jpg);background-position:${o.pos||'center 60%'}"></div>`+inner+`<div class="strip" style="bottom:${kh+2}px"></div>`+keyboard(o.keys,kh)}
+  else{const dh=o.dh,bh=o.bh;let pads='';for(let i=0;i<8;i++)pads+=`<div class="pad">${buddy(i)}</div>`;
+    const bar=`<div class="bar" style="--bh:${bh}px"><div class="play">${sv('play')}</div><div class="well">${o.pills?`<div class="pill">${sv('beats',40)}</div><div class="pill">${sv('tunes',40)}</div><div class="pill">${sv('piano',40)}</div>`:`<div class="pill">${sv('beats',40)}</div>`}</div>${o.speed?`<div class="well" style="flex:1"><div class="ic">${sv('snail',40)}</div><div class="groove"><div class="knob"></div></div><div class="ic">${sv('rocket',40)}</div></div>`:'<div style="flex:1"></div>'}<div class="clear">${sv('eraser',40)}</div></div>`;
+    inner=`<div class="vis" style="bottom:${dh-20}px;background-image:url(kaleido_still.jpg)"></div>`+inner+`<div class="deck" style="height:${dh}px"><div class="pads" style="grid-template-columns:repeat(${o.cols},1fr)">${pads}</div>${bar}</div>`}
+  d.innerHTML=`<div class="lbl">${name}</div><div class="dev" style="width:${W}px;height:${H}px">${inner}</div>`;return d}
+const R=document.getElementById('root'),which=location.hash.slice(1);
+if(which==='phones'){
+  R.append(device('iPhone sideways · Piano',844,390,'piano',{kh:150,keys:15}));R.append(document.createElement('br'));
+  R.append(device('iPhone sideways · Drums',844,390,'drums',{dh:190,bh:52,cols:8,pills:true,speed:false}));R.append(document.createElement('br'));
+  R.append(device('iPhone upright · Piano',390,844,'piano',{kh:250,keys:8,pos:'30% 100%'}));
+  R.append(device('iPhone upright · Drums',390,844,'drums',{dh:330,bh:58,cols:4,pills:true,speed:false}));}
+else{R.append(device('iPad upright · Piano',820,1180,'piano',{kh:330,keys:15,pos:'center 70%'}));
+  R.append(device('iPad upright · Drums',820,1180,'drums',{dh:520,bh:86,cols:4,pills:true,speed:true}));}
+</script></body></html>

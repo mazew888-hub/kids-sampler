@@ -25,3 +25,4 @@ To build
     hand speed/direction incl. backwards; let go = spins back up. More shifters/synth options: filter (keep), pitch, wobble,
     robot crunch, backwards, stutter, bit-crusher, filter wobble.
     Effects button in EVERY mode: echo slider + sound modes Cave, Robot, Underwater; button glows when anything is on.
+13. Song Maker: each mixtape (tape) can be named.
