@@ -1002,7 +1002,7 @@ function keyGeom(el){const st=$('fxstage').getBoundingClientRect();if(!el)return
   return {x:(kr.left+kr.width/2-st.left)/st.width,w:kr.width/st.width}}
 function noteOn(r,hex,el){startFX();const g=keyGeom(el);if(!g)return;
   const kind=curInst().id==='bubbles'?'bubble':'bar';
-  const b={r,hex,c:rgb(hex),x:g.x,w:g.w,top:0,bot:0,held:true,kind,bub:[],spawn:0};bars.push(b);held[r]=b;
+  const b={r,hex,c:rgb(hex),x:g.x,w:g.w,top:0,bot:0,held:true,kind,bub:[],spawn:0,blk:el.classList.contains('b')};bars.push(b);held[r]=b;
   if(kind==='bubble')b.bub.push(newBubble(b));
   if(FL){FL.splat(g.x,.02,0,120,b.c.map(v=>v*.16),.0022)}}
 function newBubble(b){return {x:b.x+(Math.random()-.5)*b.w*.5,y:.03,r:.012+Math.random()*.018,ph:Math.random()*6.28,v:.16+Math.random()*.1}}
@@ -1016,14 +1016,16 @@ function fxLoop(t){
       b.bub=b.bub.filter(q=>{if(q.y>.97&&!q.popped){q.popped=1;if(FL)FL.splat(q.x,.97,0,40,b.c.map(v=>v*.18),.0018)}return q.y<1.02});if(!b.held&&!b.bub.length)b.bot=2;continue}
     b.top+=V*dt;if(!b.held)b.bot+=V*dt;b.top=Math.min(b.top,1.4);
     // a gentle bloom the moment the block reaches the top
-    if(!b.bloomed&&b.top>=.99){b.bloomed=1;if(FL)for(let k=0;k<7;k++){const an=Math.PI*(k/6);FL.splat(b.x,.985,Math.cos(an)*110,-Math.abs(Math.sin(an))*30,b.c.map(v=>v*.09),.003)}}}
+    if(!b.bloomed&&b.top>=.99){b.bloomed=1;if(FL)for(let k=0;k<7;k++){const an=Math.PI*(k/6);FL.splat(b.x,.975,Math.cos(an)*55,Math.abs(Math.sin(an))*40-10,b.c.map(v=>v*.09),.0026)}}}
   bars=bars.filter(b=>b.bot<1.05);if(bars.length>40)bars=bars.slice(-40);
   if(FL){FL.resize();
     for(const b of bars){
       if(b.kind==='bubble'){for(const q of b.bub)if(Math.random()<.5)FL.splat(q.x,q.y-q.r,(Math.random()-.5)*30,25,b.c.map(v=>v*.035*k60),.0009);continue}
-      // dry ice: smoke rolls off the whole body of the block, sideways and lazily upward
-      const lo=Math.max(b.bot,.01),hi=Math.min(b.top,.99);if(hi>lo){const n=Math.min(3,1+Math.floor((hi-lo)*6));
-        for(let k=0;k<n;k++){const side=Math.random()<.5?-1:1;FL.splat(b.x+side*b.w*.42,lo+Math.random()*(hi-lo),side*(30+Math.random()*45),18,b.c.map(v=>v*.026*k60),.0011)}}
+      // a wake: smoke is left behind the rising block and trails down from its base, with a small puff off its top; barely any side spill
+      const lo=Math.max(b.bot,.01),hi=Math.min(b.top,.99);if(hi>lo){
+        FL.splat(b.x+(Math.random()-.5)*b.w*.5,lo,(Math.random()-.5)*14,-34,b.c.map(v=>v*.03*k60),.0012);
+        if(Math.random()<.5)FL.splat(b.x+(Math.random()-.5)*b.w*.6,lo+Math.random()*(hi-lo),(Math.random()-.5)*10,-14,b.c.map(v=>v*.012*k60),.0009);
+        if(hi<.97&&Math.random()<.45)FL.splat(b.x+(Math.random()-.5)*b.w*.4,hi+.01,(Math.random()-.5)*16,30,b.c.map(v=>v*.016*k60),.0008)}
       if(b.held)FL.splat(b.x+(Math.random()-.5)*b.w*.5,.015,(Math.random()-.5)*60,70,b.c.map(v=>v*.04*k60),.0014)}
     FL.step(dt)}
   if(cur==='piano')drawBars(dt);requestAnimationFrame(fxLoop)}
@@ -1036,11 +1038,11 @@ function drawBars(dt){
   for(const b of bars){
     if(b.kind==='bubble'){drawBubbles(x,b,W,H,dpr);continue}
     const fade=Math.max(0,Math.min(1,(1.05-b.bot)/.25));x.globalAlpha=1;if(fade<=0)continue;
-    const bw=b.w*W*.86,cx=b.x*W,y0=H*(1-b.bot),y1=H*(1-b.top),h=Math.max(6*dpr,y0-y1),rr=7*dpr,L=cx-bw/2;
+    const bw=b.w*W*(b.blk?.42:.72),cx=b.x*W,y0=H*(1-b.bot),y1=H*(1-b.top),h=Math.max(6*dpr,y0-y1),rr=b.blk?bw/2:7*dpr,L=cx-bw/2;
     // body: hot white-tinted leading edge fading into the colour
     const g=x.createLinearGradient(0,y1,0,y1+h);
     g.addColorStop(0,mix(b.hex,.8));g.addColorStop(Math.min(.4,10*dpr/h),mix(b.hex,.25));g.addColorStop(Math.min(.8,40*dpr/h),b.hex);g.addColorStop(1,b.hex);
-    x.globalCompositeOperation='lighter';x.fillStyle=b.hex;for(const [k,a] of [[14,.10],[7,.16]]){x.globalAlpha=a;x.beginPath();x.roundRect(L-k*dpr,y1-k*dpr,bw+2*k*dpr,h+2*k*dpr,rr+k*dpr);x.fill()}x.globalAlpha=1;
+    x.globalCompositeOperation='lighter';x.fillStyle=b.hex;for(const [k,a] of (b.blk?[[7,.12],[3,.18]]:[[14,.10],[7,.16]])){x.globalAlpha=a;x.beginPath();x.roundRect(L-k*dpr,y1-k*dpr,bw+2*k*dpr,h+2*k*dpr,rr+k*dpr);x.fill()}x.globalAlpha=1;
     x.globalAlpha=fade;x.globalCompositeOperation='source-over';x.fillStyle=g;x.beginPath();x.roundRect(L,y1,bw,h,rr);x.fill();
     // thin bright rim
     x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=1.5*dpr;x.beginPath();x.roundRect(L+.75*dpr,y1+.75*dpr,bw-1.5*dpr,h-1.5*dpr,rr);x.stroke();
