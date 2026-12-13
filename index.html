@@ -1023,11 +1023,12 @@ function fxLoop(t){
         for(let k=0;k<n;k++){const side=Math.random()<.5?-1:1;FL.splat(b.x+side*b.w*.42,lo+Math.random()*(hi-lo),side*(30+Math.random()*45),18,b.c.map(v=>v*.026*k60),.0011)}}
       if(b.held)FL.splat(b.x+(Math.random()-.5)*b.w*.5,.015,(Math.random()-.5)*60,70,b.c.map(v=>v*.04*k60),.0014)}
     FL.step(dt)}
-  if(cur==='piano')drawBars();requestAnimationFrame(fxLoop)}
-function drawBars(){
+  if(cur==='piano')drawBars(dt);requestAnimationFrame(fxLoop)}
+function drawBars(dt){
   const cv2=$('bars'),dpr=Math.min(devicePixelRatio||1,1.5),W=Math.round(cv2.clientWidth*stageK*dpr),H=Math.round(cv2.clientHeight*stageK*dpr);
   if(cv2.width!==W||cv2.height!==H){cv2.width=W;cv2.height=H}
   const x=cv2.getContext('2d');x.clearRect(0,0,W,H);
+  if(pops.length)drawPops(x,W,H,dpr,dt||.016);
   const mix=(h,k)=>{const c=rgb(h).map(v=>Math.round((v+(1-v)*k)*255));return `rgb(${c[0]},${c[1]},${c[2]})`};
   for(const b of bars){
     if(b.kind==='bubble'){drawBubbles(x,b,W,H,dpr);continue}
@@ -1058,9 +1059,27 @@ function drawBubbles(x,b,W,H,dpr){x.globalCompositeOperation='source-over';
     x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.ellipse(cx-r*.38,cy-r*.42,r*.22,r*.13,-.6,0,7);x.fill()}
   if(b.held){x.globalAlpha=1;x.globalCompositeOperation='lighter';const bw=b.w*W*.86,cx=b.x*W,fr=x.createRadialGradient(cx,H,0,cx,H,bw*1.1);fr.addColorStop(0,'rgba(255,255,255,.8)');fr.addColorStop(.35,b.hex+'aa');fr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=fr;x.fillRect(cx-bw*1.2,H-bw*1.1,bw*2.4,bw*1.1)}
   x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+// pop bubbles with a finger: generous hit area so little fingers land it
+let pops=[];
+function popAt(e){const st=$('fxstage'),r=st.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=1-(e.clientY-r.top)/r.height,asp=r.height/r.width;
+  let best=null,bd=1e9;for(const b of bars)if(b.kind==='bubble')for(const q of b.bub){if(q.gone)continue;const dx=q.x-px,dy=(q.y-py)*asp,d=Math.hypot(dx,dy),reach=Math.max(q.r*1.6,30/r.width);if(d<reach&&d<bd){bd=d;best=[b,q]}}
+  if(!best)return false;const [b,q]=best;q.gone=1;b.bub=b.bub.filter(x=>x!==q);
+  pops.push({x:q.x,y:q.y,r:q.r,hex:b.hex,t:0,drops:Array.from({length:7},(_,k)=>({a:k/7*6.28+Math.random()*.5,s:.8+Math.random()*.6}))});
+  if(FL)for(let k=0;k<5;k++){const an=k/5*6.28;FL.splat(q.x,q.y,Math.cos(an)*90,Math.sin(an)*90,b.c.map(v=>v*.12),.0016)}
+  popSound(q.r);return true}
+function popSound(rad){if(!ctx)return;const a=ctx,t=a.currentTime,f=Math.min(1600,520+(.03-rad)*30000);
+  const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(f*1.6,t);o.frequency.exponentialRampToValueAtTime(f*.55,t+.07);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.5,t+.003);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(master);o.start(t);o.stop(t+.1);
+  const n=a.createBufferSource(),bf=a.createBuffer(1,Math.round(a.sampleRate*.02),a.sampleRate),d=bf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+  const hp=a.createBiquadFilter(),ng=a.createGain();hp.type='highpass';hp.frequency.value=2500;ng.gain.value=.35;n.buffer=bf;n.connect(hp);hp.connect(ng);ng.connect(master);n.start(t)}
+function drawPops(x,W,H,dpr,dt){pops=pops.filter(p=>(p.t+=dt)<.32);
+  for(const p of pops){const k=p.t/.32,cx=p.x*W,cy=H*(1-p.y),r=p.r*W;x.globalAlpha=1-k;x.strokeStyle=p.hex;x.lineWidth=2.5*dpr*(1-k)+.5;
+    x.beginPath();x.arc(cx,cy,r*(1+k*.9),0,7);x.stroke();x.fillStyle='rgba(255,255,255,.9)';
+    for(const d of p.drops){const rr=r*(1.1+k*1.6*d.s);x.beginPath();x.arc(cx+Math.cos(d.a)*rr,cy+Math.sin(d.a)*rr,Math.max(1,2.6*dpr*(1-k)),0,7);x.fill()}}
+  x.globalAlpha=1}
 // stir the smoke with a finger
 (()=>{let last=null;const st=$('fxstage');
-  st.onpointerdown=e=>{last={x:e.clientX,y:e.clientY};startFX()};
+  st.onpointerdown=e=>{last={x:e.clientX,y:e.clientY};startFX();popAt(e)};
   st.onpointermove=e=>{if(!last||!FL)return;const r=st.getBoundingClientRect(),dx=e.clientX-last.x,dy=e.clientY-last.y;last={x:e.clientX,y:e.clientY};
     const c=rgb(COLORS[S.pianoPad%8][0]).map(v=>v*.25);FL.splat((e.clientX-r.left)/r.width,1-(e.clientY-r.top)/r.height,dx*12,-dy*12,c,.002)};
   st.onpointerup=st.onpointercancel=st.onpointerleave=()=>last=null;})();
