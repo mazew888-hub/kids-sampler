@@ -682,7 +682,10 @@ const INST=[
  {id:'robot',e:'🤖',n:'Robot',fx:1,lo:48,hi:96,rel:.1},{id:'laser',e:'🚀',n:'Space laser',fx:1,lo:36,hi:96},{id:'bubbles',e:'🫧',n:'Bubbles',fx:1,lo:48,hi:96}];
 function wheelItems(){return INST.concat(S.pads.map((p,i)=>({id:'pad'+i,e:'<span class="wb">'+buddySVG(i)+'</span>',n:'My sound',pad:i})))}
 if(!S.pianoInst)S.pianoInst='piano';if(!S.pianoBase)S.pianoBase=60;
-const fold=(m,lo,hi)=>{while(m<lo)m+=12;while(m>hi)m-=12;return m};
+// out-of-range keys move a whole octave (C to B) at a time, so a run never drops an octave halfway (e.g. at F on the xylophone)
+// high instruments (xylophone, glockenspiel) sound one or two octaves up, so the middle-C keyboard fits their range with no repeats
+function instShift(it){const L=Math.ceil(it.lo/12)*12,H=Math.floor((it.hi+1)/12)*12-1;for(const k of [0,1,2,-1])if(60+12*k>=L&&83+12*k<=H)return 12*k;return 0}
+const fold=(m,lo,hi)=>{const L=Math.ceil(lo/12)*12,H=Math.floor((hi+1)/12)*12-1;if(H-L>=11){lo=L;hi=H}while(m<lo)m+=12;while(m>hi)m-=12;return m};
 // --- recorded instruments: fetched note by note from the ones each instrument has, bent the rest of the way
 let SOUNDMAP=null;fetch('sounds/notes.json').then(r=>r.json()).then(j=>SOUNDMAP=j).catch(()=>{});
 const sampleCache={};
@@ -697,7 +700,7 @@ function loopify(b){const sr=b.sampleRate,d=b.getChannelData(0),dur=d.length/sr,
   o.set(d.subarray(0,le));for(let t=le-X;t<le;t++){const k=(t-(le-X))/X;o[t]=d[t]*(1-k)+d[t-(le-ls)]*k}n._ls=ls/sr;n._le=le/sr;return n}
 function curInst(){return wheelItems().find(x=>x.id===S.pianoInst)||INST[0]}
 function preloadRange(){const it=curInst();if(!it||it.fx||it.pad!==undefined||!ctx||!SOUNDMAP)return;const seen=new Set();
-  for(let m=S.pianoBase-1;m<=S.pianoBase+26;m++){const fm=fold(m,it.lo,it.hi),w=it.lowVoice&&fm<it.lowVoice.below?it.lowVoice.id:it.id,{s}=sampleFor(w,fm),k=w+s;if(!seen.has(k)){seen.add(k);loadNote(w,s)}}}
+  for(let m=S.pianoBase-1;m<=S.pianoBase+26;m++){const fm=fold(m+instShift(it),it.lo,it.hi),w=it.lowVoice&&fm<it.lowVoice.below?it.lowVoice.id:it.id,{s}=sampleFor(w,fm),k=w+s;if(!seen.has(k)){seen.add(k);loadNote(w,s)}}}
 // equal-ish loudness across the keyboard for the synth sounds: lift the lows, tame the highs
 const fxGain=f=>f<150?1.35:f<300?1.15:f>1600?.55:f>900?.75:1;
 // --- synth voices (handpan, silly sounds)
@@ -740,7 +743,7 @@ const pvoices={};
 async function pianoOn(id,m,at,itOverride){const a=ac();if(!a)return;pianoOff(id,true);const out=a.createGain();out.connect(master);const v={out};pvoices[id]=v;
   const it=itOverride||curInst(),t0=at||a.currentTime;v.it=it;
   if(it.pad!==undefined){playPadPitched(it.pad,m,out,t0);v.oneShot=1;return}
-  const fm=fold(m,it.lo,it.hi),f=440*Math.pow(2,(fm-69)/12);
+  const fm=fold(m+instShift(it),it.lo,it.hi),f=440*Math.pow(2,(fm-69)/12);
   if(it.rev){const sg=a.createGain();sg.gain.value=it.rev;out.connect(sg);sg.connect(reverb())}
   if(it.fx){v.fx=fxVoice(it.id,f,out,t0);return}
   const w=it.lowVoice&&fm<it.lowVoice.below?it.lowVoice.id:it.id;
