@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Sound Squad</title>
+<meta name="claude:search" content="A kids' sampler and sequencer for iPad: record sounds, have them chopped into emoji pads, then build beats, tunes and piano jams from them. Chunky, colourful toy-like buttons on a cream background. Similar to a toy drum machine, step sequencer or voice sampler.">
+<meta name="description" content="Record silly sounds and turn them into beats and tunes.">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sound Squad">
+<meta name="theme-color" content="#FFF6EA">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--page:#FFF6EA;--well:#F3E6D3;--ink:#3B2A1A;--soft:#8A715A;--cell:#FFFDF8;--lip:#E2CFB4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html,body{margin:0;height:100%;background:var(--page);font-family:Fredoka,system-ui,sans-serif;color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font-family:inherit;color:inherit;cursor:pointer}
+#fit{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#stage{width:1180px;height:820px;flex:none;position:relative;padding:26px 34px;display:flex;flex-direction:column;gap:20px}
+.hide{display:none!important}
+.tabs{display:flex;gap:14px;align-items:center}
+.tab{font:600 26px Fredoka;color:var(--soft);background:var(--well);border:none;border-radius:22px;padding:14px 26px;display:flex;align-items:center;gap:10px;box-shadow:inset 0 3px 0 rgba(59,42,26,.08)}
+.tab.on{background:var(--cell);color:var(--ink);box-shadow:0 4px 0 var(--lip)}
+.tab .e{font-size:30px}
+.well{background:var(--well);border-radius:36px;box-shadow:inset 0 6px 0 rgba(59,42,26,.07)}
+.btn{border:none;border-radius:26px;background:var(--cell);font:600 24px Fredoka;color:var(--soft);box-shadow:0 4px 0 var(--lip);display:flex;align-items:center;gap:10px;padding:0 24px;height:78px}
+.btn.on{background:#FFE7A8;color:var(--ink);box-shadow:0 4px 0 #D9B65C}
+.btn .e{font-size:32px}
+.btn:active,.pad:active,.cell:active{transform:translateY(3px)}
+.screen{flex:1;display:flex;flex-direction:column;gap:18px;min-height:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="fit"><div id="stage">
+
+<div class="tabs" id="tabs">
+  <button class="tab" data-tab="record"><span class="e">🎤</span>Record</button>
+  <button class="tab on" data-tab="beats"><span class="e">🥁</span>Beats</button>
+  <button class="tab" data-tab="tunes"><span class="e">🎵</span>Tunes</button>
+  <button class="tab" data-tab="piano"><span class="e">🎹</span>Piano</button>
+</div>
+
+<!-- RECORD -->
+<style>
+.rec-top{display:flex;gap:26px;align-items:center}
+.recbtn{width:150px;height:150px;border-radius:50%;border:none;background:#E85A4F;box-shadow:0 7px 0 #B23B32;font-size:64px;color:#fff;flex:none;position:relative;display:flex;align-items:center;justify-content:center}
+.recbtn.live{background:#fff;color:#E85A4F;box-shadow:0 7px 0 #E2CFB4,0 0 0 var(--ring,0px) rgba(232,90,79,.35)}
+.rec-say{font:600 34px Fredoka;line-height:1.25}
+.rec-say small{display:block;font:500 22px Fredoka;color:var(--soft);margin-top:4px}
+.wave{position:relative;height:250px;padding:18px}
+.wave canvas{width:100%;height:100%;display:block;touch-action:none}
+.tools{display:flex;gap:12px;align-items:center}
+.tools .sp{flex:1}
+.padrow{display:flex;gap:12px;flex-wrap:nowrap}
+.pad{border:none;border-radius:28px;display:flex;align-items:center;justify-content:center;flex:none;transition:transform .08s;position:relative}
+.pad.hit{transform:scale(.9)}
+.big{width:118px;height:118px;font-size:58px}
+.pad .edit{position:absolute;right:-6px;top:-6px;width:40px;height:40px;border-radius:50%;background:var(--cell);box-shadow:0 3px 0 var(--lip);font-size:20px;display:flex;align-items:center;justify-content:center}
+</style>
+<section class="screen hide" id="s-record">
+  <div class="rec-top">
+    <button class="recbtn" id="recbtn" aria-label="Record">🎤</button>
+    <div class="rec-say" id="recsay">Tap the red button and make some noise!<small>Shout, sing, clap, bang a pot. Then tap again to stop.</small></div>
+  </div>
+  <div class="well wave"><canvas id="wave" width="1076" height="214"></canvas></div>
+  <div class="tools">
+    <button class="btn on" data-tool="move"><span class="e">✋</span>Move</button>
+    <button class="btn" data-tool="split"><span class="e">✂️</span>Cut</button>
+    <button class="btn" data-tool="erase"><span class="e">🧽</span>Erase</button>
+    <div class="sp"></div>
+    <button class="btn" id="autochop"><span class="e">✨</span>Auto chop</button>
+  </div>
+  <div class="padrow" id="recpads"></div>
+</section>
+
+<!-- BEATS -->
+<style>
+.board{flex:1;padding:22px 26px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.row{display:flex;align-items:center;gap:16px;flex:1;min-height:0}
+.row .pad{height:100%;max-height:104px;aspect-ratio:1;font-size:min(50px,5vh)}
+.steps{flex:1;display:grid;grid-template-columns:repeat(8,1fr);gap:12px;height:100%}
+.steps>:nth-child(5){margin-left:14px}
+.cell{border:none;border-radius:22px;background:var(--cell);box-shadow:0 4px 0 var(--lip);transition:transform .08s,background .1s;min-height:0}
+.cell.now{outline:5px solid rgba(59,42,26,.2);outline-offset:-5px}
+.cell.on{box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.cell.on.now{transform:scale(1.07)}
+.lbl{width:104px;flex:none;display:flex;justify-content:center}
+.dot{border-radius:50%}
+</style>
+<section class="screen" id="s-beats"><div class="well board" id="beats"></div></section>
+
+<!-- TUNES -->
+<section class="screen hide" id="s-tunes">
+  <div class="padrow" id="tunepads"></div>
+  <div class="well board" id="tunes"></div>
+</section>
+
+<!-- PIANO -->
+<style>
+.keys{flex:1;display:grid;grid-template-columns:repeat(8,1fr);gap:12px;padding:22px;min-height:0}
+.key{border:none;border-radius:0 0 30px 30px;background:var(--cell);box-shadow:0 7px 0 var(--lip);display:flex;align-items:flex-end;justify-content:center;padding-bottom:22px;font-size:40px;transition:transform .06s,background .06s}
+.key.down{transform:translateY(5px);box-shadow:0 2px 0 var(--lip)}
+.ptop{display:flex;gap:14px;align-items:center}
+.ptop .sp{flex:1}
+.recto{background:var(--cell)}
+.recto.live{background:#E85A4F;color:#fff;box-shadow:0 4px 0 #B23B32}
+.toast{position:absolute;left:50%;top:120px;transform:translateX(-50%);background:var(--ink);color:#fff;font:600 26px Fredoka;padding:16px 28px;border-radius:24px;z-index:5;pointer-events:none;transition:opacity .3s}
+</style>
+<section class="screen hide" id="s-piano">
+  <div class="ptop"><div class="padrow" id="pianopads"></div><div class="sp"></div>
+    <button class="btn recto" id="pianorec"><span class="e">⏺</span>Record to Tunes</button></div>
+  <div class="well keys" id="keys"></div>
+</section>
+
+<!-- BOTTOM BAR -->
+<style>
+.bar{display:flex;align-items:center;gap:22px;height:104px;flex:none}
+.play{width:104px;height:104px;border-radius:50%;border:none;background:#2FB67C;color:#fff;font-size:46px;box-shadow:0 6px 0 #1E8A5C;display:flex;align-items:center;justify-content:center;flex:none}
+.play.stop{background:#E85A4F;box-shadow:0 6px 0 #B23B32}
+.speed{flex:1;display:flex;align-items:center;gap:18px;padding:0 28px;height:88px}
+.speed span{font-size:42px}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:18px;border-radius:9px;background:var(--cell);margin:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:56px;height:56px;border-radius:50%;background:#F2B233;box-shadow:0 4px 0 #C68A14;border:none}
+input[type=range]::-moz-range-thumb{width:56px;height:56px;border-radius:50%;background:#F2B233;border:none}
+</style>
+<div class="bar" id="bar">
+  <button class="play" id="play" aria-label="Play">▶</button>
+  <div class="well speed"><span>🐢</span><input type="range" id="tempo" min="60" max="170" value="110" aria-label="Speed"><span>🐇</span></div>
+  <button class="btn" id="clear"><span class="e">🧽</span>Clear</button>
+</div>
+
+<!-- EMOJI PICKER -->
+<style>
+.veil{position:absolute;inset:0;background:rgba(59,42,26,.35);display:flex;align-items:center;justify-content:center;z-index:9;border-radius:20px}
+.picker{background:var(--page);border-radius:36px;padding:26px;display:grid;grid-template-columns:repeat(8,88px);gap:12px;box-shadow:0 10px 0 var(--lip)}
+.picker button{width:88px;height:88px;border:none;border-radius:24px;background:var(--cell);box-shadow:0 4px 0 var(--lip);font-size:48px}
+</style>
+<div class="veil hide" id="veil"><div class="picker" id="picker"></div></div>
+
+</div></div>
+
+<script>
+// ---------- constants ----------
+const COLORS=[['#8B7FE8','#E9E6FF'],['#2FB6A8','#DDF5F1'],['#F07B4F','#FFE6DC'],['#E8679A','#FFE2EE'],['#5DA9E9','#DDEEFC'],['#8CC63F','#EBF6DC'],['#F2B233','#FFF1CF'],['#A56BD6','#F1E4FB']];
+const EMOJI=['💥','🦆','🚀','👏','🐸','🌟','🍌','🐶','🐱','🦖','🐷','🐮','👻','🤖','🎺','🥁','🔔','🍕','🌈','🐝','🦄','🐔','💨','🫧','🚗','🦁','🐳','🍦','⚡','🐵','🎈','😝'];
+const SCALE=[0,2,4,7,9,12,14,16]; // happy (major pentatonic), low to high
+const MAXPADS=8, STEPS=8;
+const $=id=>document.getElementById(id);
+
+// ---------- state ----------
+let S={take:null,pads:[],tunes:blank(),tunePad:0,pianoPad:0,tempo:110};
+function blank(){return Array.from({length:8},()=>Array(STEPS).fill(0))}
+function newPad(s,e,i){return {s,e,emoji:EMOJI[i%EMOJI.length],beats:Array(STEPS).fill(0)}}
+
+// ---------- audio ----------
+let ctx=null, master=null;
+function ac(){
+  if(!ctx){try{ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createDynamicsCompressor();master.connect(ctx.destination)}catch(e){return null}}
+  if(ctx.state!=='running')ctx.resume();
+  return ctx;
+}
+let bufs=[];
+function rebuild(){
+  const a=ac(); if(!a||!S.take)return;
+  const {rate,data}=S.take;
+  bufs=S.pads.map(p=>{
+    const i0=Math.max(0,Math.floor(p.s*rate)),i1=Math.min(data.length,Math.ceil(p.e*rate));
+    const n=Math.max(1,i1-i0),b=a.createBuffer(1,n,rate),d=b.getChannelData(0);
+    const f=Math.min(Math.floor(rate*.006),n>>1);
+    for(let i=0;i<n;i++){let g=1;if(i<f)g=i/f;else if(i>n-f)g=(n-i)/f;d[i]=data[i0+i]*g}
+    return b;
+  });
+}
+function hit(i,t,semi){
+  const a=ac(); if(!a||!bufs[i])return;
+  const s=a.createBufferSource();s.buffer=bufs[i];
+  if(semi)s.playbackRate.value=Math.pow(2,semi/12);
+  s.connect(master);s.start(t||a.currentTime);
+  if(!t||t<=a.currentTime+.01)flashPad(i);
+}
+function flashPad(i){document.querySelectorAll('.pad[data-i="'+i+'"]').forEach(el=>{el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),110)})}
+
+// ---------- demo kit (so it works before anyone records) ----------
+function demoTake(){
+  const rate=44100,len=Math.floor(rate*3.2),d=new Float32Array(len);
+  const at=(t,fn,dur)=>{const o=Math.floor(t*rate);for(let i=0;i<dur*rate&&o+i<len;i++)d[o+i]+=fn(i/rate)};
+  at(.2,t=>Math.sin(2*Math.PI*(40*t+110*(1-Math.exp(-t*18))/18))*Math.exp(-t*7)*.9,.45);
+  at(.95,t=>((Math.random()*2-1)*.6+Math.sin(2*Math.PI*330*t)*.4)*Math.exp(-t*28),.18);
+  at(1.6,t=>Math.sin(2*Math.PI*(500*t+1100*t*t/.6))*Math.min(1,t*40)*Math.max(0,1-t/.4)*.6,.4);
+  at(2.4,t=>(Math.random()*2-1)*(Math.exp(-t*90)+Math.exp(-Math.max(0,t-.012)*90)*(t>.012)+Math.exp(-Math.max(0,t-.025)*25)*(t>.025))*.5,.25);
+  return {rate,data:d};
+}
+
+// ---------- auto chop ----------
+function autoChop(take){
+  const {rate,data}=take,w=Math.round(rate*.01),n=Math.floor(data.length/w),env=new Float32Array(n);
+  let peak=0;
+  for(let k=0;k<n;k++){let s=0;for(let i=k*w;i<(k+1)*w;i++)s+=data[i]*data[i];env[k]=Math.sqrt(s/w);if(env[k]>peak)peak=env[k]}
+  const thr=Math.max(.012,peak*.12);let segs=[],on=-1;
+  for(let k=0;k<=n;k++){const loud=k<n&&env[k]>thr;if(loud&&on<0)on=k;if(!loud&&on>=0){segs.push([on,k]);on=-1}}
+  segs=segs.map(([a,b])=>[a*w/rate,b*w/rate]);
+  const merged=[];for(const s of segs){const l=merged[merged.length-1];if(l&&s[0]-l[1]<.09)l[1]=s[1];else merged.push(s)}
+  let out=merged.filter(s=>s[1]-s[0]>=.05);
+  while(out.length>MAXPADS){let bi=0,bg=1e9;for(let i=0;i<out.length-1;i++){const g=out[i+1][0]-out[i][1];if(g<bg){bg=g;bi=i}}out[bi][1]=out[bi+1][1];out.splice(bi+1,1)}
+  const dur=data.length/rate;
+  out=out.map(([a,b],i)=>[Math.max(0,a-.02),Math.min(dur,b+.07)]);
+  for(let i=1;i<out.length;i++)if(out[i][0]<out[i-1][1]){const m=(out[i][0]+out[i-1][1])/2;out[i-1][1]=m;out[i][0]=m}
+  if(!out.length)out=[[0,dur]];
+  return out;
+}
+function applyChop(keepEmoji){
+  const segs=autoChop(S.take);
+  const old=S.pads;
+  S.pads=segs.map(([s,e],i)=>{const p=newPad(s,e,i);if(old[i]){p.beats=old[i].beats;if(keepEmoji)p.emoji=old[i].emoji}return p});
+  clampSel();rebuild();renderAll();save();
+}
+function clampSel(){const m=Math.max(0,S.pads.length-1);S.tunePad=Math.min(S.tunePad,m);S.pianoPad=Math.min(S.pianoPad,m)}
+
+// ---------- recording ----------
+let rec=null,recStream=null,recChunks=[],recTimer=null,meter=null;
+$('recbtn').onclick=async()=>{
+  const a=ac();
+  if(rec){rec.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){say('This browser can\'t record.','Try Safari on the iPad.');return}
+  try{recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+  catch(e){say('I need the microphone!','Tap Allow when the iPad asks. If it said no, check Settings.');return}
+  stopTransport();
+  recChunks=[];rec=new MediaRecorder(recStream);
+  rec.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};
+  rec.onstop=finishRec;
+  rec.start();
+  const an=a.createAnalyser();an.fftSize=1024;a.createMediaStreamSource(recStream).connect(an);
+  const buf=new Float32Array(an.fftSize),t0=performance.now();
+  $('recbtn').classList.add('live');$('recbtn').textContent='■';
+  meter=()=>{if(!rec)return;an.getFloatTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v));
+    $('recbtn').style.setProperty('--ring',Math.round(m*60)+'px');
+    const left=Math.ceil(15-(performance.now()-t0)/1000);say('Recording… make noise!','Tap the button to stop. ('+left+' seconds left)');
+    if(left<=0){rec.stop();return}requestAnimationFrame(meter)};
+  meter();
+};
+async function finishRec(){
+  const blob=new Blob(recChunks,{type:rec.mimeType||'audio/mp4'});
+  rec=null;recStream.getTracks().forEach(t=>t.stop());
+  $('recbtn').classList.remove('live');$('recbtn').textContent='🎤';$('recbtn').style.setProperty('--ring','0px');
+  try{
+    const ab=await blob.arrayBuffer();
+    const b=await new Promise((res,rej)=>ac().decodeAudioData(ab,res,rej));
+    const d=new Float32Array(b.length);for(let c=0;c<b.numberOfChannels;c++){const x=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]+=x[i]/b.numberOfChannels}
+    let pk=0;for(const v of d)pk=Math.max(pk,Math.abs(v));if(pk>.001)for(let i=0;i<d.length;i++)d[i]*=.9/pk;
+    S.take={rate:b.sampleRate,data:d};
+    applyChop(false);
+    say('Nice! Here are your sounds.','Tap a coloured chunk to hear it. Use Move, Cut and Erase to fix the chunks.');
+  }catch(e){say('Hmm, that didn\'t work.','Try recording again.')}
+}
+function say(a,b){$('recsay').innerHTML='';$('recsay').append(a);const s=document.createElement('small');s.textContent=b;$('recsay').append(s)}
+
+// ---------- waveform + cut tools ----------
+const cv=$('wave'),g=cv.getContext('2d');let tool='move',drag=null;
+function drawWave(){
+  const W=cv.width,H=cv.height;g.clearRect(0,0,W,H);if(!S.take)return;
+  const {rate,data}=S.take,dur=data.length/rate,X=t=>t/dur*W;
+  S.pads.forEach((p,i)=>{const [c,l]=COLORS[i%8];g.fillStyle=l;g.beginPath();g.roundRect(X(p.s),4,X(p.e)-X(p.s),H-8,14);g.fill();
+    g.fillStyle=c;g.fillRect(X(p.s),10,7,H-20);g.fillRect(X(p.e)-7,10,7,H-20);
+    g.font='34px Fredoka, system-ui';g.textAlign='center';g.fillText(p.emoji,(X(p.s)+X(p.e))/2,42)});
+  const step=data.length/W;g.fillStyle='#3B2A1A';
+  for(let x=0;x<W;x++){let m=0;const i0=Math.floor(x*step),i1=Math.floor((x+1)*step);for(let i=i0;i<i1;i++){const v=Math.abs(data[i]);if(v>m)m=v}
+    const h=Math.max(2,m*(H-80));g.fillRect(x,H/2+16-h/2,1,h)}
+}
+function cvT(e){const r=cv.getBoundingClientRect();const dur=S.take.data.length/S.take.rate;return Math.max(0,Math.min(dur,(e.clientX-r.left)/r.width*dur))}
+function pxPer(){const r=cv.getBoundingClientRect();return (S.take.data.length/S.take.rate)/r.width}
+cv.onpointerdown=e=>{
+  if(!S.take)return;ac();const t=cvT(e),tol=pxPer()*28;
+  const inside=S.pads.findIndex(p=>t>=p.s&&t<=p.e);
+  if(tool==='move'){
+    let best=null,bd=tol;S.pads.forEach((p,i)=>{for(const k of['s','e']){const d=Math.abs(p[k]-t);if(d<bd){bd=d;best={i,k}}}});
+    if(best){drag=best;cv.setPointerCapture(e.pointerId)}else if(inside>=0)hit(inside);
+  }else if(tool==='split'){
+    if(inside>=0){const p=S.pads[inside];if(S.pads.length>=MAXPADS||t-p.s<.04||p.e-t<.04)return;
+      const q=newPad(t,p.e,S.pads.length);q.beats=p.beats.slice();p.e=t;S.pads.splice(inside+1,0,q);}
+    else{if(S.pads.length>=MAXPADS)return;const dur=S.take.data.length/S.take.rate;let s=Math.max(0,t-.15),en=Math.min(dur,t+.15);
+      S.pads.forEach(p=>{if(p.e<=t)s=Math.max(s,p.e);if(p.s>=t)en=Math.min(en,p.s)});
+      const q=newPad(s,en,S.pads.length);const at=S.pads.filter(p=>p.e<=t).length;S.pads.splice(at,0,q)}
+    clampSel();rebuild();renderAll();save();
+  }else if(tool==='erase'){
+    if(inside>=0&&S.pads.length>1){S.pads.splice(inside,1);clampSel();rebuild();renderAll();save()}
+  }
+};
+cv.onpointermove=e=>{if(!drag)return;const p=S.pads[drag.i],t=cvT(e);
+  const prev=S.pads[drag.i-1],next=S.pads[drag.i+1],dur=S.take.data.length/S.take.rate;
+  if(drag.k==='s')p.s=Math.max(prev?prev.e:0,Math.min(t,p.e-.04));else p.e=Math.min(next?next.s:dur,Math.max(t,p.s+.04));drawWave()};
+cv.onpointerup=cv.onpointercancel=()=>{if(drag){const i=drag.i;drag=null;rebuild();renderAll();save();hit(i)}};
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('on',x===b))});
+$('autochop').onclick=()=>{ac();applyChop(true)};
+
+// ---------- pads + emoji picker ----------
+function padEl(i,size,onTap,editable){
+  const p=S.pads[i],[c,l]=COLORS[i%8],b=document.createElement('button');
+  b.className='pad '+(size||'');b.dataset.i=i;b.style.background=l;b.style.boxShadow='0 5px 0 '+c;b.textContent=p.emoji;
+  b.setAttribute('aria-label','Sound '+(i+1));
+  b.onpointerdown=e=>{if(e.target.classList.contains('edit'))return;ac();onTap?onTap(i):hit(i)};
+  if(editable){const ed=document.createElement('span');ed.className='edit';ed.textContent='✏️';ed.onpointerdown=e=>{e.stopPropagation();pick(i)};b.append(ed)}
+  return b;
+}
+function pick(i){
+  const pk=$('picker');pk.innerHTML='';
+  EMOJI.forEach(em=>{const b=document.createElement('button');b.textContent=em;b.onclick=()=>{S.pads[i].emoji=em;$('veil').classList.add('hide');renderAll();save()};pk.append(b)});
+  $('veil').classList.remove('hide');
+}
+$('veil').onpointerdown=e=>{if(e.target===$('veil'))$('veil').classList.add('hide')};
+
+// ---------- grids ----------
+let beatCells=[],tuneCells=[],now=-1;
+function renderBeats(){
+  const bd=$('beats');bd.innerHTML='';beatCells=[];
+  S.pads.forEach((p,r)=>{const row=document.createElement('div');row.className='row';row.append(padEl(r));
+    const st=document.createElement('div');st.className='steps';beatCells[r]=[];
+    for(let s=0;s<STEPS;s++){const c=document.createElement('button');c.className='cell';
+      c.onpointerdown=()=>{ac();p.beats[s]^=1;paint();if(p.beats[s])hit(r);save()};st.append(c);beatCells[r][s]=c}
+    row.append(st);bd.append(row)});
+}
+function renderTunes(){
+  const tp=$('tunepads');tp.innerHTML='';
+  S.pads.forEach((p,i)=>{const b=padEl(i,'',j=>{S.tunePad=j;renderTunes();paint();hit(j);save()});b.style.width=b.style.height='86px';b.style.fontSize='44px';
+    if(i===S.tunePad)b.style.outline='6px solid var(--ink)';tp.append(b)});
+  const bd=$('tunes');bd.innerHTML='';tuneCells=[];
+  for(let r=7;r>=0;r--){const row=document.createElement('div');row.className='row';
+    const l=document.createElement('div');l.className='lbl';const d=document.createElement('div');d.className='dot';const sz=16+r*4;d.style.width=d.style.height=sz+'px';
+    d.style.background=COLORS[S.tunePad%8][0];d.style.opacity=.35+r*.09;l.append(d);row.append(l);
+    const st=document.createElement('div');st.className='steps';tuneCells[r]=[];
+    for(let s=0;s<STEPS;s++){const c=document.createElement('button');c.className='cell';
+      c.onpointerdown=()=>{ac();S.tunes[r][s]^=1;paint();if(S.tunes[r][s])hit(S.tunePad,0,SCALE[r]);save()};st.append(c);tuneCells[r][s]=c}
+    row.append(st);bd.append(row)}
+}
+function renderPiano(){
+  const pp=$('pianopads');pp.innerHTML='';
+  S.pads.forEach((p,i)=>{const b=padEl(i,'',j=>{S.pianoPad=j;renderPiano();hit(j);save()});b.style.width=b.style.height='86px';b.style.fontSize='44px';
+    if(i===S.pianoPad)b.style.outline='6px solid var(--ink)';pp.append(b)});
+  const k=$('keys');k.innerHTML='';const [c,l]=COLORS[S.pianoPad%8];
+  SCALE.forEach((semi,r)=>{const b=document.createElement('button');b.className='key';b.textContent=S.pads[S.pianoPad]?.emoji||'';
+    b.onpointerdown=e=>{ac();b.classList.add('down');b.style.background=l;hit(S.pianoPad,0,semi);capture(r)};
+    const up=()=>{b.classList.remove('down');b.style.background=''};b.onpointerup=b.onpointerleave=b.onpointercancel=up;k.append(b)});
+}
+function renderRecord(){
+  const rp=$('recpads');rp.innerHTML='';S.pads.forEach((p,i)=>rp.append(padEl(i,'big',null,true)));drawWave();
+}
+function paint(){
+  const tc=COLORS[S.tunePad%8][0];
+  S.pads.forEach((p,r)=>beatCells[r]&&beatCells[r].forEach((c,s)=>{const on=p.beats[s];c.classList.toggle('on',!!on);c.style.background=on?COLORS[r%8][0]:'';c.classList.toggle('now',s===now)}));
+  tuneCells.forEach((row,r)=>row.forEach((c,s)=>{const on=S.tunes[r][s];c.classList.toggle('on',!!on);c.style.background=on?tc:'';c.classList.toggle('now',s===now)}));
+}
+function renderAll(){renderRecord();renderBeats();renderTunes();renderPiano();paint()}
+
+// ---------- transport ----------
+let timer=null,next=0,step=0,origin=0;
+const stepDur=()=>60/S.tempo/2;
+function sched(){
+  const a=ac(),dur=stepDur();
+  while(next<a.currentTime+.12){
+    const s=step,t=next;
+    S.pads.forEach((p,r)=>{if(p.beats[s])hit(r,t)});
+    for(let r=0;r<8;r++)if(S.tunes[r][s])hit(S.tunePad,t,SCALE[r]);
+    setTimeout(()=>{now=s;paint();if(s===0)beatFlash()},Math.max(0,(t-a.currentTime)*1000));
+    step=(step+1)%STEPS;next+=dur;
+  }
+}
+function beatFlash(){}
+function startTransport(){const a=ac();if(!a||timer)return;step=0;next=a.currentTime+.06;origin=next;timer=setInterval(sched,25);sched();
+  $('play').textContent='■';$('play').classList.add('stop');$('play').setAttribute('aria-label','Stop')}
+function stopTransport(){if(!timer)return;clearInterval(timer);timer=null;now=-1;paint();$('play').textContent='▶';$('play').classList.remove('stop');$('play').setAttribute('aria-label','Play');endCapture()}
+$('play').onclick=()=>timer?stopTransport():startTransport();
+$('tempo').oninput=e=>{
+  const a=ctx,old=stepDur();S.tempo=+e.target.value;
+  if(timer&&a){const pos=(a.currentTime-origin)/old;origin=a.currentTime-pos*stepDur();next=origin+Math.ceil(pos)*stepDur();step=Math.ceil(pos)%STEPS}
+  save()};
+
+// ---------- piano record into Tunes ----------
+let capturing=null;
+$('pianorec').onclick=()=>{
+  ac();if(capturing){endCapture();return}
+  if(S.tunePad!==S.pianoPad){S.tunePad=S.pianoPad;S.tunes=blank();renderTunes()}
+  startTransport();
+  const a=ctx,d=stepDur(),pos=(a.currentTime-origin)/d;
+  capturing={from:a.currentTime,until:a.currentTime+d*STEPS};
+  $('pianorec').classList.add('live');$('pianorec').querySelector('.e').nextSibling.textContent='Recording…';
+  capturing.t=setTimeout(endCapture,d*STEPS*1000+50);
+};
+function capture(r){
+  if(!capturing||!ctx)return;const d=stepDur(),pos=(ctx.currentTime-origin)/d;const s=((Math.round(pos)%STEPS)+STEPS)%STEPS;
+  S.tunes[r][s]=1;paint();
+}
+function endCapture(){
+  if(!capturing)return;clearTimeout(capturing.t);capturing=null;
+  $('pianorec').classList.remove('live');$('pianorec').querySelector('.e').nextSibling.textContent='Record to Tunes';
+  save();toast('Saved to Tunes 🎵');
+}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;$('stage').append(t);setTimeout(()=>t.style.opacity=0,1300);setTimeout(()=>t.remove(),1700)}
+
+// ---------- clear ----------
+$('clear').onclick=()=>{
+  if(cur==='beats'){S.pads.forEach(p=>p.beats.fill(0))}
+  else if(cur==='tunes'||cur==='piano'){S.tunes=blank()}
+  paint();save();
+};
+
+// ---------- tabs ----------
+let cur='beats';
+function show(t){cur=t;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  ['record','beats','tunes','piano'].forEach(x=>$('s-'+x).classList.toggle('hide',x!==t));
+  $('bar').classList.toggle('hide',t==='record');if(t==='record'){stopTransport();drawWave()}}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ac();show(b.dataset.tab)});
+
+// ---------- saving (stays on this iPad) ----------
+let db=null,saveT=null;
+function openDB(){return new Promise(r=>{try{const q=indexedDB.open('sound-squad',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{if(!db)return;try{db.transaction('s','readwrite').objectStore('s').put(S,'state')}catch(e){}},300)}
+function load(){return new Promise(r=>{if(!db)return r(null);try{const q=db.transaction('s').objectStore('s').get('state');q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
+
+// ---------- fit to screen ----------
+function fit(){const k=Math.min(innerWidth/1180,innerHeight/820);$('stage').style.transform='scale('+k+')'}
+addEventListener('resize',fit);fit();
+
+// ---------- start ----------
+(async()=>{
+  db=await openDB();const saved=await load();
+  if(saved&&saved.take&&saved.pads&&saved.pads.length){S=Object.assign(S,saved)}
+  else{S.take=demoTake();S.pads=autoChop(S.take).map(([s,e],i)=>newPad(s,e,i));
+    const demo=[[1,0,0,0,1,0,0,0],[0,0,1,0,0,0,1,0],[0,0,0,0,0,0,0,1],[0,1,0,1,0,1,0,1]];S.pads.forEach((p,i)=>{if(demo[i])p.beats=demo[i].slice()})}
+  $('tempo').value=S.tempo;
+  renderAll();
+  // audio needs a first touch on iPad
+  const unlock=()=>{ac();rebuild();removeEventListener('pointerdown',unlock,true)};addEventListener('pointerdown',unlock,true);
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
