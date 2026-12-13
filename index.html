@@ -603,8 +603,9 @@ const BF=(()=>{const L=30,R=70,Y=64,M=73,INK='#2E2220',MO='#6B2430',TO='#FF8FA3'
   return {L,R,Y,faces:[[dot(L)+dot(R)+smile,sqL+sqR+open()],[arc(L)+arc(R)+smile,arc(L)+arc(R)+open(6.5,7.5)],[dot(L)+sqR+grin,sqL+sqR+open()],[dot(L,5.6,6.6)+dot(R,5.6,6.6)+tiny,sqL+sqR+open(6,7)],
     [dot(L)+dot(R)+cat,arc(L)+arc(R)+open(6.5,7.5)],[line(L)+line(R)+smile,line(L)+line(R)+open(5.5,6.5)],[dot(L)+dot(R)+tongue,sqL+sqR+open()],[arc(L)+arc(R)+grin,arc(L)+arc(R)+open(8,9)]]}})();
 function faceOf(i){const p=S.pads[i];return p&&p.face!=null?p.face:i%8}
+let buddyN=0; // each buddy gets its own cheek-fade ids: Safari paints shared ids black when the first copy is on a hidden screen
 function buddySVG(i,face,col){col=col||COLORS[i%8][0];face=face==null?faceOf(i):face;const cool=['#2FB6A8','#8CC63F','#5DA9E9'].includes(col),ck=cool?'#FFB8C8':'#FF7A9A',m=cool?1.4:1,f=BF.faces[face%8];
-  const g=(id,o)=>`<radialGradient id="${id}"><stop offset="0" stop-color="${ck}" stop-opacity="${o}"/><stop offset="1" stop-color="${ck}" stop-opacity="0"/></radialGradient>`,u='b'+(cool?'c':'w');
+  const g=(id,o)=>`<radialGradient id="${id}"><stop offset="0" stop-color="${ck}" stop-opacity="${o}"/><stop offset="1" stop-color="${ck}" stop-opacity="0"/></radialGradient>`,u='bk'+(++buddyN);
   return `<svg class="buddy" viewBox="0 0 100 100" aria-hidden="true"><defs>${g(u+'r',.6*m)}${g(u+'s',.35*m)}</defs><g class="bd"><rect x="6" y="6" width="88" height="88" rx="28" fill="${col}"/>
     <g class="rest"><ellipse cx="${BF.L-4}" cy="${BF.Y+8}" rx="10" ry="6.5" fill="url(#${u}r)"/><ellipse cx="${BF.R+4}" cy="${BF.Y+8}" rx="10" ry="6.5" fill="url(#${u}r)"/>${f[0]}</g>
     <g class="sing"><ellipse cx="${BF.L-4}" cy="${BF.Y+8}" rx="10" ry="6.5" fill="url(#${u}s)"/><ellipse cx="${BF.R+4}" cy="${BF.Y+8}" rx="10" ry="6.5" fill="url(#${u}s)"/>${f[1]}</g></g></svg>`}
