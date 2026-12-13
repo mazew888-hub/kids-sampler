@@ -785,12 +785,17 @@ function renderPiano(){
 // multi-touch: each finger tracks the key under it, so sliding plays a glissando
 const fingers={};
 function keyAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest&&el.closest('.pk')}
-function press(fid,el){const m=+el.dataset.m,col=el.dataset.c;fingers[fid]=el;recDown(fid,m);el.classList.add('down');lit(el,col,true);pianoOn(fid,m);noteOn(fid,col,el)}
+function press(fid,el){if(fingers[fid])release(fid);const m=+el.dataset.m,col=el.dataset.c;fingers[fid]=el;recDown(fid,m);el.classList.add('down');lit(el,col,true);pianoOn(fid,m);noteOn(fid,col,el)}
 function release(fid){const el=fingers[fid];if(!el)return;delete fingers[fid];recUp(fid);if(!Object.values(fingers).includes(el)){el.classList.remove('down');unlit(el)}pianoOff(fid);noteOff(fid)}
 (()=>{const k=$('keys');
   k.addEventListener('pointerdown',e=>{ac();const el=keyAt(e.clientX,e.clientY);if(!el)return;try{k.setPointerCapture(e.pointerId)}catch(_){}press(e.pointerId,el)});
   k.addEventListener('pointermove',e=>{if(!(e.pointerId in fingers))return;const el=keyAt(e.clientX,e.clientY);if(el&&el!==fingers[e.pointerId]){release(e.pointerId);press(e.pointerId,el)}});
-  ['pointerup','pointercancel'].forEach(t=>k.addEventListener(t,e=>release(e.pointerId)))})();
+  ['pointerup','pointercancel'].forEach(t=>k.addEventListener(t,e=>release(e.pointerId)));
+  const all=()=>Object.keys(fingers).forEach(release);
+  window.addEventListener('touchend',e=>{if(!e.touches.length)all()},{passive:true});
+  window.addEventListener('touchcancel',e=>{if(!e.touches.length)all()},{passive:true});
+  window.addEventListener('pointerup',e=>{if(e.pointerId in fingers)release(e.pointerId)});
+  window.addEventListener('blur',all);document.addEventListener('visibilitychange',()=>{if(document.hidden)all()})})();
 // --- recording: a loop that plays with the beat, and free performances to play back
 const REC={loop:null,perf:null,down:{}};let pvId=0;
 function nowStep(){return ctx&&timer?(((ctx.currentTime-origin)/stepDur())%STEPS+STEPS)%STEPS:0}
@@ -1001,7 +1006,7 @@ function startFX(){attachFX();
 }
 function keyGeom(el){const st=$('fxstage').getBoundingClientRect();if(!el)return null;const kr=el.getBoundingClientRect();
   return {x:(kr.left+kr.width/2-st.left)/st.width,w:kr.width/st.width}}
-function noteOn(r,hex,el){startFX();const g=keyGeom(el);if(!g)return;
+function noteOn(r,hex,el){startFX();if(held[r])noteOff(r);const g=keyGeom(el);if(!g)return;
   const kind=curInst().id==='bubbles'?'bubble':'bar';
   const b={r,hex,c:rgb(hex),x:g.x,w:g.w,top:0,bot:0,held:true,kind,bub:[],spawn:0,blk:el.classList.contains('b')};bars.push(b);held[r]=b;
   if(kind==='bubble')b.bub.push(newBubble(b));
@@ -1011,6 +1016,7 @@ function noteOff(r){if(held[r]){held[r].held=false;delete held[r]}}
 function fxLoop(t){
   if(!FXHOST[cur]){fxOn=false;return}
   const dt=Math.min(.033,(t-fxLast)/1000);fxLast=t;const V=.2,k60=dt*60;
+  for(const r in held)if(!String(r).startsWith('pv')&&r!=='preview'&&!(r in fingers))noteOff(r);
   for(const b of bars){
     if(b.kind==='bubble'){if(b.held&&(b.spawn+=dt)>.11){b.spawn=0;b.bub.push(newBubble(b))}
       for(const q of b.bub){q.y+=q.v*dt;q.ph+=dt*4;q.x+=Math.sin(q.ph)*.0007}
