@@ -82,6 +82,33 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .glass .fxecho{color:rgba(255,255,255,.6);box-shadow:inset 0 3px 8px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08)}
 .fxecho .ico{width:34px;height:34px}.fxecho input{width:230px}.shelf input[type=range]::-webkit-slider-thumb{width:38px;height:38px}
 .recrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;max-width:900px}.recrow .pchips{position:static;max-width:none;width:100%;justify-content:flex-start}.recrow .btn .e .ico{width:30px;height:30px}.recrow .pchips:empty{display:none}
+/* ---- layouts: upright iPad, sideways phone, upright phone ---- */
+.L-port #s-piano{grid-template-rows:minmax(0,1fr) 34px 340px}
+.L-phonep #s-piano{grid-template-rows:minmax(0,1fr) 30px 300px}
+.L-phonel #s-piano{grid-template-rows:minmax(0,1fr) 26px 200px}
+.L-phonel .keyrow{margin-bottom:14px}.L-phonel .pk{font-size:14px}
+.L-port #drums{grid-template-columns:repeat(4,minmax(0,1fr))}
+.L-phonel #drums{padding:12px 24px 10px}
+.L-phone .bar .speed{display:none}
+.L-phonel #stage,.L-phonel#stage{padding-top:84px}
+.L-phonel .bar{height:84px}.L-phonel .play{width:84px;height:84px}
+.L-phonep#stage{padding:96px 22px 22px}
+.L-port #djboard{grid-template-columns:1fr!important;grid-template-rows:auto 1fr;justify-items:center}
+.L-port .djfx{grid-template-columns:repeat(4,1fr)}
+.L-phonep .djfx{grid-template-columns:repeat(4,1fr);gap:8px}.L-phonep .djt{height:72px;font-size:13px}
+.L-phonep .shelf{max-width:580px}.L-phonep .fxrow{flex-wrap:wrap;justify-content:center}.L-phonep .fxecho input{width:150px}
+.L-padp .shelf{max-width:790px}
+/* sideways phone: shorter stage, so things get flatter */
+.L-phonel .recbtn{width:96px;height:96px}.L-phonel .rec-top{gap:16px}.L-phonel .well.wave{flex:1;min-height:0}.L-phonel #wave{height:100%}.L-phonel .tools .hint{display:none}
+.L-phonel #s-record .pad{width:70px;height:70px}
+.L-phonel #copyboard{grid-template-columns:260px 1fr;padding:12px}.L-phonel .cp{width:min(100%,150px)}
+.L-phonel #djboard{grid-template-columns:300px 1fr;padding:14px;gap:18px}.L-phonel .deck{width:270px;height:270px}
+.L-phonel .djfx{grid-template-columns:repeat(8,1fr);gap:8px}.L-phonel .djt{height:68px;font-size:12px}.L-phonel .djt svg{width:26px;height:26px}.L-phonel .djc{gap:10px}.L-phonel .djc .padrow .pad{width:58px;height:58px}
+.L-phonel #tunes .cell{margin:0 3px}
+/* upright phone */
+.L-phonep .deck{width:400px;height:400px}.L-phonep #djboard{padding:16px;gap:16px}
+.L-phonep #copyboard{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+.L-phonep #s-record .pad{width:92px;height:92px}.L-phonep .rec-say{font-size:20px}.L-phonep .recbtn{width:110px;height:110px}
 </style>
 <div class="dock" id="dock">
   <button class="dk" id="dkMode" aria-label="Modes"></button>
@@ -180,7 +207,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 <!-- DRUMS -->
 <style>
 #s-drums:not(.hide){margin:-96px -34px 0;gap:0!important;display:grid!important;grid-template-rows:minmax(0,1fr) auto}
-#kaleido{position:absolute;left:0;right:0;top:0;bottom:120px;width:100%;height:calc(100% - 120px);display:block;background:#1a1450}
+#kaleido{position:absolute;left:0;right:0;top:0;width:100%;height:100%;display:block;background:#1a1450}
 #drums{position:relative;margin:0;padding:18px 34px 16px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px;min-height:0;background:var(--page)!important;border-radius:34px 34px 0 0;box-shadow:0 -10px 24px rgba(20,10,60,.25)!important;z-index:2}
 #drums .dpad{aspect-ratio:1;border-radius:30px;background:var(--page);box-shadow:-5px -5px 10px rgba(255,255,255,.8),5px 6px 12px rgba(170,110,85,.38)}
 #drums .dpad .bwrap{width:74%}
@@ -879,7 +906,7 @@ function playPadPitched(i,m,out,t0){let semi=m-60;while(semi<-12)semi+=12;while(
 // --- keyboard layout: 15 white keys on screen from S.pianoBase
 function whitesFrom(base,n){const w=[];for(let m=base;w.length<n&&m<=108;m++)if(!isBlack(m))w.push(m);return w}
 function renderPiano(){
-  renderWheel();const k=$('keys');k.innerHTML='';const whites=whitesFrom(S.pianoBase,15),ww=100/whites.length;
+  renderWheel();const k=$('keys');k.innerHTML='';const whites=whitesFrom(S.pianoBase,LAYOUT.keys),ww=100/whites.length;
   whites.forEach((m,i)=>{const b=document.createElement('button');b.className='pk w';b.dataset.m=m;b.dataset.c=noteCol(m);b.style.setProperty('--c',noteCol(m));
     b.style.left=`calc(${i*ww}% + 3px)`;b.style.width=`calc(${ww}% - 6px)`;b.textContent=LETTER[m%12];if(m===60){const d=document.createElement('span');d.className='mc';b.append(d)}k.append(b);
     const bm=m+1;if(i<whites.length-1&&isBlack(bm)){const c=document.createElement('button');c.className='pk b';c.dataset.m=bm;c.dataset.c=noteCol(bm);c.style.setProperty('--c',noteCol(bm));
@@ -1452,7 +1479,7 @@ function shelf(id){const was=openShelf;document.querySelectorAll('.shelf').forEa
   if(openShelf==='shMode')buildModes();if(openShelf==='shSound')buildSounds();if(openShelf==='shFx')buildFx()}
 $('shveil').onpointerdown=()=>shelf(null);
 $('dkMode').innerHTML=ico('grid');$('dkFx').innerHTML=ico('fx');$('dkSound').innerHTML=ico('note');$('dkRec').innerHTML=ico('recloop');$('dkSpeed').innerHTML=ico('speed');
-$('dkMode').onclick=()=>{ac();shelf('shMode')};$('dkFx').onclick=()=>{ac();shelf('shFx')};$('dkSound').onclick=()=>{ac();shelf('shSound')};$('dkRec').onclick=()=>{ac();shelf('shRec')};$('dkSpeed').onclick=()=>{ac();shelf('shSpeed')};
+$('dkMode').onclick=()=>{ac();shelf('shMode')};$('dkFx').onclick=()=>{ac();shelf('shFx')};$('dkSound').onclick=()=>{ac();shelf('shSound')};$('dkRec').onclick=()=>{ac();shelf('shRec')};$('dkSpeed').onclick=()=>{ac();$('tempo2').value=$('tempo').value;shelf('shSpeed')};
 // the gear shift: a detent tick as the knob passes each notch, then a heavy clunk when it lands
 function tick(t){const a=ac();if(!a)return;t=t||a.currentTime;const n=a.createBufferSource(),b=a.createBuffer(1,Math.round(a.sampleRate*.025),a.sampleRate),d=b.getChannelData(0);
   for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(a.sampleRate*.003));const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=3000;const g=a.createGain();g.gain.value=.35;n.buffer=b;n.connect(f);f.connect(g);g.connect(master);n.start(t)}
@@ -1477,8 +1504,10 @@ const FXMODES=[['cave','Cave'],['robot','Robot'],['water','Underwater']];
 function buildFx(){const r=$('fxRow');r.innerHTML='';FXMODES.forEach(([k,n])=>{const b=document.createElement('button');b.className='st'+(FX[k]?' sel':'');b.innerHTML=ico(k)+n;
   b.onclick=()=>{ac();FX[k]=!FX[k];b.classList.toggle('sel',FX[k]);clunk();applyFX();save()};r.append(b)});$('fxEcho').value=Math.round(FX.echo*100)}
 document.querySelector('.ico-echo').outerHTML=ico('echo');
+$('speedRow').innerHTML='<div class="fxecho" style="width:520px">'+ico('snail')+'<input type="range" id="tempo2" min="60" max="170" aria-label="Speed">'+ico('rocket')+'</div>';
+$('tempo2').oninput=e=>{$('tempo').value=e.target.value;$('tempo').oninput({target:$('tempo')})};
 $('fxEcho').oninput=e=>{ac();FX.echo=+e.target.value/100;applyFX()};$('fxEcho').onchange=()=>save();
-function show(t){cur=t;shelf(null);$('dkSound').classList.toggle('hide',t!=='piano');$('dkRec').classList.toggle('hide',t!=='piano');
+function show(t){cur=t;shelf(null);if(LAYOUT.name.startsWith('phone'))$('dkSpeed').classList.toggle('hide',!['beats','tunes','drums','paint','dj'].includes(t));$('dkSound').classList.toggle('hide',t!=='piano');$('dkRec').classList.toggle('hide',t!=='piano');
   ['record','beats','tunes','piano','drums','voices','copy','paint','song','dj'].forEach(x=>$('s-'+x).classList.toggle('hide',x!==t));
   const night=t==='piano';$('stage').classList.toggle('night',night);$('stage').classList.toggle('glass',night||t==='drums');document.body.style.background=night?'#120D1F':'';
   $('bar').classList.toggle('hide',['record','piano','voices','copy','song'].includes(t));if(t!=='song'&&songMode){songMode=false;stopTransport()}if(t==='voices')renderVoices();if(t==='copy'){CM.phase='idle';renderCopy()}if(t==='paint'){paintDirty=true;renderPaint()}if(t==='song')renderSong();if(t==='dj')renderDJ();if(t==='record'){stopTransport();drawWave()}if(FXHOST[t])startFX();if(t==='piano'){renderWheel();centerWheel(false);preloadRange();drawKbMap();renderChips()}}
@@ -1491,8 +1520,16 @@ function save(){try{renderLayers()}catch(e){}clearTimeout(saveT);saveT=setTimeou
 function load(){return new Promise(r=>{if(!db)return r(null);try{const q=db.transaction('s').objectStore('s').get('state');q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
 
 // ---------- fit to screen ----------
-let stageK=1;
-function fit(){const k=Math.min(innerWidth/1180,innerHeight/820);stageK=k;$('stage').style.transform='scale('+k+')'}
+let stageK=1;const LAYOUT={name:'pad',keys:15,W:1180,H:820};
+// iPad sideways keeps the original 1180x820 stage; upright iPads and phones get their own stage shape
+function fit(){const w=innerWidth,h=innerHeight,port=h>w,phone=Math.min(w,h)<600;let W,H,name;
+  if(!phone){if(port){W=820;H=Math.max(1000,Math.round(820*h/w));name='padp'}else{W=1180;H=820;name='pad'}}
+  else if(port){W=600;H=Math.round(600*h/w);name='phonep'}else{W=1180;H=Math.max(480,Math.round(1180*h/w));name='phonel'}
+  const changed=name!==LAYOUT.name||W!==LAYOUT.W||H!==LAYOUT.H;Object.assign(LAYOUT,{name,W,H,keys:name==='phonep'?8:15});
+  const st=$('stage');st.style.width=W+'px';st.style.height=H+'px';['pad','padp','phonep','phonel'].forEach(n=>st.classList.toggle('L-'+n,n===name));st.classList.toggle('L-phone',phone);st.classList.toggle('L-port',port);
+  const k=Math.min(w/W,h/H);stageK=k;st.style.transform='scale('+k+')';
+  if(phone){$('dkSpeed').classList.toggle('hide',!['beats','tunes','drums','paint','dj'].includes(cur))}
+  if(changed&&typeof renderAll==='function'&&S&&S.pads){try{renderAll();paintDirty=true;if(cur==='paint')drawPaint()}catch(e){}}}
 addEventListener('resize',fit);fit();
 
 // ---------- start ----------

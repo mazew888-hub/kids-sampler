@@ -26,3 +26,5 @@ To build
     robot crunch, backwards, stutter, bit-crusher, filter wobble.
     Effects button in EVERY mode: echo slider + sound modes Cave, Robot, Underwater; button glows when anything is on.
 13. Song Maker: each mixtape (tape) can be named.
+14. Sound library (requested 15:04, talk through before building): in Record, a "keep"/hold action saves a sound you love
+    to a library; a Library tray to browse saved sounds and pull out the ones (up to the max of 8) to build music with.
