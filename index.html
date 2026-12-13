@@ -59,10 +59,11 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .ico{display:block;overflow:visible}.ico *{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.ico .f{fill:currentColor;stroke:none}
 .shveil{position:absolute;inset:0;z-index:14;display:none}.shveil.open{display:block}
 .shelf{position:absolute;top:96px;left:50%;z-index:15;padding:18px 20px 14px;border-radius:32px;background:var(--page);
-  box-shadow:-8px -8px 18px rgba(255,255,255,.75),10px 14px 28px rgba(170,110,85,.38);transform:translate(-50%,-14px);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.2,1.4,.4,1),opacity .15s;max-width:1120px;width:max-content}
+  box-shadow:-8px -8px 18px rgba(255,255,255,.75),10px 14px 28px rgba(170,110,85,.38);transform:translate(-50%,-14px);opacity:0;pointer-events:none;transition:transform .22s cubic-bezier(.2,1.4,.4,1),opacity .15s;max-width:calc(100% - 40px);width:max-content}
 .shelf.open{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .glass .shelf{background:rgba(18,13,31,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 18px 40px rgba(0,0,0,.4)}
-.srow{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;position:relative;padding:4px 4px 0}.srow::-webkit-scrollbar{display:none}
+.srow{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;position:relative;padding:4px 4px 12px}.srow.snap{scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);padding-left:40px;padding-right:40px;scroll-padding:0 40px}.srow.snap .st{scroll-snap-align:start}
+.st.info{width:64px;font-size:26px;font-weight:700}.srow::-webkit-scrollbar{display:none}
 .st{flex:none;width:96px;height:104px;border:none;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:600 15px Fredoka;color:var(--soft);
   background:var(--page);box-shadow:-5px -5px 10px rgba(255,255,255,.75),5px 7px 12px rgba(170,110,85,.38);transition:transform .07s}
 .st .ico{width:40px;height:40px}.st .wb{width:46px;height:46px;display:block}
@@ -75,7 +76,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .knob{position:absolute;top:-8px;width:58px;height:30px;margin-left:-29px;border-radius:15px;background:var(--page);box-shadow:-3px -3px 6px rgba(255,255,255,.75),4px 5px 9px rgba(170,110,85,.38);transition:left .24s cubic-bezier(.55,0,.9,.6)}
 .glass .knob{background:linear-gradient(#5A5070,#3A3150);box-shadow:0 3px 0 #1E1830,inset 0 1px 0 rgba(255,255,255,.25)}
 .gtrack{display:inline-flex;flex-direction:column;min-width:100%}
-.credit{text-align:center;font:500 11px Fredoka;color:var(--soft);opacity:.75;margin-top:8px;max-width:1080px}
+.credit{text-align:center;font:500 12px Fredoka;color:var(--soft);opacity:.85;margin:6px auto 0;max-width:720px}
 .glass .credit{color:rgba(255,255,255,.45)}
 .fxrow{display:flex;align-items:center;gap:16px}
 .fxecho{display:flex;align-items:center;gap:12px;height:84px;padding:0 20px;border-radius:42px;color:var(--soft);box-shadow:inset 4px 5px 10px rgba(170,110,85,.38),inset -4px -4px 9px rgba(255,255,255,.8);font:600 17px Fredoka}
@@ -118,10 +119,9 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   <button class="dk" id="dkFx" aria-label="Effects"></button>
 </div>
 <div class="shveil" id="shveil"></div>
-<div class="shelf" id="shMode"><div class="gtrack"><div class="srow" id="modeRow"></div><div class="gate" id="modeGate"><div class="knob"></div></div></div>
-  <div class="credit">Sounds: Salamander Grand Piano by Alexander Holm (CC BY 3.0) · violin, cello, flute, trumpet, harp, xylophone from VSCO2 and Freesound via tonejs-instruments by Nicholaus Brosowsky (CC BY 3.0) · other instruments from FluidR3 GM by Frank Wen (CC BY 3.0) · meow by IgnasD and bark by haeldb (CC0) · duck by Secretlondon via qubodup (CC BY-SA 3.0)</div></div>
+<div class="shelf" id="shMode"><div class="srow snap" id="modeRow"></div><div class="credit hide" id="creditBox">Sounds: Salamander Grand Piano by Alexander Holm (CC BY 3.0) · violin, cello, flute, trumpet, harp, xylophone from VSCO2 and Freesound via tonejs-instruments by Nicholaus Brosowsky (CC BY 3.0) · other instruments from FluidR3 GM by Frank Wen (CC BY 3.0) · meow by IgnasD and bark by haeldb (CC0) · duck by Secretlondon via qubodup (CC BY-SA 3.0)</div></div>
 <div class="shelf" id="shFx"><div class="fxrow"><div class="fxecho"><span class="ico-echo"></span>Echo<input type="range" id="fxEcho" min="0" max="100" value="0" aria-label="Echo amount"></div><div class="srow" id="fxRow"></div></div></div>
-<div class="shelf" id="shSound" style="width:1100px"><div class="srow" id="soundScroll"><div class="gtrack"><div class="srow" id="soundRow" style="overflow:visible;padding:4px 4px 0"></div><div class="gate" id="soundGate"><div class="knob"></div></div></div></div></div>
+<div class="shelf" id="shSound"><div class="srow snap" id="soundRow"></div></div>
 <div class="shelf" id="shRec"><div class="recrow" id="recRow"></div></div>
 <div class="shelf" id="shSpeed"><div class="fxrow" id="speedRow"></div></div>
 
@@ -1489,20 +1489,23 @@ function tick(t){const a=ac();if(!a)return;t=t||a.currentTime;const n=a.createBu
 function clunk(t){const a=ac();if(!a)return;t=t||a.currentTime;const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(143,t);o.frequency.exponentialRampToValueAtTime(50,t+.25);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g);g.connect(master);o.start(t);o.stop(t+.35);
   const k=a.createOscillator(),kg=a.createGain();k.frequency.value=210;kg.gain.setValueAtTime(.35,t);kg.gain.exponentialRampToValueAtTime(.001,t+.08);k.connect(kg);kg.connect(master);k.start(t);k.stop(t+.1);tick(t)}
-function gearTo(row,gate,i,from,done){const tiles=[...row.children],kn=gate.querySelector('.knob'),x=k=>tiles[k].offsetLeft+tiles[k].offsetWidth/2;
-  tiles.forEach((el,k)=>el.classList.toggle('sel',k===i));kn.style.left=x(i)+'px';
-  const a=ac(),t0=a?a.currentTime:0,steps=Math.abs(i-from);for(let k=1;k<steps;k++)tick(t0+.24*Math.pow(k/steps,1/3));
-  setTimeout(()=>{clunk();const sh=row.closest('.shelf');sh.animate&&sh.animate([{transform:'translate(-50%,0)'},{transform:'translate(-50%,6px)'},{transform:'translate(-50%,-2px)'},{transform:'translate(-50%,0)'}],{duration:180});done&&done()},240)}
-function gateMarks(row,gate,sel){gate.querySelectorAll('i').forEach(x=>x.remove());[...row.children].forEach(el=>{const i=document.createElement('i');i.style.left=(el.offsetLeft+el.offsetWidth/2)+'px';gate.prepend(i)});
-  const kn=gate.querySelector('.knob');kn.style.transition='none';kn.style.left=(row.children[sel]?row.children[sel].offsetLeft+row.children[sel].offsetWidth/2:0)+'px';kn.offsetWidth;kn.style.transition=''}
+function gearTo(row,_g,i,from,done){const tiles=[...row.children];tiles.forEach((el,k)=>el.classList.toggle('sel',k===i));clunk();
+  const sh=row.closest('.shelf');sh.animate&&sh.animate([{transform:'translate(-50%,0)'},{transform:'translate(-50%,6px)'},{transform:'translate(-50%,-2px)'},{transform:'translate(-50%,0)'}],{duration:180});done&&setTimeout(done,120)}
+// scrolling the tiles: a soft tick as each one snaps past, a thunk when the row settles
+function snapRow(row){let last=-1,t=null;const pitch=()=>{const a=row.children[0],b=row.children[1];return a&&b?b.offsetLeft-a.offsetLeft:100};
+  row.onscroll=()=>{const i=Math.round(row.scrollLeft/pitch());if(last>=0&&i!==last)tick();last=i;clearTimeout(t);t=setTimeout(()=>{thunk()},140)};last=Math.round(row.scrollLeft/pitch())}
+function thunk(){const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(60,t+.12);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g);g.connect(master);o.start(t);o.stop(t+.18)}
+function centerOn(row,i){const el=row.children[i];if(el)row.scrollLeft=Math.max(0,el.offsetLeft-row.clientWidth/2+el.offsetWidth/2)}
 function buildModes(){const r=$('modeRow');r.innerHTML='';const sel=MODES.findIndex(m=>m.id===cur);
   MODES.forEach((m,i)=>{const b=document.createElement('button');b.className='st'+(i===sel?' sel':'');b.innerHTML=ico(MODEICON[m.id])+(SHORT[m.id]||m.n);
-    b.onclick=()=>{ac();const from=MODES.findIndex(x=>x.id===cur);if(i===from){shelf(null);return}gearTo(r,$('modeGate'),i,from,()=>setTimeout(()=>{show(m.id);shelf(null)},140))};r.append(b)});
-  requestAnimationFrame(()=>gateMarks(r,$('modeGate'),sel))}
+    b.onclick=()=>{ac();const from=MODES.findIndex(x=>x.id===cur);if(i===from){shelf(null);return}gearTo(r,null,i,from,()=>setTimeout(()=>{show(m.id);shelf(null)},140))};r.append(b)});
+  const inf=document.createElement('button');inf.className='st info';inf.textContent='i';inf.setAttribute('aria-label','About the sounds');inf.onclick=()=>{$('creditBox').classList.toggle('hide')};r.append(inf);
+  $('creditBox').classList.add('hide');requestAnimationFrame(()=>{centerOn(r,sel);snapRow(r)})}
 function buildSounds(){const r=$('soundRow');r.innerHTML='';const items=wheelItems(),sel=Math.max(0,items.findIndex(x=>x.id===S.pianoInst));
   items.forEach((it,i)=>{const b=document.createElement('button');b.className='st';b.dataset.id=it.id;b.innerHTML=(it.pad!=null?it.e:ico(it.id))+(it.pad!=null?'Mine '+(it.pad+1):it.n);if(i===sel)b.classList.add('sel');
-    b.onclick=()=>{ac();const from=wheelItems().findIndex(x=>x.id===S.pianoInst);if(i===from)return;gearTo(r,$('soundGate'),i,from,()=>pickInst(it.id,false))};r.append(b)});
-  requestAnimationFrame(()=>{gateMarks(r,$('soundGate'),sel);const el=r.children[sel],sc=$('soundScroll');if(el)sc.scrollLeft=el.offsetLeft-sc.clientWidth/2+el.offsetWidth/2})}
+    b.onclick=()=>{ac();const from=wheelItems().findIndex(x=>x.id===S.pianoInst);if(i===from)return;gearTo(r,null,i,from,()=>pickInst(it.id,false))};r.append(b)});
+  requestAnimationFrame(()=>{centerOn(r,sel);snapRow(r)})}
 const FXMODES=[['cave','Cave'],['robot','Robot'],['water','Underwater']];
 function buildFx(){const r=$('fxRow');r.innerHTML='';FXMODES.forEach(([k,n])=>{const b=document.createElement('button');b.className='st'+(FX[k]?' sel':'');b.innerHTML=ico(k)+n;
   b.onclick=()=>{ac();FX[k]=!FX[k];b.classList.toggle('sel',FX[k]);clunk();applyFX();save()};r.append(b)});$('fxEcho').value=Math.round(FX.echo*100)}
