@@ -834,7 +834,7 @@ function renderWheel(){const w=$('wheel');if(!w)return;const items=wheelItems();
 function centerWheel(smooth){const w=$('wheel'),b=w.querySelector(`[data-id="${S.pianoInst}"]`);if(!b)return;wheelLock=true;
   w.scrollTo({left:b.offsetLeft-w.clientWidth/2+b.offsetWidth/2,behavior:smooth?'smooth':'auto'});setTimeout(()=>wheelLock=false,smooth?400:50)}
 function pickInst(id,scroll){if(S.pianoInst===id){if(scroll)centerWheel(true);return}S.pianoInst=id;renderWheel();if(scroll)centerWheel(true);preloadRange();save();
-  const it=wheelItems().find(x=>x.id===id);toast(it.e+' '+it.n);pianoOn('preview',S.pianoBase+12);setTimeout(()=>pianoOff('preview'),350)}
+  const it=wheelItems().find(x=>x.id===id);toast(it.pad!=null?it.n+' '+(it.pad+1):it.e+' '+it.n);pianoOn('preview',S.pianoBase+12);setTimeout(()=>pianoOff('preview'),350)}
 $('wheel').addEventListener('scroll',()=>{if(wheelLock)return;clearTimeout(wheelT);wheelT=setTimeout(()=>{const w=$('wheel'),mid=w.scrollLeft+w.clientWidth/2;let best=null,bd=1e9;
   [...w.children].forEach(b=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-mid);if(d<bd){bd=d;best=b}});if(best)pickInst(best.dataset.id,false)},140)});
 function renderRecord(){
