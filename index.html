@@ -240,6 +240,13 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .mplay{flex:none;width:78px;height:78px;border-radius:50%;border:none;background:#2FB67C;color:#fff;font-size:34px;box-shadow:0 5px 0 #1E8A5C;display:flex;align-items:center;justify-content:center}
 .mplay.stop{background:#E85A4F;box-shadow:0 5px 0 #B23B32}
 .recto{background:var(--cell)}
+.humui{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#fff;font:600 28px Fredoka;pointer-events:none}
+.humui.listen{background:rgba(10,7,20,.45);pointer-events:auto}
+.humbig{position:relative;width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.humbig .ico{width:70px;height:70px;position:relative}#humlevel{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(232,103,154,.6),rgba(232,103,154,0) 70%);transition:transform .08s}
+.humui.game{justify-content:flex-start;align-items:flex-start;padding:18px 24px;flex-direction:row}
+.humstop{pointer-events:auto;height:56px;padding:0 18px;border:none;border-radius:28px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);color:#fff;font:600 18px Fredoka;display:flex;align-items:center;gap:8px}
+.humstop .ico{width:20px;height:20px}#humscore{font:700 30px Fredoka;color:#FFE08A;align-self:center}
 .recto.live,.night .recto.live{background:#E85A4F;color:#fff;box-shadow:0 4px 0 #B23B32}
 .toast{position:absolute;left:50%;top:300px;transform:translateX(-50%);background:var(--ink);color:#fff;font:600 26px Fredoka;padding:16px 28px;border-radius:24px;z-index:15;pointer-events:none;transition:opacity .3s}
 </style>
@@ -881,6 +888,49 @@ function renderPiano(){
 // multi-touch: each finger tracks the key under it, so sliding plays a glissando
 const fingers={};
 function keyAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.closest&&el.closest('.pk')}
+// ================= HUM-ALONG: sing a tune, it falls as notes onto the keys, and they play along in time =================
+let HUM=null,humRec=null;const FALL=2.6;
+async function humStart(){const a=ac();if(!a)return;if(HUM){humStop();return}if(humRec){humFinish();return}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){toast('I need the microphone to hear you sing 🎤');return}
+  const src=a.createMediaStreamSource(stream),an=a.createAnalyser();an.fftSize=2048;src.connect(an);const buf=new Float32Array(2048),frames=[],t0=a.currentTime;let lastVoice=t0,sang=false;
+  humRec={stream,src,an,frames};shelf(null);humUI('listen');
+  humRec.iv=setInterval(()=>{an.getFloatTimeDomainData(buf);const t=a.currentTime-t0;let rms=0;for(const v of buf)rms+=v*v;rms=Math.sqrt(rms/buf.length);
+    const f=rms>.012?pitchOf(buf,a.sampleRate):0;frames.push([t,f?69+12*Math.log2(f/440):0,rms]);if(f){lastVoice=a.currentTime;sang=true}
+    $('humlevel')&&($('humlevel').style.transform=`scale(${1+Math.min(1.2,rms*14)})`);
+    if((sang&&a.currentTime-lastVoice>1.6)||t>12)humFinish()},30)}
+function pitchOf(b,sr){const n=b.length,lo=Math.floor(sr/1000),hi=Math.floor(sr/80);let best=0,bk=0,e0=0;for(let i=0;i<n;i++)e0+=b[i]*b[i];
+  for(let k=lo;k<hi;k++){let c=0;for(let i=0;i<n-k;i++)c+=b[i]*b[i+k];c/=e0;if(c>best){best=c;bk=k}}if(best<.45||!bk)return 0;
+  const y0=bk>lo?(()=>{let c=0;for(let i=0;i<n-bk+1;i++)c+=b[i]*b[i+bk-1];return c})():0,y2=(()=>{let c=0;for(let i=0;i<n-bk-1;i++)c+=b[i]*b[i+bk+1];return c})(),y1=best*e0;
+  const sh=(y0-y2)/(2*(y0-2*y1+y2)||1);return sr/(bk+(isFinite(sh)&&Math.abs(sh)<1?sh:0))}
+function humFinish(){const r=humRec;if(!r)return;humRec=null;clearInterval(r.iv);try{r.src.disconnect();r.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  const notes=humNotes(r.frames);if(notes.length<2){humUI(null);toast('I didn\'t catch a tune. Try singing a bit louder! 🎤');return}
+  HUM={notes,len:notes[notes.length-1].t+notes[notes.length-1].d+.6,t0:ctx.currentTime+FALL+.4,hits:0,done:new Set()};humUI('game');toast('Here comes your tune! Catch the notes 🎹')}
+function humNotes(F){const m=F.map(f=>f[1]),sm=m.map((v,i)=>{if(!v)return 0;const w=m.slice(Math.max(0,i-2),i+3).filter(Boolean).sort((a,b)=>a-b);return w[w.length>>1]});
+  const out=[];let cur=null;sm.forEach((v,i)=>{const t=F[i][0],q=v?Math.round(v):0;
+    if(cur&&q&&Math.abs(v-cur.sum/cur.n)<.8){cur.sum+=v;cur.n++;cur.e=t}else{if(cur&&cur.e-cur.t>=.12)out.push(cur);cur=q?{t,e:t,sum:v,n:1}:null}});
+  if(cur&&cur.e-cur.t>=.12)out.push(cur);if(!out.length)return[];
+  let ns=out.map(c=>({m:Math.round(c.sum/c.n),t:c.t,d:Math.max(.15,c.e-c.t+.03)}));const t0=ns[0].t;ns.forEach(n=>n.t-=t0);
+  const merged=[];ns.forEach(n=>{const p=merged[merged.length-1];if(p&&p.m===n.m&&n.t-(p.t+p.d)<.08)p.d=n.t+n.d-p.t;else merged.push(n)});
+  // fit the tune onto the keys on screen, a whole octave at a time
+  const lo=S.pianoBase,hi=S.pianoBase+24,med=merged.map(n=>n.m).sort((a,b)=>a-b)[merged.length>>1];let sh=Math.round((lo+12-med)/12)*12;
+  merged.forEach(n=>{n.m+=sh;while(n.m<lo)n.m+=12;while(n.m>hi)n.m-=12});return merged}
+function humStop(){HUM=null;humUI(null)}
+function humUI(state){let el=$('humui');if(!el){el=document.createElement('div');el.id='humui';$('fxstage').append(el)}
+  if(!state){el.className='hide';el.innerHTML='';$('singbtn').classList.remove('live');return}
+  $('singbtn').classList.add('live');el.className='humui '+state;
+  el.innerHTML=state==='listen'?`<div class="humbig"><span id="humlevel"></span>${ico('sing')}</div><div>Sing your tune! Tap when you're done</div>`:`<button class="humstop">${ico('stop')} Stop sing-along</button><span id="humscore"></span>`;
+  el.onclick=e=>{if(state==='listen')humFinish();else if(e.target.closest('.humstop'))humStop()}}
+function humHit(m){if(!HUM||!ctx)return false;const now=ctx.currentTime;for(let loop=-1;loop<=1;loop++)for(let i=0;i<HUM.notes.length;i++){const n=HUM.notes[i],k=Math.floor((now-HUM.t0)/HUM.len)+loop,tt=HUM.t0+k*HUM.len+n.t,id=k+':'+i;
+    if(n.m===m&&!HUM.done.has(id)&&Math.abs(now-tt)<.28){HUM.done.add(id);HUM.hits++;const sc=$('humscore');if(sc)sc.textContent='★ '+HUM.hits;
+      const el=document.querySelector(`#keys .pk[data-m="${m}"]`);if(el){const g=keyGeom(el);pops.push({x:g.x,y:.02,r:.03,hex:el.dataset.c,t:0,drops:Array.from({length:9},(_,j)=>({a:j/9*6.28,s:1+Math.random()*.6}))})}return true}}return false}
+function humDraw(x,W,H,dpr){if(!HUM||!ctx)return;const now=ctx.currentTime,k0=Math.floor((now-HUM.t0)/HUM.len);
+  for(let k=k0-1;k<=k0+1;k++)HUM.notes.forEach((n,i)=>{const tt=HUM.t0+k*HUM.len+n.t,dtn=tt-now;if(dtn>FALL+.2||dtn+n.d<-.4)return;
+    const el=document.querySelector(`#keys .pk[data-m="${n.m}"]`);if(!el)return;const g=keyGeom(el),blk=el.classList.contains('b'),bw=g.w*W*(blk?.42:.72),cx=g.x*W;
+    const yb=H*(1-dtn/FALL),h=Math.max(10*dpr,H*n.d/FALL),hit=HUM.done.has(k+':'+i);
+    x.globalAlpha=hit?.25:(dtn<-.05?.35:1);x.fillStyle=el.dataset.c;x.shadowColor=el.dataset.c;x.shadowBlur=0;
+    x.beginPath();x.roundRect(cx-bw/2,yb-h,bw,h,blk?bw/2:7*dpr);x.fill();x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=2*dpr;x.stroke();
+    // a soft guide note plays as each bar lands, so they can hear the tune they're catching
+    if(!n._g)n._g=new Set();if(dtn<=0&&dtn>-.05&&!n._g.has(k)){n._g.add(k);if(!hit){pianoOn('hg'+i,n.m,0);setTimeout(()=>pianoOff('hg'+i),Math.min(600,n.d*1000))}}});x.globalAlpha=1}
 function press(fid,el){if(fingers[fid])release(fid);const m=+el.dataset.m,col=el.dataset.c;fingers[fid]=el;recDown(fid,m);el.classList.add('down');lit(el,col,true);pianoOn(fid,m);noteOn(fid,col,el)}
 function release(fid){const el=fingers[fid];if(!el)return;delete fingers[fid];recUp(fid);if(!Object.values(fingers).includes(el)){el.classList.remove('down');unlit(el)}pianoOff(fid);noteOff(fid)}
 (()=>{const k=$('keys');
@@ -1042,6 +1092,7 @@ function startCapture(kind){
   capturing.t=setTimeout(endCapture,d*STEPS*1000+50);
 }
 $('pianorec').onclick=()=>startCapture('tunes');
+$('singbtn').onclick=()=>humStart();
 $('drumrec').onclick=()=>startCapture('beats');
 function stepAt(t){const d=stepDur(),pos=((t||ctx.currentTime)-origin)/d;return ((Math.round(pos)%STEPS)+STEPS)%STEPS}
 function capture(r){if(!capturing||capturing.kind!=='tunes'||!ctx)return;S.tunes[r][stepAt()]=1;paint()}
@@ -1113,7 +1164,7 @@ function startFX(){attachFX();
 }
 function keyGeom(el){const st=$('fxstage').getBoundingClientRect();if(!el)return null;const kr=el.getBoundingClientRect();
   return {x:(kr.left+kr.width/2-st.left)/st.width,w:kr.width/st.width}}
-function noteOn(r,hex,el){startFX();if(held[r])noteOff(r);const g=keyGeom(el);if(!g)return;
+function noteOn(r,hex,el){startFX();if(held[r])noteOff(r);if(HUM&&!String(r).startsWith('pv')){humHit(+el.dataset.m);return}const g=keyGeom(el);if(!g)return;
   const kind=curInst().id==='bubbles'?'bubble':'bar';
   const b={r,hex,c:rgb(hex),x:g.x,w:g.w,top:0,bot:0,held:true,kind,bub:[],spawn:0,blk:el.classList.contains('b')};bars.push(b);held[r]=b;
   if(kind==='bubble')b.bub.push(newBubble(b));
@@ -1149,6 +1200,7 @@ function drawBars(dt){
   if(cv2.width!==W||cv2.height!==H){cv2.width=W;cv2.height=H}
   const x=cv2.getContext('2d');x.clearRect(0,0,W,H);
   if(pops.length)drawPops(x,W,H,dpr,dt||.016);
+  if(HUM)humDraw(x,W,H,dpr);
   const mix=(h,k)=>{const c=rgb(h).map(v=>Math.round((v+(1-v)*k)*255));return `rgb(${c[0]},${c[1]},${c[2]})`};
   for(const b of bars){
     if(b.kind==='bubble'){drawBubbles(x,b,W,H,dpr);continue}
