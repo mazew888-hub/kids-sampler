@@ -24,6 +24,13 @@ copy:'<path d="M12 34c-3-6-2-15 5-20 5-3 12-2 15 3l-6 3c4 3 4 9 0 13"/><circle c
 paint:'<path d="M27 5l8 8-18 18H9v-8z"/><path d="M23 9l8 8"/><path d="M5 37q6-4 12 0t14 0"/>',
 song:'<rect x="4" y="9" width="32" height="22" rx="4"/><circle cx="14" cy="19" r="3.5"/><circle cx="26" cy="19" r="3.5"/><path d="M11 31l3-5h12l3 5"/>',
 dj:'<circle cx="20" cy="20" r="15"/><circle class="f" cx="20" cy="20" r="4"/><path d="M20 9a11 11 0 0 1 11 11"/>',
+// jam
+jam:'<path d="M4 9a5 5 0 0 1 5-5h12a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5h-7l-5 4v-4a5 5 0 0 1-5-5z"/><path d="M14 8v7"/><ellipse class="f" cx="11.8" cy="15.5" rx="2.4" ry="1.9"/><path d="M14 33a5 5 0 0 1-5-5v-2h12a5 5 0 0 0 5-5v-1h5a5 5 0 0 1 5 5v3a5 5 0 0 1-5 5v4l-5-4z"/><path d="M27 21v7"/><ellipse class="f" cx="24.8" cy="28.5" rx="2.4" ry="1.9"/>',
+parrot:'<path d="M11 34c-3-7-2-16 5-21 6-4 13-2 16 3l-7 3c4 3 4 10 0 15"/><circle class="f" cx="24" cy="13" r="2"/><path d="M32 16l4 2-4 1.5"/><path d="M13 34l-3 4M18 35l-1 4"/>',
+friends:'<circle cx="13" cy="13" r="5"/><circle cx="27" cy="13" r="5"/><path d="M4 33c0-7 4-11 9-11s9 4 9 11M18 33c0-7 4-11 9-11s9 4 9 11"/>',
+straight:'<path d="M6 20h28M27 13l7 7-7 7"/>',higher:'<path d="M20 34V8M12 16l8-8 8 8"/>',lower:'<path d="M20 6v26M12 24l8 8 8-8"/>',
+backwards:'<path d="M34 20H8M15 13l-7 7 7 7"/>',wobbly:'<path d="M4 20q4-10 8 0t8 0 8 0 8 0"/>',
+save:'<rect x="5" y="10" width="30" height="20" rx="4"/><circle cx="14" cy="20" r="3.5"/><circle cx="26" cy="20" r="3.5"/><path d="M12 30l3-5h10l3 5"/>',
 // sounds
 piano:'<rect x="4" y="6" width="32" height="28" rx="5"/><path d="M12 34V21M20 34V21M28 34V21"/><rect x="10" y="6" width="4" height="15" rx="1.5" class="f"/><rect x="18" y="6" width="4" height="15" rx="1.5" class="f"/><rect x="26" y="6" width="4" height="15" rx="1.5" class="f"/>',
 organ:'<path d="M6 34V20M11 34V14M16 34V9M21 34V6M26 34V11M31 34V16"/><path d="M4 34h32"/><path d="M6 20h0M11 14h0M16 9h0M21 6h0M26 11h0M31 16h0"/>',

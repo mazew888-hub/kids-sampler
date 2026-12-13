@@ -302,21 +302,43 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   <div class="well vgrid" id="vgrid"></div>
 </section>
 
-<!-- COPY ME -->
+<!-- JAM (was Copy Me): make music together, with the parrot or a friend -->
 <style>
-#copyboard{flex:1;position:relative;display:grid;grid-template-columns:340px 1fr;gap:20px;padding:24px;min-height:0;background:radial-gradient(circle at 20% 30%,#D9F2C4,#BFE3A3)}
-.parrot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
-.parrot .bird{font-size:150px;line-height:1}
-.bubble{background:#fff;border-radius:28px;padding:16px 24px;font:600 30px Fredoka;color:var(--ink);box-shadow:0 6px 0 rgba(59,42,26,.15);text-align:center;min-width:240px}
-.cscore{font:600 22px Fredoka;color:#2F6B1E}
-.cpads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:22px;min-height:0}
-.cp{border:none;border-radius:50%;justify-self:center;align-self:center;width:min(100%,250px);aspect-ratio:1;background:var(--l);box-shadow:0 10px 0 var(--c);font-size:96px;isolation:isolate;position:relative;transition:transform .06s}
-.cp.down{transform:translateY(8px);box-shadow:0 2px 0 var(--c)}
-.cgo{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);height:84px;padding:0 40px;border:none;border-radius:42px;background:#2FB67C;color:#fff;font:600 30px Fredoka;box-shadow:0 6px 0 #1E8A5C}
+#s-copy{position:relative}
+.jtop{display:flex;align-items:center;gap:18px;flex:none}
+.jseg{display:flex;gap:10px;padding:8px;border-radius:30px;box-shadow:inset 4px 5px 10px rgba(170,110,85,.38),inset -4px -4px 9px rgba(255,255,255,.8)}
+.jt{min-width:92px;height:68px;padding:0 14px;border:none;border-radius:22px;background:var(--page);box-shadow:-4px -4px 8px rgba(255,255,255,.8),4px 5px 10px rgba(170,110,85,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--soft);font:600 13px Fredoka;transition:transform .07s}
+.jt.wide{flex-direction:row;gap:8px;font-size:17px}
+.jt .ico{width:26px;height:26px}
+.jt.sel{transform:translateY(3px);color:var(--ink);box-shadow:inset 4px 5px 9px rgba(170,110,85,.38),inset -4px -4px 8px rgba(255,255,255,.8)}
+.jlab{color:var(--soft);font:600 15px Fredoka;margin-right:-6px}
+.jstage{flex:1;position:relative;min-height:0;border-radius:36px;box-shadow:inset 6px 7px 14px rgba(170,110,85,.35),inset -6px -6px 12px rgba(255,255,255,.8)}
+.jpads{position:absolute;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.jpad{width:120px;height:120px;border:none;padding:0;border-radius:30px;background:var(--page);box-shadow:-5px -5px 10px rgba(255,255,255,.8),5px 6px 12px rgba(170,110,85,.38);display:grid;place-items:center;transition:transform .06s,opacity .2s}
+.jpad .bwrap{width:78%}.jpad:active{transform:translateY(4px)}
+.jpad.wait{opacity:.45}.jpad.glow{box-shadow:0 0 0 5px rgba(47,182,124,.6),-5px -5px 10px rgba(255,255,255,.8),5px 6px 12px rgba(170,110,85,.38)}
+.jbird{position:absolute;left:50px;top:50%;transform:translateY(-50%);width:180px;height:180px;transition:transform .2s}
+.jbub{position:absolute;left:250px;top:40px;max-width:420px;background:#fff;border-radius:26px;padding:14px 20px;font:600 24px Fredoka;color:var(--ink);box-shadow:0 6px 0 rgba(170,110,85,.25)}
+.jdots{display:flex;gap:6px;margin-top:8px;min-height:26px}.jdots i{width:26px;height:26px;border-radius:9px;display:block;transition:transform .1s}.jdots i.on{transform:scale(1.25)}
+.jturn{position:absolute;top:18px;left:50%;transform:translateX(-50%);padding:8px 18px;border-radius:20px;background:var(--ink);color:#fff;font:600 19px Fredoka;white-space:nowrap}
+.jdiv{position:absolute;top:30px;bottom:30px;left:50%;width:4px;margin-left:-2px;border-radius:2px;background:rgba(170,110,85,.25)}
+.jname{position:absolute;top:22px;font:700 20px Fredoka}
+.jgo{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);height:72px;padding:0 30px;border:none;border-radius:36px;background:#2FB67C;color:#fff;font:600 24px Fredoka;box-shadow:0 5px 0 #24976A;display:flex;align-items:center;gap:10px}.jgo .ico{width:26px;height:26px}
+.jtape{flex:none;height:140px;border-radius:32px;box-shadow:inset 5px 6px 12px rgba(170,110,85,.35),inset -5px -5px 10px rgba(255,255,255,.8);display:flex;align-items:center;gap:16px;padding:0 20px}
+.jlane{flex:1;height:82px;position:relative;border-radius:18px;background:rgba(255,255,255,.35);overflow-x:auto;overflow-y:hidden;display:flex;gap:6px;padding:9px;scrollbar-width:none}.jlane::-webkit-scrollbar{display:none}
+.jlane:empty:before{content:'Your jam builds up here';color:var(--soft);font:500 17px Fredoka;align-self:center;margin-left:10px}
+.jblk{flex:none;width:100px;border-radius:14px;color:#fff;font:600 13px Fredoka;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;transition:transform .1s}.jblk.now{transform:translateY(-4px);box-shadow:0 0 0 3px #3E2621}
+.jplay{width:86px;height:86px;border-radius:50%;border:none;background:#2FB67C;display:grid;place-items:center;color:#fff;box-shadow:0 5px 0 #24976A;flex:none}.jplay .ico{width:38px;height:38px}.jplay.stop{background:#E85A4F;box-shadow:0 5px 0 #C04A41}
+.jsave{height:74px;padding:0 18px;border:none;border-radius:26px;background:var(--page);box-shadow:-4px -4px 9px rgba(255,255,255,.85),5px 6px 11px rgba(170,110,85,.35);display:flex;align-items:center;gap:8px;color:var(--ink);font:600 17px Fredoka;flex:none}.jsave .ico{width:28px;height:28px}
+.L-port .jtop{flex-wrap:wrap}.L-phonep .jt{min-width:64px;height:58px}.L-phonep .jt.wide{font-size:14px}
+.L-phonep .jbird{left:50%;top:30px;transform:translateX(-50%);width:120px;height:120px}.L-phonep .jbub{left:20px;right:20px;top:160px;font-size:20px}
+.L-phonel .jtape{height:100px}.L-phonel .jplay{width:70px;height:70px}.L-phonel .jpad{width:90px;height:90px}.L-phonel .jbird{width:130px;height:130px}
 </style>
-<section class="screen hide" id="s-copy"><div class="well" id="copyboard">
-  <div class="parrot"><div class="bird" id="bird">🦜</div><div class="bubble" id="cbubble">Can you copy me?</div><div class="cscore" id="cscore"></div></div>
-  <div class="cpads" id="cpads"></div><button class="cgo" id="cgo">Start ▶</button></div></section>
+<section class="screen hide" id="s-copy">
+  <div class="jtop"><div class="jseg" id="jpartner"></div><span class="jlab" id="jtwlab">Twist</span><div class="jseg" id="jtwist"></div></div>
+  <div class="jstage" id="jstage"></div>
+  <div class="jtape"><button class="jplay" id="jplay" aria-label="Play our jam"></button><div class="jlane" id="jlane"></div><button class="jsave" id="jsave"></button></div>
+</section>
 
 <!-- PAINT MUSIC -->
 <style>
@@ -1356,21 +1378,71 @@ function renderVoices(){const vp=$('vpads');vp.innerHTML='';if(S.voicePad==null)
   const g=$('vgrid');if(g.childElementCount)return;VOICES.forEach(v=>{const c=document.createElement('button');c.className='vc';c.dataset.c='#E8679A';c.innerHTML=`<span class="e">${v.e}</span>${v.n}<small>${v.d}</small>`;
     c.onpointerdown=()=>{ac();const d=voicePlay(v.id,S.voicePad);squash(c,1);burst(c,'#E8679A');voiceAnim(c,v.id,d);hop(c,S.voicePad,50)};g.append(c)})}
 
-// ================= COPY ME =================
-const CM={seq:[],pos:0,phase:'idle'};
-function cmPads(){const n=Math.min(4,Math.max(1,S.pads.length));return [0,1,2,3].map(k=>({i:k%n,semi:k<n?0:[5,7,-5,12][k]}))}
-function renderCopy(){const g=$('cpads');g.innerHTML='';cmPads().forEach((q,k)=>{const b=document.createElement('button');b.className='cp';const [c,l]=COLORS[k%8];b.style.setProperty('--c',c);b.style.setProperty('--l',l);b.dataset.c=c;
-    b.innerHTML='<span class="bwrap">'+buddySVG(q.i)+'</span>';b.onpointerdown=()=>{ac();b.classList.add('down');cmPress(k,b)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>b.classList.remove('down');g.append(b)});
-  $('cscore').textContent=S.copyBest?'Best: '+S.copyBest:''}
-function cmFlash(k){const b=$('cpads').children[k],q=cmPads()[k];if(!b)return;hit(q.i,0,q.semi);singEl(b);lit(b,COLORS[k%8][0]);squash(b,1.2);burst(b,COLORS[k%8][0])}
-function cmSay(t){$('cbubble').textContent=t;squash($('bird'),1.3)}
-function cmShow(){CM.phase='show';cmSay('Watch me!');$('cgo').classList.add('hide');let k=0;const go=()=>{if(cur!=='copy'){CM.phase='idle';return}if(k<CM.seq.length){cmFlash(CM.seq[k++]);setTimeout(go,Math.max(330,640-CM.seq.length*20))}else{CM.phase='input';CM.pos=0;cmSay('Your turn!')}};setTimeout(go,700)}
-function cmPress(k,b){if(CM.phase!=='input'){if(CM.phase==='idle')cmFlash(k);return}cmFlash(k);
-  if(CM.seq[CM.pos]!==k){CM.phase='idle';shake($('copyboard'),10);const sc=CM.seq.length-1;if(sc>(S.copyBest||0)){S.copyBest=sc;save()}cmSay(sc?'Oops! You got '+sc+'! 🎉':'Oops! Try again!');$('cgo').textContent='Again ▶';$('cgo').classList.remove('hide');renderCopy();return}
-  if(++CM.pos===CM.seq.length){CM.phase='wait';const n=CM.seq.length;cmSay(['Yay!','Wow!','Super!','Amazing!','Parrot power!'][Math.min(4,Math.floor(n/2))]+' '+n);bumpCopy();
-    CM.seq.push(Math.floor(Math.random()*4));setTimeout(cmShow,1000)}}
-function bumpCopy(){if(calm)return;$('bird').animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY(-40px) rotate(-12deg)'},{transform:'translateY(0) rotate(8deg)'},{transform:'none'}],{duration:600,easing:'ease-out'})}
-$('cgo').onclick=()=>{ac();stopTransport();CM.seq=[Math.floor(Math.random()*4)];cmShow()};
+// ================= JAM: call and response with the parrot (with a twist), or two kids taking turns =================
+const JTW=[['straight','Straight'],['higher','Higher'],['lower','Lower'],['backwards','Backwards'],['wobbly','Wobbly']];
+const JAM={partner:'parrot',twist:'higher',phase:'idle',take:null,tape:[],timer:null,playing:null};
+const PARROT=`<svg viewBox="0 0 120 120"><ellipse cx="60" cy="112" rx="30" ry="5" fill="rgba(170,110,85,.25)"/><path d="M50 98l-6 12M70 98l6 12" stroke="#F2B233" stroke-width="5" stroke-linecap="round"/>
+  <rect x="22" y="20" width="76" height="82" rx="36" fill="#8CC63F"/><path d="M26 66c-10 10-8 26 6 32" fill="#2FB6A8"/><path d="M94 66c10 10 8 26-6 32" fill="#2FB6A8"/>
+  <path d="M52 16q4-14 14-10" stroke="#E5484D" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M46 20q-2-12 8-12" stroke="#F07B4F" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <g class="jb-rest"><ellipse cx="44" cy="52" rx="4.6" ry="5.6" fill="#2E2220"/><ellipse cx="76" cy="52" rx="4.6" ry="5.6" fill="#2E2220"/></g>
+  <g class="jb-sing" style="display:none"><path d="M39 52l9 5-9 5M81 52l-9 5 9 5" stroke="#2E2220" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <ellipse cx="38" cy="64" rx="7" ry="4.5" fill="#FF7A9A" opacity=".45"/><ellipse cx="82" cy="64" rx="7" ry="4.5" fill="#FF7A9A" opacity=".45"/>
+  <path d="M51 60q9-6 18 0q-3 12-9 13q-6-1-9-13z" fill="#F2B233"/><path class="jb-beak" d="M53 66q7 4 14 0" stroke="#C68A14" stroke-width="2" fill="none"/></svg>`;
+function jamSides(){const n=S.pads.length,h=Math.ceil(n/2);return [[...Array(h).keys()],[...Array(n-h).keys()].map(k=>k+h)]}
+function renderJam(){const P=$('jpartner'),T=$('jtwist');
+  P.innerHTML='';[['parrot','Parrot','parrot'],['friend','Friend','friends']].forEach(([k,n,ic])=>{const b=document.createElement('button');b.className='jt wide'+(JAM.partner===k?' sel':'');b.innerHTML=ico(ic)+n;
+    b.onclick=()=>{ac();if(JAM.partner===k)return;clunk();JAM.partner=k;jamReset();renderJam()};P.append(b)});
+  T.innerHTML='';JTW.forEach(([k,n])=>{const b=document.createElement('button');b.className='jt'+(JAM.twist===k?' sel':'');b.innerHTML=ico(k)+n;b.onclick=()=>{ac();JAM.twist=k;tick();renderJam()};T.append(b)});
+  T.classList.toggle('hide',JAM.partner!=='parrot');$('jtwlab').classList.toggle('hide',JAM.partner!=='parrot');
+  const st=$('jstage');st.innerHTML='';
+  if(JAM.partner==='parrot'){st.innerHTML=`<div class="jbird" id="jbird">${PARROT}</div><div class="jbub"><span id="jsay">${JAM.phase==='idle'?'Let\'s jam! I\'ll go first 🎶':''}</span><div class="jdots" id="jdots"></div></div><div class="jpads" id="jpadsA" style="right:60px;top:50%;transform:translateY(-50%)"></div>`;
+    jamPads($('jpadsA'),S.pads.map((_,i)=>i).slice(0,4),'you')}
+  else{const [A,B]=jamSides();st.innerHTML=`<div class="jdiv"></div><div class="jname" style="left:40px;color:${COLORS[0][0]}">Purple</div><div class="jname" style="right:40px;color:${COLORS[2%8][0]}">Orange</div><div class="jturn hide" id="jturn"></div>
+      <div class="jpads" id="jpadsA" style="left:60px;top:50%;transform:translateY(-50%)"></div><div class="jpads" id="jpadsB" style="right:60px;top:50%;transform:translateY(-50%)"></div>`;
+    jamPads($('jpadsA'),A,'p1');jamPads($('jpadsB'),B,'p2')}
+  if(JAM.phase==='idle'){const g=document.createElement('button');g.className='jgo';g.innerHTML=ico('play')+(JAM.partner==='parrot'?'Start jamming':'Purple goes first');g.onclick=()=>{ac();g.remove();JAM.partner==='parrot'?jamParrotCall():jamTurn('p1')};st.append(g)}
+  $('jplay').innerHTML=ico(JAM.playing?'stop':'play');$('jplay').classList.toggle('stop',!!JAM.playing);$('jsave').innerHTML=ico('save')+'Save as a mixtape';jamTape();jamGlow()}
+function jamPads(el,idx,who){idx.forEach(i=>{if(!S.pads[i])return;const b=document.createElement('button');b.className='jpad';b.dataset.i=i;b.dataset.who=who;b.innerHTML='<span class="bwrap">'+buddySVG(i)+'</span>';
+  b.onpointerdown=e=>{e.preventDefault();ac();jamTap(i,who,b)};el.append(b)})}
+function jamGlow(){document.querySelectorAll('#jstage .jpad').forEach(b=>{const mine=b.dataset.who===JAM.phase;b.classList.toggle('wait',JAM.partner==='friend'&&JAM.phase!=='idle'&&!mine);b.classList.toggle('glow',mine&&!(JAM.take&&JAM.take.notes.length))})}
+function jamSay(t,dots){const s=$('jsay');if(s)s.textContent=t;const d=$('jdots');if(d)d.innerHTML=(dots||[]).map(n=>`<i style="background:${COLORS[n.i%8][0]}"></i>`).join('')}
+function birdSing(on){const b=$('jbird');if(!b)return;b.querySelector('.jb-rest').style.display=on?'none':'';b.querySelector('.jb-sing').style.display=on?'':'none';b.style.transform=on?'translateY(-50%) scale(1.06,.94)':'translateY(-50%)'}
+// play a phrase: notes [{i,t,semi,rev}] with a little bounce on the bird or the pads
+function jamPlay(notes,onDone,dotsEl){const a=ac();if(!a){onDone&&onDone();return}const t0=a.currentTime+.1;let end=0;
+  notes.forEach((n,k)=>{const at=t0+n.t;end=Math.max(end,n.t);if(n.rev&&bufs[n.i]){const s2=a.createBufferSource();s2.buffer=reversed(bufs[n.i]);if(n.semi)s2.playbackRate.value=Math.pow(2,n.semi/12);s2.connect(master);s2.start(at)}else hit(n.i,at,n.semi||0);
+    atSound(at,()=>{if(cur!=='copy')return;birdSing(true);setTimeout(()=>birdSing(false),140);const d=$('jdots');if(d&&d.children[k]){d.children[k].classList.add('on');setTimeout(()=>d.children[k]&&d.children[k].classList.remove('on'),160)}
+      document.querySelectorAll(`#jstage .jpad[data-i="${n.i}"]`).forEach(el=>{singEl(el);squash(el,.6)})})});
+  clearTimeout(JAM.timer);JAM.timer=setTimeout(()=>onDone&&onDone(),(end+.7)*1000)}
+function jamParrotCall(){JAM.phase='parrot';jamGlow();const n=Math.min(4,S.pads.length),beat=60/S.tempo/2,len=3+Math.floor(Math.random()*3);let t=0;const notes=[];
+  for(let k=0;k<len;k++){notes.push({i:Math.floor(Math.random()*n),t});t+=beat*(Math.random()<.3?2:1)}jamSay('Listen to me! 🦜',notes);JAM.tape.push({who:'parrot',label:'🦜 Parrot',c:'#8CC63F',notes});jamTape();
+  jamPlay(notes,()=>jamListen('you','Your turn! Answer me 🎶'))}
+function jamListen(who,say){JAM.phase=who;JAM.take={who,notes:[],t0:0};if(say)jamSay(say);jamGlow()}
+function jamTap(i,who,b){if(JAM.phase!==who||!JAM.take){hit(i);singEl(b);return}
+  const a=ac(),now=a.currentTime;if(!JAM.take.notes.length)JAM.take.t0=now;JAM.take.notes.push({i,t:now-JAM.take.t0});hit(i);singEl(b);squash(b,.7);jamGlow();
+  clearTimeout(JAM.timer);JAM.timer=setTimeout(jamTakeDone,1400);if(JAM.take.notes.length>=10){clearTimeout(JAM.timer);jamTakeDone()}}
+function jamTakeDone(){const tk=JAM.take;if(!tk||!tk.notes.length)return;JAM.take=null;
+  if(JAM.partner==='parrot'){JAM.tape.push({who:'you',label:'You',c:COLORS[tk.notes[0].i%8][0],notes:tk.notes});jamTape();JAM.phase='parrot';jamGlow();
+    const tw=JAM.twist,ans=jamTwist(tk.notes,tw),name=JTW.find(x=>x[0]===tw)[1];jamSay(tw==='straight'?'My turn! 🦜':name+'! 🦜',ans);
+    setTimeout(()=>{JAM.tape.push({who:'parrot',label:'🦜 '+name,c:'#8CC63F',notes:ans});jamTape();jamPlay(ans,()=>jamListen('you','Your turn again! 🎶'))},500)}
+  else{const nm=tk.who==='p1'?'Purple':'Orange';JAM.tape.push({who:tk.who,label:nm,c:tk.who==='p1'?COLORS[0][0]:COLORS[2][0],notes:tk.notes});jamTape();swoosh();jamTurn(tk.who==='p1'?'p2':'p1')}}
+function jamTwist(notes,tw){let out=notes.map(n=>({...n}));if(tw==='higher')out.forEach(n=>n.semi=7);if(tw==='lower')out.forEach(n=>n.semi=-7);
+  if(tw==='backwards'){const L=out[out.length-1].t;out=out.reverse().map(n=>({...n,t:L-n.t,rev:true}))}
+  if(tw==='wobbly')out.forEach((n,k)=>{n.semi=[0,4,-3,7,-5,2][k%6];n.t*=1+(k%2?.12:-.08)});return out}
+function jamTurn(who){JAM.phase=who;const t=$('jturn');if(t){t.classList.remove('hide');t.textContent=who==='p1'?'⬅ Purple\'s turn':'Orange\'s turn ➜'}jamListen(who)}
+function swoosh(){const a=ac();if(!a)return;const t=a.currentTime,n=a.createBufferSource(),b=a.createBuffer(1,a.sampleRate*.35,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/d.length);
+  const f=a.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(3000,t+.3);const g=a.createGain();g.gain.value=.25;n.buffer=b;n.connect(f);f.connect(g);g.connect(master);n.start(t)}
+function jamTape(){const L=$('jlane');if(!L)return;L.innerHTML='';JAM.tape.forEach((b,k)=>{const d=document.createElement('div');d.className='jblk';d.style.background=b.c;d.textContent=b.label;d.dataset.k=k;L.append(d)});L.scrollLeft=L.scrollWidth}
+function jamReset(){clearTimeout(JAM.timer);JAM.phase='idle';JAM.take=null;JAM.tape=[];JAM.playing=null}
+$('jplay').onclick=()=>{ac();if(JAM.playing){clearTimeout(JAM.playing);JAM.playing=null;renderJam();return}if(!JAM.tape.length){toast('Jam a little first! 🎶');return}
+  let k=0;const next=()=>{document.querySelectorAll('.jblk').forEach(x=>x.classList.toggle('now',+x.dataset.k===k));const b=JAM.tape[k];if(!b){JAM.playing=null;renderJam();return}
+    const dur=(b.notes[b.notes.length-1].t)+.45;jamPlay(b.notes,null);JAM.playing=setTimeout(()=>{k++;next()},dur*1000)};JAM.playing=1;$('jplay').innerHTML=ico('stop');$('jplay').classList.add('stop');next()};
+// saving: each call-and-answer pair becomes a tape in Song Maker (on the beat grid)
+$('jsave').onclick=()=>{ac();if(!JAM.tape.length){toast('Jam a little first! 🎶');return}S.chapters=S.chapters||[];const start=S.chapters.length;
+  for(let k=0;k<JAM.tape.length&&S.chapters.length<8;k+=2){const pair=JAM.tape.slice(k,k+2);const beats=S.pads.map(()=>Array(STEPS).fill(0));let off=0,all=[];
+    pair.forEach(b=>{b.notes.forEach(n=>all.push({i:n.i,t:off+n.t}));off+=b.notes[b.notes.length-1].t+.3});const T=Math.max(.01,off);
+    all.forEach(n=>{const st=Math.min(STEPS-1,Math.floor(n.t/T*STEPS));if(beats[n.i])beats[n.i][st]=1});
+    S.chapters.push({beats,tunes:blank(),tunePad:0,name:'Jam '+(S.chapters.length+1)})}
+  save();toast(S.chapters.length>start?'Saved to Song Maker! 📼':'Song Maker is full (8 tapes)')};
 
 // ================= PAINT MUSIC =================
 const PSCALE=[0,2,4,7,9,12,14,16,19,21,24]; // bottom to top
@@ -1470,10 +1542,10 @@ function djTapeStop(){const t0=S.tempo;let k=0;const r0=djMotor;$('djfx').queryS
 // ---------- modes tray ----------
 const MODES=[{id:'record',e:'🎤',n:'Record',d:'Catch new sounds'},{id:'beats',e:'🥁',n:'Beats',d:'Make a beat'},{id:'tunes',e:'🎵',n:'Tunes',d:'Make a tune'},
   {id:'piano',e:'🎹',n:'Piano',d:'Play with smoke'},{id:'drums',e:'🪘',n:'Drums',d:'Bash the pads'},
-  {id:'voices',e:'🤪',n:'Silly Voices',d:'Funny voices'},{id:'copy',e:'🦜',n:'Copy Me',d:'Copy the parrot'},{id:'paint',e:'🖍️',n:'Paint Music',d:'Draw a song'},{id:'song',e:'📼',n:'Song Maker',d:'Make a mixtape'},{id:'dj',e:'💿',n:'DJ',d:'Scratch it!'}];
+  {id:'voices',e:'🤪',n:'Silly Voices',d:'Funny voices'},{id:'copy',e:'🦜',n:'Jam',d:'Make music together'},{id:'paint',e:'🖍️',n:'Paint Music',d:'Draw a song'},{id:'song',e:'📼',n:'Song Maker',d:'Make a mixtape'},{id:'dj',e:'💿',n:'DJ',d:'Scratch it!'}];
 let cur='beats';
 // ---------- dock and shelves ----------
-const MODEICON={record:'mic',beats:'beats',tunes:'tunes',piano:'pianomode',drums:'drums',voices:'voices',copy:'copy',paint:'paint',song:'song',dj:'dj'};
+const MODEICON={record:'mic',beats:'beats',tunes:'tunes',piano:'pianomode',drums:'drums',voices:'voices',copy:'jam',paint:'paint',song:'song',dj:'dj'};
 const SHORT={voices:'Voices',paint:'Paint',song:'Songs'};
 let openShelf=null;
 function shelf(id){const was=openShelf;document.querySelectorAll('.shelf').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.dk').forEach(x=>x.classList.remove('on'));
@@ -1516,7 +1588,7 @@ $('fxEcho').oninput=e=>{ac();FX.echo=+e.target.value/100;applyFX()};$('fxEcho').
 function show(t){cur=t;shelf(null);if(LAYOUT.name.startsWith('phone'))$('dkSpeed').classList.toggle('hide',!['beats','tunes','drums','paint','dj'].includes(t));$('dkSound').classList.toggle('hide',t!=='piano');$('dkRec').classList.toggle('hide',t!=='piano');
   ['record','beats','tunes','piano','drums','voices','copy','paint','song','dj'].forEach(x=>$('s-'+x).classList.toggle('hide',x!==t));
   const night=t==='piano';$('stage').classList.toggle('night',night);$('stage').classList.toggle('glass',night||t==='drums');document.body.style.background=night?'#120D1F':'';
-  $('bar').classList.toggle('hide',['record','piano','voices','copy','song'].includes(t));if(t!=='song'&&songMode){songMode=false;stopTransport()}if(t==='voices')renderVoices();if(t==='copy'){CM.phase='idle';renderCopy()}if(t==='paint'){paintDirty=true;renderPaint()}if(t==='song')renderSong();if(t==='dj')renderDJ();if(t==='record'){stopTransport();drawWave()}if(FXHOST[t])startFX();if(t==='piano'){renderWheel();centerWheel(false);preloadRange();drawKbMap();renderChips()}}
+  $('bar').classList.toggle('hide',['record','piano','voices','copy','song'].includes(t));if(t!=='song'&&songMode){songMode=false;stopTransport()}if(t==='voices')renderVoices();if(t==='copy'){renderJam()}if(t==='paint'){paintDirty=true;renderPaint()}if(t==='song')renderSong();if(t==='dj')renderDJ();if(t==='record'){stopTransport();drawWave()}if(FXHOST[t])startFX();if(t==='piano'){renderWheel();centerWheel(false);preloadRange();drawKbMap();renderChips()}}
 $('pplay').onclick=()=>{$('play').onclick()};
 
 // ---------- saving (stays on this iPad) ----------

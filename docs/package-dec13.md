@@ -28,3 +28,4 @@ To build
 13. Song Maker: each mixtape (tape) can be named.
 14. Sound library (requested 15:04, talk through before building): in Record, a "keep"/hold action saves a sound you love
     to a library; a Library tray to browse saved sounds and pull out the ones (up to the max of 8) to build music with.
+15. Copy Me becomes Jam: Parrot partner (call & response, twist dial: straight/higher/lower/backwards/wobbly) and Friend partner (two kids take turns); jam tape; save as mixtape.
