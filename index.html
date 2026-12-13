@@ -226,6 +226,7 @@ input[type=range]::-moz-range-thumb{width:56px;height:56px;border-radius:50%;bac
 #tunes .cell.on{background:#FFFDF8;box-shadow:0 4px 0 rgba(59,42,26,.3),0 0 0 4px rgba(255,255,255,.45)}
 #tunes .cell.now{outline:4px solid rgba(255,255,255,.7);outline-offset:-4px}
 .eqc{display:block;width:100%;height:62px;flex:none;margin-top:-4px}
+#eq-beats{height:112px}
 .lit{position:absolute;inset:0;border-radius:inherit;z-index:-1;opacity:0;pointer-events:none}
 </style>
 <div id="fx"></div>
@@ -622,19 +623,25 @@ function fft(re,im,inv){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;fo
       re[q]=re[p]-tr;im[q]=im[p]-ti;re[p]+=tr;im[p]+=ti;const nr=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=nr}}}
   if(inv)for(let i=0;i<n;i++){re[i]/=n;im[i]/=n}}
 const freezeCache=new Map();
+// Held notes: find the sound's strongest pitches, then rebuild them as pure tones in a seamless loop.
+// Keeps the sound's colour, throws away the hiss, so a held note sings cleanly.
 function freezeBuf(i){
   const src=bufs[i];if(!src)return null;if(freezeCache.has(src))return freezeCache.get(src);
-  const a=ctx,sr=src.sampleRate,d=src.getChannelData(0),N=sr>32000?32768:16384,hop=N/8;
+  const sr=src.sampleRate,d=src.getChannelData(0),N=sr>32000?32768:16384;
   let pk=0,pi=0;for(let k=0;k<d.length;k++){const v=Math.abs(d[k]);if(v>pk){pk=v;pi=k}}
-  const c=Math.min(d.length-1,pi+Math.floor(N/4)),seg=new Float64Array(N),im0=new Float64Array(N);let e=0;
-  for(let k=0;k<N;k++){const idx=c-N/2+k,w=Math.sin(Math.PI*k/(N-1))**2,v=idx>=0&&idx<d.length?d[idx]:0;seg[k]=v*w;e+=v*v*w}
-  fft(seg,im0,false);const mag=new Float64Array(N/2+1);for(let k=0;k<=N/2;k++)mag[k]=Math.hypot(seg[k],im0[k]);
-  const len=Math.round(sr*3.2/hop)*hop,out=new Float32Array(len),re=new Float64Array(N),im=new Float64Array(N);
-  for(let g=0;g<len/hop;g++){re.fill(0);im.fill(0);re[0]=mag[0];re[N/2]=mag[N/2];
-    for(let k=1;k<N/2;k++){const ph=Math.random()*2*Math.PI;re[k]=mag[k]*Math.cos(ph);im[k]=mag[k]*Math.sin(ph);re[N-k]=re[k];im[N-k]=-im[k]}
-    fft(re,im,true);const o=g*hop;for(let k=0;k<N;k++)out[(o+k)%len]+=re[k]*Math.sin(Math.PI*k/(N-1))**2}
-  let rmsOut=0;for(const v of out)rmsOut+=v*v;rmsOut=Math.sqrt(rmsOut/len);const rmsIn=Math.sqrt(e/(N*.375));
-  const k=rmsOut>1e-9?Math.min(4,(rmsIn*.85)/rmsOut):0;const b=a.createBuffer(1,len,sr),bd=b.getChannelData(0);for(let n=0;n<len;n++)bd[n]=out[n]*k;
+  const c=Math.min(d.length-1,pi+Math.floor(N/4)),re=new Float64Array(N),im=new Float64Array(N);let e=0,wsum=0;
+  for(let k=0;k<N;k++){const idx=c-N/2+k,w=Math.sin(Math.PI*k/(N-1))**2,v=idx>=0&&idx<d.length?d[idx]:0;re[k]=v*w;e+=v*v*w;wsum+=w}
+  fft(re,im,false);const M=N/2,mag=new Float64Array(M);let mx=0;for(let k=1;k<M;k++){mag[k]=Math.hypot(re[k],im[k]);if(mag[k]>mx)mx=mag[k]}
+  const lo=Math.ceil(70*N/sr),hi=Math.floor(5000*N/sr),peaks=[];
+  for(let k=Math.max(2,lo);k<Math.min(M-2,hi);k++)if(mag[k]>mag[k-1]&&mag[k]>=mag[k+1]&&mag[k]>mx*.04){
+    const a=Math.log(mag[k-1]+1e-12),b=Math.log(mag[k]+1e-12),g=Math.log(mag[k+1]+1e-12),off=.5*(a-g)/(a-2*b+g||1e-9);peaks.push({f:(k+off)*sr/N,a:mag[k]})}
+  peaks.sort((x,y)=>y.a-x.a);const keep=[];for(const p of peaks){if(keep.every(q=>Math.abs(q.f-p.f)>q.f*.03))keep.push(p);if(keep.length>=14)break}
+  if(!keep.length)keep.push({f:220,a:1});
+  const T=2,len=Math.round(sr*T),out=new Float32Array(len);
+  for(const p of keep){const f=Math.max(1,Math.round(p.f*T))/T,ph=Math.random()*6.283,amp=Math.pow(p.a/keep[0].a,.8),w=2*Math.PI*f/sr;
+    for(let n=0;n<len;n++)out[n]+=amp*Math.sin(w*n+ph)}
+  let r2=0;for(const v of out)r2+=v*v;r2=Math.sqrt(r2/len);const rmsIn=Math.sqrt(e/wsum),k=r2>1e-9?Math.min(.35/r2,(rmsIn*.8)/r2):0;
+  const b=ctx.createBuffer(1,len,sr),bd=b.getChannelData(0);for(let n=0;n<len;n++)bd[n]=out[n]*k;
   freezeCache.set(src,b);return b}
 const voices={};
 function voiceStart(r,i,semi){const a=ac();if(!a||!bufs[i])return;voiceStop(r,true);
@@ -642,7 +649,7 @@ function voiceStart(r,i,semi){const a=ac();if(!a||!bufs[i])return;voiceStop(r,tr
   const s0=a.createBufferSource();s0.buffer=bufs[i];s0.playbackRate.value=rate;s0.connect(out);s0.start();
   const fb=freezeBuf(i),v={out};
   if(fb){const g=a.createGain(),t0=a.currentTime+Math.min(.12,L/rate*.4);g.gain.setValueAtTime(0,a.currentTime);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(1,t0+.25);
-    const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=7000;
+    const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4500;
     const s=a.createBufferSource();s.buffer=fb;s.loop=true;s.playbackRate.value=rate;s.connect(lp);lp.connect(g);g.connect(out);s.start(0,Math.random()*fb.duration);v.src=s}
   voices[r]=v}
 function voiceStop(r,now){const v=voices[r];if(!v)return;delete voices[r];const t=ctx.currentTime;
@@ -668,7 +675,7 @@ function keyGeom(r){const st=$('fxstage').getBoundingClientRect(),k=$('keys').ch
   return {x:(kr.left+kr.width/2-st.left)/st.width,w:kr.width/st.width}}
 function noteOn(r,hex,el){startFX();const g=keyGeom(r);if(!g)return;
   const b={r,hex,c:rgb(hex),x:g.x,w:g.w,top:0,bot:0,held:true};bars.push(b);held[r]=b;
-  if(FL){const c=b.c.map(v=>v*2.4);for(let i=0;i<3;i++)FL.splat(g.x+(i-1)*g.w*.25,.02,(i-1)*120,520,c,.0035)}}
+  if(FL){FL.splat(g.x,.02,0,300,b.c.map(v=>v*.55),.0026)}}
 function noteOff(r){if(held[r]){held[r].held=false;delete held[r]}}
 function fxLoop(t){
   if(!FXHOST[cur]){fxOn=false;return}
@@ -677,8 +684,8 @@ function fxLoop(t){
   bars=bars.filter(b=>b.bot<1.05);
   if(FL){FL.resize();
     for(const b of bars){const j=(Math.random()-.5)*b.w*.5;
-      if(b.top<1.02)FL.splat(b.x+j,b.top,(Math.random()-.5)*160,140,b.c.map(v=>v*.22),.0012);
-      if(b.held)FL.splat(b.x+(Math.random()-.5)*b.w*.6,.015,(Math.random()-.5)*220,260,b.c.map(v=>v*.30),.0018)}
+      if(b.top<1.02)FL.splat(b.x+j,b.top,(Math.random()-.5)*160,140,b.c.map(v=>v*.07*dt*60),.0010);
+      if(b.held)FL.splat(b.x+(Math.random()-.5)*b.w*.6,.015,(Math.random()-.5)*160,190,b.c.map(v=>v*.09*dt*60),.0016)}
     FL.step(dt)}
   if(cur==='piano')drawBars();requestAnimationFrame(fxLoop)}
 function drawBars(){
@@ -686,7 +693,6 @@ function drawBars(){
   if(cv2.width!==W||cv2.height!==H){cv2.width=W;cv2.height=H}
   const x=cv2.getContext('2d');x.clearRect(0,0,W,H);
   const mix=(h,k)=>{const c=rgb(h).map(v=>Math.round((v+(1-v)*k)*255));return `rgb(${c[0]},${c[1]},${c[2]})`};
-  eqPiano(x,W,H,dpr);
   for(const b of bars){
     const bw=b.w*W*.78,cx=b.x*W,y0=H*(1-b.bot),y1=H*(1-b.top),h=Math.max(6*dpr,y0-y1),rr=7*dpr,L=cx-bw/2;
     // body: hot white-tinted leading edge fading into the colour

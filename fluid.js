@@ -2,7 +2,7 @@
 // Based on the standard approach: advect, curl/vorticity, divergence, pressure solve, gradient subtract.
 (function(){
 function Fluid(canvas,opts){
-  opts=Object.assign({sim:128,dye:512,curl:22,pressureIters:18,velFade:.25,dyeFade:.9,bg:[0.07,0.05,0.12]},opts||{});
+  opts=Object.assign({sim:128,dye:512,curl:22,pressureIters:18,velFade:.25,dyeFade:1.1,bg:[0.07,0.05,0.12]},opts||{});
   const gl=canvas.getContext('webgl2',{alpha:false,depth:false,stencil:false,antialias:false,premultipliedAlpha:false});
   if(!gl||!gl.getExtension('EXT_color_buffer_float'))return null;
   gl.getExtension('OES_texture_float_linear');
@@ -22,8 +22,10 @@ function Fluid(canvas,opts){
     pressure:P+`uniform sampler2D uP,uDiv;void main(){float L=texture2D(uP,vL).x,R=texture2D(uP,vR).x,T=texture2D(uP,vT).x,B=texture2D(uP,vB).x,d=texture2D(uDiv,vUv).x;gl_FragColor=vec4((L+R+B+T-d)*.25,0.,0.,1.);}`,
     grad:P+`uniform sampler2D uP,uVel;void main(){float L=texture2D(uP,vL).x,R=texture2D(uP,vR).x,T=texture2D(uP,vT).x,B=texture2D(uP,vB).x;vec2 v=texture2D(uVel,vUv).xy-vec2(R-L,T-B);gl_FragColor=vec4(v,0.,1.);}`,
     scale:P+`uniform sampler2D uT;uniform float k;void main(){gl_FragColor=k*texture2D(uT,vUv);}`,
-    show:P+`uniform sampler2D uDye;uniform vec3 bg;void main(){vec3 c=texture2D(uDye,vUv).rgb*1.35;float a=max(c.r,max(c.g,c.b));
-      vec3 glow=c+pow(max(c-.6,0.),vec3(2.))*.8;gl_FragColor=vec4(bg*(1.-clamp(a,0.,1.))+glow,1.);}`
+    show:P+`uniform sampler2D uDye;uniform vec3 bg;void main(){vec3 c=texture2D(uDye,vUv).rgb;float m=max(c.r,max(c.g,c.b));
+      // keep the colour's hue as it gets denser: brightness eases toward the hue, never burns to white
+      vec3 hue=c/max(m,.0001);float lvl=1.-exp(-m*1.8);vec3 col=hue*lvl*.92;
+      gl_FragColor=vec4(bg*(1.-lvl)+col,1.);}`
   };
   function sh(t,src){const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(s);return s}
   const V=sh(gl.VERTEX_SHADER,vs),prog={};
