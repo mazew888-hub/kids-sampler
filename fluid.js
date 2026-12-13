@@ -2,7 +2,7 @@
 // Based on the standard approach: advect, curl/vorticity, divergence, pressure solve, gradient subtract.
 (function(){
 function Fluid(canvas,opts){
-  opts=Object.assign({sim:128,dye:512,curl:22,pressureIters:18,velFade:.25,dyeFade:1.1,bg:[0.07,0.05,0.12]},opts||{});
+  opts=Object.assign({sim:96,dye:384,curl:22,pressureIters:12,velFade:.25,dyeFade:1.1,bg:[0.07,0.05,0.12]},opts||{});
   const gl=canvas.getContext('webgl2',{alpha:false,depth:false,stencil:false,antialias:false,premultipliedAlpha:false});
   if(!gl||!gl.getExtension('EXT_color_buffer_float'))return null;
   gl.getExtension('OES_texture_float_linear');
@@ -47,18 +47,20 @@ function Fluid(canvas,opts){
   function tex(u,name,unit,t){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(u[name],unit)}
   function blit(target){if(target){gl.viewport(0,0,target.w,target.h);gl.bindFramebuffer(gl.FRAMEBUFFER,target.f)}else{gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
     gl.drawElements(gl.TRIANGLES,6,gl.UNSIGNED_SHORT,0)}
-  function resize(){const dpr=Math.min(window.devicePixelRatio||1,2),k=opts.scale?opts.scale():1;
+  function resize(){const dpr=1,k=opts.scale?opts.scale():1;
     const W=Math.max(2,Math.round(canvas.clientWidth*k*dpr)),H=Math.max(2,Math.round(canvas.clientHeight*k*dpr));
     if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
     const asp=canvas.clientWidth/Math.max(1,canvas.clientHeight);if(canvas.clientWidth>0&&(!vel||Math.abs(asp-lastAsp)>.01)){lastAsp=asp;size()}}
   let lastAsp=0;
   const pend=[];
-  function splat(x,y,dx,dy,color,r){pend.push([x,y,dx,dy,color,r||.0025])}
+  let lastSplat=performance.now();
+  function splat(x,y,dx,dy,color,r){lastSplat=performance.now();pend.push([x,y,dx,dy,color,r||.0025])}
   function doSplat(x,y,dx,dy,c,r){const asp=canvas.clientWidth/canvas.clientHeight;let u=use('splat');
     gl.uniform1f(u.aspect,asp);gl.uniform2f(u.point,x,y);gl.uniform1f(u.radius,r);
     gl.uniform3f(u.color,dx,dy,0);tex(u,'uTarget',0,vel.r.t);blit(vel.w);vel.swap();
     gl.uniform3f(u.color,c[0],c[1],c[2]);tex(u,'uTarget',0,dye.r.t);blit(dye.w);dye.swap()}
-  function step(dt){if(!vel)return;
+  function step(dt){if(!vel)return;if(performance.now()-lastSplat>7000&&!pend.length)return; // smoke has faded: nothing to simulate
+
     while(pend.length)doSplat(...pend.shift());
     const tx=[1/simW,1/simH];let u;
     u=use('curl');gl.uniform2f(u.texel,...tx);tex(u,'uVel',0,vel.r.t);blit(curlF);
