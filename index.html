@@ -1078,10 +1078,11 @@ function drawPops(x,W,H,dpr,dt){pops=pops.filter(p=>(p.t+=dt)<.32);
     for(const d of p.drops){const rr=r*(1.1+k*1.6*d.s);x.beginPath();x.arc(cx+Math.cos(d.a)*rr,cy+Math.sin(d.a)*rr,Math.max(1,2.6*dpr*(1-k)),0,7);x.fill()}}
   x.globalAlpha=1}
 // stir the smoke with a finger
-(()=>{let last=null;const st=$('fxstage');
-  st.onpointerdown=e=>{last={x:e.clientX,y:e.clientY};startFX();popAt(e)};
+(()=>{let last=null,stirN=-1,stirC=null;const st=$('fxstage');
+  st.onpointerdown=e=>{last={x:e.clientX,y:e.clientY};startFX();if(popAt(e))return;stirN=(stirN+1)%RAINBOW.length;stirC=rgb(RAINBOW[stirN]).map(v=>v*.25);
+    if(FL){const r=st.getBoundingClientRect();FL.splat((e.clientX-r.left)/r.width,1-(e.clientY-r.top)/r.height,0,0,stirC.map(v=>v*1.6),.0025)}};
   st.onpointermove=e=>{if(!last||!FL)return;const r=st.getBoundingClientRect(),dx=e.clientX-last.x,dy=e.clientY-last.y;last={x:e.clientX,y:e.clientY};
-    const c=rgb(COLORS[S.pianoPad%8][0]).map(v=>v*.25);FL.splat((e.clientX-r.left)/r.width,1-(e.clientY-r.top)/r.height,dx*12,-dy*12,c,.002)};
+    const c=stirC||rgb(RAINBOW[0]).map(v=>v*.25);FL.splat((e.clientX-r.left)/r.width,1-(e.clientY-r.top)/r.height,dx*12,-dy*12,c,.002)};
   st.onpointerup=st.onpointercancel=st.onpointerleave=()=>last=null;})();
 
 // ---------- equalizers: one engine, a different costume per mode ----------
