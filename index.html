@@ -479,10 +479,13 @@ let djF=null,djSend=null,djFreq=20000,djEcho=false,OUT=null;
 // ---------- the effects button: shapes every mode (echo amount, Cave, Robot, Underwater) ----------
 const FX={echo:0,cave:false,robot:false,water:false};
 function buildOut(){const a=ctx,o={};o.uw=a.createBiquadFilter();o.uw.type='lowpass';o.uw.frequency.value=20000;o.uw.Q.value=1.2;master.connect(o.uw);
-  o.dry=a.createGain();o.ring=a.createGain();o.ring.gain.value=0;o.wet=a.createGain();o.wet.gain.value=0;o.uw.connect(o.dry);o.uw.connect(o.ring);
-  o.rmod=a.createOscillator();o.rmod.frequency.value=56;o.rmod.start();o.rdepth=a.createGain();o.rdepth.gain.value=0;o.rmod.connect(o.rdepth);o.rdepth.connect(o.ring.gain);
-  o.ring.connect(o.wet);o.sum=a.createGain();o.dry.connect(o.sum);o.wet.connect(o.sum);o.sum.connect(a.destination);
-  o.eSend=a.createGain();o.eSend.gain.value=0;const dl=a.createDelay(1);dl.delayTime.value=.32;const fb=a.createGain();fb.gain.value=.42;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;
+  o.dry=a.createGain();o.wet=a.createGain();o.wet.gain.value=0;o.uw.connect(o.dry);
+  // robot: two tuned metallic resonators (a root and a fifth) so everything rings like a synth chord
+  const rin=a.createBiquadFilter();rin.type='highpass';rin.frequency.value=180;o.uw.connect(rin);
+  [[110,.84],[164.8,.8],[220,.72]].forEach(([f,g])=>{const d=a.createDelay(.05);d.delayTime.value=1/f;const fbk=a.createGain();fbk.gain.value=g;const lp2=a.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=3200;
+    rin.connect(d);d.connect(lp2);lp2.connect(fbk);fbk.connect(d);const out=a.createGain();out.gain.value=.12;lp2.connect(out);out.connect(o.wet)});
+  o.sum=a.createGain();o.dry.connect(o.sum);o.wet.connect(o.sum);o.sum.connect(a.destination);
+  o.eSend=a.createGain();o.eSend.gain.value=0;const dl=a.createDelay(1);dl.delayTime.value=.32;const fb=a.createGain();fb.gain.value=.15;o.efb=fb;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;
   master.connect(o.eSend);o.eSend.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(o.uw);
   o.cSend=a.createGain();o.cSend.gain.value=0;const cv=a.createConvolver(),n=Math.floor(a.sampleRate*3.2),ir=a.createBuffer(2,n,a.sampleRate);
   for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}cv.buffer=ir;master.connect(o.cSend);o.cSend.connect(cv);cv.connect(o.uw);
@@ -491,9 +494,9 @@ function buildOut(){const a=ctx,o={};o.uw=a.createBiquadFilter();o.uw.type='lowp
   djSend=a.createGain();djSend.gain.value=djEcho?.45:0;const d2=a.createDelay(1);d2.delayTime.value=.3;const f2=a.createGain();f2.gain.value=.45;djF.connect(djSend);djSend.connect(d2);d2.connect(f2);f2.connect(d2);d2.connect(master);
   OUT=o;applyFX()}
 function applyFX(){if(!OUT||!ctx)return;const t=ctx.currentTime,o=OUT;
-  o.eSend.gain.setTargetAtTime(FX.echo*.6,t,.05);o.cSend.gain.setTargetAtTime(FX.cave?.55:0,t,.08);
+  const e=FX.echo;o.eSend.gain.setTargetAtTime(.5*Math.pow(e,2.3),t,.05);o.efb.gain.setTargetAtTime(.12+.43*Math.pow(e,1.5),t,.05);o.cSend.gain.setTargetAtTime(FX.cave?.55:0,t,.08);
   o.uw.frequency.setTargetAtTime(FX.water?650:20000,t,.08);o.uw.Q.setTargetAtTime(FX.water?6:1,t,.08);
-  o.dry.gain.setTargetAtTime(FX.robot?.25:1,t,.05);o.wet.gain.setTargetAtTime(FX.robot?1.1:0,t,.05);o.rdepth.gain.setTargetAtTime(FX.robot?1:0,t,.05);
+  o.dry.gain.setTargetAtTime(FX.robot?.6:1,t,.05);o.wet.gain.setTargetAtTime(FX.robot?.9:0,t,.05);
   const on=FX.echo>.02||FX.cave||FX.robot||FX.water;const b=document.getElementById('dkFx');if(b)b.classList.toggle('glow',on)}
 let ctx=null, master=null, analyser=null, eqFreq=null, eqWave=null;
 function ac(){
