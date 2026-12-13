@@ -1196,6 +1196,9 @@ let tipShown=false;function layerTip(){renderLayers();if(tipShown||['piano','rec
 // loop ring around Play: fills as the loop plays, snaps closed when it starts over; the speed knob shows its number
 const RING='<svg class="pring" viewBox="0 0 124 124" aria-hidden="true"><circle cx="62" cy="62" r="57" class="pr-bg"/><circle cx="62" cy="62" r="57" class="pr-fg" id="prfg"/></svg>';
 function playIcon(k){$('play').innerHTML=ico(k)+RING}
+let nanCheckT=0;function audioWatch(){if(!analyser||!ctx)return;const d=new Float32Array(256);analyser.getFloatTimeDomainData(d);
+  for(let i=0;i<d.length;i++)if(!isFinite(d[i])){console.warn('audio went bad, rebuilding');deck=null;deckBusy=null;djRing=null;try{freshAudio()}catch(e){}return}}
+setInterval(audioWatch,1000);
 let ringLast=0;function ringLoop(){const f=$('prfg');if(f){const C=2*Math.PI*57;let p=0;if(timer&&ctx){p=(((ctx.currentTime-origin)/stepDur())%STEPS+STEPS)%STEPS/STEPS}
   if(p<ringLast-.5){const r=$('play').querySelector('.pring');r&&r.classList.remove('snap');r&&void r.offsetWidth;r&&r.classList.add('snap')}ringLast=p;f.style.strokeDasharray=(C*p)+' '+C}requestAnimationFrame(ringLoop)}requestAnimationFrame(ringLoop);
 function tempoNum(){const inp=$('tempo'),n=$('tnum');if(!inp||!n)return;const v=+inp.value,mn=+inp.min,mx=+inp.max,th=56;n.textContent=v;n.style.left=(inp.offsetLeft+th/2+(v-mn)/(mx-mn)*(inp.offsetWidth-th))+'px'}
@@ -1610,7 +1613,7 @@ $('songplay').onclick=()=>{ac();if(songMode){songMode=false;stopTransport();retu
 let djPad=0,djAng=0,djVel=0,djTouch=null,djMoveT=0,djMotor=false,deck=null,deckBusy=null,djRing=null;
 const DJX={pitch:1,echo:false,wobble:false,sweep:false,robot:false,crunch:false,stutter:false,back:false};
 const W0=Math.PI*2*.55; // normal record speed (radians a second)
-async function deckUp(){const a=ac();if(!a)return null;if(deck)return deck;if(deckBusy)return deckBusy;
+async function deckUp(){const a=ac();if(!a)return null;if(deck&&deck.context!==a){deck=null;deckBusy=null;djRing=null}if(deck)return deck;if(deckBusy)return deckBusy;
   deckBusy=(async()=>{try{await a.audioWorklet.addModule('scratch-worklet.js');const n=new AudioWorkletNode(a,'deck',{outputChannelCount:[1]});
     djRing={dry:a.createGain(),ring:a.createGain(),wet:a.createGain(),osc:a.createOscillator(),dep:a.createGain()};const R=djRing;R.wet.gain.value=0;R.ring.gain.value=0;R.dep.gain.value=0;R.osc.frequency.value=70;R.osc.start();R.osc.connect(R.dep);R.dep.connect(R.ring.gain);
     n.connect(R.dry);n.connect(R.ring);R.ring.connect(R.wet);R.dry.connect(OUT.dj);R.wet.connect(OUT.dj);deck=n;deckLoad();djApply();return n}catch(e){console.warn(e);return null}})();return deckBusy}
@@ -1625,18 +1628,18 @@ function djApply(){if(!ctx)return;const t=ctx.currentTime;if(djSend)djSend.gain.
 (()=>{const v=$('vinyl');const ang=e=>{const r=v.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
   v.addEventListener('pointerdown',e=>{deckUp();try{v.setPointerCapture(e.pointerId)}catch(_){}djTouch={a:ang(e),t:performance.now()};djVel=0});
   v.addEventListener('pointermove',e=>{if(!djTouch)return;const a=ang(e),now=performance.now();let d=a-djTouch.a;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;const dt=Math.max(4,now-djTouch.t)/1000;
-    djAng+=d;djVel=djVel*.4+(d/dt)*.6;djTouch={a,t:now};djMoveT=now});
+    djAng+=d;djVel=djVel*.4+Math.max(-60,Math.min(60,d/dt))*.6;djTouch={a,t:now};djMoveT=now});
   ['pointerup','pointercancel','lostpointercapture'].forEach(t=>v.addEventListener(t,()=>djTouch=null))})();
 let djLast=performance.now();
 function djLoop(now){const dt=Math.min(.05,(now-djLast)/1000);djLast=now;
   if(cur==='dj'){let rate=0;const tt=now/1000;
-    if(djTouch){rate=(now-djMoveT<70)?djVel/W0:0}                          // under the finger: follows the hand, still = silent
+    if(!isFinite(djVel))djVel=0;if(djTouch){rate=(now-djMoveT<70)?djVel/W0:0}                          // under the finger: follows the hand, still = silent
     else if(djMotor){rate=DJX.pitch*(DJX.back?-1:1)*(DJX.wobble?1+.14*Math.sin(tt*7):1);djAng+=rate*W0*dt}  // spinning on its own
     else{djAng+=.006}
-    if(deck)deck.parameters.get('rate').setTargetAtTime(Math.max(-8,Math.min(8,rate)),ctx.currentTime,.01);
+    if(!isFinite(rate))rate=0;if(deck&&deck.context===ctx)try{deck.parameters.get('rate').setTargetAtTime(Math.max(-8,Math.min(8,rate)),ctx.currentTime,.01)}catch(e){}
     if(DJX.sweep&&djF&&ctx)djF.frequency.setTargetAtTime(Math.max(250,djFreq*(.08+.92*(.5+.5*Math.sin(tt*2.4)))),ctx.currentTime,.03);
     $('vinyl').style.transform=`rotate(${djAng}rad)`}
-  else if(deck)deck.parameters.get('rate').setTargetAtTime(0,ctx.currentTime,.02);
+  else if(deck&&deck.context===ctx)try{deck.parameters.get('rate').setTargetAtTime(0,ctx.currentTime,.02)}catch(e){}
   requestAnimationFrame(djLoop)}requestAnimationFrame(djLoop);
 $('djfilter').oninput=e=>{const v=+e.target.value/100;djFreq=180*Math.pow(20000/180,v);if(djF&&!DJX.sweep)djF.frequency.setTargetAtTime(djFreq,ctx.currentTime,.03)};
 $('djpitch').oninput=e=>{DJX.pitch=Math.pow(2,(+e.target.value)/12)};

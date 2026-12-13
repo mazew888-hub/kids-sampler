@@ -9,7 +9,7 @@ class Deck extends AudioWorkletProcessor{
     this.port.onmessage=e=>{if(e.data.buf){this.buf=e.data.buf;this.pos=Math.min(this.pos,this.buf.length-1)}if(e.data.seek!==undefined)this.pos=e.data.seek*(this.buf?this.buf.length:0)};
     this.tick=0}
   process(_,outs,P){const out=outs[0][0],b=this.buf;if(!out)return true;
-    const target=P.rate[0],crush=P.crush[0],stut=P.stutter[0],n=out.length;
+    let target=P.rate[0];if(!isFinite(target))target=0;const crush=P.crush[0]||0,stut=P.stutter[0]||0,n=out.length;if(!isFinite(this.r))this.r=0;if(!isFinite(this.pos))this.pos=0;
     const bits=crush>0?Math.max(2,16-crush*13):0,step=bits?Math.pow(2,bits-1):0,hold=1+Math.floor(crush*crush*24);
     for(let i=0;i<n;i++){this.r+=(target-this.r)*.0025; // a little inertia, like a heavy platter
       let v=0;if(b&&b.length>1&&Math.abs(this.r)>.004){this.pos+=this.r;const L=b.length;this.pos=((this.pos%L)+L)%L;
@@ -17,7 +17,7 @@ class Deck extends AudioWorkletProcessor{
       if(hold>1){if(this.hc++%hold===0)this.hv=v;v=this.hv}
       if(step)v=Math.round(v*step)/step;
       if(stut>0){this.t+=stut/sampleRate;const ph=this.t%1;const g=ph<.5?1:0;this.gate+=(g-this.gate)*.02;v*=this.gate}
-      out[i]=v}
+      out[i]=isFinite(v)?Math.max(-1,Math.min(1,v)):0}
     for(let c=1;c<outs[0].length;c++)outs[0][c].set(out);
     if((this.tick++&15)===0)this.port.postMessage({pos:b?this.pos/b.length:0});
     return true}}
