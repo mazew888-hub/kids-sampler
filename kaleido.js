@@ -26,6 +26,7 @@ void main(){vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;
   const st={t:0,k:0,spin:0,spinV:0,zoom:1.25,shift:0,shiftT:0,seg:8,segT:8,col:[.5,.5,.9],cc:[-.7,-.75],ccT:[-.7,-.75]};
   const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
   return{
+    seed(a,b,c){st.cc=[-.62-.16*a,-.68-.14*b];st.ccT=st.cc.slice();st.seg=st.segT=[6,8,10,12][Math.floor(c*4)%4];st.shift=st.shiftT=a*.4},
     hit(hex,combo=0){const big=Math.min(1,combo/12);st.k=Math.min(1.4,st.k+.75+.5*big);st.spinV+=(Math.random()<.5?-1:1)*(.7+.9*big);st.shiftT+=.05+.06*big;st.col=rgb(hex);
       if(combo&&combo%8===0)st.segT=[6,8,10,12][Math.floor(Math.random()*4)];
       st.ccT=[-.7+(Math.random()-.5)*.12*(1+big),-.75+(Math.random()-.5)*.1*(1+big)]},

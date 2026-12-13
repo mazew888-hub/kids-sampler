@@ -1,0 +1,161 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;font-family:Fredoka,system-ui,sans-serif;background:#2a1d24}
+.st{position:relative;width:1180px;height:820px;background:#FBE5D8;overflow:hidden;display:inline-block;vertical-align:top;margin:0 30px 30px 0}
+.dock{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:16px}
+.dk{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#FBE5D8;color:#956A5C;box-shadow:-5px -5px 10px rgba(255,255,255,.75),5px 6px 12px rgba(170,110,85,.38)}
+.ico{display:block;overflow:visible}.ico *{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.ico .f{fill:currentColor;stroke:none}
+.dk .ico{width:30px;height:30px}
+.top{position:absolute;left:34px;right:34px;top:100px;display:flex;align-items:center;gap:18px}
+.seg{display:flex;gap:10px;padding:8px;border-radius:30px;box-shadow:inset 4px 5px 10px rgba(170,110,85,.38),inset -4px -4px 9px rgba(255,255,255,.8)}
+.t{min-width:96px;height:66px;padding:0 14px;border-radius:22px;background:#FBE5D8;box-shadow:-4px -4px 8px rgba(255,255,255,.8),4px 5px 10px rgba(170,110,85,.35);display:flex;align-items:center;justify-content:center;gap:8px;color:#956A5C;font-weight:600;font-size:17px}
+.t .ico{width:28px;height:28px}
+.t.sel{transform:translateY(3px);color:#3E2621;box-shadow:inset 4px 5px 9px rgba(170,110,85,.38),inset -4px -4px 8px rgba(255,255,255,.8)}
+.lab{color:#956A5C;font-weight:600;font-size:15px;margin-right:-6px}
+.stage2{position:absolute;left:34px;right:34px;top:196px;height:390px;border-radius:36px;box-shadow:inset 6px 7px 14px rgba(170,110,85,.35),inset -6px -6px 12px rgba(255,255,255,.8)}
+.pads{position:absolute;display:grid;grid-template-columns:repeat(2,120px);gap:16px}
+.pad{width:120px;height:120px;border-radius:30px;background:#FBE5D8;box-shadow:-5px -5px 10px rgba(255,255,255,.8),5px 6px 12px rgba(170,110,85,.38);display:grid;place-items:center}
+.pad svg{width:78%;height:78%}
+.bub{position:absolute;background:#fff;border-radius:26px;padding:14px 20px;font-weight:600;font-size:22px;color:#3E2621;box-shadow:0 6px 0 rgba(170,110,85,.25)}
+.notes{display:flex;gap:6px;margin-top:8px}.notes i{width:26px;height:26px;border-radius:9px;display:block}
+.tape{position:absolute;left:34px;right:34px;bottom:30px;height:150px;border-radius:32px;box-shadow:inset 5px 6px 12px rgba(170,110,85,.35),inset -5px -5px 10px rgba(255,255,255,.8);display:flex;align-items:center;gap:16px;padding:0 22px}
+.lane{flex:1;height:84px;position:relative;border-radius:18px;background:rgba(255,255,255,.35);overflow:hidden}
+.blk{position:absolute;top:10px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:4px;color:#fff;font-weight:600;font-size:13px}
+.ph{position:absolute;top:0;bottom:0;width:3px;background:#3E2621;opacity:.6}
+.play{width:90px;height:90px;border-radius:50%;background:#2FB67C;display:grid;place-items:center;color:#fff;box-shadow:0 5px 0 #24976A;flex:none}.play .ico{width:40px;height:40px}
+.save{height:76px;padding:0 20px;border-radius:26px;background:#FBE5D8;box-shadow:-4px -4px 9px rgba(255,255,255,.85),5px 6px 11px rgba(170,110,85,.35);display:flex;align-items:center;gap:8px;color:#3E2621;font-weight:600;font-size:18px;flex:none}.save .ico{width:30px;height:30px}
+.turn{position:absolute;top:18px;left:50%;transform:translateX(-50%);padding:8px 18px;border-radius:20px;background:#3E2621;color:#fff;font-weight:600;font-size:18px}
+.divider{position:absolute;top:30px;bottom:30px;left:50%;width:4px;margin-left:-2px;border-radius:2px;background:rgba(170,110,85,.25)}
+.name{position:absolute;font-weight:700;font-size:20px;color:#956A5C}
+.glow{box-shadow:0 0 0 5px rgba(47,182,124,.55),-5px -5px 10px rgba(255,255,255,.8),5px 6px 12px rgba(170,110,85,.38)!important}
+.cap{color:#fff;font-size:22px;margin:0 0 10px 4px}
+
+.st{width:1180px;height:820px}
+.panel{position:absolute;left:34px;right:34px;border-radius:36px;box-shadow:inset 6px 7px 14px rgba(170,110,85,.35),inset -6px -6px 12px rgba(255,255,255,.8)}
+.wave{position:absolute;left:34px;right:34px;top:250px;height:200px;border-radius:30px;box-shadow:inset 6px 7px 14px rgba(170,110,85,.35),inset -6px -6px 12px rgba(255,255,255,.8);overflow:hidden}
+.part{position:absolute;top:14px;bottom:14px;border-radius:16px;opacity:.85}
+.heart{position:absolute;top:-6px;right:-10px;width:44px;height:44px;border-radius:50%;background:#FBE5D8;box-shadow:-3px -3px 6px rgba(255,255,255,.85),3px 4px 8px rgba(170,110,85,.35);display:grid;place-items:center;font-size:22px;color:#956A5C}
+.heart.on{color:#E8679A;box-shadow:inset 3px 4px 7px rgba(170,110,85,.38),inset -3px -3px 6px rgba(255,255,255,.8)}
+.toast{position:absolute;left:50%;transform:translateX(-50%);background:#3E2621;color:#fff;font-weight:600;font-size:24px;padding:14px 24px;border-radius:22px}
+.shelf{position:absolute;left:50%;transform:translateX(-50%);top:96px;background:#FBE5D8;border-radius:32px;padding:18px 20px;box-shadow:-8px -8px 18px rgba(255,255,255,.75),10px 14px 28px rgba(170,110,85,.38)}
+.lrow{display:flex;gap:14px}
+.lt{width:150px;height:180px;border-radius:28px;background:#FBE5D8;box-shadow:-5px -5px 10px rgba(255,255,255,.8),5px 7px 12px rgba(170,110,85,.38);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:16px;color:#3E2621;position:relative}
+.lt svg.b{width:84px;height:84px}.lt .acts{display:flex;gap:8px;margin-top:4px}.lt .acts span{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;box-shadow:-2px -2px 5px rgba(255,255,255,.85),2px 3px 6px rgba(170,110,85,.35);color:#956A5C}
+.lt .acts .ico{width:20px;height:20px}.lt.sel{transform:translateY(4px);box-shadow:inset 5px 6px 12px rgba(170,110,85,.38),inset -5px -5px 10px rgba(255,255,255,.75)}
+.slots{display:flex;gap:10px;margin-top:16px;align-items:center;color:#956A5C;font-weight:600}
+.slot{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;box-shadow:-3px -3px 7px rgba(255,255,255,.85),3px 4px 8px rgba(170,110,85,.35)}.slot svg{width:80%;height:80%}
+.slot.empty{box-shadow:inset 3px 4px 8px rgba(170,110,85,.38),inset -3px -3px 7px rgba(255,255,255,.8);border:2px dashed rgba(170,110,85,.4)}
+.ex{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:760px;background:#FBE5D8;border-radius:36px;padding:26px;box-shadow:-10px -10px 20px rgba(255,255,255,.75),12px 16px 32px rgba(170,110,85,.4)}
+.ex h3{margin:0 0 14px;font-size:26px;color:#3E2621}.exrow{display:flex;gap:12px;margin-bottom:18px;align-items:center}.exrow .lab{width:90px;color:#956A5C;font-weight:600}
+.vid{width:220px;height:140px;border-radius:20px;background-size:cover;background-position:center;box-shadow:0 0 0 4px #FBE5D8,0 0 0 6px rgba(170,110,85,.3)}
+.share{height:74px;padding:0 26px;border-radius:26px;background:#2FB67C;color:#fff;font-weight:600;font-size:22px;display:flex;align-items:center;gap:10px;box-shadow:0 5px 0 #24976A}.share .ico{width:28px;height:28px}
+.bar{position:absolute;left:34px;right:34px;bottom:30px;height:110px;display:flex;align-items:center;gap:22px}
+.ring{position:relative;width:120px;height:120px;flex:none}.ring svg.r{position:absolute;inset:0}
+.pl{position:absolute;left:10px;top:10px;width:100px;height:100px;border-radius:50%;background:#E85A4F;display:grid;place-items:center;color:#fff;box-shadow:0 5px 0 #C04A41}.pl .ico{width:40px;height:40px}
+.well{height:88px;border-radius:44px;box-shadow:inset 4px 5px 10px rgba(170,110,85,.38),inset -4px -4px 9px rgba(255,255,255,.8);display:flex;align-items:center;gap:14px;padding:0 22px;color:#956A5C}
+.groove{flex:1;height:12px;border-radius:6px;box-shadow:inset 2px 2px 4px rgba(170,110,85,.45),inset -2px -2px 4px rgba(255,255,255,.85);position:relative}
+.knob2{position:absolute;left:38%;top:-26px;width:64px;height:64px;border-radius:50%;background:#F2B233;box-shadow:0 4px 0 #C68A14;display:grid;place-items:center;font-weight:700;font-size:22px;color:#3E2621}
+.callout{position:absolute;color:#fff;background:#3E2621;padding:6px 12px;border-radius:12px;font-size:15px;font-weight:600}
+</style></head><body><div id="R" style="padding:24px"></div><script>
+// Echo Pop drawn icons: one carved line style for modes, dock buttons and every sound on the wheel (40x40 grid)
+const ICONS={
+// dock
+grid:'<rect x="7" y="7" width="11" height="11" rx="3"/><rect x="22" y="7" width="11" height="11" rx="3"/><rect x="7" y="22" width="11" height="11" rx="3"/><rect x="22" y="22" width="11" height="11" rx="3"/>',
+note:'<path d="M16 29V9l16-4v20"/><ellipse class="f" cx="11.5" cy="29.5" rx="5.5" ry="4.5"/><ellipse class="f" cx="27.5" cy="25.5" rx="5.5" ry="4.5"/>',
+recloop:'<path d="M33 20a13 13 0 1 1-4-9.4"/><path d="M30 4v7h-7"/><circle class="f" cx="20" cy="20" r="5.5"/>',
+fx:'<path d="M20 5l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/><path d="M31 26l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/>',
+speed:'<path d="M7 29a13 13 0 1 1 26 0"/><path d="M20 29l7-9"/><circle class="f" cx="20" cy="29" r="2.5"/>',
+play:'<path class="f" d="M13 8l20 12-20 12z"/>',stop:'<rect class="f" x="10" y="10" width="20" height="20" rx="4"/>',
+snail:'<path d="M5 31h24c4 0 6-4 6-7"/><circle cx="19" cy="21" r="10"/><path d="M19 21a4.5 4.5 0 1 1 4.5-4.5"/><path d="M33 24l2.5-9M29.5 22.5l-1-8"/>',
+rocket:'<path d="M20 4c7 6 9 13 7 23H13C11 17 13 10 20 4z"/><circle cx="20" cy="15" r="3.5"/><path d="M13 21l-6 7h7M27 21l6 7h-7M16.5 31l3.5 6 3.5-6"/>',
+eraser:'<path d="M6 25l15-17 13 11-15 17H11z"/><path d="M13.5 17l12 10.5M10 36h24"/>',
+mic:'<rect x="14" y="4" width="12" height="20" rx="6"/><path d="M9 18a11 11 0 0 0 22 0M20 29v6M14 35h12"/>',
+sing:'<rect x="9" y="6" width="10" height="17" rx="5"/><path d="M5 17a9 9 0 0 0 18 0M14 26v6"/><path d="M28 10v14"/><ellipse class="f" cx="25" cy="25" rx="4" ry="3"/><path d="M28 10l6-2v6l-6 2"/>',
+loop:'<path d="M8 22a12 12 0 0 1 20-10M32 18a12 12 0 0 1-20 10"/><path d="M28 5v7h-7M12 35v-7h7"/>',
+record:'<circle cx="20" cy="20" r="14"/><circle class="f" cx="20" cy="20" r="7"/>',
+// modes
+beats:'<rect x="4" y="8" width="9" height="9" rx="2.5" class="f"/><rect x="15.5" y="8" width="9" height="9" rx="2.5"/><rect x="27" y="8" width="9" height="9" rx="2.5" class="f"/><rect x="4" y="23" width="9" height="9" rx="2.5"/><rect x="15.5" y="23" width="9" height="9" rx="2.5" class="f"/><rect x="27" y="23" width="9" height="9" rx="2.5"/>',
+tunes:'<rect x="4" y="18" width="6" height="16" rx="3"/><rect x="13" y="14" width="6" height="20" rx="3"/><rect x="22" y="10" width="6" height="24" rx="3"/><rect x="31" y="6" width="6" height="28" rx="3"/>',
+pianomode:'<rect x="4" y="6" width="32" height="28" rx="5"/><path d="M12 34V21M20 34V21M28 34V21"/><rect x="10" y="6" width="4" height="15" rx="1.5" class="f"/><rect x="18" y="6" width="4" height="15" rx="1.5" class="f"/><rect x="26" y="6" width="4" height="15" rx="1.5" class="f"/>',
+drums:'<ellipse cx="20" cy="15" rx="14" ry="6"/><path d="M6 15v12c0 3.3 6.3 6 14 6s14-2.7 14-6V15"/><path d="M12 5l6 7M28 5l-6 7"/>',
+voices:'<circle cx="20" cy="20" r="15"/><circle class="f" cx="14" cy="16" r="2.2"/><path d="M24 13.5l4.5 3-4.5 3"/><path d="M12.5 25q7.5 6 15 0"/><path d="M19 28.5q2 5 5.5 2"/>',
+copy:'<path d="M12 34c-3-6-2-15 5-20 5-3 12-2 15 3l-6 3c4 3 4 9 0 13"/><circle class="f" cx="25" cy="13" r="2"/><path d="M32 16l4 2-4 1.5"/><path d="M14 34l-4 4M18 35l-1 4"/>',
+paint:'<path d="M27 5l8 8-18 18H9v-8z"/><path d="M23 9l8 8"/><path d="M5 37q6-4 12 0t14 0"/>',
+song:'<rect x="4" y="9" width="32" height="22" rx="4"/><circle cx="14" cy="19" r="3.5"/><circle cx="26" cy="19" r="3.5"/><path d="M11 31l3-5h12l3 5"/>',
+dj:'<circle cx="20" cy="20" r="15"/><circle class="f" cx="20" cy="20" r="4"/><path d="M20 9a11 11 0 0 1 11 11"/>',
+// sounds
+piano:'<rect x="4" y="6" width="32" height="28" rx="5"/><path d="M12 34V21M20 34V21M28 34V21"/><rect x="10" y="6" width="4" height="15" rx="1.5" class="f"/><rect x="18" y="6" width="4" height="15" rx="1.5" class="f"/><rect x="26" y="6" width="4" height="15" rx="1.5" class="f"/>',
+organ:'<path d="M6 34V20M11 34V14M16 34V9M21 34V6M26 34V11M31 34V16"/><path d="M4 34h32"/><path d="M6 20h0M11 14h0M16 9h0M21 6h0M26 11h0M31 16h0"/>',
+violin:'<path d="M20 6v8"/><path d="M16 14c-6 0-6 6-3 8-4 2-3 12 7 12s11-10 7-12c3-2 3-8-3-8z"/><path d="M17 23q3 2 6 0M20 4v2"/><path d="M33 4L9 36" opacity=".6"/>',
+cello:'<path d="M20 3v9"/><path d="M15 12c-7 0-7 7-3 9-5 3-3 15 8 15s13-12 8-15c4-2 4-9-3-9z"/><path d="M16 22q4 2 8 0M20 36v3"/><path d="M17 27h6"/>',
+xylophone:'<rect x="5" y="8" width="5" height="22" rx="2"/><rect x="12" y="10" width="5" height="18" rx="2"/><rect x="19" y="12" width="5" height="14" rx="2"/><rect x="26" y="14" width="5" height="10" rx="2"/><path d="M8 34l8-6M30 34l-6-6"/><circle class="f" cx="16" cy="28" r="2"/><circle class="f" cx="24" cy="28" r="2"/>',
+marimba:'<path d="M5 12h30M5 18h30M5 24h30"/><path d="M8 12v18M14 12v14M20 12v16M26 12v12M32 12v14"/>',
+vibraphone:'<rect x="5" y="9" width="30" height="6" rx="2"/><rect x="5" y="18" width="30" height="6" rx="2"/><path d="M10 28q2 3 4 0t4 0 4 0 4 0 4 0"/><path d="M33 4l2 2M7 4L5 6"/>',
+glockenspiel:'<rect x="6" y="9" width="5" height="18" rx="1.5" class="f"/><rect x="13" y="11" width="5" height="14" rx="1.5"/><rect x="20" y="13" width="5" height="10" rx="1.5" class="f"/><rect x="27" y="15" width="5" height="6" rx="1.5"/><path d="M28 30l-6 6"/><circle class="f" cx="29" cy="29" r="2.5"/>',
+bells:'<path d="M8 6h24"/><path d="M12 6v26M20 6v22M28 6v18"/><circle cx="12" cy="34" r="2"/><circle cx="20" cy="30" r="2"/><circle cx="28" cy="26" r="2"/>',
+videogame:'<path d="M10 14h20a6 6 0 0 1 6 6v4a6 6 0 0 1-10 4l-2-2h-8l-2 2a6 6 0 0 1-10-4v-4a6 6 0 0 1 6-6z"/><path d="M12 18v6M9 21h6"/><circle class="f" cx="27" cy="19.5" r="1.8"/><circle class="f" cx="30.5" cy="23" r="1.8"/>',
+dreamy:'<path d="M11 30a7 7 0 0 1-1-14 9 9 0 0 1 17-3 7 7 0 0 1 3 17z"/><path d="M14 36q3-2 6 0t6 0"/>',
+choir:'<circle cx="13" cy="15" r="5"/><circle cx="27" cy="15" r="5"/><path d="M5 34c0-7 4-11 8-11s8 4 8 11M19 34c0-7 4-11 8-11s8 4 8 11"/><ellipse class="f" cx="13" cy="17" rx="1.6" ry="2"/><ellipse class="f" cx="27" cy="17" rx="1.6" ry="2"/>',
+trumpet:'<path d="M4 18h18l10-7v18l-10-7H4z"/><path d="M10 18v-4M14 18v-4M18 18v-4"/><path d="M8 22c0 5 4 7 8 7"/>',
+steeldrums:'<ellipse cx="20" cy="13" rx="15" ry="7"/><path d="M5 13v12c0 4 7 7 15 7s15-3 15-7V13"/><circle cx="15" cy="12" r="2.5"/><circle cx="25" cy="12" r="2.5"/><circle cx="20" cy="16" r="2"/>',
+handpan:'<ellipse cx="20" cy="22" rx="16" ry="8"/><ellipse cx="20" cy="18" rx="5" ry="2.5"/><path d="M4 22c0-6 7-10 16-10s16 4 16 10"/><circle class="f" cx="10" cy="21" r="1.5"/><circle class="f" cx="30" cy="21" r="1.5"/>',
+harp:'<path d="M9 36V6c8 0 12 4 14 10s6 10 12 12v4z"/><path d="M14 9v25M19 12v22M24 18v16M29 24v10"/>',
+flute:'<rect x="3" y="17" width="34" height="6" rx="3" transform="rotate(-20 20 20)"/><circle class="f" cx="15" cy="22" r="1.4"/><circle class="f" cx="20" cy="20.2" r="1.4"/><circle class="f" cx="25" cy="18.4" r="1.4"/><circle class="f" cx="30" cy="16.6" r="1.4"/>',
+cat:'<path d="M8 33V12l7 6h10l7-6v21z"/><circle class="f" cx="15" cy="23" r="1.8"/><circle class="f" cx="25" cy="23" r="1.8"/><path d="M18.5 27l1.5 1.5 1.5-1.5M10 27H4M10 29l-5 2M30 27h6M30 29l5 2"/>',
+dog:'<path d="M12 12c-6-2-8 4-8 10l6 2M28 12c6-2 8 4 8 10l-6 2"/><path d="M11 14c2-4 16-4 18 0 3 6 2 14-4 18h-10c-6-4-7-12-4-18z"/><circle class="f" cx="16" cy="20" r="1.8"/><circle class="f" cx="24" cy="20" r="1.8"/><ellipse class="f" cx="20" cy="26" rx="3" ry="2"/>',
+duck:'<path d="M9 25c0 6 5 9 13 9 9 0 13-5 13-11-5 3-10 2-12-2 1-3 2-5 2-8a7 7 0 0 0-14 0c0 3 1 5 3 7-3 1-5 3-5 5z"/><circle class="f" cx="17" cy="11" r="1.6"/><path d="M11 13H4l6 4"/>',
+robot:'<rect x="9" y="12" width="22" height="18" rx="4"/><circle class="f" cx="16" cy="20" r="2.5"/><circle class="f" cx="24" cy="20" r="2.5"/><path d="M20 12V6M15 26h10M5 19v4M35 19v4"/><circle class="f" cx="20" cy="5" r="2"/>',
+laser:'<path d="M20 4c7 6 9 13 7 23H13C11 17 13 10 20 4z"/><circle cx="20" cy="15" r="3.5"/><path d="M13 21l-6 7h7M27 21l6 7h-7M16.5 31l3.5 6 3.5-6"/>',
+bubbles:'<circle cx="15" cy="23" r="9"/><circle cx="29" cy="12" r="5"/><circle cx="30" cy="28" r="3.5"/><path d="M10 20a5 5 0 0 1 4-4"/>',
+cave:'<path d="M3 34c2-14 8-24 17-24s15 10 17 24z"/><path d="M14 34c0-6 3-10 6-10s6 4 6 10"/><path d="M12 14l1 4M26 13l-1 4M19 10v4"/>',
+water:'<path d="M3 15q4-4 8 0t8 0 8 0 8 0"/><circle cx="14" cy="26" r="4"/><circle cx="25" cy="30" r="2.5"/><circle cx="27" cy="22" r="1.6"/>',
+echo:'<path d="M9 20a5 5 0 0 1 10 0M5 20a9 9 0 0 1 18 0M13 20a1 1 0 0 1 2 0"/><circle class="f" cx="29" cy="20" r="3"/><circle cx="29" cy="20" r="7" opacity=".5"/>'};
+function ico(k,cls){return `<svg class="ico${cls?' '+cls:''}" viewBox="0 0 40 40" aria-hidden="true">${ICONS[k]||ICONS.note}</svg>`}
+
+const COLS=['#8B7FE8','#2FB6A8','#F07B4F','#E8679A','#5DA9E9','#8CC63F','#F2B233','#A56BD6'];
+const FACES=[['d','d','s'],['a','a','s'],['d','w','g'],['d','d','t'],['d','d','c'],['l','l','s'],['d','d','s'],['a','a','g']];
+function eye(t,x){if(t==='d')return`<ellipse cx="${x}" cy="64" rx="4.4" ry="5.2" fill="#2E2220"/>`;if(t==='a')return`<path d="M${x-6} 66 q6-8 12 0" stroke="#2E2220" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;if(t==='l')return`<path d="M${x-6} 65h12" stroke="#2E2220" stroke-width="3.4" stroke-linecap="round"/>`;return`<path d="M${x+5} 59l-9 5 9 5" stroke="#2E2220" stroke-width="3.6" fill="none" stroke-linecap="round"/>`}
+function mouth(t){if(t==='g')return'<path d="M44 72h12q0 8-6 8q-6 0-6-8z" fill="#6B2430"/>';if(t==='t')return'<ellipse cx="50" cy="74" rx="2.6" ry="2.2" fill="#6B2430"/>';if(t==='c')return'<path d="M43 73q3.5 4 7 0q3.5 4 7 0" stroke="#2E2220" stroke-width="3" fill="none" stroke-linecap="round"/>';return'<path d="M46 73q4 5 8 0" stroke="#2E2220" stroke-width="3" fill="none" stroke-linecap="round"/>'}
+function buddy(i){const f=FACES[i],c=COLS[i];return`<svg viewBox="0 0 100 100"><defs><radialGradient id="ck${i}${Math.random()}"></radialGradient></defs><rect x="6" y="6" width="88" height="88" rx="28" fill="${c}"/><ellipse cx="26" cy="72" rx="10" ry="6.5" fill="#FF7A9A" opacity=".35"/><ellipse cx="74" cy="72" rx="10" ry="6.5" fill="#FF7A9A" opacity=".35"/>${eye(f[0],30)}${eye(f[1],70)}${mouth(f[2])}</svg>`}
+
+ICONS.jam='<path d="M5 9a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-7l-5 4v-4a4 4 0 0 1-4-4z"/><path d="M13 9v6"/><ellipse class="f" cx="11" cy="15.5" rx="2.2" ry="1.7"/><path d="M15 32a4 4 0 0 1-4-4v-3h10a4 4 0 0 0 4-4v-3h6a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4v4l-5-4z"/><path d="M27 21v6"/><ellipse class="f" cx="25" cy="27.5" rx="2.2" ry="1.7"/>';
+ICONS.parrot='<path d="M12 34c-3-7-2-16 5-21 6-4 13-2 16 3l-7 3c4 3 4 10 0 15"/><circle class="f" cx="25" cy="13" r="2"/><path d="M33 16l4 2-4 1.5"/><path d="M14 34l-3 4M19 35l-1 4"/>';
+ICONS.friends='<circle cx="13" cy="13" r="5"/><circle cx="27" cy="13" r="5"/><path d="M4 33c0-7 4-11 9-11s9 4 9 11M18 33c0-7 4-11 9-11s9 4 9 11"/>';
+ICONS.straight='<path d="M6 20h28M27 13l7 7-7 7"/>';ICONS.higher='<path d="M20 34V8M12 16l8-8 8 8"/><circle class="f" cx="30" cy="30" r="3"/>';ICONS.lower='<path d="M20 6v26M12 24l8 8 8-8"/><circle class="f" cx="10" cy="10" r="4"/>';
+ICONS.backwards='<path d="M34 20H8M15 13l-7 7 7 7"/>';ICONS.wobbly='<path d="M4 20q4-10 8 0t8 0 8 0 8 0"/>';ICONS.save='<rect x="5" y="10" width="30" height="20" rx="4"/><circle cx="14" cy="20" r="3.5"/><circle cx="26" cy="20" r="3.5"/><path d="M12 30l3-5h10l3 5"/>';
+const parrot=`<svg viewBox="0 0 120 120" width="150" height="150"><ellipse cx="60" cy="72" rx="34" ry="38" fill="#8CC63F"/><path d="M60 34c-22 0-30 20-26 36" fill="#2FB6A8"/><ellipse cx="60" cy="50" rx="26" ry="24" fill="#8CC63F"/>
+ <path d="M76 50c12 0 14 10 6 14l-8-2z" fill="#F2B233"/><ellipse cx="54" cy="47" rx="4.4" ry="5.2" fill="#2E2220"/><ellipse cx="44" cy="58" rx="7" ry="4.5" fill="#FF7A9A" opacity=".4"/><path d="M40 92q20 14 40 0" fill="#F07B4F"/><path d="M48 26q6-12 14-2" stroke="#E5484D" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`;
+function stageEl(title,inner){const d=document.createElement('div');d.style.display='inline-block';d.innerHTML=`<div class="cap">${title}</div><div class="st"><div class="dock"><div class="dk">${ico('grid')}</div><div class="dk">${ico('fx')}</div></div>${inner}</div>`;R.append(d)}
+const tape=(blocks)=>`<div class="tape"><div class="play">${ico('play')}</div><div class="lane">${blocks}<div class="ph" style="left:58%"></div></div><div class="save">${ico('save')}Save as a mixtape</div></div>`;
+const blk=(l,w,c,txt)=>`<div class="blk" style="left:${l}%;width:${w}%;background:${c}">${txt}</div>`;
+const pads=(idx,glow)=>idx.map(i=>`<div class="pad${glow===i?' glow':''}">${buddy(i)}</div>`).join('');
+
+ICONS.heart='<path d="M20 34S5 25 5 15a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 10-15 19-15 19z"/>';ICONS.share='<path d="M20 25V5M13 12l7-7 7 7"/><path d="M8 20v12a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3V20"/>';
+ICONS.use='<path d="M20 6v24M10 20l10 10 10-10"/>';ICONS.pencil='<path d="M27 5l8 8-18 18H9v-8z"/>';ICONS.library='<rect x="5" y="7" width="7" height="27" rx="2"/><rect x="15" y="7" width="7" height="27" rx="2"/><path d="M26 9l6-2 6 26-6 2z"/>';
+const dk=(extra)=>`<div class="dock"><div class="dk">${ico('grid')}</div>${extra||''}<div class="dk">${ico('fx')}</div></div>`;
+function S_(title,inner){const d=document.createElement('div');d.style.display='inline-block';d.innerHTML=`<div class="cap">${title}</div><div class="st">${inner}</div>`;R.append(d)}
+const wf=(x0,w)=>{let p='';for(let i=0;i<120;i++){const x=x0+i*w/120,h=10+60*Math.abs(Math.sin(i*.37)*Math.exp(-i/60));p+=`M${x} ${100-h}V${100+h}`}return p};
+// 1) record: heart to keep
+S_('1 · Record: tap a part\'s heart to keep it in the library',dk(`<div class="dk" style="color:#E8679A">${ico('library')}</div>`)+`
+ <div class="wave"><svg width="1112" height="200" style="position:absolute"><path d="${wf(40,250)} ${wf(330,180)} ${wf(560,220)} ${wf(820,200)}" stroke="#956A5C" stroke-width="3" opacity=".6"/></svg>
+  <div class="part" style="left:30px;width:270px;background:${COLS[0]}55"></div><div class="part" style="left:320px;width:200px;background:${COLS[1]}55"></div>
+  <div class="part" style="left:550px;width:240px;background:${COLS[2]}55"></div><div class="part" style="left:810px;width:220px;background:${COLS[3]}55"></div></div>
+ <div style="position:absolute;left:34px;top:500px;display:flex;gap:26px">${[0,1,2,3].map(i=>`<div class="pad" style="position:relative">${buddy(i)}<div class="heart${i===2?' on':''}">${ico('heart')}</div></div>`).join('')}</div>
+ <div class="toast" style="top:660px">💗 Kept as "Wobbly Burp"!</div>`);
+// 2) library shelf
+const names=['Wobbly Burp','Sneezy Drum','Cosmic Clap','Tiny Roar','Bubble Boop','Dino Hum'];
+S_('2 · Library shelf: hear, rename, share by AirDrop, or drop into a slot',dk(`<div class="dk" style="color:#3E2621;box-shadow:inset 4px 5px 9px rgba(170,110,85,.38),inset -4px -4px 8px rgba(255,255,255,.75)">${ico('library')}</div>`)+`
+ <div class="shelf"><div class="lrow">${names.map((n,i)=>`<div class="lt${i===0?' sel':''}">${buddy(i+2).replace('<svg','<svg class="b"')}${n}<div class="acts"><span>${ico('use')}</span><span>${ico('pencil')}</span><span>${ico('share')}</span></div></div>`).join('')}</div>
+  <div class="slots">Your 8 slots:${[0,1,2,3].map(i=>`<div class="slot">${buddy(i)}</div>`).join('')}<div class="slot" style="box-shadow:0 0 0 4px #2FB67C">${buddy(2)}</div><div class="slot empty"></div><div class="slot empty"></div><div class="slot empty"></div></div></div>
+ <div class="callout" style="left:150px;top:420px">use ↓ drops it into a slot</div><div class="callout" style="left:320px;top:470px">✏️ rename · ⇪ AirDrop</div>`);
+// 3) export
+S_('3 · Share my song as a video: pick how long and the look',dk()+`
+ <div class="ex"><h3>Make a video of my song</h3>
+  <div class="exrow"><span class="lab">How long</span>${['15 sec','30 sec','1 min','2 min'].map((t,i)=>`<div class="t${i===1?' sel':''}" style="min-width:110px">${t}</div>`).join('')}</div>
+  <div class="exrow"><span class="lab">Look</span><div class="t sel" style="height:150px;padding:6px"><div class="vid" style="background-image:url(kaleido_still.jpg)"></div></div><div class="t" style="height:150px;padding:6px"><div class="vid" style="background-image:url(smoke_still.jpg)"></div></div></div>
+  <div class="exrow" style="justify-content:space-between"><span style="color:#956A5C;font-weight:600">Your song makes its own pattern ✨ (about 6 loops)</span><div class="share">${ico('share')}Make video & share</div></div></div>`);
+// 4) loop ring + tempo number
+S_('4 · Loop ring around Play, and the speed number on the knob',dk()+`
+ <div class="bar"><div class="ring"><svg class="r" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="none" stroke="rgba(170,110,85,.2)" stroke-width="7"/><circle cx="60" cy="60" r="56" fill="none" stroke="#2FB67C" stroke-width="7" stroke-linecap="round" stroke-dasharray="${2*Math.PI*56*.68} 999" transform="rotate(-90 60 60)"/></svg><div class="pl">${ico('stop')}</div></div>
+  <div class="well" style="flex:1">${ico('snail').replace('class="ico"','class="ico" style="width:40px;height:40px"')}<div class="groove"><div class="knob2">95</div></div>${ico('rocket').replace('class="ico"','class="ico" style="width:40px;height:40px"')}</div></div>
+ <div class="callout" style="left:40px;top:560px">the ring fills as the loop plays, then snaps closed</div><div class="callout" style="left:420px;top:600px">"my song sounds best at 95"</div>`);
+</script></body></html>

@@ -24,6 +24,10 @@ copy:'<path d="M12 34c-3-6-2-15 5-20 5-3 12-2 15 3l-6 3c4 3 4 9 0 13"/><circle c
 paint:'<path d="M27 5l8 8-18 18H9v-8z"/><path d="M23 9l8 8"/><path d="M5 37q6-4 12 0t14 0"/>',
 song:'<rect x="4" y="9" width="32" height="22" rx="4"/><circle cx="14" cy="19" r="3.5"/><circle cx="26" cy="19" r="3.5"/><path d="M11 31l3-5h12l3 5"/>',
 dj:'<circle cx="20" cy="20" r="15"/><circle class="f" cx="20" cy="20" r="4"/><path d="M20 9a11 11 0 0 1 11 11"/>',
+// library
+heart:'<path d="M20 34S5 25 5 15a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 10-15 19-15 19z"/>',share:'<path d="M20 25V5M13 12l7-7 7 7"/><path d="M8 20v12a3 3 0 0 0 3 3h18a3 3 0 0 0 3-3V20"/>',
+use:'<path d="M20 6v24M10 20l10 10 10-10"/>',pencil:'<path d="M27 5l8 8-18 18H9v-8z"/><path d="M23 9l8 8"/>',library:'<rect x="5" y="7" width="7" height="27" rx="2"/><rect x="15" y="7" width="7" height="27" rx="2"/><path d="M26 9l6-2 6 26-6 2z"/>',
+video:'<rect x="4" y="9" width="23" height="22" rx="4"/><path d="M27 17l9-5v16l-9-5z"/>',
 // jam
 jam:'<path d="M4 9a5 5 0 0 1 5-5h12a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5h-7l-5 4v-4a5 5 0 0 1-5-5z"/><path d="M14 8v7"/><ellipse class="f" cx="11.8" cy="15.5" rx="2.4" ry="1.9"/><path d="M14 33a5 5 0 0 1-5-5v-2h12a5 5 0 0 0 5-5v-1h5a5 5 0 0 1 5 5v3a5 5 0 0 1-5 5v4l-5-4z"/><path d="M27 21v7"/><ellipse class="f" cx="24.8" cy="28.5" rx="2.4" ry="1.9"/>',
 parrot:'<path d="M11 34c-3-7-2-16 5-21 6-4 13-2 16 3l-7 3c4 3 4 10 0 15"/><circle class="f" cx="24" cy="13" r="2"/><path d="M32 16l4 2-4 1.5"/><path d="M13 34l-3 4M18 35l-1 4"/>',
