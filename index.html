@@ -1017,6 +1017,7 @@ function fxLoop(t){
   if(!FXHOST[cur]){fxOn=false;return}
   const dt=Math.min(.033,(t-fxLast)/1000);fxLast=t;const V=.2,k60=dt*60;
   for(const r in held)if(!String(r).startsWith('pv')&&r!=='preview'&&!(r in fingers))noteOff(r);
+  {const live=new Set(Object.values(held));for(const b of bars)if(b.held&&!live.has(b))b.held=false}
   for(const b of bars){
     if(b.kind==='bubble'){if(b.held&&(b.spawn+=dt)>.11){b.spawn=0;b.bub.push(newBubble(b))}
       for(const q of b.bub){q.y+=q.v*dt;q.ph+=dt*4;q.x+=Math.sin(q.ph)*.0007}
