@@ -278,19 +278,33 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   background:repeating-radial-gradient(circle,#0C0A12 0 3px,#17131F 3px 6px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.06)}
 #vinyl .lab{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px;border-radius:50%;background:var(--c,#E8679A);display:flex;align-items:center;justify-content:center;font-size:72px;box-shadow:inset 0 0 0 6px rgba(255,255,255,.25)}
 #vinyl .shine{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 40deg,rgba(255,255,255,.08) 55deg,transparent 70deg 220deg,rgba(255,255,255,.06) 235deg,transparent 250deg)}
-.djc{display:flex;flex-direction:column;gap:22px;justify-content:center}
-.djc .padrow .pad{width:80px;height:80px;font-size:42px}
-.djrow{display:flex;gap:16px;align-items:center;color:#fff;font:600 24px Fredoka}
-.djrow input{flex:1}
-.djbtn{height:90px;padding:0 30px;border:none;border-radius:26px;font:600 26px Fredoka;color:#fff;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px rgba(255,255,255,.15),0 5px 0 rgba(0,0,0,.4);display:flex;align-items:center;gap:10px}
-.djbtn.on{background:#E8679A;box-shadow:0 0 24px #E8679A,0 5px 0 #A3365F}
+.djc{display:flex;flex-direction:column;gap:16px;justify-content:center}
+.djc .padrow{display:flex;gap:10px}.djc .padrow .pad{width:76px;height:76px}.djc .padrow .pad.sel{outline:4px solid rgba(255,255,255,.8);outline-offset:3px;border-radius:24px}
+.djsl{display:flex;align-items:center;gap:16px;color:rgba(255,255,255,.75);font:600 20px Fredoka}.djsl span{width:70px}.djsl input{flex:1}
+.djfx{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.djt{height:86px;border:none;border-radius:24px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12),0 5px 0 rgba(0,0,0,.4);color:rgba(255,255,255,.7);font:600 16px Fredoka;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .08s}
+.djt svg,.djspin svg{width:34px;height:34px}.djt svg *,.djspin svg *{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.djt svg .f,.djspin svg .f{fill:currentColor;stroke:none}
+.djt.on{background:rgba(0,0,0,.35);color:#fff;transform:translateY(4px);box-shadow:inset 0 4px 10px rgba(0,0,0,.6),0 0 0 2px var(--hot,#E8679A),0 0 22px var(--hot,#E8679A)}
+.djspin{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);height:64px;padding:0 22px;border:none;border-radius:32px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14),0 5px 0 rgba(0,0,0,.4);color:#fff;font:600 20px Fredoka;display:flex;align-items:center;gap:8px}
+.djspin.on{background:#2FB67C;box-shadow:0 5px 0 #1E8A5C}
+.deck{position:relative}
 </style>
 <section class="screen hide" id="s-dj"><div id="djboard">
-  <div class="deck"><div id="vinyl"><div class="shine"></div><div class="lab" id="vlab">💥</div></div></div>
+  <div class="deck"><div id="vinyl"><div class="shine"></div><div class="lab" id="vlab"></div></div>
+    <button class="djspin" id="djspin" aria-label="Spin the record"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"/><path class="f" d="M16 13l11 7-11 7z"/></svg>Spin</button></div>
   <div class="djc"><div class="padrow" id="djpads"></div>
-    <div class="djrow">🔇<input type="range" id="djfilter" min="0" max="100" value="100" aria-label="Filter">🔊</div>
-    <div class="djrow"><button class="djbtn" id="djecho">🏔️ Echo</button><button class="djbtn" id="djstop">📼 Tape stop</button></div>
-    <div class="hint" style="color:rgba(255,255,255,.6)">Spin the record with your finger to scratch!</div></div>
+    <div class="djsl"><span>Filter</span><input type="range" id="djfilter" min="0" max="100" value="100" aria-label="Filter"></div>
+    <div class="djsl"><span>Pitch</span><input type="range" id="djpitch" min="-12" max="12" value="0" step="1" aria-label="Pitch"></div>
+    <div class="djfx" id="djfx">
+      <button class="djt" data-k="echo"><svg viewBox="0 0 40 40"><path d="M8 20a6 6 0 0 1 12 0M4 20a10 10 0 0 1 20 0M12 20a2 2 0 0 1 4 0"/><circle class="f" cx="30" cy="20" r="3"/></svg>Echo</button>
+      <button class="djt" data-k="wobble"><svg viewBox="0 0 40 40"><path d="M4 20q4-10 8 0t8 0 8 0 8 0"/></svg>Wobble</button>
+      <button class="djt" data-k="sweep"><svg viewBox="0 0 40 40"><path d="M4 28c8 0 10-18 16-18s8 18 16 18"/></svg>Sweep</button>
+      <button class="djt" data-k="robot"><svg viewBox="0 0 40 40"><rect x="9" y="12" width="22" height="18" rx="4"/><circle class="f" cx="16" cy="20" r="2.5"/><circle class="f" cx="24" cy="20" r="2.5"/><path d="M20 12V6M15 26h10"/></svg>Robot</button>
+      <button class="djt" data-k="crunch"><svg viewBox="0 0 40 40"><path d="M5 28h6v-8h6v-8h6v8h6v8h6"/></svg>Crunch</button>
+      <button class="djt" data-k="stutter"><svg viewBox="0 0 40 40"><path d="M7 12v16M14 12v16M21 12v16M28 12v16"/></svg>Stutter</button>
+      <button class="djt" data-k="back"><svg viewBox="0 0 40 40"><path d="M30 20H10M16 13l-7 7 7 7"/></svg>Backwards</button>
+      <button class="djt" data-k="stop"><svg viewBox="0 0 40 40"><rect x="8" y="12" width="24" height="16" rx="3"/><circle cx="15" cy="20" r="3"/><circle cx="25" cy="20" r="3"/></svg>Tape stop</button>
+    </div></div>
 </div></section>
 
 <!-- BOTTOM BAR -->
@@ -365,10 +379,30 @@ function blank(){return Array.from({length:8},()=>Array(STEPS).fill(0))}
 function newPad(s,e,i){return {s,e,emoji:EMOJI[i%EMOJI.length],beats:Array(STEPS).fill(0)}}
 
 // ---------- audio ----------
-let djF=null,djSend=null,djFreq=20000,djEcho=false;
+let djF=null,djSend=null,djFreq=20000,djEcho=false,OUT=null;
+// ---------- the effects button: shapes every mode (echo amount, Cave, Robot, Underwater) ----------
+const FX={echo:0,cave:false,robot:false,water:false};
+function buildOut(){const a=ctx,o={};o.uw=a.createBiquadFilter();o.uw.type='lowpass';o.uw.frequency.value=20000;o.uw.Q.value=1.2;master.connect(o.uw);
+  o.dry=a.createGain();o.ring=a.createGain();o.ring.gain.value=0;o.wet=a.createGain();o.wet.gain.value=0;o.uw.connect(o.dry);o.uw.connect(o.ring);
+  o.rmod=a.createOscillator();o.rmod.frequency.value=56;o.rmod.start();o.rdepth=a.createGain();o.rdepth.gain.value=0;o.rmod.connect(o.rdepth);o.rdepth.connect(o.ring.gain);
+  o.ring.connect(o.wet);o.sum=a.createGain();o.dry.connect(o.sum);o.wet.connect(o.sum);o.sum.connect(a.destination);
+  o.eSend=a.createGain();o.eSend.gain.value=0;const dl=a.createDelay(1);dl.delayTime.value=.32;const fb=a.createGain();fb.gain.value=.42;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;
+  master.connect(o.eSend);o.eSend.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(o.uw);
+  o.cSend=a.createGain();o.cSend.gain.value=0;const cv=a.createConvolver(),n=Math.floor(a.sampleRate*3.2),ir=a.createBuffer(2,n,a.sampleRate);
+  for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}cv.buffer=ir;master.connect(o.cSend);o.cSend.connect(cv);cv.connect(o.uw);
+  // DJ deck gets its own private chain into master, so DJ shifters never touch other modes
+  djF=a.createBiquadFilter();djF.type='lowpass';djF.frequency.value=djFreq;djF.Q.value=4;o.dj=a.createGain();o.dj.connect(djF);djF.connect(master);
+  djSend=a.createGain();djSend.gain.value=djEcho?.45:0;const d2=a.createDelay(1);d2.delayTime.value=.3;const f2=a.createGain();f2.gain.value=.45;djF.connect(djSend);djSend.connect(d2);d2.connect(f2);f2.connect(d2);d2.connect(master);
+  OUT=o;applyFX()}
+function applyFX(){if(!OUT||!ctx)return;const t=ctx.currentTime,o=OUT;
+  o.eSend.gain.setTargetAtTime(FX.echo*.6,t,.05);o.cSend.gain.setTargetAtTime(FX.cave?.55:0,t,.08);
+  o.uw.frequency.setTargetAtTime(FX.water?650:20000,t,.08);o.uw.Q.setTargetAtTime(FX.water?6:1,t,.08);
+  o.dry.gain.setTargetAtTime(FX.robot?.25:1,t,.05);o.wet.gain.setTargetAtTime(FX.robot?1.1:0,t,.05);o.rdepth.gain.setTargetAtTime(FX.robot?1:0,t,.05);
+  const on=FX.echo>.02||FX.cave||FX.robot||FX.water;const b=document.getElementById('dkFx');if(b)b.classList.toggle('glow',on)}
 let ctx=null, master=null, analyser=null, eqFreq=null, eqWave=null;
 function ac(){
-  if(!ctx){try{const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:'interactive'})}catch(e){ctx=new AC()};master=ctx.createDynamicsCompressor();djF=ctx.createBiquadFilter();djF.type='lowpass';djF.frequency.value=djFreq;djF.Q.value=4;master.connect(djF);djF.connect(ctx.destination);revIn=null;djSend=ctx.createGain();djSend.gain.value=djEcho?.45:0;const dl=ctx.createDelay(1);dl.delayTime.value=.3;const fb=ctx.createGain();fb.gain.value=.45;master.connect(djSend);djSend.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(djF);analyser=ctx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.55;master.connect(analyser);eqFreq=new Uint8Array(analyser.frequencyBinCount);eqWave=new Uint8Array(analyser.fftSize)}catch(e){return null}}
+  if(!ctx){try{const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:'interactive'})}catch(e){ctx=new AC()};master=ctx.createDynamicsCompressor();revIn=null;buildOut();
+    analyser=ctx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.55;master.connect(analyser);eqFreq=new Uint8Array(analyser.frequencyBinCount);eqWave=new Uint8Array(analyser.fftSize)}catch(e){return null}}
   if(ctx.state==='closed'){ctx=null;master=null;return ac()}
   if(ctx.state!=='running')ctx.resume().catch(()=>{});
   return ctx;
@@ -738,7 +772,7 @@ let onBubble=null;
 let revIn=null;
 function reverb(){const a=ac();if(revIn&&revIn.context===a)return revIn;const len=Math.floor(a.sampleRate*2.6),ir=a.createBuffer(2,len,a.sampleRate);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)*(i<a.sampleRate*.012?i/(a.sampleRate*.012):1)}
-  const cv=a.createConvolver();cv.buffer=ir;revIn=a.createGain();revIn.gain.value=.9;revIn.connect(cv);cv.connect(djF||a.destination);return revIn}
+  const cv=a.createConvolver();cv.buffer=ir;revIn=a.createGain();revIn.gain.value=.9;revIn.connect(cv);cv.connect(OUT?OUT.uw:a.destination);return revIn}
 // --- play a note (now, or at a scheduled time for recorded loops and performances)
 const pvoices={};
 async function pianoOn(id,m,at,itOverride){const a=ac();if(!a)return;pianoOff(id,true);const out=a.createGain();out.connect(master);const v={out};pvoices[id]=v;
@@ -1224,23 +1258,46 @@ function loadChapter(i){const ch=S.chapters[i];if(!ch)return;S.pads.forEach((p,r
 $('songplay').onclick=()=>{ac();if(songMode){songMode=false;stopTransport();return}if(!(S.chapters||[]).length){toast('Save a tape first! 📼');return}
   songMode=true;songPos=0;songStarted=false;loadChapter(0);startTransport();renderSong();$('songplay').querySelector('.e').textContent='■';$('songplay').querySelector('.e').nextSibling.textContent='Stop song'};
 
-// ================= DJ =================
-let djPad=0,djAng=0,djVel=0,djTouch=null,djLast=0;
-function renderDJ(){const g=$('djpads');g.innerHTML='';djPad=Math.min(djPad,S.pads.length-1);S.pads.forEach((p,i)=>{const b=padEl(i,'',j=>{djPad=j;renderDJ();hit(j)});if(i===djPad)b.style.outline='6px solid #fff';g.append(b)});
-  $('vlab').innerHTML=buddySVG(djPad);$('vlab').style.setProperty('--c',COLORS[djPad%8][0])}
-function scratchGrain(rate,rev){const a=ac();if(!a||!bufs[djPad])return;const b=rev?reversed(bufs[djPad]):bufs[djPad],L=b.duration,pos=((djAng/(Math.PI*2))%1+1)%1*L,src=a.createBufferSource(),g=a.createGain(),t=a.currentTime,d=.09;
-  src.buffer=b;src.playbackRate.value=Math.max(.25,Math.min(3,rate));g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.01);g.gain.linearRampToValueAtTime(0,t+d);src.connect(g);g.connect(master);src.start(t,rev?L-pos:pos,d*3)}
+// ================= DJ: a record that really plays as it spins, plus shifters that only touch the DJ deck =================
+let djPad=0,djAng=0,djVel=0,djTouch=null,djMoveT=0,djMotor=false,deck=null,deckBusy=null,djRing=null;
+const DJX={pitch:1,echo:false,wobble:false,sweep:false,robot:false,crunch:false,stutter:false,back:false};
+const W0=Math.PI*2*.55; // normal record speed (radians a second)
+async function deckUp(){const a=ac();if(!a)return null;if(deck)return deck;if(deckBusy)return deckBusy;
+  deckBusy=(async()=>{try{await a.audioWorklet.addModule('scratch-worklet.js');const n=new AudioWorkletNode(a,'deck',{outputChannelCount:[1]});
+    djRing={dry:a.createGain(),ring:a.createGain(),wet:a.createGain(),osc:a.createOscillator(),dep:a.createGain()};const R=djRing;R.wet.gain.value=0;R.ring.gain.value=0;R.dep.gain.value=0;R.osc.frequency.value=70;R.osc.start();R.osc.connect(R.dep);R.dep.connect(R.ring.gain);
+    n.connect(R.dry);n.connect(R.ring);R.ring.connect(R.wet);R.dry.connect(OUT.dj);R.wet.connect(OUT.dj);deck=n;deckLoad();djApply();return n}catch(e){console.warn(e);return null}})();return deckBusy}
+function deckLoad(){if(!deck||!bufs[djPad])return;const d=bufs[djPad].getChannelData(0);deck.port.postMessage({buf:new Float32Array(d)})}
+function djHit(j){const a=ac();if(!a||!bufs[j])return;const s2=a.createBufferSource();s2.buffer=DJX.back?reversed(bufs[j]):bufs[j];s2.playbackRate.value=DJX.pitch;s2.connect(OUT?OUT.dj:master);s2.start();flashPad(j)}
+function renderDJ(){const g=$('djpads');g.innerHTML='';djPad=Math.min(djPad,S.pads.length-1);S.pads.forEach((p,i)=>{const b=padEl(i,'',j=>{djPad=j;renderDJ();deckLoad();djHit(j)});b.classList.toggle('sel',i===djPad);g.append(b)});
+  $('vlab').innerHTML=buddySVG(djPad);$('vlab').style.setProperty('--c',COLORS[djPad%8][0]);
+  document.querySelectorAll('#djfx .djt').forEach(t=>t.classList.toggle('on',!!DJX[t.dataset.k]));$('djspin').classList.toggle('on',djMotor)}
+function djApply(){if(!ctx)return;const t=ctx.currentTime;if(djSend)djSend.gain.setTargetAtTime(DJX.echo?.45:0,t,.05);
+  if(djRing){djRing.dry.gain.setTargetAtTime(DJX.robot?.3:1,t,.05);djRing.wet.gain.setTargetAtTime(DJX.robot?1.1:0,t,.05);djRing.dep.gain.setTargetAtTime(DJX.robot?1:0,t,.05)}
+  if(deck){deck.parameters.get('crush').setTargetAtTime(DJX.crunch?.75:0,t,.02);deck.parameters.get('stutter').setTargetAtTime(DJX.stutter?S.tempo/60*2:0,t,.02)}}
 (()=>{const v=$('vinyl');const ang=e=>{const r=v.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))};
-  v.addEventListener('pointerdown',e=>{ac();try{v.setPointerCapture(e.pointerId)}catch(_){}djTouch={a:ang(e),t:performance.now()}});
-  v.addEventListener('pointermove',e=>{if(!djTouch)return;const a=ang(e),now=performance.now();let d=a-djTouch.a;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;const dt=Math.max(1,now-djTouch.t)/1000;
-    djAng+=d;djVel=d/dt;djTouch={a,t:now};if(now-djLast>45&&Math.abs(d)>.01){djLast=now;scratchGrain(Math.abs(djVel)/(Math.PI*1.2),djVel<0)}});
-  ['pointerup','pointercancel'].forEach(t=>v.addEventListener(t,()=>djTouch=null))})();
-function djLoop(){if(cur==='dj'){if(!djTouch)djAng+=timer?.035:.008;$('vinyl').style.transform=`rotate(${djAng}rad)`}requestAnimationFrame(djLoop)}requestAnimationFrame(djLoop);
-$('djfilter').oninput=e=>{const v=+e.target.value/100;djFreq=180*Math.pow(20000/180,v);if(djF)djF.frequency.setTargetAtTime(djFreq,ctx.currentTime,.03)};
-$('djecho').onclick=()=>{ac();djEcho=!djEcho;$('djecho').classList.toggle('on',djEcho);if(djSend)djSend.gain.setTargetAtTime(djEcho?.45:0,ctx.currentTime,.05)};
-$('djstop').onclick=()=>{ac();if(!timer){toast('Play your loop first!');return}const t0=S.tempo,f0=djFreq;let k=0;$('djstop').classList.add('on');
-  const iv=setInterval(()=>{k++;S.tempo=Math.max(30,t0*(1-k/14));if(djF)djF.frequency.setTargetAtTime(Math.max(200,f0*(1-k/14)),ctx.currentTime,.05);
-    if(k>=14){clearInterval(iv);stopTransport();S.tempo=t0;if(djF)djF.frequency.setTargetAtTime(djFreq,ctx.currentTime,.05);$('djstop').classList.remove('on')}},80)};
+  v.addEventListener('pointerdown',e=>{deckUp();try{v.setPointerCapture(e.pointerId)}catch(_){}djTouch={a:ang(e),t:performance.now()};djVel=0});
+  v.addEventListener('pointermove',e=>{if(!djTouch)return;const a=ang(e),now=performance.now();let d=a-djTouch.a;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;const dt=Math.max(4,now-djTouch.t)/1000;
+    djAng+=d;djVel=djVel*.4+(d/dt)*.6;djTouch={a,t:now};djMoveT=now});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(t=>v.addEventListener(t,()=>djTouch=null))})();
+let djLast=performance.now();
+function djLoop(now){const dt=Math.min(.05,(now-djLast)/1000);djLast=now;
+  if(cur==='dj'){let rate=0;const tt=now/1000;
+    if(djTouch){rate=(now-djMoveT<70)?djVel/W0:0}                          // under the finger: follows the hand, still = silent
+    else if(djMotor){rate=DJX.pitch*(DJX.back?-1:1)*(DJX.wobble?1+.14*Math.sin(tt*7):1);djAng+=rate*W0*dt}  // spinning on its own
+    else{djAng+=.006}
+    if(deck)deck.parameters.get('rate').setTargetAtTime(Math.max(-8,Math.min(8,rate)),ctx.currentTime,.01);
+    if(DJX.sweep&&djF&&ctx)djF.frequency.setTargetAtTime(Math.max(250,djFreq*(.08+.92*(.5+.5*Math.sin(tt*2.4)))),ctx.currentTime,.03);
+    $('vinyl').style.transform=`rotate(${djAng}rad)`}
+  else if(deck)deck.parameters.get('rate').setTargetAtTime(0,ctx.currentTime,.02);
+  requestAnimationFrame(djLoop)}requestAnimationFrame(djLoop);
+$('djfilter').oninput=e=>{const v=+e.target.value/100;djFreq=180*Math.pow(20000/180,v);if(djF&&!DJX.sweep)djF.frequency.setTargetAtTime(djFreq,ctx.currentTime,.03)};
+$('djpitch').oninput=e=>{DJX.pitch=Math.pow(2,(+e.target.value)/12)};
+$('djspin').onclick=async()=>{await deckUp();djMotor=!djMotor;renderDJ()};
+document.querySelectorAll('#djfx .djt').forEach(t=>t.onclick=()=>{ac();const k=t.dataset.k;
+  if(k==='stop'){djTapeStop();return}DJX[k]=!DJX[k];if(k==='sweep'&&!DJX.sweep&&djF)djF.frequency.setTargetAtTime(djFreq,ctx.currentTime,.05);deckUp().then(djApply);renderDJ();squash(t,.6)});
+function djTapeStop(){const t0=S.tempo;let k=0;const r0=djMotor;$('djfx').querySelector('[data-k=stop]').classList.add('on');
+  const iv=setInterval(()=>{k++;if(timer)S.tempo=Math.max(30,t0*(1-k/14));DJX.pitch*=.86;
+    if(k>=14){clearInterval(iv);if(timer)stopTransport();S.tempo=t0;djMotor=false;DJX.pitch=Math.pow(2,(+$('djpitch').value)/12);renderDJ();$('djfx').querySelector('[data-k=stop]').classList.remove('on')}},80)}
 
 // ---------- modes tray ----------
 const MODES=[{id:'record',e:'🎤',n:'Record',d:'Catch new sounds'},{id:'beats',e:'🥁',n:'Beats',d:'Make a beat'},{id:'tunes',e:'🎵',n:'Tunes',d:'Make a tune'},
