@@ -63,7 +63,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 </style>
 <button class="handle" id="handle" aria-label="Choose a mode"><span class="e" id="hEmoji">🥁</span><span id="hName">Beats</span><span class="chev">▼</span></button>
 <div class="trayveil" id="trayveil"></div>
-<div class="tray" id="tray"><div class="tgrid" id="tgrid"></div><div class="credit">Sounds: Salamander Grand Piano by Alexander Holm (CC BY 3.0) · violin, cello, flute, trumpet, harp, xylophone from VSCO2 and Freesound via tonejs-instruments by Nicholaus Brosowsky (CC BY 3.0) · other instruments from FluidR3 GM by Frank Wen (CC BY 3.0)</div><div class="tgrab"></div></div>
+<div class="tray" id="tray"><div class="tgrid" id="tgrid"></div><div class="credit">Sounds: Salamander Grand Piano by Alexander Holm (CC BY 3.0) · violin, cello, flute, trumpet, harp, xylophone from VSCO2 and Freesound via tonejs-instruments by Nicholaus Brosowsky (CC BY 3.0) · other instruments from FluidR3 GM by Frank Wen (CC BY 3.0) · meow by IgnasD and bark by haeldb (CC0) · duck by Secretlondon via qubodup (CC BY-SA 3.0)</div><div class="tgrab"></div></div>
 
 <!-- RECORD -->
 <style>
@@ -679,7 +679,7 @@ const INST=[
  {id:'handpan',e:'🛸',n:'Handpan',lo:48,hi:77,rel:3.5,rev:.32,fx:1},
  {id:'harp',e:'🪕',n:'Harp',lo:28,hi:101,rel:3,rev:.26},
  {id:'flute',e:'🪈',n:'Flute',lo:60,hi:96,hold:1,att:.06,rel:.35,rev:.26,vib:14},
- {id:'cat',e:'🐱',n:'Cat',fx:1,lo:48,hi:84},{id:'dog',e:'🐶',n:'Dog',fx:1,lo:40,hi:76},{id:'duck',e:'🦆',n:'Duck',fx:1,lo:48,hi:84},
+ {id:'cat',e:'🐱',n:'Cat',lo:60,hi:96,rel:.25,rev:.12},{id:'dog',e:'🐶',n:'Dog',lo:60,hi:96,rel:.2,rev:.1},{id:'duck',e:'🦆',n:'Duck',lo:60,hi:96,rel:.2,rev:.1},
  {id:'robot',e:'🤖',n:'Robot',fx:1,lo:48,hi:96,rel:.1},{id:'laser',e:'🚀',n:'Space laser',fx:1,lo:36,hi:96},{id:'bubbles',e:'🫧',n:'Bubbles',fx:1,lo:48,hi:96}];
 function wheelItems(){return INST.concat(S.pads.map((p,i)=>({id:'pad'+i,e:'<span class="wb">'+buddySVG(i)+'</span>',n:'My sound',pad:i})))}
 if(!S.pianoInst)S.pianoInst='piano';if(!S.pianoBase)S.pianoBase=60;

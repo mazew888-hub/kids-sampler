@@ -13,6 +13,10 @@ All instrument sounds are used under [Creative Commons Attribution 3.0](https://
 - **Church organ, marimba, vibraphone, glockenspiel, tubular bells, choir, steel drums, dreamy synth, video game:**
   FluidR3 GM soundfont by Frank Wen, as pre-rendered in
   [gleitz/midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts).
+- **Cat:** "Meow" by IgnasD (CC0), [OpenGameArt](https://opengameart.org/content/meow).
+- **Dog:** "Dog barking mono" by haeldb (CC0), [OpenGameArt](https://opengameart.org/content/dog-barking-mono).
+- **Duck:** Mudchute farm recordings by Secretlondon, posted by qubodup (CC BY-SA 3.0),
+  [OpenGameArt](https://opengameart.org/content/farm-animals). The cut duck quack in `sounds/duck/` is shared under the same licence.
 
 Notes are stored as `sounds/<instrument>/<midi>.mp3` (listed in `sounds/notes.json`); the app
 pitch-shifts to the notes in between.
