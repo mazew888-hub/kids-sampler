@@ -1,4 +1,4 @@
-# Sound Squad
+# Echo Pop
 
 A sampler, sequencer and piano for kids, made as a home-screen web app for iPad.
 

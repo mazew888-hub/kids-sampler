@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Sound Squad</title>
-<meta name="claude:search" content="A kids' sampler and sequencer for iPad: record sounds, have them chopped into emoji pads, then build beats, tunes and piano jams from them. Chunky, colourful toy-like buttons on a cream background. Similar to a toy drum machine, step sequencer or voice sampler.">
+<title>Echo Pop</title>
+<meta name="claude:search" content="Echo Pop, a kids' sampler and sequencer for iPad: record sounds, have them chopped into emoji pads, then build beats, tunes and piano jams from them. Chunky, colourful toy-like buttons on a cream background. Similar to a toy drum machine, step sequencer or voice sampler.">
 <meta name="description" content="Record silly sounds and turn them into beats and tunes.">
 
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Sound Squad">
+<meta name="apple-mobile-web-app-title" content="Echo Pop">
 <meta name="theme-color" content="#FFF6EA">
 <link rel="manifest" href="manifest.json">
 <script src="fluid.js"></script>
-<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--page:#FFF6EA;--well:#F3E6D3;--ink:#3B2A1A;--soft:#8A715A;--cell:#FFFDF8;--lip:#E2CFB4}
@@ -38,6 +39,9 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 </style>
 </head>
 <body>
+<div id="splash" style="position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 40%,#FFF8EE,#FFE2D2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px">
+  <img id="splashimg" src="icon-512.png" alt="" style="width:min(36vw,300px);border-radius:22%;box-shadow:0 14px 0 rgba(224,101,92,.25)">
+  <div id="splashname" style="font:700 min(9vw,72px) Fredoka,system-ui;color:#3B2A1A;letter-spacing:1px">Echo Pop</div></div>
 <div id="fit"><div id="stage">
 
 <style>
@@ -1070,6 +1074,10 @@ function fit(){const k=Math.min(innerWidth/1180,innerHeight/820);stageK=k;$('sta
 addEventListener('resize',fit);fit();
 
 // ---------- start ----------
+(()=>{const sp=$('splash');if(!sp)return;const img=$('splashimg'),nm=$('splashname');
+  if(img.animate&&!calm){img.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.15,.9)',opacity:1,offset:.55},{transform:'scale(.95,1.06)',offset:.75},{transform:'scale(1)'}],{duration:650,easing:'cubic-bezier(.2,.8,.3,1)'});
+    nm.animate([{transform:'translateY(20px)',opacity:0},{transform:'translateY(20px)',opacity:0,offset:.5},{transform:'none',opacity:1}],{duration:800,easing:'ease-out'})}
+  setTimeout(()=>{if(sp.animate)sp.animate([{opacity:1},{opacity:0}],{duration:300}).onfinish=()=>sp.remove();else sp.remove()},calm?300:1300)})();
 (async()=>{
   db=await openDB();const saved=await load();
   if(saved&&saved.take&&saved.pads&&saved.pads.length){S=Object.assign(S,saved)}
