@@ -1199,6 +1199,11 @@ function playIcon(k){$('play').innerHTML=ico(k)+RING}
 let nanCheckT=0;function audioWatch(){if(!analyser||!ctx)return;const d=new Float32Array(256);analyser.getFloatTimeDomainData(d);
   for(let i=0;i<d.length;i++)if(!isFinite(d[i])){console.warn('audio went bad, rebuilding');deck=null;deckBusy=null;djRing=null;try{freshAudio()}catch(e){}return}}
 setInterval(audioWatch,1000);
+// notifications, calls and Siri pause iPad audio ("interrupted") and Safari never un-pauses it: keep trying, and recover on the next touch
+setInterval(()=>{if(ctx&&ctx.state!=='running'&&ctx.state!=='closed'&&!document.hidden)ctx.resume().catch(()=>{})},800);
+addEventListener('pointerdown',()=>{if(!ctx)return;if(ctx.state==='closed'){deck=null;deckBusy=null;djRing=null;freshAudio();return}
+  if(ctx.state!=='running'){ctx.resume().catch(()=>{});setTimeout(()=>{if(ctx&&ctx.state!=='running'){deck=null;deckBusy=null;djRing=null;freshAudio()}},400)}},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})});
 let ringLast=0;function ringLoop(){const f=$('prfg');if(f){const C=2*Math.PI*57;let p=0;if(timer&&ctx){p=(((ctx.currentTime-origin)/stepDur())%STEPS+STEPS)%STEPS/STEPS}
   if(p<ringLast-.5){const r=$('play').querySelector('.pring');r&&r.classList.remove('snap');r&&void r.offsetWidth;r&&r.classList.add('snap')}ringLast=p;f.style.strokeDasharray=(C*p)+' '+C}requestAnimationFrame(ringLoop)}requestAnimationFrame(ringLoop);
 function tempoNum(){const inp=$('tempo'),n=$('tnum');if(!inp||!n)return;const v=+inp.value,mn=+inp.min,mx=+inp.max,th=56;n.textContent=v;n.style.left=(inp.offsetLeft+th/2+(v-mn)/(mx-mn)*(inp.offsetWidth-th))+'px'}
