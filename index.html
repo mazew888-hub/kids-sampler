@@ -129,7 +129,17 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 /* upright phone */
 .L-phonep .deck{width:400px;height:400px}.L-phonep #djboard{padding:16px;gap:16px}
 .L-phonep #copyboard{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-.L-phonep #s-record .pad{width:92px;height:92px}.L-phonep .rec-say{font-size:20px}.L-phonep .recbtn{width:110px;height:110px}
+.L-phonep #s-record .pad{width:92px;height:92px}
+/* iPhone upright Record: the sound fills the spare height, pads sit in a 4-across grid beside the bin, long hint hidden (the mic already explains) */
+.L-phonep #s-record{gap:24px}.L-phonep #s-record .wave{flex:1;min-height:320px;max-height:640px;height:auto}
+.L-phonep #s-record .tools .hint,.L-phonep #s-record .tools .sp{display:none}.L-phonep #s-record .tools{justify-content:center}
+.L-phonep #recpads{display:grid;grid-template-columns:repeat(4,92px);gap:20px 16px}.L-phonep .recbottom{padding-bottom:8px}
+/* Record with 8 pads: never squash the bin; iPad sizes pads to fit; iPad upright uses a 4-across grid; iPhone sideways gives the sound strip real height */
+#s-record .bin{flex-shrink:0}.L-pad #s-record .pad{width:104px;height:104px}
+.L-padp #recpads{display:grid;grid-template-columns:repeat(4,auto);gap:22px 18px}.L-padp #s-record .wave{flex:1;min-height:260px;max-height:520px;height:auto}
+.L-phonel #s-record{gap:10px}.L-phonel #s-record .rec-say small,.L-phonel #s-record .tools .sp{display:none}.L-phonel .recbtn{width:78px;height:78px}.L-phonel #s-record .rec-top{min-height:90px;align-items:center}.L-phonel #s-record .rec-say{font-size:24px}
+.L-phonel #s-record .well.wave{min-height:150px;padding:10px}.L-phonel #s-record .bin{width:84px;height:84px;font-size:40px}
+.L-phonel #s-record .tools{position:absolute;right:0;top:2px}.L-phonel #s-record{position:relative}.L-phonep .rec-say{font-size:20px}.L-phonep .recbtn{width:110px;height:110px}
 </style>
 <div class="dock" id="dock">
   <button class="dk" id="dkMode" aria-label="Modes"></button>
@@ -755,6 +765,8 @@ const bImgs={};
 function buddyImg(i){const k=i+':'+faceOf(i);if(bImgs[k])return bImgs[k];const im=new Image();im.onload=()=>drawWave();
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(buddySVG(i).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" '));return bImgs[k]=im}
 function drawWave(){
+  // match the canvas to the box it's shown in, so the sound never looks stretched (phones have a taller, narrower box)
+  {const w=cv.clientWidth|0,h=cv.clientHeight|0;if(w>50&&h>50&&(cv.width!==w||cv.height!==h)){cv.width=w;cv.height=h}}
   const W=cv.width,H=cv.height;g.clearRect(0,0,W,H);if(!S.take)return;
   const {rate,data}=S.take,dur=data.length/rate,X=t=>t/dur*W;
   S.pads.forEach((p,i)=>{if(p.lib)return;const [c,l]=COLORS[i%8];g.fillStyle=l;g.beginPath();g.roundRect(X(p.s),4,X(p.e)-X(p.s),H-8,14);g.fill();
@@ -1197,12 +1209,17 @@ let tipShown=false;function layerTip(){renderLayers();if(tipShown||['piano','rec
 const RING='<svg class="pring" viewBox="0 0 124 124" aria-hidden="true"><circle cx="62" cy="62" r="57" class="pr-bg"/><circle cx="62" cy="62" r="57" class="pr-fg" id="prfg"/></svg>';
 function playIcon(k){$('play').innerHTML=ico(k)+RING}
 let nanCheckT=0;function audioWatch(){if(!analyser||!ctx)return;const d=new Float32Array(256);analyser.getFloatTimeDomainData(d);
-  for(let i=0;i<d.length;i++)if(!isFinite(d[i])){console.warn('audio went bad, rebuilding');deck=null;deckBusy=null;djRing=null;try{freshAudio()}catch(e){}return}}
+  for(let i=0;i<d.length;i++)if(!isFinite(d[i])){console.warn('audio went bad, rebuilding on next touch');needFresh=true;return}}
 setInterval(audioWatch,1000);
-// notifications, calls and Siri pause iPad audio ("interrupted") and Safari never un-pauses it: keep trying, and recover on the next touch
-setInterval(()=>{if(ctx&&ctx.state!=='running'&&ctx.state!=='closed'&&!document.hidden)ctx.resume().catch(()=>{})},800);
-addEventListener('pointerdown',()=>{if(!ctx)return;if(ctx.state==='closed'){deck=null;deckBusy=null;djRing=null;freshAudio();return}
-  if(ctx.state!=='running'){ctx.resume().catch(()=>{});setTimeout(()=>{if(ctx&&ctx.state!=='running'){deck=null;deckBusy=null;djRing=null;freshAudio()}},400)}},true);
+// notifications, calls and Siri pause audio ("interrupted"). Keep asking it to resume, and wake it on every touch.
+// iPhones only unlock audio when a finger lifts (touchend/click), and audio made outside a touch stays locked,
+// so never throw audio away from a timer: only rebuild during a touch, and only if it's dead or stuck for 4 s.
+let stuckSince=0,needFresh=false;
+setInterval(()=>{if(!ctx)return;if(ctx.state==='running'){stuckSince=0;return}if(ctx.state!=='closed'&&!document.hidden){if(!stuckSince)stuckSince=performance.now();ctx.resume().catch(()=>{})}},800);
+function wakeAudio(){if(!ctx)return;
+  if(needFresh||ctx.state==='closed'||(stuckSince&&performance.now()-stuckSince>4000)){needFresh=false;stuckSince=0;deck=null;deckBusy=null;djRing=null;freshAudio();return}
+  if(ctx.state!=='running')ctx.resume().catch(()=>{})}
+['pointerdown','touchend','click'].forEach(ev=>addEventListener(ev,wakeAudio,true));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})});
 let ringLast=0;function ringLoop(){const f=$('prfg');if(f){const C=2*Math.PI*57;let p=0;if(timer&&ctx){p=(((ctx.currentTime-origin)/stepDur())%STEPS+STEPS)%STEPS/STEPS}
   if(p<ringLast-.5){const r=$('play').querySelector('.pring');r&&r.classList.remove('snap');r&&void r.offsetWidth;r&&r.classList.add('snap')}ringLast=p;f.style.strokeDasharray=(C*p)+' '+C}requestAnimationFrame(ringLoop)}requestAnimationFrame(ringLoop);
