@@ -542,13 +542,13 @@ function newPad(s,e,i){return {s,e,emoji:EMOJI[i%EMOJI.length],beats:Array(STEPS
 let djF=null,djSend=null,djFreq=20000,djEcho=false,OUT=null;
 // ---------- the effects button: shapes every mode (echo amount, Cave, Robot, Underwater) ----------
 const FX={echo:0,cave:false,robot:false,water:false};
-function buildOut(){const a=ctx,o={};o.uw=a.createBiquadFilter();o.uw.type='lowpass';o.uw.frequency.value=20000;o.uw.Q.value=1.2;master.connect(o.uw);
+function buildOut(){const a=ctx,o={};o.uw=a.createBiquadFilter();o.uw.type='lowpass';o.uw.frequency.value=uwOff();o.uw.Q.value=1.2;master.connect(o.uw);
   o.dry=a.createGain();o.wet=a.createGain();o.wet.gain.value=0;o.uw.connect(o.dry);
   // robot: two tuned metallic resonators (a root and a fifth) so everything rings like a synth chord
   const rin=a.createBiquadFilter();rin.type='highpass';rin.frequency.value=180;o.uw.connect(rin);
   [[110,.84],[164.8,.8],[220,.72]].forEach(([f,g])=>{const d=a.createDelay(.05);d.delayTime.value=1/f;const fbk=a.createGain();fbk.gain.value=g;const lp2=a.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=3200;
     rin.connect(d);d.connect(lp2);lp2.connect(fbk);fbk.connect(d);const out=a.createGain();out.gain.value=.12;lp2.connect(out);out.connect(o.wet)});
-  o.sum=a.createGain();o.dry.connect(o.sum);o.wet.connect(o.sum);o.sum.connect(a.destination);
+  o.sum=a.createGain();o.dry.connect(o.sum);o.wet.connect(o.sum);o.sum.connect(a.destination);o.an=a.createAnalyser();o.an.fftSize=512;o.sum.connect(o.an);
   o.eSend=a.createGain();o.eSend.gain.value=0;const dl=a.createDelay(1);dl.delayTime.value=.32;const fb=a.createGain();fb.gain.value=.15;o.efb=fb;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;
   master.connect(o.eSend);o.eSend.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(o.uw);
   o.cSend=a.createGain();o.cSend.gain.value=0;const cv=a.createConvolver(),n=Math.floor(a.sampleRate*3.2),ir=a.createBuffer(2,n,a.sampleRate);
@@ -557,14 +557,19 @@ function buildOut(){const a=ctx,o={};o.uw=a.createBiquadFilter();o.uw.type='lowp
   djF=a.createBiquadFilter();djF.type='lowpass';djF.frequency.value=djFreq;djF.Q.value=4;o.dj=a.createGain();o.dj.connect(djF);djF.connect(master);
   djSend=a.createGain();djSend.gain.value=djEcho?.45:0;const d2=a.createDelay(1);d2.delayTime.value=.3;const f2=a.createGain();f2.gain.value=.45;djF.connect(djSend);djSend.connect(d2);d2.connect(f2);f2.connect(d2);d2.connect(master);
   OUT=o;applyFX()}
+// Underwater filter's 'off' setting stays under the phone's audio limit (iPhones often drop to a lower rate after the mic is used)
+function uwOff(){return Math.min(20000,(ctx?ctx.sampleRate:44100)*.45)}
 function applyFX(){if(!OUT||!ctx)return;const t=ctx.currentTime,o=OUT;
   const e=FX.echo;o.eSend.gain.setTargetAtTime(.5*Math.pow(e,2.3),t,.05);o.efb.gain.setTargetAtTime(.12+.43*Math.pow(e,1.5),t,.05);o.cSend.gain.setTargetAtTime(FX.cave?.55:0,t,.08);
-  o.uw.frequency.setTargetAtTime(FX.water?650:20000,t,.08);o.uw.Q.setTargetAtTime(FX.water?6:1,t,.08);
+  o.uw.frequency.setTargetAtTime(FX.water?650:uwOff(),t,.08);o.uw.Q.setTargetAtTime(FX.water?6:1,t,.08);
   o.dry.gain.setTargetAtTime(FX.robot?.6:1,t,.05);o.wet.gain.setTargetAtTime(FX.robot?.9:0,t,.05);
   const on=FX.echo>.02||FX.cave||FX.robot||FX.water;const b=document.getElementById('dkFx');if(b)b.classList.toggle('glow',on)}
+// audio log for tracking down drop-outs (open the app with ?debug to see it on screen)
+const ALOG=[];let ctxN=0;function alog(m){ALOG.push(new Date().toTimeString().slice(0,8)+' '+m);if(ALOG.length>14)ALOG.shift()}
+addEventListener('error',e=>alog('error: '+(e.message||'')));addEventListener('unhandledrejection',e=>alog('promise: '+((e.reason&&e.reason.message)||e.reason)));
 let ctx=null, master=null, analyser=null, eqFreq=null, eqWave=null;
 function ac(){
-  if(!ctx){try{const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:'interactive'})}catch(e){ctx=new AC()};master=ctx.createDynamicsCompressor();revIn=null;buildOut();
+  if(!ctx){try{const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:'interactive'})}catch(e){ctx=new AC()};{const n=++ctxN,c=ctx;alog('new audio #'+n+' '+c.sampleRate+'Hz '+c.state);c.onstatechange=()=>alog('audio #'+n+' → '+c.state)};master=ctx.createDynamicsCompressor();revIn=null;buildOut();
     analyser=ctx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.55;master.connect(analyser);eqFreq=new Uint8Array(analyser.frequencyBinCount);eqWave=new Uint8Array(analyser.fftSize)}catch(e){return null}}
   if(ctx.state==='closed'){ctx=null;master=null;return ac()}
   if(ctx.state!=='running')ctx.resume().catch(()=>{});
@@ -619,7 +624,7 @@ function rebuild(){
   });
 }
 function hit(i,t,semi,vol){
-  const a=ac(); if(!a||!bufs[i])return;
+  const a=ac(); if(!a||!bufs[i])return;if(!isFinite(semi))semi=0;if(vol!=null&&!isFinite(vol))vol=1;if(vol!=null)vol=Math.max(0,Math.min(2,vol));if(!isFinite(t))t=0;
   const s=a.createBufferSource();s.buffer=bufs[i];
   if(semi)s.playbackRate.value=Math.pow(2,semi/12);
   if(VID.on)atSound(t||a.currentTime,()=>vidHit(i));
@@ -744,7 +749,7 @@ async function finishRec(){
     say('Ptooey! Here are your sounds.','Tap a part to hear it. Drag across the sound to make a new one, or drag a pad to the bin.');
   }catch(e){say('Hmm, that didn\'t work.','Try recording again.')}
 }
-async function freshAudio(){
+async function freshAudio(why){alog('rebuild audio: '+(why||'new recording'));
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   const old=ctx;ctx=null;master=null;ac();rebuild();if(old)try{await old.close()}catch(e){}
 }
@@ -1174,6 +1179,8 @@ let timer=null,next=0,step=0,origin=0;
 const stepDur=()=>60/S.tempo/2;
 function sched(){
   const a=ac(),dur=stepDur();
+  // if audio was rebuilt while playing, the new engine's clock starts over: resync instead of waiting minutes in silence
+  if(next>a.currentTime+2||next<a.currentTime-2){alog('beat clock resynced');next=a.currentTime+.06;origin=next;vq=[]}
   while(next<a.currentTime+.12){
     const s=step,t=next;
     if(songMode&&S.chapters&&S.chapters.length&&s===0&&songStarted){songPos=(songPos+1)%S.chapters.length;const sp=songPos;loadChapter(sp);atSound(t,()=>{if(cur==='song')renderSong()})}
@@ -1209,17 +1216,35 @@ let tipShown=false;function layerTip(){renderLayers();if(tipShown||['piano','rec
 const RING='<svg class="pring" viewBox="0 0 124 124" aria-hidden="true"><circle cx="62" cy="62" r="57" class="pr-bg"/><circle cx="62" cy="62" r="57" class="pr-fg" id="prfg"/></svg>';
 function playIcon(k){$('play').innerHTML=ico(k)+RING}
 let nanCheckT=0;function audioWatch(){if(!analyser||!ctx)return;const d=new Float32Array(256);analyser.getFloatTimeDomainData(d);
-  for(let i=0;i<d.length;i++)if(!isFinite(d[i])){console.warn('audio went bad, rebuilding on next touch');needFresh=true;return}}
+  for(let i=0;i<d.length;i++)if(!isFinite(d[i])){console.warn('audio went bad, rebuilding on next touch');alog('bad numbers in audio');needFresh=true;return}}
 setInterval(audioWatch,1000);
+// the output stage (effects) can trap a bad value in its loops and go silent for good, even though sound still reaches it.
+// Watch the real output, and if it's bad or silent while sound goes in, rebuild just the output stage (no tap needed).
+let outQuiet=0;const owBuf=new Float32Array(512),owIn=new Float32Array(512);
+function resetOut(why){if(!ctx||!master)return;alog('rebuild output: '+why);try{master.disconnect()}catch(e){}try{OUT&&OUT.sum.disconnect()}catch(e){}
+  try{master.connect(analyser)}catch(e){}buildOut();deck=null;deckBusy=null;djRing=null;outQuiet=0}
+setInterval(()=>{if(!ctx||ctx.state!=='running'||!OUT||!OUT.an||!analyser)return;OUT.an.getFloatTimeDomainData(owBuf);let bad=false,op=0;for(const v of owBuf){if(!isFinite(v)){bad=true;break}op=Math.max(op,Math.abs(v))}
+  if(bad){resetOut('bad numbers');return}
+  analyser.getFloatTimeDomainData(owIn);let ip=0;for(const v of owIn)if(isFinite(v))ip=Math.max(ip,Math.abs(v));
+  if(ip>.03&&op<1e-6){if(++outQuiet>=3)resetOut('silent while playing')}else outQuiet=0},300);
 // notifications, calls and Siri pause audio ("interrupted"). Keep asking it to resume, and wake it on every touch.
 // iPhones only unlock audio when a finger lifts (touchend/click), and audio made outside a touch stays locked,
 // so never throw audio away from a timer: only rebuild during a touch, and only if it's dead or stuck for 4 s.
 let stuckSince=0,needFresh=false;
-setInterval(()=>{if(!ctx)return;if(ctx.state==='running'){stuckSince=0;return}if(ctx.state!=='closed'&&!document.hidden){if(!stuckSince)stuckSince=performance.now();ctx.resume().catch(()=>{})}},800);
+// iPhone Safari can lose its audio engine while still saying "running": the audio clock stops. Catch that and rebuild on the next touch.
+let clockCtx=null,clockT=-1,clockAt=0;
+setInterval(()=>{if(!ctx)return;if(ctx.state==='running'){stuckSince=0;const now=performance.now();
+    if(clockCtx!==ctx||ctx.currentTime!==clockT){clockCtx=ctx;clockT=ctx.currentTime;clockAt=now}else if(now-clockAt>1500&&!needFresh&&!document.hidden){alog('audio clock frozen');needFresh=true}
+    return}if(ctx.state!=='closed'&&!document.hidden){if(!stuckSince)stuckSince=performance.now();ctx.resume().catch(()=>{})}},800);
 function wakeAudio(){if(!ctx)return;
-  if(needFresh||ctx.state==='closed'||(stuckSince&&performance.now()-stuckSince>4000)){needFresh=false;stuckSince=0;deck=null;deckBusy=null;djRing=null;freshAudio();return}
+  if(needFresh||ctx.state==='closed'||(stuckSince&&performance.now()-stuckSince>4000)){const why=needFresh?'flagged':ctx.state==='closed'?'closed':'stuck '+ctx.state;needFresh=false;stuckSince=0;deck=null;deckBusy=null;djRing=null;freshAudio(why);return}
   if(ctx.state!=='running')ctx.resume().catch(()=>{})}
 ['pointerdown','touchend','click'].forEach(ev=>addEventListener(ev,wakeAudio,true));
+if(/debug/.test(location.search)){const d=document.createElement('div');d.id='adbg';d.style.cssText='position:fixed;left:6px;bottom:6px;z-index:9999;max-width:330px;background:rgba(30,20,15,.85);color:#fff;font:11px/1.35 ui-monospace,monospace;padding:8px 10px;border-radius:10px;white-space:pre-wrap;pointer-events:auto';
+  const t=document.createElement('div'),b=document.createElement('button');b.textContent='Fix sound';b.style.cssText='margin-top:6px;font:600 12px system-ui;padding:6px 10px;border-radius:8px;border:none';b.onclick=e=>{e.stopPropagation();needFresh=true;wakeAudio()};d.append(t,b);document.body.append(d);
+  const pk=new Float32Array(512);setInterval(()=>{let p=0;try{if(analyser){analyser.getFloatTimeDomainData(pk);for(const v of pk)p=Math.max(p,Math.abs(v))}}catch(e){}
+    let ses='';try{ses=navigator.audioSession?navigator.audioSession.type+'/'+(navigator.audioSession.state||''):'n/a'}catch(e){}
+    t.textContent=ctx?`audio #${ctxN} ${ctx.state} ${ctx.sampleRate}Hz\nclock ${ctx.currentTime.toFixed(1)}s  level ${p.toFixed(2)}\nsession ${ses}  parts ${bufs.length}\n`+ALOG.join('\n'):'no audio yet\n'+ALOG.join('\n')},400)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})});
 let ringLast=0;function ringLoop(){const f=$('prfg');if(f){const C=2*Math.PI*57;let p=0;if(timer&&ctx){p=(((ctx.currentTime-origin)/stepDur())%STEPS+STEPS)%STEPS/STEPS}
   if(p<ringLast-.5){const r=$('play').querySelector('.pring');r&&r.classList.remove('snap');r&&void r.offsetWidth;r&&r.classList.add('snap')}ringLast=p;f.style.strokeDasharray=(C*p)+' '+C}requestAnimationFrame(ringLoop)}requestAnimationFrame(ringLoop);
