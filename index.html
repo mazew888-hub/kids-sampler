@@ -407,7 +407,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 </style>
 <section class="screen hide" id="s-song"><div class="well" id="songboard">
   <div class="stop"><div class="hint">Make a beat and a tune, then save it as a tape. Line tapes up to make a song!</div><div class="sp" style="flex:1"></div>
-    <button class="btn" id="songplay"><span class="e">▶</span>Play my song</button><button class="btn" id="songvid"><span class="e"></span>Make a video</button></div>
+    <button class="btn" id="songplay"><span class="e"></span>Play my song</button><button class="btn" id="songvid"><span class="e"></span>Make a video</button></div>
   <div class="tapes" id="tapes"></div></div></section>
 
 <!-- DJ -->
@@ -517,6 +517,28 @@ input[type=range]::-moz-range-thumb{width:56px;height:56px;border-radius:50%;bac
 .picker button{padding:6px}
 .ghost{background:none!important;box-shadow:none!important}
 .lit{position:absolute;inset:0;border-radius:inherit;z-index:-1;opacity:0;pointer-events:none}
+
+/* ===== iPhone pass (Dec 13): text sized to read on a phone, nothing squeezed, no big empty gaps ===== */
+/* Song Maker upright: hint full width, buttons side by side and never wrapped, tapes two across */
+.L-phonep .stop{flex-wrap:wrap;gap:14px}.L-phonep .stop .hint{width:100%;max-width:none;font-size:24px}.L-phonep .stop .sp{display:none!important}
+.L-phonep #songplay,.L-phonep #songvid{flex:1;height:86px;white-space:nowrap;font-size:22px;justify-content:center}
+.L-phonep .tapes{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:200px}
+.L-phonel #songplay,.L-phonel #songvid{white-space:nowrap}
+#songplay .e .ico,#songvid .e .ico{width:30px;height:30px}.addtape .ico{width:52px;height:52px}
+/* Jam upright: bigger readable tabs, Twist label above its dial, pads centred under the parrot */
+.L-phonep .jtop{flex-direction:column;align-items:stretch;gap:8px}.L-phonep .jseg{justify-content:center}.L-phonep .jlab{text-align:center;margin:4px 0 0;font-size:20px}
+.L-phonep .jt{min-width:0;flex:1;height:78px;font-size:17px}.L-phonep .jt.wide{font-size:20px;height:70px}.L-phonep .jt .ico{width:32px;height:32px}
+.L-phonep .jbird~#jpadsA{right:auto!important;left:50%!important;top:auto!important;bottom:118px;transform:translateX(-50%)!important}
+.L-phonep .jpad{width:112px;height:112px}.L-phonep #jpadsA:not(.jbird~#jpadsA){left:22px!important}.L-phonep #jpadsB{right:22px!important}
+.L-phonep .jlane:empty:before{content:'Your jam goes here';font-size:19px;white-space:nowrap}.L-phonep .jsave{font-size:19px}
+/* Silly Voices upright: two across, three down, so tiles aren't stretched tall */
+.L-phonep .vgrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:18px}.L-phonep .vc .e{font-size:76px}
+/* DJ upright: bigger pads, sliders and buttons that fill the space under the record */
+.L-phonep .djc{gap:22px;justify-content:space-evenly}.L-phonep .djc .padrow{justify-content:center}.L-phonep .djc .padrow .pad{width:96px;height:96px}
+.L-phonep .djsl{font-size:24px}.L-phonep .djt{height:96px;font-size:17px}.L-phonep .djt svg{width:36px;height:36px}
+/* Tunes sideways: drop the equalizer strip and shrink the pads so the xylophone bars get real height */
+.L-phonel #s-tunes .eqc{display:none}.L-phonel #s-tunes:not(.hide){display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px}.L-phonel #tunepads{flex-direction:column;flex-wrap:wrap;justify-content:center;gap:10px}.L-phonel #tunepads .pad{width:62px;height:62px}.L-phonel #tunes{padding:14px 36px}
+
 </style>
 <div id="fx"></div>
 <div class="veil hide" id="veil"><div class="picker" id="picker"></div></div>
@@ -1287,7 +1309,7 @@ $('songvid').onclick=()=>{ac();vidOpen()};$('vidgo').onclick=()=>vidMake();
 $('vidx').onclick=()=>{if(VID.rec){clearInterval(VID.iv);VID.rec.onstop=()=>{VID.rec=null;VID.on=false;stopTransport()};VID.rec.stop()}$('vidbox').classList.add('hide');cancelAnimationFrame(VID.raf)};
 function startTransport(){const a=ac();if(!a||timer)return;step=0;next=a.currentTime+.06;origin=next;timer=setInterval(sched,25);sched();
   playIcon('stop');$('play').classList.add('stop');$('pplay').innerHTML=ico('stop');layerTip();$('pplay').classList.add('stop');$('play').setAttribute('aria-label','Stop')}
-function stopTransport(){if(songMode){songMode=false;try{$('songplay').querySelector('.e').textContent='▶';$('songplay').querySelector('.e').nextSibling.textContent='Play my song';renderSong()}catch(e){}}if(!timer)return;clearInterval(timer);timer=null;vq=[];now=-1;paint();playIcon('play');$('play').classList.remove('stop');$('pplay').innerHTML=ico('play');$('pplay').classList.remove('stop');$('play').setAttribute('aria-label','Play');endCapture()}
+function stopTransport(){if(songMode){songMode=false;try{$('songplay').querySelector('.e').innerHTML=ico('play');$('songplay').querySelector('.e').nextSibling.textContent='Play my song';renderSong()}catch(e){}}if(!timer)return;clearInterval(timer);timer=null;vq=[];now=-1;paint();playIcon('play');$('play').classList.remove('stop');$('pplay').innerHTML=ico('play');$('pplay').classList.remove('stop');$('play').setAttribute('aria-label','Play');endCapture()}
 $('play').onclick=()=>timer?stopTransport():startTransport();
 $('tempo').addEventListener('input',()=>tempoNum());
 $('tempo').oninput=e=>{
@@ -1401,12 +1423,12 @@ function fxLoop(t){
   if(FL){FL.resize();
     for(const b of bars){
       if(b.kind==='bubble'){for(const q of b.bub)if(Math.random()<.5)FL.splat(q.x,q.y-q.r,(Math.random()-.5)*30,25,b.c.map(v=>v*.035*k60),.0009);continue}
-      // a wake: smoke is left behind the rising block and trails down from its base, with a small puff off its top; barely any side spill
-      const lo=Math.max(b.bot,.01),hi=Math.min(b.top,.99);if(hi>lo){
-        FL.splat(b.x+(Math.random()-.5)*b.w*.5,lo,(Math.random()-.5)*14,-34,b.c.map(v=>v*.03*k60),.0012);
-        if(Math.random()<.5)FL.splat(b.x+(Math.random()-.5)*b.w*.6,lo+Math.random()*(hi-lo),(Math.random()-.5)*10,-14,b.c.map(v=>v*.012*k60),.0009);
-        if(hi<.97&&Math.random()<.45)FL.splat(b.x+(Math.random()-.5)*b.w*.4,hi+.01,(Math.random()-.5)*16,30,b.c.map(v=>v*.016*k60),.0008)}
-      if(b.held)FL.splat(b.x+(Math.random()-.5)*b.w*.5,.015,(Math.random()-.5)*60,70,b.c.map(v=>v*.04*k60),.0014)}
+      // smoke radiates off the whole pill: little puffs all over its body and edges, drifting slightly outward with almost no push,
+      // so the pill rises out of its own cloud and leaves a soft trail. No jets from the bottom or from the key.
+      const lo=Math.max(b.bot,.01),hi=Math.min(b.top,.99);if(hi>lo){const len=hi-lo,n=2+Math.min(4,Math.round(len*10)),amt=.034/n;
+        for(let q=0;q<n;q++){const side=Math.random()<.5?-1:1,ax=Math.random(),y=lo+Math.random()*len;
+          FL.splat(b.x+side*ax*b.w*.55,y,side*(6+ax*16),(Math.random()-.6)*8,b.c.map(v=>v*amt*k60),.0016+Math.random()*.0008)}
+        if(hi<.98)FL.splat(b.x+(Math.random()-.5)*b.w*.7,hi,(Math.random()-.5)*14,6,b.c.map(v=>v*.008*k60),.0018)}}
     FL.step(dt)}
   if(cur==='piano')drawBars(dt);requestAnimationFrame(fxLoop)}
 function drawBars(dt){
@@ -1557,7 +1579,7 @@ function renderJam(){const P=$('jpartner'),T=$('jtwist');
   T.innerHTML='';JTW.forEach(([k,n])=>{const b=document.createElement('button');b.className='jt'+(JAM.twist===k?' sel':'');b.innerHTML=ico(k)+n;b.onclick=()=>{ac();JAM.twist=k;tick();renderJam()};T.append(b)});
   T.classList.toggle('hide',JAM.partner!=='parrot');$('jtwlab').classList.toggle('hide',JAM.partner!=='parrot');
   const st=$('jstage');st.innerHTML='';
-  if(JAM.partner==='parrot'){st.innerHTML=`<div class="jbird" id="jbird">${PARROT}</div><div class="jbub"><span id="jsay">${JAM.phase==='idle'?'Let\'s jam! I\'ll go first 🎶':''}</span><div class="jdots" id="jdots"></div></div><div class="jpads" id="jpadsA" style="right:60px;top:50%;transform:translateY(-50%)"></div>`;
+  if(JAM.partner==='parrot'){st.innerHTML=`<div class="jbird" id="jbird">${PARROT}</div><div class="jbub"><span id="jsay">${JAM.phase==='idle'?'Let\'s jam! I\'ll go first!':''}</span><div class="jdots" id="jdots"></div></div><div class="jpads" id="jpadsA" style="right:60px;top:50%;transform:translateY(-50%)"></div>`;
     jamPads($('jpadsA'),S.pads.map((_,i)=>i).slice(0,4),'you')}
   else{const [A,B]=jamSides();st.innerHTML=`<div class="jdiv"></div><div class="jname" style="left:40px;color:${COLORS[0][0]}">Purple</div><div class="jname" style="right:40px;color:${COLORS[2%8][0]}">Orange</div><div class="jturn hide" id="jturn"></div>
       <div class="jpads" id="jpadsA" style="left:60px;top:50%;transform:translateY(-50%)"></div><div class="jpads" id="jpadsB" style="right:60px;top:50%;transform:translateY(-50%)"></div>`;
@@ -1577,7 +1599,7 @@ function jamPlay(notes,onDone,dotsEl){const a=ac();if(!a){onDone&&onDone();retur
   clearTimeout(JAM.timer);JAM.timer=setTimeout(()=>onDone&&onDone(),(end+.7)*1000)}
 function jamParrotCall(){JAM.phase='parrot';jamGlow();const n=Math.min(4,S.pads.length),beat=60/S.tempo/2,len=3+Math.floor(Math.random()*3);let t=0;const notes=[];
   for(let k=0;k<len;k++){notes.push({i:Math.floor(Math.random()*n),t});t+=beat*(Math.random()<.3?2:1)}jamSay('Listen to me! 🦜',notes);JAM.tape.push({who:'parrot',label:'🦜 Parrot',c:'#8CC63F',notes});jamTape();
-  jamPlay(notes,()=>jamListen('you','Your turn! Answer me 🎶'))}
+  jamPlay(notes,()=>jamListen('you','Your turn! Answer me!'))}
 function jamListen(who,say){JAM.phase=who;JAM.take={who,notes:[],t0:0};if(say)jamSay(say);jamGlow()}
 function jamTap(i,who,b){if(JAM.phase!==who||!JAM.take){hit(i);singEl(b);return}
   const a=ac(),now=a.currentTime;if(!JAM.take.notes.length)JAM.take.t0=now;JAM.take.notes.push({i,t:now-JAM.take.t0});hit(i);singEl(b);squash(b,.7);jamGlow();
@@ -1585,7 +1607,7 @@ function jamTap(i,who,b){if(JAM.phase!==who||!JAM.take){hit(i);singEl(b);return}
 function jamTakeDone(){const tk=JAM.take;if(!tk||!tk.notes.length)return;JAM.take=null;
   if(JAM.partner==='parrot'){JAM.tape.push({who:'you',label:'You',c:COLORS[tk.notes[0].i%8][0],notes:tk.notes});jamTape();JAM.phase='parrot';jamGlow();
     const tw=JAM.twist,ans=jamTwist(tk.notes,tw),name=JTW.find(x=>x[0]===tw)[1];jamSay(tw==='straight'?'My turn! 🦜':name+'! 🦜',ans);
-    setTimeout(()=>{JAM.tape.push({who:'parrot',label:'🦜 '+name,c:'#8CC63F',notes:ans});jamTape();jamPlay(ans,()=>jamListen('you','Your turn again! 🎶'))},500)}
+    setTimeout(()=>{JAM.tape.push({who:'parrot',label:'🦜 '+name,c:'#8CC63F',notes:ans});jamTape();jamPlay(ans,()=>jamListen('you','Your turn again!'))},500)}
   else{const nm=tk.who==='p1'?'Purple':'Orange';JAM.tape.push({who:tk.who,label:nm,c:tk.who==='p1'?COLORS[0][0]:COLORS[2][0],notes:tk.notes});jamTape();swoosh();jamTurn(tk.who==='p1'?'p2':'p1')}}
 function jamTwist(notes,tw){let out=notes.map(n=>({...n}));if(tw==='higher')out.forEach(n=>n.semi=7);if(tw==='lower')out.forEach(n=>n.semi=-7);
   if(tw==='backwards'){const L=out[out.length-1].t;out=out.reverse().map(n=>({...n,t:L-n.t,rev:true}))}
@@ -1647,7 +1669,7 @@ function renderSong(){const g=$('tapes');g.innerHTML='';S.chapters=S.chapters||[
     b.innerHTML=`<div class="win"><span class="reel"></span><span class="reel"></span></div><div class="tlabel"><span class="tname"></span><span class="tpen" aria-label="Name this tape">${ico('paint')}</span></div>`;b.querySelector('.tname').textContent=tapeName(ch,i);b.querySelector('.tpen').onpointerdown=e=>{e.stopPropagation();nameTape(i,b)};const x=document.createElement('span');x.className='x';x.textContent='✕';
     x.onpointerdown=e=>{e.stopPropagation();S.chapters.splice(i,1);if(songPos>=S.chapters.length)songPos=0;renderSong();save()};b.append(x);
     b.onclick=()=>{if(b.querySelector('input'))return;ac();loadChapter(i);toast(tapeName(ch,i)+' loaded into Beats and Tunes')};g.append(b)});
-  if(S.chapters.length<8){const a=document.createElement('button');a.className='tape addtape';a.innerHTML='<span style="font-size:46px">📼</span>Save this loop as a tape';
+  if(S.chapters.length<8){const a=document.createElement('button');a.className='tape addtape';a.innerHTML=ico('save')+'Save this loop as a tape';
     a.onclick=()=>{ac();S.chapters.push({beats:S.pads.map(p=>p.beats.slice()),tunes:S.tunes.map(r=>r.slice()),tunePad:S.tunePad});renderSong();save();squash(g.lastChild.previousSibling||g.firstChild,1.2);toast('Saved! 📼')};g.append(a)}}
 // tapes can be named: type a name, or roll the dice for a silly one
 const TN1=['Banana','Rocket','Sparkle','Wobbly','Disco','Bouncy','Sleepy','Jelly','Dino','Bubble','Cosmic','Giggle'],TN2=['Beats','Groove','Jam','Party','Tune','Boogie','Stomp','Mix','Dance','Song'];
@@ -1658,7 +1680,7 @@ function nameTape(i,b){const ch=S.chapters[i],lab=b.querySelector('.tlabel');lab
   lab.append(inp,dice);setTimeout(()=>inp.focus(),30)}
 function loadChapter(i){const ch=S.chapters[i];if(!ch)return;S.pads.forEach((p,r)=>{p.beats=(ch.beats[r]||Array(STEPS).fill(0)).slice()});S.tunes=ch.tunes.map(r=>r.slice());S.tunePad=Math.min(ch.tunePad,S.pads.length-1);paint()}
 $('songplay').onclick=()=>{ac();if(songMode){songMode=false;stopTransport();return}if(!(S.chapters||[]).length){toast('Save a tape first! 📼');return}
-  songMode=true;songPos=0;songStarted=false;loadChapter(0);startTransport();renderSong();$('songplay').querySelector('.e').textContent='■';$('songplay').querySelector('.e').nextSibling.textContent='Stop song'};
+  songMode=true;songPos=0;songStarted=false;loadChapter(0);startTransport();renderSong();$('songplay').querySelector('.e').innerHTML=ico('stop');$('songplay').querySelector('.e').nextSibling.textContent='Stop song'};
 
 // ================= DJ: a record that really plays as it spins, plus shifters that only touch the DJ deck =================
 let djPad=0,djAng=0,djVel=0,djTouch=null,djMoveT=0,djMotor=false,deck=null,deckBusy=null,djRing=null;
@@ -1791,7 +1813,7 @@ addEventListener('resize',fit);fit();
   document.querySelector('#s-piano .pover').classList.add('hide');
   playIcon('play');$('pplay').innerHTML=ico('play');$('clear').innerHTML=ico('eraser');document.querySelector('#speedwell .sn').outerHTML=ico('snail');document.querySelector('#speedwell .rk').outerHTML=ico('rocket');
   $('drumrec').querySelector('.e').innerHTML=ico('record');
-  $('songvid').querySelector('.e').innerHTML=ico('video');
+  $('songvid').querySelector('.e').innerHTML=ico('video');$('songplay').querySelector('.e').innerHTML=ico('play');
   renderAll();show(cur);renderLayers();requestAnimationFrame(tempoNum);
   // audio needs a first touch on iPad
   const unlock=()=>{const a=ac();if(a&&!bufs.length)rebuild();if(a&&a.state==='running'&&bufs.length)removeEventListener('pointerdown',unlock,true)};addEventListener('pointerdown',unlock,true);addEventListener('touchend',unlock,true);
