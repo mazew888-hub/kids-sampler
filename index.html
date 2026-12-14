@@ -569,7 +569,8 @@ const ALOG=[];let ctxN=0;function alog(m){ALOG.push(new Date().toTimeString().sl
 addEventListener('error',e=>alog('error: '+(e.message||'')));addEventListener('unhandledrejection',e=>alog('promise: '+((e.reason&&e.reason.message)||e.reason)));
 let ctx=null, master=null, analyser=null, eqFreq=null, eqWave=null;
 function ac(){
-  if(!ctx){try{const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:'interactive'})}catch(e){ctx=new AC()};{const n=++ctxN,c=ctx;alog('new audio #'+n+' '+c.sampleRate+'Hz '+c.state);c.onstatechange=()=>alog('audio #'+n+' → '+c.state)};master=ctx.createDynamicsCompressor();revIn=null;buildOut();
+  // tell iPhone this is a music player, so the silent switch doesn't mute it (it does by default for web audio)
+  if(!ctx){try{if(navigator.audioSession&&navigator.audioSession.type!=='play-and-record')navigator.audioSession.type='playback'}catch(e){}try{const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:'interactive'})}catch(e){ctx=new AC()};{const n=++ctxN,c=ctx;alog('new audio #'+n+' '+c.sampleRate+'Hz '+c.state);c.onstatechange=()=>alog('audio #'+n+' → '+c.state)};master=ctx.createDynamicsCompressor();revIn=null;buildOut();
     analyser=ctx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.55;master.connect(analyser);eqFreq=new Uint8Array(analyser.frequencyBinCount);eqWave=new Uint8Array(analyser.fftSize)}catch(e){return null}}
   if(ctx.state==='closed'){ctx=null;master=null;return ac()}
   if(ctx.state!=='running')ctx.resume().catch(()=>{});
@@ -1205,8 +1206,8 @@ function onStep(s){
 // ---------- what's playing: a pill for each mode playing along; tap to mute it ----------
 const LAYERS=[['beats','Beats','beats','#8B7FE8'],['tunes','Tunes','tunes','#2FB6A8'],['piano','Piano','pianomode','#E8679A']];
 function layerHas(k){if(k==='beats')return S.pads.some(p=>p.beats.some(Boolean));if(k==='tunes')return S.tunes.some(r=>r.some(Boolean));return !!(S.pianoLoop&&S.pianoLoop.notes&&S.pianoLoop.notes.length)}
-function muted(k){return !!(S.mute&&S.mute[k])}
-function renderLayers(){const w=$('layers');if(!w)return;w.innerHTML='';LAYERS.forEach(([k,n,ic,c])=>{if(!layerHas(k))return;const b=document.createElement('button');b.className='lp'+(muted(k)?' off':'');b.dataset.k=k;b.style.setProperty('--c',c);
+function muted(k){return k!==cur&&!!(S.mute&&S.mute[k])}
+function renderLayers(){const w=$('layers');if(!w)return;w.innerHTML='';LAYERS.forEach(([k,n,ic,c])=>{if(!layerHas(k)||k===cur)return;const b=document.createElement('button');b.className='lp'+(muted(k)?' off':'');b.dataset.k=k;b.style.setProperty('--c',c);
   b.innerHTML=ico(ic)+n;b.onclick=()=>{ac();S.mute=S.mute||{};S.mute[k]=!S.mute[k];renderLayers();save();toast(S.mute[k]?n+' is off':n+' is back on')};w.append(b)})}
 function hopLayer(k){const b=document.querySelector('#layers .lp[data-k="'+k+'"]');if(!b||b.classList.contains('off'))return;b.classList.add('hop');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('hop'),140)}
 let tipShown=false;function layerTip(){renderLayers();if(tipShown||['piano','record','voices','copy','song'].includes(cur))return;const on=LAYERS.filter(([k])=>layerHas(k));if(on.length<2)return;tipShown=true;
@@ -1240,11 +1241,14 @@ function wakeAudio(){if(!ctx)return;
   if(needFresh||ctx.state==='closed'||(stuckSince&&performance.now()-stuckSince>4000)){const why=needFresh?'flagged':ctx.state==='closed'?'closed':'stuck '+ctx.state;needFresh=false;stuckSince=0;deck=null;deckBusy=null;djRing=null;freshAudio(why);return}
   if(ctx.state!=='running')ctx.resume().catch(()=>{})}
 ['pointerdown','touchend','click'].forEach(ev=>addEventListener(ev,wakeAudio,true));
-if(/debug/.test(location.search)){const d=document.createElement('div');d.id='adbg';d.style.cssText='position:fixed;left:6px;bottom:6px;z-index:9999;max-width:330px;background:rgba(30,20,15,.85);color:#fff;font:11px/1.35 ui-monospace,monospace;padding:8px 10px;border-radius:10px;white-space:pre-wrap;pointer-events:auto';
+function soundDoctor(){if($('adbg'))return;const d=document.createElement('div');d.id='adbg';d.style.cssText='position:fixed;left:6px;bottom:6px;z-index:9999;max-width:330px;background:rgba(30,20,15,.85);color:#fff;font:11px/1.35 ui-monospace,monospace;padding:8px 10px;border-radius:10px;white-space:pre-wrap;pointer-events:auto';
   const t=document.createElement('div'),b=document.createElement('button');b.textContent='Fix sound';b.style.cssText='margin-top:6px;font:600 12px system-ui;padding:6px 10px;border-radius:8px;border:none';b.onclick=e=>{e.stopPropagation();needFresh=true;wakeAudio()};d.append(t,b);document.body.append(d);
   const pk=new Float32Array(512);setInterval(()=>{let p=0;try{if(analyser){analyser.getFloatTimeDomainData(pk);for(const v of pk)p=Math.max(p,Math.abs(v))}}catch(e){}
     let ses='';try{ses=navigator.audioSession?navigator.audioSession.type+'/'+(navigator.audioSession.state||''):'n/a'}catch(e){}
-    t.textContent=ctx?`audio #${ctxN} ${ctx.state} ${ctx.sampleRate}Hz\nclock ${ctx.currentTime.toFixed(1)}s  level ${p.toFixed(2)}\nsession ${ses}  parts ${bufs.length}\n`+ALOG.join('\n'):'no audio yet\n'+ALOG.join('\n')},400)}
+    t.textContent=(ctx?`audio #${ctxN} ${ctx.state} ${ctx.sampleRate}Hz\nclock ${ctx.currentTime.toFixed(1)}s  level ${p.toFixed(2)}\nsession ${ses}  parts ${bufs.length}\n`+ALOG.join('\n'):'no audio yet\n'+ALOG.join('\n'))+'\n(hold ✨ for 2s to hide)'},400)}
+(()=>{let on=false;try{on=/debug/.test(location.search)||localStorage.epdebug==='1'}catch(e){}if(on)soundDoctor();
+  const fx=$('dkFx');let ht=null;if(fx){fx.addEventListener('pointerdown',()=>{clearTimeout(ht);ht=setTimeout(()=>{const d=$('adbg');if(d){d.remove();try{localStorage.epdebug='0'}catch(e){}toast('Sound doctor off')}else{soundDoctor();try{localStorage.epdebug='1'}catch(e){}toast('Sound doctor on')}},2000)});
+    ['pointerup','pointercancel','pointerleave'].forEach(ev=>fx.addEventListener(ev,()=>clearTimeout(ht)))}})();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx&&ctx.state!=='running')ctx.resume().catch(()=>{})});
 let ringLast=0;function ringLoop(){const f=$('prfg');if(f){const C=2*Math.PI*57;let p=0;if(timer&&ctx){p=(((ctx.currentTime-origin)/stepDur())%STEPS+STEPS)%STEPS/STEPS}
   if(p<ringLast-.5){const r=$('play').querySelector('.pring');r&&r.classList.remove('snap');r&&void r.offsetWidth;r&&r.classList.add('snap')}ringLast=p;f.style.strokeDasharray=(C*p)+' '+C}requestAnimationFrame(ringLoop)}requestAnimationFrame(ringLoop);
