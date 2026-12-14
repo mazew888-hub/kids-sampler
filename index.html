@@ -20,6 +20,8 @@
 <style>
 :root{--page:#FBE5D8;--well:#F1D3C2;--ink:#3E2621;--soft:#956A5C;--cell:#FDEEE5;--lip:#E1B7A1}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* pinned: iPhone Safari can slide a page up even with scrolling off, and then taps land below where your finger is */
+html,body{position:fixed;inset:0;width:100%;overscroll-behavior:none}
 html,body{margin:0;height:100%;background:var(--page);font-family:Fredoka,system-ui,sans-serif;color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button{font-family:inherit;color:inherit;cursor:pointer}
 #fit{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -563,14 +565,24 @@ function newPad(s,e,i){return {s,e,emoji:EMOJI[i%EMOJI.length],beats:Array(STEPS
 // ---------- audio ----------
 let djF=null,djSend=null,djFreq=20000,djEcho=false,OUT=null;
 // ---------- the effects button: shapes every mode (echo amount, Cave, Robot, Underwater) ----------
-const FX={echo:0,cave:false,robot:false,water:false};
+const FX={echo:0,cave:false,radio:false,water:false};
 function buildOut(){const a=ctx,o={};o.uw=a.createBiquadFilter();o.uw.type='lowpass';o.uw.frequency.value=uwOff();o.uw.Q.value=1.2;master.connect(o.uw);
   o.dry=a.createGain();o.wet=a.createGain();o.wet.gain.value=0;o.uw.connect(o.dry);
-  // robot: ring modulation (the classic robot voice: the sound wobbles in volume 70 times a second) plus a short metallic doubling.
-  // No feedback loops anywhere, so it can never run away. (The old version's loops could blow up into a full-volume buzz.)
-  const rm=a.createGain();rm.gain.value=0;const car=a.createOscillator();car.type='sine';car.frequency.value=70;car.connect(rm.gain);car.start();o.car=car;o.uw.connect(rm);
-  const met=a.createGain();met.gain.value=.45;rm.connect(met);[7,11.3].forEach(ms=>{const d=a.createDelay(.05);d.delayTime.value=ms/1000;rm.connect(d);d.connect(met)});
-  const rlp=a.createBiquadFilter();rlp.type='lowpass';rlp.frequency.value=2800;rlp.Q.value=0;met.connect(rlp);rlp.connect(o.wet);
+  // radio: lo-fi garage grain. The song is squeezed into the middle band, pushed into a warm lopsided overdrive (like an old tube amp),
+  // wobbles gently in pitch like a tape machine (wow + flutter), with tape hiss and crackle underneath. Nothing loops back on itself.
+  const rhp=a.createBiquadFilter();rhp.type='highpass';rhp.frequency.value=320;rhp.Q.value=.7;
+  const rpk=a.createBiquadFilter();rpk.type='peaking';rpk.frequency.value=1100;rpk.Q.value=.8;rpk.gain.value=4;
+  const drv=a.createGain();drv.gain.value=3.2;
+  const rsh=a.createWaveShaper();{const n=2048,c=new Float32Array(n),k=5,b=.18,nrm=Math.tanh(k*(1+b))-Math.tanh(k*b);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=(Math.tanh(k*(x+b))-Math.tanh(k*b))/nrm}rsh.curve=c;rsh.oversample='2x'}
+  const rlp=a.createBiquadFilter();rlp.type='lowpass';rlp.frequency.value=3600;rlp.Q.value=.6;
+  const wow=a.createDelay(.05);wow.delayTime.value=.008;
+  const l1=a.createOscillator();l1.frequency.value=.55;const g1=a.createGain();g1.gain.value=.0016;l1.connect(g1);g1.connect(wow.delayTime);l1.start();
+  const l2=a.createOscillator();l2.frequency.value=6.5;const g2=a.createGain();g2.gain.value=.00025;l2.connect(g2);g2.connect(wow.delayTime);l2.start();o.car=l1;o.car2=l2;
+  o.uw.connect(rhp);rhp.connect(rpk);rpk.connect(drv);drv.connect(rsh);rsh.connect(rlp);rlp.connect(wow);wow.connect(o.wet);
+  {const n=a.sampleRate*3,cb=a.createBuffer(1,n,a.sampleRate),d=cb.getChannelData(0);let br=0;for(let i=0;i<n;i++){br=br*.6+(Math.random()*2-1)*.4;d[i]=br*.22}
+    for(let k=0;k<70;k++){const at=Math.floor(Math.random()*(n-200)),amp=.3+Math.random()*.7;for(let i=0;i<70;i++)d[at+i]+=(Math.random()*2-1)*amp*Math.exp(-i/10)}
+    const cs=a.createBufferSource();cs.buffer=cb;cs.loop=true;const cbp=a.createBiquadFilter();cbp.type='bandpass';cbp.frequency.value=3200;cbp.Q.value=.5;
+    o.crk=a.createGain();o.crk.gain.value=0;cs.connect(cbp);cbp.connect(o.crk);o.crk.connect(o.wet);cs.start();o.crs=cs}
   o.sum=a.createGain();o.dry.connect(o.sum);o.wet.connect(o.sum);
   // safety: a fast limiter and a hard ceiling on the final output, so nothing from any mode or effect can ever come out painfully loud
   o.lim=a.createDynamicsCompressor();o.lim.threshold.value=-6;o.lim.knee.value=0;o.lim.ratio.value=20;o.lim.attack.value=.001;o.lim.release.value=.12;
@@ -589,8 +601,8 @@ function uwOff(){return Math.min(20000,(ctx?ctx.sampleRate:44100)*.45)}
 function applyFX(){if(!OUT||!ctx)return;const t=ctx.currentTime,o=OUT;
   const e=FX.echo;o.eSend.gain.setTargetAtTime(.5*Math.pow(e,2.3),t,.05);o.efb.gain.setTargetAtTime(.12+.43*Math.pow(e,1.5),t,.05);o.cSend.gain.setTargetAtTime(FX.cave?.55:0,t,.08);
   o.uw.frequency.setTargetAtTime(FX.water?650:uwOff(),t,.08);o.uw.Q.setTargetAtTime(FX.water?6:1,t,.08);
-  o.dry.gain.setTargetAtTime(FX.robot?.35:1,t,.05);o.wet.gain.setTargetAtTime(FX.robot?1:0,t,.05);
-  const on=FX.echo>.02||FX.cave||FX.robot||FX.water;const b=document.getElementById('dkFx');if(b)b.classList.toggle('glow',on)}
+  o.dry.gain.setTargetAtTime(FX.radio?0:1,t,.05);o.wet.gain.setTargetAtTime(FX.radio?.32:0,t,.05);o.crk.gain.setTargetAtTime(FX.radio?.05:0,t,.05);
+  const on=FX.echo>.02||FX.cave||FX.radio||FX.water;const b=document.getElementById('dkFx');if(b)b.classList.toggle('glow',on)}
 // audio log for tracking down drop-outs (open the app with ?debug to see it on screen)
 const ALOG=[];let ctxN=0;function alog(m){ALOG.push(new Date().toTimeString().slice(0,8)+' '+m);if(ALOG.length>14)ALOG.shift()}
 addEventListener('error',e=>alog('error: '+(e.message||'')));addEventListener('unhandledrejection',e=>alog('promise: '+((e.reason&&e.reason.message)||e.reason)));
@@ -747,7 +759,7 @@ $('recbtn').onclick=async()=>{
   if(rec){rec.stop();return}
   if(!navigator.mediaDevices||!window.MediaRecorder){say('This browser can\'t record.','Try Safari on the iPad.');return}
   try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
-  try{recStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+  try{recStream=await getMic({echoCancellation:false,noiseSuppression:false,autoGainControl:false})}
   catch(e){say('I need the microphone!','Tap Allow when the iPad asks. If it said no, check Settings.');return}
   stopTransport();
   recChunks=[];rec=new MediaRecorder(recStream);
@@ -777,6 +789,8 @@ async function finishRec(){
     say('Ptooey! Here are your sounds.','Tap a part to hear it. Drag across the sound to make a new one, or drag a pad to the bin.');
   }catch(e){say('Hmm, that didn\'t work.','Try recording again.')}
 }
+// ask for the microphone in one place (the phone remembers a 'yes' for the rest of this visit)
+async function getMic(opts){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('no mic');return navigator.mediaDevices.getUserMedia({audio:opts})}
 async function freshAudio(why){alog('rebuild audio: '+(why||'new recording'));
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   const old=ctx;ctx=null;master=null;ac();rebuild();if(old)try{await old.close()}catch(e){}
@@ -948,13 +962,15 @@ const INST=[
  {id:'handpan',e:'🛸',n:'Handpan',lo:48,hi:77,rel:3.5,rev:.32,fx:1},
  {id:'harp',e:'🪕',n:'Harp',lo:28,hi:101,rel:3,rev:.26},
  {id:'flute',e:'🪈',n:'Flute',lo:60,hi:96,hold:1,att:.06,rel:.35,rev:.26,vib:14},
- {id:'cat',e:'🐱',n:'Cat',lo:60,hi:96,rel:.25,rev:.12},{id:'dog',e:'🐶',n:'Dog',lo:60,hi:96,rel:.2,rev:.1},{id:'duck',e:'🦆',n:'Duck',lo:60,hi:96,rel:.2,rev:.1},
+ {id:'cat',e:'🐱',n:'Cat',lo:60,hi:96,rel:.25,rev:.12},{id:'dog',e:'🐶',n:'Dog',lo:60,hi:96,rel:.2,rev:.1,tail:.22},{id:'duck',e:'🦆',n:'Duck',lo:60,hi:96,rel:.2,rev:.1,tail:.22},
  {id:'robot',e:'🤖',n:'Robot',fx:1,lo:48,hi:96,rel:.1},{id:'laser',e:'🚀',n:'Space laser',fx:1,lo:36,hi:96},{id:'bubbles',e:'🫧',n:'Bubbles',fx:1,lo:48,hi:96}];
 function wheelItems(){return INST.concat(S.pads.map((p,i)=>({id:'pad'+i,e:'<span class="wb">'+buddySVG(i)+'</span>',n:'My sound',pad:i})))}
 if(!S.pianoInst)S.pianoInst='piano';if(!S.pianoBase)S.pianoBase=60;
 // out-of-range keys move a whole octave (C to B) at a time, so a run never drops an octave halfway (e.g. at F on the xylophone)
 // high instruments (xylophone, glockenspiel) sound one or two octaves up, so the middle-C keyboard fits their range with no repeats
-function instShift(it){const L=Math.ceil(it.lo/12)*12,H=Math.floor((it.hi+1)/12)*12-1;for(const k of [0,1,2,-1])if(60+12*k>=L&&83+12*k<=H)return 12*k;return 0}
+// pick the octave that fits the keys actually on screen into the instrument's range (iPad shows 25 keys, iPhone fewer)
+function keySpan(){const ks=[...document.querySelectorAll('#keys [data-m]')].map(k=>+k.dataset.m);return ks.length?[Math.min(...ks),Math.max(...ks)]:[60,84]}
+function instShift(it){const [a,b]=keySpan();let best=0,bo=1e9;for(const k of [0,1,-1,2,-2]){const lo=a+12*k,hi=b+12*k,over=Math.max(0,it.lo-lo)+Math.max(0,hi-it.hi)+Math.abs(k)*.01;if(over<bo){bo=over;best=12*k}}return best}
 const fold=(m,lo,hi)=>{const L=Math.ceil(lo/12)*12,H=Math.floor((hi+1)/12)*12-1;if(H-L>=11){lo=L;hi=H}while(m<lo)m+=12;while(m>hi)m-=12;return m};
 // --- recorded instruments: fetched note by note from the ones each instrument has, bent the rest of the way
 let SOUNDMAP=null;fetch('sounds/notes.json').then(r=>r.json()).then(j=>SOUNDMAP=j).catch(()=>{});
@@ -970,7 +986,7 @@ function loopify(b){const sr=b.sampleRate,d=b.getChannelData(0),dur=d.length/sr,
   o.set(d.subarray(0,le));for(let t=le-X;t<le;t++){const k=(t-(le-X))/X;o[t]=d[t]*(1-k)+d[t-(le-ls)]*k}n._ls=ls/sr;n._le=le/sr;return n}
 function curInst(){return wheelItems().find(x=>x.id===S.pianoInst)||INST[0]}
 function preloadRange(){const it=curInst();if(!it||it.fx||it.pad!==undefined||!ctx||!SOUNDMAP)return;const seen=new Set();
-  for(let m=S.pianoBase-1;m<=S.pianoBase+26;m++){const fm=fold(m+instShift(it),it.lo,it.hi),w=it.lowVoice&&fm<it.lowVoice.below?it.lowVoice.id:it.id,{s}=sampleFor(w,fm),k=w+s;if(!seen.has(k)){seen.add(k);loadNote(w,s)}}}
+  for(let m=S.pianoBase-1;m<=S.pianoBase+26;m++){const fm=m+instShift(it),w=it.lowVoice&&fm<it.lowVoice.below?it.lowVoice.id:it.id,{s}=sampleFor(w,fm),k=w+s;if(!seen.has(k)){seen.add(k);loadNote(w,s)}}}
 // equal-ish loudness across the keyboard for the synth sounds: lift the lows, tame the highs
 const fxGain=f=>f<150?1.35:f<300?1.15:f>1600?.55:f>900?.75:1;
 // --- synth voices (handpan, silly sounds)
@@ -988,9 +1004,9 @@ function fxVoice(id,f,out,t){const a=ctx;t=t||a.currentTime;const stops=[],timer
   else if(id==='duck'){const o=osc('square',f),bp=a.createBiquadFilter(),g=a.createGain();bp.type='bandpass';bp.frequency.value=1300;bp.Q.value=4;o.connect(bp);bp.connect(g);g.connect(G);
     o.frequency.setValueAtTime(f*1.1,t);o.frequency.exponentialRampToValueAtTime(f*.8,t+.16);env(g,1,.01,.06)}
   else if(id==='robot'){ // a friendly droid: clean chirpy beeps with happy pitch twists, chattering while held (for 4 s at most)
-    while(f>700)f/=2;const tEnd=a.currentTime+4;
+    f/=2;const tEnd=a.currentTime+4;
     const chirp=t0=>{const n=3+Math.floor(Math.random()*3);let tt=t0;for(let k=0;k<n;k++){const d=.05+Math.random()*.05,o=a.createOscillator(),e=a.createGain();o.type=k%2?'triangle':'sine';
-      const r=[1,1.25,1.5,2,1.122][Math.floor(Math.random()*5)];o.frequency.setValueAtTime(f*r,tt);o.frequency.exponentialRampToValueAtTime(f*r*(Math.random()<.5?1.3:.8),tt+d);
+      o.frequency.setValueAtTime(f,tt);o.frequency.exponentialRampToValueAtTime(f*(k%2?1.03:1.015),tt+d);
       e.gain.setValueAtTime(0,tt);e.gain.linearRampToValueAtTime(.24,tt+.006);e.gain.linearRampToValueAtTime(0,tt+d);o.connect(e);e.connect(G);o.start(tt);o.stop(tt+d+.02);tt+=d+.015}return tt-t0};
     const first=chirp(t);let next=a.currentTime+first+.18;timers.push(setInterval(()=>{if(a.currentTime>tEnd)return;if(a.currentTime>next-.05){next=a.currentTime+chirp(a.currentTime+.02)+.2}},60))}
   else if(id==='laser'){ // bright toy "pew" with a sparkle, landing on the note
@@ -1001,7 +1017,7 @@ function fxVoice(id,f,out,t){const a=ctx;t=t||a.currentTime;const stops=[],timer
   else if(id==='bubbles'){G.gain.value*=.75; // a tap is one clean bloop; holding sends up a stream
     const bloop=(t0,fr)=>{const o=a.createOscillator(),e=a.createGain();o.type='sine';o.frequency.setValueAtTime(fr*.8,t0);o.frequency.exponentialRampToValueAtTime(fr*1.9,t0+.09);
       e.gain.setValueAtTime(0,t0);e.gain.linearRampToValueAtTime(.55,t0+.008);e.gain.exponentialRampToValueAtTime(.001,t0+.12);o.connect(e);e.connect(G);o.start(t0);o.stop(t0+.13)};
-    bloop(t,f);let n=0;timers.push(setTimeout(()=>timers.push(setInterval(()=>{n++;bloop(a.currentTime+.01,f*Math.pow(2,(Math.random()*6-3)/12));onBubble&&onBubble()},110+Math.random()*30)),260))}
+    bloop(t,f);let n=0;timers.push(setTimeout(()=>timers.push(setInterval(()=>{n++;bloop(a.currentTime+.01,f*Math.pow(2,(Math.random()*.6-.3)/12));onBubble&&onBubble()},110+Math.random()*30)),260))}
   return {stop(at){timers.forEach(x=>{clearInterval(x);clearTimeout(x)});stops.forEach(o=>{try{o.stop((at||a.currentTime)+.5)}catch(e){}})},sustain:id==='robot'||id==='bubbles'}}
 let onBubble=null;
 // --- room sound: one shared reverb, each instrument sends its own amount
@@ -1014,7 +1030,7 @@ const pvoices={};
 async function pianoOn(id,m,at,itOverride){const a=ac();if(!a)return;pianoOff(id,true);const out=a.createGain();out.connect(master);const v={out};pvoices[id]=v;
   const it=itOverride||curInst(),t0=at||a.currentTime;v.it=it;
   if(it.pad!==undefined){playPadPitched(it.pad,m,out,t0);v.oneShot=1;return}
-  const fm=fold(m+instShift(it),it.lo,it.hi),f=440*Math.pow(2,(fm-69)/12);
+  const fm=m+instShift(it),f=440*Math.pow(2,(fm-69)/12);
   if(it.rev){const sg=a.createGain();sg.gain.value=it.rev;out.connect(sg);sg.connect(reverb())}
   if(it.fx){v.fx=fxVoice(it.id,f,out,t0);return}
   const w=it.lowVoice&&fm<it.lowVoice.below?it.lowVoice.id:it.id;
@@ -1026,7 +1042,7 @@ async function pianoOn(id,m,at,itOverride){const a=ac();if(!a)return;pianoOff(id
   if(it.vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=5.3;lg.gain.setValueAtTime(0,st);lg.gain.linearRampToValueAtTime(it.vib,st+.45);l.connect(lg);lg.connect(src.detune);l.start(st);v.lfo=l}
   if(it.breath){const n=a.createBufferSource(),nb=a.createBuffer(1,a.sampleRate*.12,a.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/nd.length);
     n.buffer=nb;const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=Math.min(4000,f*3);bp.Q.value=1.2;const ng=a.createGain();ng.gain.value=.12;n.connect(bp);bp.connect(ng);ng.connect(out);n.start(st)}
-  if(it.tail){const o=a.createOscillator(),e=a.createGain();o.type='sine';o.frequency.value=f;e.gain.setValueAtTime(0,st);e.gain.linearRampToValueAtTime(.16,st+.02);e.gain.setTargetAtTime(0,st+.05,1.3);o.connect(e);e.connect(out);o.start(st);o.stop(st+6);v.tailOsc=o}}
+  if(it.tail){const o=a.createOscillator(),e=a.createGain();o.type='sine';o.frequency.value=f;e.gain.setValueAtTime(0,st);e.gain.linearRampToValueAtTime(.16,st+.02);e.gain.setTargetAtTime(0,st+.05,it.tail===true||it.tail===1?1.3:it.tail);o.connect(e);e.connect(out);o.start(st);o.stop(st+6);v.tailOsc=o}}
 function pianoOff(id,now,at){const v=pvoices[id];if(!v)return;delete pvoices[id];if(v.oneShot)return;const a=ctx,t=Math.max(at||0,a.currentTime),it=v.it||{};
   const rel=now?.03:(it.fx&&!(v.fx&&v.fx.sustain))?(it.rel||1.4):(it.rel||.45);
   v.out.gain.cancelScheduledValues(t);v.out.gain.setValueAtTime(v.out.gain.value,t);v.out.gain.setTargetAtTime(0,t,rel/3.5);
@@ -1058,7 +1074,8 @@ function keyAt(x,y){const el=document.elementFromPoint(x,y);return el&&el.closes
 // ================= HUM-ALONG: sing a tune, it falls as notes onto the keys, and they play along in time =================
 let HUM=null,humRec=null;const FALL=2.6;
 async function humStart(){const a=ac();if(!a)return;if(HUM){humStop();return}if(humRec){humFinish();return}
-  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){toast('I need the microphone to hear you sing 🎤');return}
+  let stream;try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+  try{stream=await getMic({echoCancellation:true,noiseSuppression:true,autoGainControl:true})}catch(e){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}toast(e&&e.name==='NotAllowedError'?'Microphone is turned off for Echo Pop. Ask a grown-up to allow it.':'I couldn\'t hear the microphone. Try again!');return}
   const src=a.createMediaStreamSource(stream),an=a.createAnalyser();an.fftSize=2048;src.connect(an);const buf=new Float32Array(2048),frames=[],t0=a.currentTime;let lastVoice=t0,sang=false;
   humRec={stream,src,an,frames};shelf(null);humUI('listen');
   humRec.iv=setInterval(()=>{an.getFloatTimeDomainData(buf);const t=a.currentTime-t0;let rms=0;for(const v of buf)rms+=v*v;rms=Math.sqrt(rms/buf.length);
@@ -1069,7 +1086,7 @@ function pitchOf(b,sr){const n=b.length,lo=Math.floor(sr/1000),hi=Math.floor(sr/
   for(let k=lo;k<hi;k++){let c=0;for(let i=0;i<n-k;i++)c+=b[i]*b[i+k];c/=e0;if(c>best){best=c;bk=k}}if(best<.45||!bk)return 0;
   const y0=bk>lo?(()=>{let c=0;for(let i=0;i<n-bk+1;i++)c+=b[i]*b[i+bk-1];return c})():0,y2=(()=>{let c=0;for(let i=0;i<n-bk-1;i++)c+=b[i]*b[i+bk+1];return c})(),y1=best*e0;
   const sh=(y0-y2)/(2*(y0-2*y1+y2)||1);return sr/(bk+(isFinite(sh)&&Math.abs(sh)<1?sh:0))}
-function humFinish(){const r=humRec;if(!r)return;humRec=null;clearInterval(r.iv);try{r.src.disconnect();r.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+function humFinish(){const r=humRec;if(!r)return;humRec=null;clearInterval(r.iv);try{r.src.disconnect();r.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   const notes=humNotes(r.frames);if(notes.length<2){humUI(null);toast('I didn\'t catch a tune. Try singing a bit louder! 🎤');return}
   HUM={notes,len:notes[notes.length-1].t+notes[notes.length-1].d+.6,t0:ctx.currentTime+FALL+.4,hits:0,done:new Set()};humUI('game');toast('Here comes your tune! Catch the notes 🎹')}
 function humNotes(F){const m=F.map(f=>f[1]),sm=m.map((v,i)=>{if(!v)return 0;const w=m.slice(Math.max(0,i-2),i+3).filter(Boolean).sort((a,b)=>a-b);return w[w.length>>1]});
@@ -1250,7 +1267,7 @@ setInterval(audioWatch,1000);
 // the output stage (effects) can trap a bad value in its loops and go silent for good, even though sound still reaches it.
 // Watch the real output, and if it's bad or silent while sound goes in, rebuild just the output stage (no tap needed).
 let outQuiet=0;const owBuf=new Float32Array(512),owIn=new Float32Array(512);
-function resetOut(why){if(!ctx||!master)return;alog('rebuild output: '+why);try{master.disconnect()}catch(e){}try{OUT&&OUT.sum.disconnect()}catch(e){}try{OUT&&OUT.car&&OUT.car.stop()}catch(e){}
+function resetOut(why){if(!ctx||!master)return;alog('rebuild output: '+why);try{master.disconnect()}catch(e){}try{OUT&&OUT.sum.disconnect()}catch(e){}try{OUT&&OUT.car&&OUT.car.stop()}catch(e){}try{OUT&&OUT.crs&&OUT.crs.stop()}catch(e){}try{OUT&&OUT.car2&&OUT.car2.stop()}catch(e){}
   try{master.connect(analyser)}catch(e){}buildOut();deck=null;deckBusy=null;djRing=null;outQuiet=0}
 setInterval(()=>{if(!ctx||ctx.state!=='running'||!OUT||!OUT.an||!analyser)return;OUT.an.getFloatTimeDomainData(owBuf);let bad=false,op=0;for(const v of owBuf){if(!isFinite(v)){bad=true;break}op=Math.max(op,Math.abs(v))}
   if(bad){resetOut('bad numbers');return}
@@ -1269,11 +1286,16 @@ function wakeAudio(){if(!ctx)return;
   if(needFresh||ctx.state==='closed'||(stuckSince&&performance.now()-stuckSince>4000)){const why=needFresh?'flagged':ctx.state==='closed'?'closed':'stuck '+ctx.state;needFresh=false;stuckSince=0;deck=null;deckBusy=null;djRing=null;freshAudio(why);return}
   if(ctx.state!=='running')ctx.resume().catch(()=>{})}
 ['pointerdown','touchend','click'].forEach(ev=>addEventListener(ev,wakeAudio,true));
+// keep the page from sliding: if iPhone moves it anyway (keyboard, toolbar, rotation), snap it back so taps line up with what you see
+(()=>{const snap=()=>{if(window.scrollX||window.scrollY||document.documentElement.scrollTop||document.body.scrollTop){window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0}};
+  addEventListener('scroll',snap,{passive:true});document.addEventListener('scroll',snap,{passive:true,capture:true});
+  if(window.visualViewport){visualViewport.addEventListener('scroll',snap);visualViewport.addEventListener('resize',()=>{snap();try{fit()}catch(e){}})}
+  addEventListener('orientationchange',()=>setTimeout(()=>{snap();try{fit()}catch(e){}},300));addEventListener('pointerdown',snap,true)})();
 function soundDoctor(){if($('adbg'))return;const d=document.createElement('div');d.id='adbg';d.style.cssText='position:fixed;left:6px;bottom:6px;z-index:9999;max-width:330px;background:rgba(30,20,15,.85);color:#fff;font:11px/1.35 ui-monospace,monospace;padding:8px 10px;border-radius:10px;white-space:pre-wrap;pointer-events:auto';
   const t=document.createElement('div'),b=document.createElement('button');b.textContent='Fix sound';b.style.cssText='margin-top:6px;font:600 12px system-ui;padding:6px 10px;border-radius:8px;border:none';b.onclick=e=>{e.stopPropagation();needFresh=true;wakeAudio()};d.append(t,b);document.body.append(d);
   const pk=new Float32Array(512);setInterval(()=>{let p=0;try{if(analyser){analyser.getFloatTimeDomainData(pk);for(const v of pk)p=Math.max(p,Math.abs(v))}}catch(e){}
     let ses='';try{ses=navigator.audioSession?navigator.audioSession.type+'/'+(navigator.audioSession.state||''):'n/a'}catch(e){}
-    t.textContent=(ctx?`audio #${ctxN} ${ctx.state} ${ctx.sampleRate}Hz\nclock ${ctx.currentTime.toFixed(1)}s  level ${p.toFixed(2)}\nsession ${ses}  parts ${bufs.length}\n`+ALOG.join('\n'):'no audio yet\n'+ALOG.join('\n'))+'\n(hold ✨ for 2s to hide)'},400)}
+    const vv=window.visualViewport;t.textContent=`page offset ${Math.round(window.scrollY)} / ${vv?Math.round(vv.offsetTop):'-'}  screen ${innerWidth}x${innerHeight}\n`+(ctx?`audio #${ctxN} ${ctx.state} ${ctx.sampleRate}Hz\nclock ${ctx.currentTime.toFixed(1)}s  level ${p.toFixed(2)}\nsession ${ses}  parts ${bufs.length}\n`+ALOG.join('\n'):'no audio yet\n'+ALOG.join('\n'))+'\n(hold ✨ for 2s to hide)'},400)}
 (()=>{let on=false;try{on=/debug/.test(location.search)||localStorage.epdebug==='1'}catch(e){}if(on)soundDoctor();
   const fx=$('dkFx');let ht=null;if(fx){fx.addEventListener('pointerdown',()=>{clearTimeout(ht);ht=setTimeout(()=>{const d=$('adbg');if(d){d.remove();try{localStorage.epdebug='0'}catch(e){}toast('Sound doctor off')}else{soundDoctor();try{localStorage.epdebug='1'}catch(e){}toast('Sound doctor on')}},2000)});
     ['pointerup','pointercancel','pointerleave'].forEach(ev=>fx.addEventListener(ev,()=>clearTimeout(ht)))}})();
@@ -1656,12 +1678,17 @@ function drawPaint(head){const g=paintCanvas();if(!g)return;const {x,W,H,dpr}=g;
   x.clearRect(0,0,W,H);x.drawImage(paintCache,0,0);
   if(head!=null){x.fillStyle='rgba(59,42,26,.55)';x.fillRect(head*W-2*dpr,0,4*dpr,H);x.fillStyle='#F2B233';x.beginPath();x.arc(head*W,14*dpr,10*dpr,0,7);x.fill()}}
 (()=>{const c=$('paintc');const pos=e=>{const r=c.getBoundingClientRect();return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]};
-  c.addEventListener('pointerdown',e=>{ac();try{c.setPointerCapture(e.pointerId)}catch(_){}S.paint=S.paint||[];pdraw={c:paintPad,pts:[[...pos(e),.3]],t:performance.now(),pr:[]};S.paint.push(pdraw);paintDirty=true;drawPaint()});
+  c.addEventListener('pointerdown',e=>{ac();try{c.setPointerCapture(e.pointerId)}catch(_){}S.paint=S.paint||[];pdraw={c:paintPad,pts:[[...pos(e),.3]],t:performance.now(),pr:[]};S.paint.push(pdraw);paintDirty=true;drawPaint();liveNote(pos(e),.5,true)});
   c.addEventListener('pointermove',e=>{if(!pdraw)return;const q=pos(e),l=pdraw.pts[pdraw.pts.length-1],r=c.getBoundingClientRect(),d=Math.hypot((q[0]-l[0])*r.width,(q[1]-l[1])*r.height);if(d<3/stageK*stageK)return;
     const now=performance.now(),v=d/Math.max(4,now-pdraw.t)/stageK;pdraw.t=now;const sp=Math.min(1,v/2.2),prev=l[2]==null?sp:l[2];q.push(prev*.6+sp*.4);pdraw.pts.push(q);
     const pres=e.pointerType==='pen'&&e.pressure>0?e.pressure:(e.pressure>0&&e.pressure!==.5?e.pressure:.5);(pdraw.pr=pdraw.pr||[]).push(pres);
-    paintDirty=true;drawPaint();const [px,py]=pos(e);if(Math.random()<.15){const st=pdraw;hit(st.c,0,PSCALE[Math.round((1-py)*(PSCALE.length-1))],.45+pres*1.1)}});
-  ['pointerup','pointercancel'].forEach(t=>c.addEventListener(t,()=>{if(!pdraw)return;strokeNotes(pdraw);delete pdraw.pr;delete pdraw.t;pdraw=null;save();if(!timer)startTransport()}))})();
+    paintDirty=true;drawPaint();liveNote(pos(e),pres)});
+  ['pointerup','pointercancel'].forEach(t=>c.addEventListener(t,()=>{if(!pdraw)return;strokeNotes(pdraw);delete pdraw.pr;delete pdraw.t;pdraw=null;save()}))})();
+// hear the drawing as it's drawn: play the note under the pen whenever it moves onto a new note or into the next beat
+// (same notes the loop will play). Drawing never starts the loop: Play and Stop are hers.
+let liveLast={col:-1,idx:-1,t:0};
+function liveNote([px,py],pres,first){if(!pdraw)return;const col=Math.min(15,Math.floor(px*16)),idx=Math.round((1-py)*(PSCALE.length-1)),now=performance.now();
+  if(!first&&col===liveLast.col&&idx===liveLast.idx)return;if(!first&&now-liveLast.t<70)return;liveLast={col,idx,t:now};hit(pdraw.c,0,PSCALE[idx],.45+pres*1.1)}
 function paintSched(s,t,dur){(S.paint||[]).forEach(st=>{if(!st.notes)strokeNotes(st);st.notes.forEach(([c,semi,y])=>{if(c===2*s||c===2*s+1){const tt=t+(c%2)*dur/2;hit(st.c,tt,semi,st.vol);
   atSound(tt,()=>{if(cur!=='paint')return;const w=$('paintwrap').getBoundingClientRect(),sr=$('stage').getBoundingClientRect();const d=document.createElement('div');d.className='fx';d.style.left=((w.left-sr.left)/stageK+(c+.5)/16*w.width/stageK)+'px';d.style.top=((w.top-sr.top)/stageK+y*w.height/stageK)+'px';
     d.style.width=d.style.height='1px';$('fx').append(d);burst(d,COLORS[st.c%8][0]);d.remove()})}})})}
@@ -1768,7 +1795,7 @@ function buildSounds(){const r=$('soundRow');r.innerHTML='';const items=wheelIte
   items.forEach((it,i)=>{const b=document.createElement('button');b.className='st';b.dataset.id=it.id;b.innerHTML=(it.pad!=null?it.e:ico(it.id))+(it.pad!=null?'Mine '+(it.pad+1):it.n);if(i===sel)b.classList.add('sel');
     b.onclick=()=>{ac();const from=wheelItems().findIndex(x=>x.id===S.pianoInst);if(i===from)return;gearTo(r,null,i,from,()=>pickInst(it.id,false))};r.append(b)});
   requestAnimationFrame(()=>{centerOn(r,sel);snapRow(r)})}
-const FXMODES=[['cave','Cave'],['robot','Robot'],['water','Underwater']];
+const FXMODES=[['cave','Cave'],['radio','Radio'],['water','Underwater']];
 function buildFx(){const r=$('fxRow');r.innerHTML='';FXMODES.forEach(([k,n])=>{const b=document.createElement('button');b.className='st'+(FX[k]?' sel':'');b.innerHTML=ico(k)+n;
   b.onclick=()=>{ac();FX[k]=!FX[k];b.classList.toggle('sel',FX[k]);clunk();applyFX();save()};r.append(b)});$('fxEcho').value=Math.round(FX.echo*100)}
 document.querySelector('.ico-echo').outerHTML=ico('echo');
@@ -1812,7 +1839,7 @@ addEventListener('resize',fit);fit();
     const demo=[[1,0,0,0,1,0,0,0],[0,0,1,0,0,0,1,0],[0,0,0,0,0,0,0,1],[0,1,0,1,0,1,0,1]];S.pads.forEach((p,i)=>{if(demo[i])p.beats=demo[i].slice()})}
   S.pianoInst=({strings:'violin',musicbox:'xylophone',synth:'videogame'})[S.pianoInst]||S.pianoInst||'piano';S.pianoBase=S.pianoBase||60;
   $('tempo').value=S.tempo;
-  if(S.fx)Object.assign(FX,S.fx);S.fx=FX;LIB=await libLoad();if(S.pads.some(p=>p.lib))rebuild();
+  if(S.fx){delete S.fx.robot;Object.assign(FX,S.fx)}S.fx=FX;LIB=await libLoad();if(S.pads.some(p=>p.lib))rebuild();
   // Piano's controls live in the record & loop shelf now; the sound wheel lives in the sounds shelf
   ['pplay','looprec','perfrec','singbtn','pianorec'].forEach(id=>$('recRow').append($(id)));$('recRow').append($('pchips'));
   $('looprec').querySelector('.e').innerHTML=ico('loop');$('perfrec').querySelector('.e').innerHTML=ico('record');$('singbtn').querySelector('.e').innerHTML=ico('sing');

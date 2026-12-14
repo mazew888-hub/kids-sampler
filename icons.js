@@ -61,5 +61,6 @@ laser:'<path d="M20 4c7 6 9 13 7 23H13C11 17 13 10 20 4z"/><circle cx="20" cy="1
 bubbles:'<circle cx="15" cy="23" r="9"/><circle cx="29" cy="12" r="5"/><circle cx="30" cy="28" r="3.5"/><path d="M10 20a5 5 0 0 1 4-4"/>',
 cave:'<path d="M3 34c2-14 8-24 17-24s15 10 17 24z"/><path d="M14 34c0-6 3-10 6-10s6 4 6 10"/><path d="M12 14l1 4M26 13l-1 4M19 10v4"/>',
 water:'<path d="M3 15q4-4 8 0t8 0 8 0 8 0"/><circle cx="14" cy="26" r="4"/><circle cx="25" cy="30" r="2.5"/><circle cx="27" cy="22" r="1.6"/>',
+radio:'<rect x="5" y="13" width="30" height="21" rx="4"/><path d="M11 13L27 5"/><circle cx="26" cy="24" r="5.5"/><circle class="f" cx="26" cy="24" r="1.6"/><path d="M10 20h7M10 24h7M10 28h7"/>',
 echo:'<path d="M9 20a5 5 0 0 1 10 0M5 20a9 9 0 0 1 18 0M13 20a1 1 0 0 1 2 0"/><circle class="f" cx="29" cy="20" r="3"/><circle cx="29" cy="20" r="7" opacity=".5"/>'};
 function ico(k,cls){return `<svg class="ico${cls?' '+cls:''}" viewBox="0 0 40 40" aria-hidden="true">${ICONS[k]||ICONS.note}</svg>`}
