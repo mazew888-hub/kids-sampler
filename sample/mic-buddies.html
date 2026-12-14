@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FBE5D8;font-family:Fredoka,system-ui;padding:18px;width:1080px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.c{background:#FBE5D8;border-radius:28px;box-shadow:inset 5px 6px 12px rgba(170,110,85,.28),inset -5px -5px 10px rgba(255,255,255,.75);padding:14px 10px 10px;text-align:center}
+.c svg{width:100%;height:300px;display:block}
+.c b{display:block;font:600 22px Fredoka;color:#3B2A1A;margin-top:2px}
+.c small{display:block;font:500 15px Fredoka;color:#956A5C;margin-top:2px}
+</style></head><body><div class="grid" id="g"></div>
+<script>
+const C={face:'#FF968C',dark:'#E0655C',deep:'#C9534B',dot:'#FFB8AE',ink:'#2E2220',blush:'#FF5C7E',metal:'#D9D2DC',metalDot:'#B4AABA'};
+function eyes(o,y,sp,r){const e=(x)=>{if(o.eyes==='happy')return `<path d="M${x-11} ${y+3}q11-13 22 0" fill="none" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/>`;
+  if(o.eyes==='sparkle')return `<ellipse cx="${x}" cy="${y}" rx="${r+2}" ry="${r+5}" fill="${C.ink}"/><circle cx="${x+4}" cy="${y-6}" r="5.5" fill="#fff"/><circle cx="${x-4}" cy="${y+6}" r="2.6" fill="#fff"/><path d="M${x+8} ${y+1}l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z" fill="#fff"/>`;
+  if(o.eyes==='dot')return `<circle cx="${x}" cy="${y}" r="${r-2}" fill="${C.ink}"/><circle cx="${x+3}" cy="${y-3}" r="2.5" fill="#fff"/>`;
+  return `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r+2}" fill="${C.ink}"/><circle cx="${x+4}" cy="${y-6}" r="4.6" fill="#fff"/><circle cx="${x-3}" cy="${y+5}" r="2" fill="#fff"/>`};
+  return e(125-sp)+e(125+sp)+`<ellipse cx="${125-sp-12}" cy="${y+20}" rx="15" ry="9" fill="${C.blush}" opacity=".42"/><ellipse cx="${125+sp+12}" cy="${y+20}" rx="15" ry="9" fill="${C.blush}" opacity=".42"/>`}
+function mouth(o,y){if(o.mouth==='o')return `<ellipse cx="125" cy="${y+4}" rx="8" ry="9" fill="#6B2430"/><ellipse cx="125" cy="${y+8}" rx="5" ry="3" fill="#FF7A8A"/>`;
+  if(o.mouth==='grin')return `<path d="M111 ${y}q14 16 28 0z" fill="#6B2430"/><path d="M116 ${y+6}q9 6 18 0" fill="#FF7A8A"/>`;
+  if(o.mouth==='cat')return `<path d="M113 ${y}q6 7 12 0q6 7 12 0" fill="none" stroke="${C.ink}" stroke-width="4.5" stroke-linecap="round"/>`;
+  return `<path d="M115 ${y}q10 10 20 0" fill="none" stroke="${C.ink}" stroke-width="5" stroke-linecap="round"/>`}
+function grille(o,id,cx,cy,r,shape){const clip=shape==='square'?`<rect x="${cx-r}" y="${cy-r}" width="${2*r}" height="${2*r}" rx="${r*.45}"/>`:shape==='oval'?`<ellipse cx="${cx}" cy="${cy}" rx="${r*.86}" ry="${r}"/>`:`<circle cx="${cx}" cy="${cy}" r="${r}"/>`;
+  const col=o.metal?C.metalDot:C.dot,cut=cy-r*(o.cap||.22);let pat='';
+  if(o.grille==='dots')pat=`<pattern id="p${id}" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="6.5" cy="6.5" r="2.4" fill="${col}"/></pattern>`;
+  if(o.grille==='mesh')pat=`<pattern id="p${id}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0H12M0 0V12" stroke="${col}" stroke-width="2.2"/></pattern>`;
+  if(o.grille==='slots')pat=`<pattern id="p${id}" width="200" height="12" patternUnits="userSpaceOnUse"><rect x="0" y="3" width="200" height="5" rx="2.5" fill="${col}"/></pattern>`;
+  if(o.grille==='honey')pat=`<pattern id="p${id}" width="14" height="24" patternUnits="userSpaceOnUse"><path d="M7 0l7 4v8l-7 4-7-4V4zM0 16l7 4v8" fill="none" stroke="${col}" stroke-width="2"/></pattern>`;
+  const capFill=o.metal?`<path d="M0 0H250V${cut}Q${cx} ${cut+18} 0 ${cut}Z" fill="${C.metal}"/>`:'';
+  const area=o.full?`<rect x="0" y="0" width="250" height="300" fill="url(#p${id})" opacity=".55"/><ellipse cx="${cx}" cy="${cy+r*.28}" rx="${r*.62}" ry="${r*.42}" fill="${C.face}"/>`:`${capFill}<path d="M0 0H250V${cut}Q${cx} ${cut+18} 0 ${cut}Z" fill="url(#p${id})"/>`;
+  const sw=shape==='oval'?r*.86-Math.sqrt(Math.max(0,1-Math.pow((cy-cut)/r,2)))*0:r;const half=(shape==='oval'?r*.86:r)*Math.sqrt(Math.max(0,1-Math.pow((cy-cut)/r,2)))-5;const seam=o.full?'':`<path d="M${cx-half} ${cut}Q${cx} ${cut+18} ${cx+half} ${cut}" fill="none" stroke="${o.metal?'#A99EAF':'#F07E73'}" stroke-width="3.5" stroke-linecap="round"/>`;
+  return `<defs>${pat}<clipPath id="k${id}">${clip}</clipPath></defs><g clip-path="url(#k${id})">${area}</g>${seam}`}
+function buddy(o,id){const cx=125,shape=o.shape||'round',r=o.r||92,cy=o.cy||104;let s='';
+  const hy=cy+r-6,hl=o.handle||60,hw=o.hw||42;
+  if(o.cord)s+=`<path d="M${125+hw/2-6} ${hy+hl+14} q34 4 40 -18 q4 -18 -12 -14 q-14 6 0 22 q14 14 36 -4" fill="none" stroke="${C.deep}" stroke-width="6" stroke-linecap="round"/>`;
+  s+=`<ellipse cx="125" cy="${hy+30+hl}" rx="${hw}" ry="8" fill="rgba(170,110,85,.22)"/>`;
+  if(o.feet)s+=`<ellipse cx="${125-hw/2-4}" cy="${hy+26+hl}" rx="17" ry="10" fill="${C.dark}"/><ellipse cx="${125+hw/2+4}" cy="${hy+26+hl}" rx="17" ry="10" fill="${C.dark}"/>`;
+  s+=`<rect x="${125-hw/2}" y="${hy}" width="${hw}" height="${hl+26}" rx="${Math.min(18,hw/2)}" fill="${C.dark}"/><rect x="${125-hw/2}" y="${hy}" width="${hw}" height="16" fill="${C.deep}"/>`;
+  if(o.light)s+=`<circle cx="125" cy="${hy+34}" r="7" fill="#FF3B30"/><circle cx="125" cy="${hy+34}" r="12" fill="#FF3B30" opacity=".25"/>`;
+  if(o.arms)s+=`<path d="M${125-46} ${hy+10}q-34 -4 -44 -34" fill="none" stroke="${C.dark}" stroke-width="15" stroke-linecap="round"/><path d="M${125+46} ${hy+10}q34 -4 44 -34" fill="none" stroke="${C.dark}" stroke-width="15" stroke-linecap="round"/><circle cx="${125-90}" cy="${hy-26}" r="11" fill="${C.face}" stroke="${C.dark}" stroke-width="4"/><circle cx="${125+90}" cy="${hy-26}" r="11" fill="${C.face}" stroke="${C.dark}" stroke-width="4"/>`;
+  if(!o.noband)s+=`<rect x="${125-r*.5}" y="${hy-14}" width="${r}" height="30" rx="13" fill="${C.dark}"/><rect x="${125-r*.5}" y="${hy+6}" width="${r}" height="10" rx="5" fill="${C.deep}"/>`;
+  const body=(fill,dy)=>shape==='square'?`<rect x="${cx-r}" y="${cy-r+dy}" width="${2*r}" height="${2*r}" rx="${r*.45}" fill="${fill}"/>`:shape==='oval'?`<ellipse cx="${cx}" cy="${cy+dy}" rx="${r*.86}" ry="${r}" fill="${fill}"/>`:`<circle cx="${cx}" cy="${cy+dy}" r="${r}" fill="${fill}"/>`;
+  s+=body(C.dark,7)+body(C.face,0);
+  if(o.bolts)s+=`<circle cx="${cx-r+2}" cy="${cy+10}" r="9" fill="${C.deep}"/><circle cx="${cx+r-2}" cy="${cy+10}" r="9" fill="${C.deep}"/>`;
+  s+=grille(o,id,cx,cy,r,shape);
+  const ey=cy+(o.full?r*.18:r*.12);s+=eyes(o,ey,o.sp||27,o.er||12)+mouth(o,ey+(o.mouth==='o'?18:22));
+  return `<svg viewBox="0 0 250 300">${s}</svg>`}
+const V=[
+ ['Classic','Dot grille cap',{grille:'dots'}],
+ ['All grille','Dots everywhere but the face',{grille:'dots',full:1}],
+ ['Wire mesh','Criss-cross cap',{grille:'mesh'}],
+ ['Retro slots','Old radio stripes',{grille:'slots',cap:.15}],
+ ['Stage mic','Tall head, long handle',{grille:'mesh',shape:'oval',r:96,handle:82,hw:34}],
+ ['Studio mic','Square head, side bolts',{grille:'slots',shape:'square',r:84,cap:.2,bolts:1,noband:1,handle:48,hw:58}],
+ ['Chubby','Stubby handle, little feet',{grille:'dots',r:98,handle:22,hw:56,feet:1}],
+ ['Waving','Little arms up',{grille:'honey',arms:1,eyes:'happy',mouth:'grin'}],
+ ['Curly cord','Cable tail',{grille:'dots',cord:1,handle:44,mouth:'cat'}],
+ ['Recording light','Red light on the handle',{grille:'mesh',light:1,handle:66,eyes:'dot'}],
+ ['Silver cap','Metal-look grille',{grille:'dots',metal:1,cap:.24}],
+ ['Superstar','Sparkly eyes, singing mouth',{grille:'honey',eyes:'sparkle',mouth:'o'}]];
+document.getElementById('g').innerHTML=V.map(([n,d,o],i)=>`<div class="c">${buddy(o,i)}<b>${i+1} · ${n}</b><small>${d}</small></div>`).join('');
+</script></body></html>

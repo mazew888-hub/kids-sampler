@@ -1,0 +1,126 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Kaleidoscope playground</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;touch-action:none;background:#222}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#panel{position:fixed;right:10px;top:10px;bottom:10px;width:min(330px,calc(100% - 20px));overflow:auto;background:rgba(255,250,242,.94);border-radius:22px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:transform .25s;color:#3E2621;-webkit-overflow-scrolling:touch}
+#panel.hide{transform:translateX(calc(100% + 20px))}
+#toggle{position:fixed;right:14px;bottom:14px;z-index:5;height:52px;padding:0 18px;border:none;border-radius:26px;background:#3E2621;color:#fff;font:600 16px system-ui}
+h3{margin:4px 0 10px;font-size:18px}
+.row{margin:10px 0}.row label{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:4px}.row label b{font-weight:700;color:#956A5C}
+input[type=range]{width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:none;border-radius:14px;padding:8px 10px;font:600 13px system-ui;background:#F1E4D8;color:#3E2621;display:flex;align-items:center;gap:6px}
+.chip.on{background:#3E2621;color:#fff}
+.sw{display:inline-flex;gap:2px}.sw i{width:10px;height:14px;border-radius:3px;display:block}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{flex:1;min-width:90px;height:46px;border:none;border-radius:16px;font:600 14px system-ui;background:#F1E4D8;color:#3E2621}
+.btn.go{background:#2FB67C;color:#fff}
+textarea{width:100%;height:90px;font:12px ui-monospace,monospace;border-radius:10px;border:1px solid #d9c7b8;margin-top:8px;display:none}
+.hint{font-size:12px;color:#956A5C;margin-top:6px}
+</style></head><body>
+<canvas id="c"></canvas>
+<button id="toggle">Hide controls</button>
+<div id="panel">
+  <h3>Kaleidoscope playground</h3>
+  <div class="hint">Tap the picture to make a hit. Turn on the beat to see it move with music.</div>
+  <div class="row"><label>Style</label><div class="chips" id="styles"></div></div>
+  <div class="row"><label>Colours</label><div class="chips" id="pals"></div></div>
+  <div class="row"><label>Mirrors <b id="v_seg"></b></label><input type="range" id="seg" min="3" max="16" step="1"></div>
+  <div class="row"><label>Pieces <b id="v_count"></b></label><input type="range" id="count" min="4" max="60" step="1"></div>
+  <div class="row"><label>Piece size <b id="v_size"></b></label><input type="range" id="size" min="20" max="200" step="1"></div>
+  <div class="row"><label>See-through <b id="v_alpha"></b></label><input type="range" id="alpha" min="20" max="100" step="1"></div>
+  <div class="row"><label>Shift on a hit <b id="v_shift"></b></label><input type="range" id="shift" min="0" max="100" step="1"></div>
+  <div class="row"><label>Drift between hits <b id="v_drift"></b></label><input type="range" id="drift" min="0" max="100" step="1"></div>
+  <div class="row"><label>Pulse on a hit <b id="v_pulse"></b></label><input type="range" id="pulse" min="0" max="100" step="1"></div>
+  <div class="row"><label>Paper grain <b id="v_grain"></b></label><input type="range" id="grain" min="0" max="100" step="1"></div>
+  <div class="btns"><button class="btn go" id="beat">▶ Beat</button><button class="btn" id="shuffle">🎲 Shuffle</button><button class="btn" id="copy">Copy settings</button></div>
+  <textarea id="out" readonly></textarea>
+  <div class="hint">When it looks right, tap "Copy settings" and paste them to Claude.</div>
+</div>
+<script>
+const PALS={
+ coral:{n:'Coral reef',bg:'#FAEAC2',c:['#E8364A','#F27B6B','#F7A08C','#FAEAC2','#3FC1C9','#7FB7B5','#2A8FA8']},
+ candy:{n:'Candy',bg:'#FFE9B0',c:['#F45D9C','#F78FB3','#FFD27F','#FFE9B0','#3FD1C9','#9FD08B','#7A2048']},
+ mod:{n:'Mod flowers',bg:'#EEE6DA',c:['#1FA6D6','#F05FA8','#1F6B3A','#E9B72A','#EA4B1C','#2E4FA3']},
+ quilt:{n:'Quilt',bg:'#FFFFFF',c:['#2B2D5C','#D7266D','#8FC9D6','#BFE3D9','#A54C8C','#B9B02E']},
+ primary:{n:'Primary',bg:'#FFFFFF',c:['#E8312F','#1FA9E1','#F6E31C','#0E9E4A','#2B2B2B']},
+ mustard:{n:'Mustard',bg:'#F7F4EE',c:['#F4B63A','#C9A46B','#9C7448','#E7D3A8']},
+ orange:{n:'Honeycomb',bg:'#EFE6D2',c:['#F28C28','#F46A1F','#E5532A','#F6A64A']},
+ pastel:{n:'Pastel',bg:'#FFF6DC',c:['#F07E6E','#B5D9A6','#8C7B6E','#E8A35A','#F4C6B0']},
+ night:{n:'Night rings',bg:'#26303A',c:['#F2765F','#F6E27F','#3BA4C8','#2E5E8E','#5C6B7A','#1E6E6A']}};
+const STYLES={facets:'Facets',shapes:'See-through shapes',rings:'Rings',tiles:'Diamonds & tiles'};
+let P={style:'facets',pal:'coral',seg:8,count:28,size:90,alpha:85,shift:55,drift:20,pulse:45,grain:35};
+const cv=document.getElementById('c'),x=cv.getContext('2d');let W=0,H=0,DPR=1;
+function fit(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;x.setTransform(DPR,0,0,DPR,0,0);makeGrain()}
+addEventListener('resize',fit);
+let grainC=null;function makeGrain(){grainC=document.createElement('canvas');grainC.width=256;grainC.height=256;const g=grainC.getContext('2d'),im=g.createImageData(256,256);
+  for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=Math.random()<.5?18:0;if(Math.random()<.004){im.data[i+3]=90}}g.putImageData(im,0,0)}
+let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+// pieces live inside one mirror wedge; each has a current state and a target it eases toward (that's the shift)
+let pieces=[],mesh=null;
+function newPiece(){const R=Math.min(W,H)*.55,a=rnd()*Math.PI/P.seg,r=Math.sqrt(rnd())*R;return{x:Math.cos(a)*r,y:Math.sin(a)*r,rot:rnd()*6.28,s:(.4+rnd()*.9)*P.size,ci:Math.floor(rnd()*99),kind:Math.floor(rnd()*5)}}
+function build(){seed=Math.floor(Math.random()*1e9)+1;pieces=[];for(let i=0;i<P.count;i++){const p=newPiece();p.t=Object.assign({},p);pieces.push(p)}buildMesh()}
+function buildMesh(){const R=Math.max(W,H)*.8,n=Math.max(6,Math.round(P.count*1.2)),pts=[];const half=Math.PI/P.seg;
+  // jittered points spread through the wedge, plus its edges, triangulated into facets
+  for(let i=0;i<n;i++){const a=rnd()*half,r=Math.pow(rnd(),.8)*R;pts.push({x:Math.cos(a)*r,y:Math.sin(a)*r})}
+  for(let k=0;k<=6;k++){const r=R*k/6;pts.push({x:r,y:0});pts.push({x:Math.cos(half)*r,y:Math.sin(half)*r})}
+  pts.forEach(p=>{p.tx=p.x;p.ty=p.y;p.ci=Math.floor(rnd()*99)});mesh={pts,tris:delaunay(pts)}}
+function delaunay(P2){ // small Bowyer-Watson triangulation
+  const pts=P2.map(p=>[p.x,p.y]),big=1e6,st=[[-big,-big],[big,-big],[0,big]],all=pts.concat(st),N=pts.length;let tris=[[N,N+1,N+2]];
+  const cc=(t)=>{const [a,b,c]=t.map(i=>all[i]),d=2*(a[0]*(b[1]-c[1])+b[0]*(c[1]-a[1])+c[0]*(a[1]-b[1]));if(!d)return[0,0,Infinity];
+    const ux=((a[0]**2+a[1]**2)*(b[1]-c[1])+(b[0]**2+b[1]**2)*(c[1]-a[1])+(c[0]**2+c[1]**2)*(a[1]-b[1]))/d,uy=((a[0]**2+a[1]**2)*(c[0]-b[0])+(b[0]**2+b[1]**2)*(a[0]-c[0])+(c[0]**2+c[1]**2)*(b[0]-a[0]))/d;return[ux,uy,(a[0]-ux)**2+(a[1]-uy)**2]};
+  for(let i=0;i<N;i++){const p=all[i],bad=[],keep=[];tris.forEach(t=>{const c=cc(t);((p[0]-c[0])**2+(p[1]-c[1])**2<c[2]?bad:keep).push(t)});
+    const edges=[];bad.forEach(t=>{[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]].forEach(e=>{const j=edges.findIndex(f=>(f[0]===e[1]&&f[1]===e[0])||(f[0]===e[0]&&f[1]===e[1]));if(j>=0)edges.splice(j,1);else edges.push(e)})});
+    tris=keep.concat(edges.map(e=>[e[0],e[1],i]))}
+  return tris.filter(t=>t.every(i=>i<N))}
+// a hit: shift (pieces slide to new spots, colours trade places) and pulse (the whole thing breathes)
+let pulseV=0,flash=0;
+function hit(strength=1){pulseV=Math.min(1.4,pulseV+strength*P.pulse/60);flash=Math.min(1,flash+strength*P.pulse/120);
+  const amt=P.shift/100*strength;pieces.forEach(p=>{if(rnd()<amt){const n=newPiece();p.t.x=n.x;p.t.y=n.y;p.t.rot=p.rot+(rnd()-.5)*2.4*amt;p.t.ci=p.ci+1+Math.floor(rnd()*3)}});
+  if(mesh)mesh.pts.forEach(pt=>{if(rnd()<amt*.8){const j=Math.min(W,H)*.05*amt;pt.tx=pt.x+(rnd()-.5)*j*4;pt.ty=pt.y+(rnd()-.5)*j*4;pt.ci+=rnd()<.5?1:0}})}
+function col(ci,a){const c=PALS[P.pal].c,h=c[((ci%c.length)+c.length)%c.length];if(a>=1)return h;const v=parseInt(h.slice(1),16);return `rgba(${v>>16},${v>>8&255},${v&255},${a})`}
+function shape(p,a){x.save();x.translate(p.x,p.y);x.rotate(p.rot);const s=p.s;x.fillStyle=col(p.ci,a);x.beginPath();
+  if(P.style==='tiles'){x.moveTo(0,-s*.6);x.lineTo(s*.35,0);x.lineTo(0,s*.6);x.lineTo(-s*.35,0)}
+  else if(p.kind===0){x.arc(0,0,s*.5,0,7)}else if(p.kind===1){x.moveTo(0,-s*.6);x.lineTo(s*.52,s*.3);x.lineTo(-s*.52,s*.3)}
+  else if(p.kind===2){x.rect(-s*.4,-s*.4,s*.8,s*.8)}else if(p.kind===3){x.ellipse(0,0,s*.65,s*.3,0,0,7)}else{x.moveTo(0,-s*.7);x.lineTo(s*.3,0);x.lineTo(0,s*.7);x.lineTo(-s*.3,0)}
+  x.closePath();x.fill();x.restore()}
+function drawWedge(a){const half=Math.PI/P.seg,R=Math.hypot(W,H);
+  if(P.style==='facets'&&mesh){mesh.tris.forEach(t=>{const [A,B,C]=t.map(i=>mesh.pts[i]);x.fillStyle=col(A.ci+B.ci,a);x.strokeStyle=x.fillStyle;x.lineWidth=.8;x.beginPath();x.moveTo(A.x,A.y);x.lineTo(B.x,B.y);x.lineTo(C.x,C.y);x.closePath();x.fill();x.stroke()})}
+  else if(P.style==='rings'){pieces.forEach((p,i)=>{x.strokeStyle=col(p.ci,a);x.lineWidth=Math.max(6,p.s*.35);x.beginPath();x.arc(p.x,p.y,p.s*(1.2+.25*(i%3)),p.rot,p.rot+Math.PI*(.6+(i%4)*.25));x.stroke()})}
+  else pieces.forEach(p=>shape(p,a))}
+let last=performance.now();
+function frame(n){const dt=Math.min(.05,(n-last)/1000);last=n;
+  // ease toward the targets (the shift), plus a slow drift so it's never frozen
+  const k=1-Math.exp(-dt*7),dr=P.drift/100;
+  pieces.forEach((p,i)=>{p.x+=(p.t.x-p.x)*k;p.y+=(p.t.y-p.y)*k;p.rot+=(p.t.rot-p.rot)*k+dt*dr*.3*((i%2)?1:-1);p.t.rot+=dt*dr*.3*((i%2)?1:-1);
+    if(Math.abs(p.t.ci-p.ci)>.01)p.ci=p.t.ci;p.x+=Math.sin(n/1000*.6+i)*dr*.3;p.y+=Math.cos(n/1000*.5+i*1.3)*dr*.3});
+  if(mesh)mesh.pts.forEach((pt,i)=>{pt.x+=(pt.tx-pt.x)*k*.6+Math.sin(n/1000*.4+i)*dr*.25;pt.y+=(pt.ty-pt.y)*k*.6+Math.cos(n/1000*.35+i*.7)*dr*.25});
+  pulseV*=Math.exp(-dt*5);flash*=Math.exp(-dt*6);
+  const pal=PALS[P.pal];x.setTransform(DPR,0,0,DPR,0,0);x.fillStyle=pal.bg;x.fillRect(0,0,W,H);
+  x.save();x.translate(W/2,H/2);const sc=1+.08*pulseV;x.scale(sc,sc);
+  const a=P.alpha/100;const dark=parseInt(pal.bg.slice(1,3),16)<90;x.globalCompositeOperation=(a<1&&P.style!=='facets')?(dark?'screen':'multiply'):'source-over';
+  const half=Math.PI/P.seg,R=Math.hypot(W,H);
+  for(let s=0;s<P.seg;s++)for(const m of [1,-1]){x.save();x.rotate(s*2*half);x.scale(1,m);
+    if(P.style==='facets'){x.beginPath();x.moveTo(0,0);x.arc(0,0,R,-.002,half+.002);x.closePath();x.clip()}
+    drawWedge(dark&&P.style!=='facets'?a*.38:a);x.restore()}
+  x.restore();x.globalCompositeOperation='source-over';
+  if(flash>.01){x.fillStyle=`rgba(255,255,255,${flash*.18})`;x.fillRect(0,0,W,H)}
+  if(P.grain>0&&grainC){x.globalAlpha=P.grain/100;x.fillStyle=x.createPattern(grainC,'repeat');x.fillRect(0,0,W,H);x.globalAlpha=1}
+  requestAnimationFrame(frame)}
+// ---- controls
+const $=id=>document.getElementById(id);
+function ui(){const S=$('styles');S.innerHTML='';Object.entries(STYLES).forEach(([k,n])=>{const b=document.createElement('button');b.className='chip'+(P.style===k?' on':'');b.textContent=n;b.onclick=()=>{P.style=k;ui();build()};S.append(b)});
+  const L=$('pals');L.innerHTML='';Object.entries(PALS).forEach(([k,p])=>{const b=document.createElement('button');b.className='chip'+(P.pal===k?' on':'');b.innerHTML=`<span class="sw">${p.c.slice(0,5).map(c=>`<i style="background:${c}"></i>`).join('')}</span>${p.n}`;b.onclick=()=>{P.pal=k;ui()};L.append(b)});
+  ['seg','count','size','alpha','shift','drift','pulse','grain'].forEach(k=>{const el=$(k);el.value=P[k];$('v_'+k).textContent=P[k];el.oninput=()=>{P[k]=+el.value;$('v_'+k).textContent=P[k];if(['seg','count','size'].includes(k))build()}})}
+$('toggle').onclick=()=>{$('panel').classList.toggle('hide');$('toggle').textContent=$('panel').classList.contains('hide')?'Show controls':'Hide controls'};
+cv.addEventListener('pointerdown',()=>{snd(Math.floor(Math.random()*4));hit(1)});
+$('shuffle').onclick=()=>{P.style=Object.keys(STYLES)[Math.floor(Math.random()*4)];P.pal=Object.keys(PALS)[Math.floor(Math.random()*9)];P.seg=4+Math.floor(Math.random()*10);P.count=8+Math.floor(Math.random()*40);P.size=40+Math.floor(Math.random()*140);P.alpha=50+Math.floor(Math.random()*50);ui();build()};
+$('copy').onclick=async()=>{const t=JSON.stringify(P);$('out').style.display='block';$('out').value=t;$('out').select();try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied! ✓'}catch(e){$('copy').textContent='Select & copy below'}setTimeout(()=>$('copy').textContent='Copy settings',2000)};
+let ac,beatT=null;function snd(i){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);
+  if(i===0){o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.25);g.gain.setValueAtTime(.8,t);g.gain.exponentialRampToValueAtTime(.001,t+.3)}
+  else{o.type='triangle';o.frequency.value=[0,880,1320,660][i];g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.12)}o.start(t);o.stop(t+.35)}catch(e){}}
+$('beat').onclick=()=>{if(beatT){clearInterval(beatT);beatT=null;$('beat').textContent='▶ Beat';return}let s=0;const pat=[1,0,.5,0,1,.4,.5,.3];
+  beatT=setInterval(()=>{const v=pat[s%8];if(v){snd(s%4===0?0:1+(s%3));hit(v)}s++},230);$('beat').textContent='■ Stop'};
+fit();ui();build();requestAnimationFrame(frame);
+</script></body></html>

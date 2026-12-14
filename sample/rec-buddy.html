@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#fff;font-family:Fredoka,system-ui;display:flex;gap:12px}
+.ph{width:375px;height:760px;background:#FBE5D8;position:relative;overflow:hidden;flex:none}
+.dock{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;gap:10px}
+.dock i{width:44px;height:44px;border-radius:50%;background:#FBE5D8;box-shadow:-4px -4px 8px rgba(255,255,255,.8),4px 5px 10px rgba(170,110,85,.32);display:block}
+.stage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding-top:30px}
+.bub{position:relative;background:#fff;border-radius:22px;padding:12px 24px;font:600 30px Fredoka;color:#3B2A1A;box-shadow:0 5px 0 rgba(170,110,85,.22)}
+.bub:after{content:'';position:absolute;left:50%;bottom:-13px;margin-left:-11px;border:11px solid transparent;border-top:15px solid #fff;border-bottom:0}
+.who{position:relative;width:250px;height:290px;display:grid;place-items:center}
+.ring{position:absolute;left:50%;top:var(--ry,40%);width:var(--rs,250px);height:var(--rs,250px);margin:calc(var(--rs,250px)/-2) 0 0 calc(var(--rs,250px)/-2);border-radius:50%;border:7px solid rgba(255,150,140,.35)}
+.ring.b{--rs:300px;border-color:rgba(255,150,140,.18)}
+svg{position:relative;width:100%;height:100%;overflow:visible}
+.lab{position:absolute;left:0;right:0;bottom:0;background:#fff;padding:12px 16px;font:600 20px Fredoka;color:#3B2A1A}
+</style></head><body>
+
+<!-- 1: the buddy IS the microphone -->
+<div class="ph"><div class="dock"><i></i><i></i><i></i></div><div class="stage"><div class="bub">Tap me!</div>
+<div class="who" style="--ry:36%"><span class="ring" style="--ry:36%;--rs:250px"></span><span class="ring b" style="--ry:36%"></span>
+<svg viewBox="0 0 250 290">
+ <defs><pattern id="g1" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="6.5" cy="6.5" r="2.3" fill="#FFB8AE"/></pattern>
+ <clipPath id="c1"><circle cx="125" cy="104" r="96"/></clipPath></defs>
+ <rect x="104" y="214" width="42" height="64" rx="16" fill="#E0655C"/><rect x="104" y="214" width="42" height="18" fill="#C9534B"/>
+ <ellipse cx="125" cy="282" rx="40" ry="8" fill="rgba(170,110,85,.25)"/>
+ <rect x="80" y="188" width="90" height="32" rx="14" fill="#E0655C"/><rect x="80" y="210" width="90" height="10" rx="5" fill="#C9534B"/>
+ <circle cx="125" cy="110" r="96" fill="#E0655C"/><circle cx="125" cy="104" r="96" fill="#FF968C"/>
+ <g clip-path="url(#c1)"><path d="M20 8H230V80Q125 98 20 80Z" fill="url(#g1)"/></g><path d="M35 81Q125 99 215 81" fill="none" stroke="#F07E73" stroke-width="3.5" stroke-linecap="round"/>
+ <ellipse cx="88" cy="132" rx="15" ry="9" fill="#FF5C7E" opacity=".45"/><ellipse cx="162" cy="132" rx="15" ry="9" fill="#FF5C7E" opacity=".45"/>
+ <ellipse cx="98" cy="114" rx="12" ry="14" fill="#2E2220"/><circle cx="102" cy="108" r="4.6" fill="#fff"/><circle cx="95" cy="119" r="2" fill="#fff"/>
+ <ellipse cx="152" cy="114" rx="12" ry="14" fill="#2E2220"/><circle cx="156" cy="108" r="4.6" fill="#fff"/><circle cx="149" cy="119" r="2" fill="#fff"/>
+ <path d="M115 136q10 10 20 0" fill="none" stroke="#2E2220" stroke-width="5" stroke-linecap="round"/>
+</svg></div></div><div class="lab">1 · The buddy is the mic</div></div>
+
+<!-- 2: holding a tiny mic -->
+<div class="ph"><div class="dock"><i></i><i></i><i></i></div><div class="stage"><div class="bub">Tap me!</div>
+<div class="who"><span class="ring" style="--ry:50%"></span><span class="ring b" style="--ry:50%"></span>
+<svg viewBox="0 0 250 290">
+ <circle cx="122" cy="152" r="104" fill="#E0655C"/><circle cx="122" cy="145" r="104" fill="#FF968C"/>
+ <ellipse cx="82" cy="170" rx="15" ry="9" fill="#FF5C7E" opacity=".45"/><ellipse cx="160" cy="170" rx="15" ry="9" fill="#FF5C7E" opacity=".45"/>
+ <ellipse cx="92" cy="150" rx="12" ry="14" fill="#2E2220"/><circle cx="96" cy="144" r="4.6" fill="#fff"/><circle cx="89" cy="155" r="2" fill="#fff"/>
+ <ellipse cx="148" cy="150" rx="12" ry="14" fill="#2E2220"/><circle cx="152" cy="144" r="4.6" fill="#fff"/><circle cx="145" cy="155" r="2" fill="#fff"/>
+ <ellipse cx="120" cy="180" rx="9" ry="8" fill="#6B2430"/>
+ <g transform="rotate(-28 160 200)"><rect x="152" y="188" width="17" height="54" rx="8.5" fill="#FFF4EC" stroke="#3B2A1A" stroke-width="3"/>
+  <circle cx="160.5" cy="176" r="18" fill="#B7A8BA" stroke="#3B2A1A" stroke-width="3"/><path d="M147 172h27M147 181h27M153 163v25M160.5 159v34M168 163v25" stroke="#8F7F93" stroke-width="2"/></g>
+ <path d="M206 186q14 30-18 46" fill="none" stroke="#E0655C" stroke-width="18" stroke-linecap="round"/><path d="M206 186q14 30-18 46" fill="none" stroke="#FF968C" stroke-width="11" stroke-linecap="round"/>
+ <circle cx="186" cy="232" r="15" fill="#FF968C" stroke="#E0655C" stroke-width="4"/>
+</svg></div></div><div class="lab">2 · Holding a tiny mic</div></div>
+
+<!-- 3: no mic, cleaner face -->
+<div class="ph"><div class="dock"><i></i><i></i><i></i></div><div class="stage"><div class="bub">Tap me!</div>
+<div class="who"><span class="ring" style="--ry:50%"></span><span class="ring b" style="--ry:50%"></span>
+<svg viewBox="0 0 250 290">
+ <circle cx="125" cy="152" r="110" fill="#E0655C"/><circle cx="125" cy="144" r="110" fill="#FF968C"/>
+ <ellipse cx="85" cy="166" rx="17" ry="10" fill="#FF5C7E" opacity=".45"/><ellipse cx="165" cy="166" rx="17" ry="10" fill="#FF5C7E" opacity=".45"/>
+ <ellipse cx="95" cy="144" rx="14" ry="16" fill="#2E2220"/><circle cx="100" cy="137" r="5.4" fill="#fff"/><circle cx="91" cy="150" r="2.3" fill="#fff"/>
+ <ellipse cx="155" cy="144" rx="14" ry="16" fill="#2E2220"/><circle cx="160" cy="137" r="5.4" fill="#fff"/><circle cx="151" cy="150" r="2.3" fill="#fff"/>
+ <path d="M112 170q13 13 26 0" fill="none" stroke="#2E2220" stroke-width="5.5" stroke-linecap="round"/>
+ <path d="M230 120a40 40 0 0 1 0 50M244 108a58 58 0 0 1 0 74" fill="none" stroke="#E85A4F" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+</svg></div></div><div class="lab">3 · No mic, bigger face</div></div>
+</body></html>

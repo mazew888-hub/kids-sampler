@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+body{margin:0;background:#FBE5D8;font-family:Fredoka,system-ui;padding:16px;width:1060px}
+h2{font:600 24px Fredoka;color:#3B2A1A;margin:6px 4px 10px}.g{display:grid;gap:14px;margin-bottom:22px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+.c{background:#FBE5D8;border-radius:26px;box-shadow:inset 4px 5px 10px rgba(170,110,85,.28),inset -4px -4px 9px rgba(255,255,255,.75);padding:8px 8px 12px;text-align:center;color:#3B2A1A}
+.c svg{width:100%;height:340px;display:block}b{display:block;font:600 19px Fredoka}small{display:block;font:500 14px Fredoka;color:#956A5C}
+.row{font:600 18px Fredoka;color:#956A5C;margin:0 4px 6px}
+</style></head><body>
+<div class="g g3" id="cols"></div><script>
+const BF=(()=>{const L=30,R=70,Y=64,M=73,INK='#2E2220',MO='#6B2430',TO='#FF8FA3';
+  const dot=(x,rx=4.4,ry=5.2)=>`<ellipse cx="${x}" cy="${Y}" rx="${rx}" ry="${ry}" fill="${INK}"/>`,arc=x=>`<path d="M${x-6} ${Y+2} q6-8 12 0" stroke="${INK}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`,
+    line=x=>`<path d="M${x-6} ${Y+1} h12" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>`,
+    sqL=`<path d="M${L-5} ${Y-5} l9 5 l-9 5" stroke="${INK}" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,sqR=`<path d="M${R+5} ${Y-5} l-9 5 l9 5" stroke="${INK}" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    smile=`<path d="M46 ${M} q4 5 8 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`,cat=`<path d="M43 ${M} q3.5 4 7 0 q3.5 4 7 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    tiny=`<ellipse cx="50" cy="${M+1}" rx="2.6" ry="2.2" fill="${MO}"/>`,grin=`<path d="M44 ${M-1} h12 q0 8 -6 8 q-6 0 -6 -8z" fill="${MO}"/><path d="M46.5 ${M+4.5} q3.5-2.5 7 0 q-3.5 3 -7 0z" fill="${TO}"/>`,
+    tongue=`<path d="M46 ${M} q4 5 8 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50.5 ${M+2.5} q0 6 3 6 q3 0 3-5" fill="${TO}" stroke="${INK}" stroke-width="1.6"/>`,
+    open=(w=7,h=8)=>`<ellipse cx="50" cy="${M+4}" rx="${w}" ry="${h}" fill="${MO}"/><ellipse cx="50" cy="${M+4+h*.55}" rx="${w*.6}" ry="${h*.32}" fill="${TO}"/>`;
+  return {L,R,Y,faces:[[dot(L)+dot(R)+smile,sqL+sqR+open()],[arc(L)+arc(R)+smile,arc(L)+arc(R)+open(6.5,7.5)],[dot(L)+sqR+grin,sqL+sqR+open()],[dot(L,5.6,6.6)+dot(R,5.6,6.6)+tiny,sqL+sqR+open(6,7)],
+    [dot(L)+dot(R)+cat,arc(L)+arc(R)+open(6.5,7.5)],[line(L)+line(R)+smile,line(L)+line(R)+open(5.5,6.5)],[dot(L)+dot(R)+tongue,sqL+sqR+open()],[arc(L)+arc(R)+grin,arc(L)+arc(R)+open(8,9)]]}})();
+
+const INK='#2E2220',MO='#6B2430',TO='#FF8FA3',Y=BF.Y,L=BF.L,R=BF.R,M=73,f8=BF.faces[7];
+const P={dot:(x,rx=4.4,ry=5.2)=>`<ellipse cx="${x}" cy="${Y}" rx="${rx}" ry="${ry}" fill="${INK}"/>`,arc:x=>`<path d="M${x-6} ${Y+2} q6-8 12 0" stroke="${INK}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`,
+ sqL:`<path d="M${L-5} ${Y-5} l9 5 l-9 5" stroke="${INK}" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,sqR:`<path d="M${R+5} ${Y-5} l-9 5 l9 5" stroke="${INK}" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+ dGrin:`<path d="M44 ${M-1} h12 q0 9 -6 9 q-6 0 -6 -9z" fill="${MO}"/><path d="M46.5 ${M+4.5} q3.5-2.5 7 0 q-3.5 3.2 -7 0z" fill="${TO}"/>`,
+ cat:`<path d="M43 ${M} q3.5 4 7 0 q3.5 4 7 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+ open:(w=7,h=8)=>`<ellipse cx="50" cy="${M+4}" rx="${w}" ry="${h}" fill="${MO}"/><ellipse cx="50" cy="${M+4+h*.55}" rx="${w*.6}" ry="${h*.32}" fill="${TO}"/>`,
+ o:`<ellipse cx="50" cy="${M+3}" rx="4.2" ry="5" fill="${MO}"/>`,
+ blep:`<path d="M45 ${M} q5 4 10 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50 ${M+2} q0 7 3.5 7 q3.5 0 3.5-6" fill="${TO}" stroke="${INK}" stroke-width="1.6"/>`,
+ xL:`<path d="M${L-5} ${Y-5}l10 10M${L+5} ${Y-5}l-10 10" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>`,xR:`<path d="M${R-5} ${Y-5}l10 10M${R+5} ${Y-5}l-10 10" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>`,
+ big:x=>`<ellipse cx="${x}" cy="${Y}" rx="6" ry="7" fill="${INK}"/><circle cx="${x+2}" cy="${Y-2.5}" r="2.2" fill="#fff"/>`,
+ wobble:`<path d="M42 ${M+1} q2-3 4 0 t4 0 t4 0 t4 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`};
+let n=0;
+function mic(fc,c,timer){const u='m'+(++n),sc=1.5;
+ const g=(id,o)=>`<radialGradient id="${id}"><stop offset="0" stop-color="${c.blush}" stop-opacity="${o}"/><stop offset="1" stop-color="${c.blush}" stop-opacity="0"/></radialGradient>`;
+ const ch=`<ellipse cx="${L-4}" cy="${Y+8}" rx="10" ry="6.5" fill="url(#${u}r)"/><ellipse cx="${R+4}" cy="${Y+8}" rx="10" ry="6.5" fill="url(#${u}r)"/>`;
+ const rings=timer?`<circle r="104" fill="none" stroke="${c.ring}" stroke-width="9"/><path d="M0 -104 A104 104 0 1 1 -73.5 73.5" fill="none" stroke="#E85A4F" stroke-width="9" stroke-linecap="round"/>`:`<circle r="112" fill="none" stroke="${c.ring}" stroke-width="7"/><circle r="138" fill="none" stroke="${c.ring}" stroke-width="7" opacity=".5"/>`;
+ const grille=c.grille?`<clipPath id="${u}c"><circle r="88"/></clipPath><g clip-path="url(#${u}c)"><path d="M-90 -90H90V-34Q0 -18 -90 -34Z" fill="url(#${u}p)"/></g><pattern id="${u}p" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.1" fill="${c.grille}"/></pattern>`:'';
+ return `<svg viewBox="-150 -150 300 420"><defs>${g(u+'r',c.bo)}</defs>${rings}
+  <ellipse cx="0" cy="262" rx="44" ry="9" fill="rgba(170,110,85,.22)"/>
+  <g transform="rotate(6)"><path d="M-30 92 L30 92 L18 236 Q18 250 0 250 Q-18 250 -18 236 Z" fill="${c.h}"/><path d="M-30 92 L30 92 L27 124 L-27 124 Z" fill="${c.hd}" opacity=".5"/>
+  <path d="M12 104 L7 234" stroke="${c.hl}" stroke-width="5" stroke-linecap="round" opacity=".7"/><rect x="-44" y="76" width="88" height="22" rx="11" fill="${c.ringc}"/><rect x="-44" y="76" width="88" height="9" rx="4.5" fill="${c.ringl}"/></g>
+  <circle cx="0" cy="7" r="88" fill="${c.headD}"/><circle r="88" fill="${c.head}"/>${grille}
+  <g transform="translate(${-50*sc},${-50*sc}) scale(${sc})">${ch}${fc}</g></svg>`}
+const CL={
+ current:{n:'Current',d:'All coral (for comparison)',head:'#FF968C',headD:'#E0655C',h:'#E0655C',hd:'#C9534B',hl:'#F49A90',ringc:'#C9534B',ringl:'#E87A6F',blush:'#FF7A9A',bo:.7,ring:'rgba(255,150,140,.35)'},
+ silver:{n:'Silver head',d:'Real-mic grey, coral handle',head:'#ECE7EE',headD:'#C9C0CE',h:'#E86F63',hd:'#C9534B',hl:'#F49A90',ringc:'#9B8FA3',ringl:'#BDB2C4',blush:'#FF8A80',bo:.45,ring:'rgba(170,110,85,.18)',grille:'#D6CEDB'},
+ cream:{n:'Cream + orange',d:'Page colour head, orange handle',head:'#FFF6EE',headD:'#EBD6C6',h:'#F07B4F',hd:'#D4603A',hl:'#F7A27E',ringc:'#D4603A',ringl:'#F08E66',blush:'#FF8A80',bo:.4,ring:'rgba(170,110,85,.18)'},
+ purple:{n:'Purple',d:'Pad buddy 1 colour',head:'#8B7FE8',headD:'#6F62D6',h:'#6F62D6',hd:'#5A4DC0',hl:'#A79DF0',ringc:'#5A4DC0',ringl:'#7D71E0',blush:'#FFB8C8',bo:.6,ring:'rgba(139,127,232,.25)'}};
+Object.assign(CL,{
+ teal:{n:'Teal',d:'Pad buddy 2 colour',head:'#2FB6A8',headD:'#21958A',h:'#21958A',hd:'#187A71',hl:'#6FD1C6',ringc:'#187A71',ringl:'#2AA597',blush:'#FFB8C8',bo:.6,ring:'rgba(47,182,168,.22)'},
+ yellow:{n:'Sunny yellow',d:'Bright head, orange handle',head:'#F7C548',headD:'#E0A92A',h:'#F07B4F',hd:'#D4603A',hl:'#F7A27E',ringc:'#C98F1E',ringl:'#E8B33A',blush:'#FF8A80',bo:.5,ring:'rgba(242,178,51,.25)'},
+ navy:{n:'Night stage',d:'Deep blue head, silver handle',head:'#3D4A8C',headD:'#2C376E',h:'#C9C0CE',hd:'#9B8FA3',hl:'#ECE7EE',ringc:'#9B8FA3',ringl:'#BDB2C4',blush:'#FF8FB0',bo:.55,ring:'rgba(61,74,140,.22)',grille:'#4E5CA0'}});
+document.getElementById('cols').innerHTML=Object.values(CL).map((c,i)=>`<div class="c">${mic(f8[0],c)}<b>${i+1} · ${c.n}</b><small>${c.d}</small></div>`).join('');
+const base=CL.silver;
+const E=[['e1',[['A','Dots + big grin',P.dot(L)+P.dot(R)+P.dGrin],['B','Arcs + cat mouth',P.arc(L)+P.arc(R)+P.cat],['C','Face 8 (current)',f8[0]]]],
+ ['e2',[['A','Squeeze + belting',P.sqL+P.sqR+P.open(7.5,9)],['B','Arcs + singing (current)',f8[1]],['C','Shiny eyes + little "o"',P.big(L)+P.big(R)+P.o]]],
+ ['e3',[['A','Squeeze + tongue',P.sqL+P.sqR+P.blep],['B','Squeeze + "ptoo" (current)',P.sqL+P.sqR+P.o],['C','Dizzy x x + wobble',P.xL+P.xR+P.wobble]]]];
+if(0)E.forEach(([id,list],k)=>{document.getElementById(id).innerHTML=list.map(([l,d,fc])=>`<div class="c">${mic(fc,base,k===1)}<b>${l} · ${d}</b></div>`).join('')});
+</script></body></html>

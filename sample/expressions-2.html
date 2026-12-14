@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+body{margin:0;background:#FBE5D8;font-family:Fredoka,system-ui;padding:16px;width:1060px}.g{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.c{background:#FBE5D8;border-radius:22px;box-shadow:inset 4px 5px 10px rgba(170,110,85,.26),inset -4px -4px 9px rgba(255,255,255,.75);padding:10px 6px 10px;text-align:center;color:#3B2A1A}
+.c svg{width:150px;height:150px;display:block;margin:0 auto}b{display:block;font:600 17px Fredoka;margin-top:2px}small{display:block;font:500 13px Fredoka;color:#956A5C}
+</style></head><body><div class="g" id="g"></div><script>
+const BF=(()=>{const L=30,R=70,Y=64,M=73,INK='#2E2220',MO='#6B2430',TO='#FF8FA3';
+  const dot=(x,rx=4.4,ry=5.2)=>`<ellipse cx="${x}" cy="${Y}" rx="${rx}" ry="${ry}" fill="${INK}"/>`,arc=x=>`<path d="M${x-6} ${Y+2} q6-8 12 0" stroke="${INK}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`,
+    line=x=>`<path d="M${x-6} ${Y+1} h12" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>`,
+    sqL=`<path d="M${L-5} ${Y-5} l9 5 l-9 5" stroke="${INK}" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,sqR=`<path d="M${R+5} ${Y-5} l-9 5 l9 5" stroke="${INK}" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    smile=`<path d="M46 ${M} q4 5 8 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`,cat=`<path d="M43 ${M} q3.5 4 7 0 q3.5 4 7 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+    tiny=`<ellipse cx="50" cy="${M+1}" rx="2.6" ry="2.2" fill="${MO}"/>`,grin=`<path d="M44 ${M-1} h12 q0 8 -6 8 q-6 0 -6 -8z" fill="${MO}"/><path d="M46.5 ${M+4.5} q3.5-2.5 7 0 q-3.5 3 -7 0z" fill="${TO}"/>`,
+    tongue=`<path d="M46 ${M} q4 5 8 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M50.5 ${M+2.5} q0 6 3 6 q3 0 3-5" fill="${TO}" stroke="${INK}" stroke-width="1.6"/>`,
+    open=(w=7,h=8)=>`<ellipse cx="50" cy="${M+4}" rx="${w}" ry="${h}" fill="${MO}"/><ellipse cx="50" cy="${M+4+h*.55}" rx="${w*.6}" ry="${h*.32}" fill="${TO}"/>`;
+  return {L,R,Y,faces:[[dot(L)+dot(R)+smile,sqL+sqR+open()],[arc(L)+arc(R)+smile,arc(L)+arc(R)+open(6.5,7.5)],[dot(L)+sqR+grin,sqL+sqR+open()],[dot(L,5.6,6.6)+dot(R,5.6,6.6)+tiny,sqL+sqR+open(6,7)],
+    [dot(L)+dot(R)+cat,arc(L)+arc(R)+open(6.5,7.5)],[line(L)+line(R)+smile,line(L)+line(R)+open(5.5,6.5)],[dot(L)+dot(R)+tongue,sqL+sqR+open()],[arc(L)+arc(R)+grin,arc(L)+arc(R)+open(8,9)]]}})();
+
+const INK='#2E2220',MO='#6B2430',TO='#FF8FA3',Y=BF.Y,L=BF.L,R=BF.R,M=73,W='#fff';
+const st=(d,w=3.4)=>`<path d="${d}" stroke="${INK}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const E={
+ dot:(x,rx=4.4,ry=5.2)=>`<ellipse cx="${x}" cy="${Y}" rx="${rx}" ry="${ry}" fill="${INK}"/>`,
+ arc:x=>st(`M${x-6} ${Y+2} q6-8 12 0`),down:x=>st(`M${x-6} ${Y-1} q6 7 12 0`),line:x=>st(`M${x-6} ${Y+1} h12`),
+ sqL:st(`M${L-5} ${Y-5} l9 5 l-9 5`,3.6),sqR:st(`M${R+5} ${Y-5} l-9 5 l9 5`,3.6),
+ big:x=>`<ellipse cx="${x}" cy="${Y}" rx="6" ry="7" fill="${INK}"/><circle cx="${x+2}" cy="${Y-2.5}" r="2.2" fill="${W}"/>`,
+ star:x=>`<path d="M${x} ${Y-7} l2.2 4.6 5 .6 -3.7 3.4 1 5 -4.5-2.5 -4.5 2.5 1-5 -3.7-3.4 5-.6z" fill="${INK}"/>`,
+ heart:x=>`<path d="M${x} ${Y+5} c-7-5 -8-11 -4-12.5 c2-.7 3.4.4 4 1.8 c.6-1.4 2-2.5 4-1.8 c4 1.5 3 7.5 -4 12.5z" fill="#E8476A"/>`,
+ spiral:x=>st(`M${x} ${Y} m-1 0 a1.2 1.2 0 1 1 2.4 0 a3 3 0 1 1 -5.6 0 a5 5 0 1 1 9.6 0`,2.4),
+ T:x=>st(`M${x-6} ${Y-4} h12 M${x} ${Y-4} v9`,3.2),
+ smile:st(`M46 ${M} q4 5 8 0`,3),frown:st(`M45 ${M+4} q5-6 10 0`,3),cat:st(`M43 ${M} q3.5 4 7 0 q3.5 4 7 0`,3),
+ wob:st(`M42 ${M+1} q2-3 4 0 t4 0 t4 0 t4 0`,3),tiny:`<ellipse cx="50" cy="${M+1}" rx="2.6" ry="2.2" fill="${MO}"/>`,
+ o:`<ellipse cx="50" cy="${M+3}" rx="4.2" ry="5" fill="${MO}"/>`,
+ open:(w=7,h=8)=>`<ellipse cx="50" cy="${M+4}" rx="${w}" ry="${h}" fill="${MO}"/><ellipse cx="50" cy="${M+4+h*.55}" rx="${w*.6}" ry="${h*.32}" fill="${TO}"/>`,
+ grin:`<path d="M44 ${M-1} h12 q0 8 -6 8 q-6 0 -6 -8z" fill="${MO}"/><path d="M46.5 ${M+4.5} q3.5-2.5 7 0 q-3.5 3 -7 0z" fill="${TO}"/>`,
+ laugh:`<path d="M42 ${M-2} h16 q0 12 -8 12 q-8 0 -8 -12z" fill="${MO}"/><path d="M45 ${M+5} q5-3.5 10 0 q-5 4.5 -10 0z" fill="${TO}"/>`,
+ tongue:st(`M46 ${M} q4 5 8 0`,3)+`<path d="M50.5 ${M+2.5} q0 6 3 6 q3 0 3-5" fill="${TO}" stroke="${INK}" stroke-width="1.6"/>`,
+ kiss:st(`M49 ${M-3} q4 2.5 0 4 q4 1.5 0 4`,2.8),
+ tear:x=>`<path d="M${x+3} ${Y+6} q-3 5 0 7 q3-2 0-7z" fill="#7CC4F2"/>`,
+ shy:`<path d="M${L-9} ${Y+8}l3-3M${L-4} ${Y+8}l3-3M${R+1} ${Y+8}l3-3M${R+6} ${Y+8}l3-3" stroke="#E8476A" stroke-width="2" stroke-linecap="round"/>`,
+ zz:`<text x="76" y="44" font-family="Fredoka" font-weight="600" font-size="13" fill="${INK}" opacity=".7">z</text><text x="84" y="34" font-family="Fredoka" font-weight="600" font-size="9" fill="${INK}" opacity=".5">z</text>`,
+ sweat:`<path d="M82 40 q-4 6 0 8 q4-2 0-8z" fill="#7CC4F2"/>`};
+const COL=['#8B7FE8','#2FB6A8','#F07B4F','#E8679A','#5DA9E9','#8CC63F','#F2B233','#A35FD0'];
+let n=0;
+function buddy(face,ci,cheek=.6){const u='b'+(++n),col=COL[ci%8],cool=['#2FB6A8','#8CC63F','#5DA9E9'].includes(col),ck=cool?'#FFB8C8':'#FF7A9A';
+ return `<svg viewBox="0 0 100 100"><defs><radialGradient id="${u}"><stop offset="0" stop-color="${ck}" stop-opacity="${cheek*(cool?1.4:1)}"/><stop offset="1" stop-color="${ck}" stop-opacity="0"/></radialGradient></defs>
+ <rect x="6" y="6" width="88" height="88" rx="28" fill="${col}"/><ellipse cx="${L-4}" cy="${Y+8}" rx="10" ry="6.5" fill="url(#${u})"/><ellipse cx="${R+4}" cy="${Y+8}" rx="10" ry="6.5" fill="url(#${u})"/>${face}</svg>`}
+
+const TC='#E56B85';
+Object.assign(E,{
+ tongueLine:`<path d="M46.6 ${M+1.4} q3.4 1.4 6.8 0 l0 2.8 q0 4.4 -3.4 4.4 q-3.4 0 -3.4 -4.4z" fill="${TO}" stroke="${INK}" stroke-width="1.5" stroke-linejoin="round"/><path d="M50 ${M+3.2} v3" stroke="${TC}" stroke-width="1.2" stroke-linecap="round"/>`+st(`M44 ${M-1} q6 6 12 0`,3),
+ tongueOpen:`<path d="M43 ${M-2} h14 q0 10 -7 10 q-7 0 -7 -10z" fill="${MO}"/><path d="M46 ${M+4} q4-2.4 8 0 v3.2 q0 4.6 -4 4.6 q-4 0 -4 -4.6z" fill="${TO}"/><path d="M50 ${M+5.5} v3.5" stroke="${TC}" stroke-width="1.2" stroke-linecap="round"/>`,
+ tongueCorner:`<path d="M53.6 ${M+.6} q2 .6 3.8-1 l.8 2.4 q.8 3.6-2.2 4.4 q-3 .6-3.8-2.6z" fill="${TO}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>`+st(`M44 ${M-1} q6 6 12 0`,3),
+ bheart:x=>`<path d="M${x} ${Y+5} c-7-5 -8-11 -4-12.5 c2-.7 3.4.4 4 1.8 c.6-1.4 2-2.5 4-1.8 c4 1.5 3 7.5 -4 12.5z" fill="${INK}"/>`,
+ bigP:x=>`<ellipse cx="${x}" cy="${Y}" rx="5.6" ry="6.6" fill="${INK}"/>`,
+ smallP:x=>`<circle cx="${x}" cy="${Y}" r="3.4" fill="${INK}"/>`,
+ smirk:`<path d="M44 ${M} q7 5.5 12 -3" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+ streams:x=>`<path d="M${x-1.6} ${Y+4} v10 q0 3.2 1.6 3.2 q1.6 0 1.6 -3.2 v-10z" fill="#7CC4F2"/>`,
+ wail:`<path d="M43 ${M-1} q7 -5 14 0 q0 9 -7 9 q-7 0 -7 -9z" fill="${MO}"/>`,
+ teeth:`<path d="M42 ${M-2} h16 q0 10 -8 10 q-8 0 -8 -10z" fill="${MO}"/><path d="M42.6 ${M-2} h14.8 v3.2 q-7.4 1.4 -14.8 0z" fill="#fff"/>`,
+ half:x=>`<path d="M${x-5.4} ${Y-1} a5.4 5.4 0 0 0 10.8 0z" fill="${INK}"/>`+st(`M${x-7} ${Y-1.4} h14`,3.2),
+ puff:st(`M13 ${Y+2} q-4 4 0 8 M87 ${Y+2} q4 4 0 8`,2.4),
+ pout:`<path d="M46 ${M+3} q4-4 8 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+ flat:st(`M46 ${M+1} h8`,3),
+ note:`<ellipse cx="80" cy="47" rx="3.2" ry="2.5" fill="${INK}" opacity=".75"/><path d="M83 47 v-11 l5 2" stroke="${INK}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".75"/>`,
+ oSide:`<ellipse cx="56" cy="${M+2}" rx="3.4" ry="4" fill="${MO}"/>`,
+ drool:`<ellipse cx="50" cy="${M+2}" rx="3.4" ry="3.8" fill="${MO}"/><path d="M53.5 ${M+4} q-1.6 4.5 .8 6 q2.4-1.5 .8-6z" fill="#7CC4F2"/>`,
+ dots3:`<circle cx="76" cy="40" r="2" fill="${INK}" opacity=".6"/><circle cx="82" cy="36" r="2" fill="${INK}" opacity=".6"/><circle cx="88" cy="32" r="2" fill="${INK}" opacity=".6"/>`,
+ sideP:(x,dx)=>`<ellipse cx="${x+dx}" cy="${Y}" rx="4.4" ry="5.2" fill="${INK}"/>`,
+ upP:(x)=>`<ellipse cx="${x+2}" cy="${Y-3}" rx="4.4" ry="5.2" fill="${INK}"/>`,
+ omega:st(`M44 ${M} q3 3.5 6 0 q3 3.5 6 0`,3),
+ blushBig:`<ellipse cx="${L-4}" cy="${Y+9}" rx="8.5" ry="5" fill="#FF6F9F" opacity=".5"/><ellipse cx="${R+4}" cy="${Y+9}" rx="8.5" ry="5" fill="#FF6F9F" opacity=".5"/>`,
+ xx:x=>st(`M${x-4.5} ${Y-4.5}l9 9M${x+4.5} ${Y-4.5}l-9 9`,3.2)});
+const FIX=[
+ ['Wink (fixed)','Tongue joins the smile',E.dot(L)+E.arc(R)+E.tongueLine],
+ ['Silly (fixed)','Tongue comes out of the mouth',E.sqL+E.sqR+E.tongueOpen],
+ ['Cheeky (fixed)','Both eyes closed, smirk',E.arc(L)+E.arc(R)+E.smirk],
+ ['In love (fixed)','Black heart eyes',E.bheart(L)+E.bheart(R)+E.smile],
+ ['Surprised (fixed)','No shine, open mouth + tongue',E.bigP(L)+E.bigP(R)+E.open(6,7.5)],
+ ['Gasp (fixed)','No shine, little o',E.smallP(L)+E.smallP(R)+E.o],
+ ['Crying (fixed)','Blue tear streams, wail',E.down(L)+E.down(R)+E.streams(L)+E.streams(R)+E.wail]];
+const NEW=[
+ ['OwO','Round eyes + ω',E.bigP(L)+E.bigP(R)+E.omega],['UwU','Closed eyes + ω + blush lines',E.down(L)+E.down(R)+E.omega+E.shy],['Blep','Little tongue out',E.dot(L)+E.dot(R)+E.tongueLine],
+ ['Smug','Half-lidded + smirk',E.half(L)+E.half(R)+E.smirk],['Blushing','Big rosy cheeks',E.dot(L)+E.dot(R)+E.blushBig+E.smile],['Pouty','Puffed cheeks + pout',E.dot(L)+E.dot(R)+E.puff+E.pout],
+ ['Whistling','Little "o" + music note',E.arc(L)+E.arc(R)+E.oSide+E.note],['Yum','Licking the corner',E.arc(L)+E.arc(R)+E.tongueCorner],['Dozing','Asleep, little drool',E.line(L)+E.line(R)+E.drool+E.zz],
+ ['Eek','Squeeze + wobbly mouth',E.sqL+E.sqR+E.wob],['Thinking','Eyes up + dots',E.upP(L)+E.upP(R)+E.flat+E.dots3],['Side-eye','Looking over',E.sideP(L,4)+E.sideP(R,4)+E.flat],
+ ['Achoo','Squeeze + big O',E.sqL+E.sqR+E.open(6.5,8.5)],['Hmph','Eyes shut + puffed',E.line(L)+E.line(R)+E.puff+E.pout],['Cheering','Closed eyes + big laugh',E.arc(L)+E.arc(R)+E.laugh],
+ ['Squee','Squeeze + ω + blush lines',E.sqL+E.sqR+E.omega+E.shy],['Stunned','Tiny eyes + flat mouth',E.smallP(L)+E.smallP(R)+E.flat],['Happy tears','Closed eyes, tears, grin',E.arc(L)+E.arc(R)+E.streams(L)+E.streams(R)+E.grin],
+ ['Knocked out','x x + little smile',E.xx(L)+E.xx(R)+E.smile],['Toothy grin','Dots + big toothy smile',E.dot(L)+E.dot(R)+E.teeth]];
+const card=(nm,d,f,i,lab)=>`<div class="c">${buddy(f,i)}<b>${lab} · ${nm}</b><small>${d}</small></div>`;document.getElementById('g').innerHTML='<h2 style="grid-column:1/-1;font:600 24px Fredoka;color:#3B2A1A;margin:2px 4px">Fixes</h2>'+FIX.map(([n,d,f],i)=>card(n,d,f,i,'F'+(i+1))).join('')+'<h2 style="grid-column:1/-1;font:600 24px Fredoka;color:#3B2A1A;margin:10px 4px 2px">New from your sheets</h2>'+NEW.map(([n,d,f],i)=>card(n,d,f,i+3,i+1)).join('');
+</script></body></html>

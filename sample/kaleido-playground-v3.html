@@ -1,0 +1,280 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Kaleidoscope playground</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,sans-serif;touch-action:none;background:#222}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#panel{position:fixed;right:10px;top:10px;bottom:76px;width:min(340px,calc(100% - 20px));overflow:auto;background:rgba(255,250,242,.95);border-radius:22px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:transform .25s;color:#3E2621;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#panel.hide{transform:translateX(calc(100% + 20px))}
+#dock{position:fixed;right:10px;bottom:12px;display:flex;gap:8px;z-index:5}
+#dock button{height:52px;padding:0 16px;border:none;border-radius:26px;background:#3E2621;color:#fff;font:600 15px system-ui}
+#dock .go{background:#2FB67C}
+h3{margin:4px 0 6px;font-size:18px}h4{margin:16px 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#956A5C;border-top:1px solid #ecdccd;padding-top:10px}
+h4 em{font-style:normal;background:#2FB67C;color:#fff;border-radius:8px;padding:1px 6px;font-size:10px;margin-left:6px;vertical-align:1px}
+.row{margin:8px 0}.row label{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:3px}.row label b{font-weight:700;color:#956A5C}
+input[type=range]{width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:none;border-radius:14px;padding:8px 10px;font:600 13px system-ui;background:#F1E4D8;color:#3E2621;display:flex;align-items:center;gap:6px}
+.chip.on{background:#3E2621;color:#fff}
+.chip svg{width:18px;height:18px}
+.sw{display:inline-flex;gap:2px}.sw i{width:9px;height:14px;border-radius:3px;display:block}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{flex:1;min-width:90px;height:44px;border:none;border-radius:14px;font:600 14px system-ui;background:#F1E4D8;color:#3E2621}
+textarea{width:100%;height:80px;font:12px ui-monospace,monospace;border-radius:10px;border:1px solid #d9c7b8;margin-top:8px;display:none}
+.hint{font-size:12px;color:#956A5C;margin:4px 0}
+.saved{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="dock"><button class="go" id="beat">▶ Beat</button><button id="toggle">Hide dials</button></div>
+<div id="panel">
+  <h3>Kaleidoscope playground</h3>
+  <div class="hint">Tap the picture for a hit. Your favourites are the 💗 chips. New dials are marked NEW.</div>
+  <div class="saved" id="saved"></div>
+  <div class="btns"><button class="btn" id="relayout">New layout</button><button class="btn" id="riff">🎲 Riff on this</button></div>
+
+  <h4>Ink &amp; goo <em>NEW</em></h4>
+  <div class="row"><label>Goo (shapes melt together) <b id="v_goo"></b></label><input type="range" id="goo" min="0" max="100" step="1"></div>
+  <div class="row"><label>Echo copies <b id="v_echo"></b></label><input type="range" id="echo" min="0" max="3" step="1"></div>
+  <div class="row"><label>Echo distance <b id="v_echodist"></b></label><input type="range" id="echodist" min="5" max="100" step="1"></div>
+  <div class="row"><label>Echo direction</label><div class="chips" id="echodir"></div></div>
+
+  <h4>Emblems <em>NEW</em></h4>
+  <div class="row"><label>How many</label><div class="chips" id="emblems"></div></div>
+  <div class="row"><label>Hits go to</label><div class="chips" id="turns"></div></div>
+
+  <h4>Pieces</h4>
+  <div class="row"><label>Shapes (pick any)</label><div class="chips" id="shapes"></div></div>
+  <div class="row"><label>Pieces <b id="v_count"></b></label><input type="range" id="count" min="1" max="30" step="1"></div>
+  <div class="row"><label>Size <b id="v_size"></b></label><input type="range" id="size" min="10" max="160" step="1"></div>
+  <div class="row"><label>Size variety <b id="v_vary"></b></label><input type="range" id="vary" min="0" max="100" step="1"></div>
+  <div class="row"><label>Spread from centre <b id="v_spread"></b></label><input type="range" id="spread" min="5" max="100" step="1"></div>
+  <div class="row"><label>Snap to a grid</label><div class="chips" id="snap"></div></div>
+  <div class="row"><label>Centre piece</label><div class="chips" id="centre"></div></div>
+  <div class="row"><label>Floating strays <b id="v_strays"></b></label><input type="range" id="strays" min="0" max="12" step="1"></div>
+
+  <h4>Mirrors</h4>
+  <div class="row"><label>Mirrors <b id="v_seg"></b></label><input type="range" id="seg" min="2" max="16" step="1"></div>
+  <div class="row"><label>Kind</label><div class="chips" id="mirror"></div></div>
+  <div class="row"><label>Zoom <b id="v_zoom"></b></label><input type="range" id="zoom" min="40" max="200" step="1"></div>
+
+  <h4>Colour &amp; paper</h4>
+  <div class="row"><label>Palette</label><div class="chips" id="pals"></div></div>
+  <div class="row"><label>Colour by</label><div class="chips" id="colorby"></div></div>
+  <div class="row"><label>Background</label><div class="chips" id="bg"></div></div>
+  <div class="row"><label>Overlap</label><div class="chips" id="blend"></div></div>
+  <div class="row"><label>Darkest overlap (overprint) ✨ <b id="v_floor"></b></label><input type="range" id="floor" min="0" max="100" step="1"></div>
+  <div class="hint">Higher keeps crossings bright and colourful, lower lets them go deeper.</div>
+  <div class="row"><label>See-through <b id="v_alpha"></b></label><input type="range" id="alpha" min="20" max="100" step="1"></div>
+  <div class="row"><label>White gaps between pieces <b id="v_gap"></b></label><input type="range" id="gap" min="0" max="12" step="1"></div>
+  <div class="row"><label>Paper grain <b id="v_grain"></b></label><input type="range" id="grain" min="0" max="100" step="1"></div>
+  <div class="row"><label>Print misregistration <b id="v_misreg"></b></label><input type="range" id="misreg" min="0" max="12" step="1"></div>
+
+  <h4>On each hit</h4>
+  <div class="row"><label>How it shifts</label><div class="chips" id="shiftmode"></div></div>
+  <div class="row"><label>How much shifts <b id="v_shift"></b></label><input type="range" id="shift" min="0" max="100" step="1"></div>
+  <div class="row"><label>Shift speed <b id="v_speed"></b></label><input type="range" id="speed" min="5" max="100" step="1"></div>
+  <div class="row"><label>How it pulses</label><div class="chips" id="pulsemode"></div></div>
+  <div class="row"><label>Pulse strength <b id="v_pulse"></b></label><input type="range" id="pulse" min="0" max="100" step="1"></div>
+  <div class="row"><label>Pulse fade <b id="v_fade"></b></label><input type="range" id="fade" min="5" max="100" step="1"></div>
+  <div class="row"><label>Drift between hits <b id="v_drift"></b></label><input type="range" id="drift" min="0" max="100" step="1"></div>
+
+  <h4>Save &amp; send</h4>
+  <div class="btns"><button class="btn" id="keep">💗 Keep this one</button><button class="btn" id="copy">Copy settings</button></div>
+  <textarea id="out" readonly></textarea>
+  <div class="hint">"Copy settings" copies every 💗 you kept (your earlier ones included).</div>
+</div>
+<script>
+const PALS={
+ overprint:{n:'Overprint',bg:'#FFF7E8',c:['#2F5BFF','#FF85EE','#00A8F0','#FFB833','#FF5A1F']},
+ cmyk:{n:'Poster inks',bg:'#EEEEE8',c:['#E31F26','#E6007E','#00A3E0','#F5E50A','#00A14B','#E8891F']},
+ blob:{n:'Blobs',bg:'#FFFFFF',c:['#A0007A','#0088D1','#E8004C','#FFE600','#A5C400','#F07800']},
+ retro:{n:'Retro flower',bg:'#E9E2D8',c:['#1BA8C9','#1F6B2E','#E8B321','#E05A1A','#EE6FB0','#2C49C9']},
+ quilt:{n:'Quilt',bg:'#FFFFFF',c:['#2B2D5C','#D7266D','#8FC9D6','#BFE3D9','#A54C8C','#B9B02E']},
+ coral:{n:'Coral reef',bg:'#FAEAC2',c:['#E8364A','#F27B6B','#F7A08C','#3FC1C9','#7FB7B5','#2A8FA8']},
+ candy:{n:'Candy',bg:'#FFF3D6',c:['#F45D9C','#F78FB3','#FFD27F','#3FD1C9','#9FD08B','#7A2048']},
+ mod:{n:'Mod flowers',bg:'#EEE6DA',c:['#1FA6D6','#F05FA8','#1F6B3A','#E9B72A','#EA4B1C','#2E4FA3']},
+ primary:{n:'Primary',bg:'#FFFFFF',c:['#E8312F','#1FA9E1','#F6E31C','#0E9E4A','#2B2B2B']},
+ mustard:{n:'Mustard',bg:'#F7F4EE',c:['#F4B63A','#C9A46B','#9C7448','#E7D3A8']},
+ orange:{n:'Honeycomb',bg:'#EFE6D2',c:['#F28C28','#F46A1F','#E5532A','#F6A64A']},
+ pastel:{n:'Pastel',bg:'#FFF6DC',c:['#F07E6E','#B5D9A6','#8C7B6E','#E8A35A','#F4C6B0']},
+ night:{n:'Night',bg:'#26303A',c:['#F2765F','#F6E27F','#3BA4C8','#2E5E8E','#8FC9D6','#1E6E6A']},
+ peach:{n:'Echo Pop',bg:'#FBE5D8',c:['#8B7FE8','#2FB6A8','#F07B4F','#E8679A','#5DA9E9','#8CC63F','#F2B233']}};
+const SHAPES={circle:'C',capsule:'M-.5,-.5 L.5,-.5 A.5,.5 0 0 1 .5,.5 L-.5,.5 A.5,.5 0 0 1 -.5,-.5Z',quarter:'M-.5,-.5 L.9,-.5 A1.4,1.4 0 0 1 -.5,.9Z',
+  drop:'M0,-1 C.55,-.35 .7,.05 .7,.3 A.7,.7 0 0 1 -.7,.3 C-.7,.05 -.55,-.35 0,-1Z',petal:'M0,-1 Q.8,0 0,1 Q-.8,0 0,-1Z',half:'M-1,.3 A1,1 0 0 1 1,.3Z',
+  diamond:'M0,-1 L.55,0 L0,1 L-.55,0Z',tri:'M0,-1 L.87,.5 L-.87,.5Z',square:'M-.7,-.7 L.7,-.7 L.7,.7 L-.7,.7Z',kite:'M0,-1 L.5,-.2 L0,1 L-.5,-.2Z',
+  hex:'M1,0 L.5,.87 L-.5,.87 L-1,0 L-.5,-.87 L.5,-.87Z',chevron:'M-.9,-.5 L0,.2 L.9,-.5 L.9,.1 L0,.8 L-.9,.1Z',
+  cube:'M0,0 L-.87,-.5 L0,-1 L.87,-.5Z|M0,0 L0,1 L-.87,.5 L-.87,-.5Z|M0,0 L.87,-.5 L.87,.5 L0,1Z'};
+const SHNAME={circle:'Circle',capsule:'Capsule',quarter:'Quarter',drop:'Drop',petal:'Petal',half:'Half moon',diamond:'Diamond',tri:'Triangle',square:'Square',kite:'Kite',hex:'Hexagon',chevron:'Chevron',cube:'Cube'};
+const NEWSH={capsule:1,quarter:1,drop:1};
+const DEF={pal:'quilt',seg:6,count:5,size:37,alpha:71,shift:100,drift:0,pulse:100,grain:100,shapes:['diamond'],vary:45,spread:60,snap:'none',centre:'none',strays:0,mirror:'mirror',zoom:100,colorby:'random',bg:'palette',blend:'overprint',gap:0,misreg:0,shiftmode:'slide',speed:45,pulsemode:'breathe',fade:50,goo:0,echo:0,echodist:30,echodir:'out',emblems:1,turns:'all',floor:45};
+// starting look, built from the new references: overprint inks, chunky circles and capsules, three emblems taking turns
+const START={pal:'overprint',seg:4,count:3,size:80,alpha:80,shift:100,drift:0,pulse:100,grain:60,shapes:['circle','capsule'],vary:25,spread:52,snap:'none',centre:'none',strays:0,mirror:'mirror',zoom:100,colorby:'random',bg:'palette',blend:'overprint',gap:0,misreg:0,shiftmode:'slide',speed:45,pulsemode:'breathe',fade:60,goo:0,echo:0,echodist:30,echodir:'out',emblems:3,turns:'turns'};
+const CLOSEST={pal:'retro',seg:4,count:8,size:21,alpha:80,shift:100,drift:1,pulse:100,grain:60,shapes:['circle','capsule'],vary:100,spread:47,snap:'none',centre:'circle',strays:0,mirror:'mirror',zoom:119,colorby:'random',bg:'dark',blend:'overprint',gap:0,misreg:0,shiftmode:'slide',speed:45,pulsemode:'breathe',fade:55,goo:0,echo:0,echodist:100,echodir:'out',emblems:1,turns:'all',floor:45};
+const FAVS=[
+ {pal:'quilt',seg:6,count:5,size:37,alpha:71,shift:100,drift:0,pulse:100,grain:100},
+ {pal:'candy',seg:6,count:5,size:41,alpha:50,shift:100,drift:2,pulse:100,grain:100,shapes:['diamond','tri','square','kite','hex','chevron','cube','petal','half','circle'],vary:100,spread:64,snap:'rings',centre:'circle',strays:0,mirror:'rotate',zoom:84,colorby:'random',bg:'palette',blend:'overprint',gap:0,misreg:2,shiftmode:'slide',speed:45,pulsemode:'breathe',fade:100},
+ {pal:'quilt',seg:6,count:5,size:29,alpha:71,shift:100,drift:0,pulse:100,grain:100,shapes:['circle','diamond'],vary:45,spread:60,snap:'none',centre:'none',strays:0,mirror:'mirror',zoom:100,colorby:'random',bg:'palette',blend:'overprint',gap:0,misreg:0,shiftmode:'slide',speed:45,pulsemode:'breathe',fade:50},
+ {pal:'peach',seg:6,count:4,size:30,alpha:100,shift:100,drift:0,pulse:100,grain:100,shapes:['tri','kite','diamond','square','chevron'],vary:72,spread:60,snap:'iso',centre:'none',strays:0,mirror:'rotate',zoom:100,colorby:'random',bg:'palette',blend:'overprint',gap:0,misreg:1,shiftmode:'slide',speed:65,pulsemode:'pop',fade:50},
+ START,
+ CLOSEST];
+const FAVNAME=['Tiles','Candy rings','Quilt dots','Iso pop','Overprint emblems','Closest yet ⭐'];
+const clone=o=>JSON.parse(JSON.stringify(o));
+const full=s=>Object.assign(clone(DEF),clone(s));
+let P=full(CLOSEST);
+const cv=document.getElementById('c'),x=cv.getContext('2d');let W=0,H=0,DPR=1;
+function fit(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;makeGrain()}
+addEventListener('resize',()=>{fit();build(true)});
+let grainC=null;function makeGrain(){grainC=document.createElement('canvas');grainC.width=grainC.height=256;const g=grainC.getContext('2d'),im=g.createImageData(256,256);
+  for(let i=0;i<im.data.length;i+=4){const v=Math.random()<.5?0:255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=Math.random()*22;if(Math.random()<.003)im.data[i+3]=110}g.putImageData(im,0,0)}
+let seed=7,seed0=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const paths={};function path(k){if(!paths[k])paths[k]=SHAPES[k]==='C'?null:SHAPES[k].split('|').map(d=>new Path2D(d));return paths[k]}
+const md=(a,n)=>((a%n)+n)%n;
+let EMB=[],hitN=0,turn=0;
+function fullR(){return Math.min(W,H)*.5*P.zoom/100}
+function layoutEmb(){const n=P.emblems,cols=n===4?2:n,rows=n===4?2:1;const cw=W/cols,ch=H/rows;const out=[];
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)out.push({cx:cw*(c+.5),cy:ch*(r+.5),R:Math.min(cw,ch)*.5*P.zoom/100});return out}
+function spot(e){const R=e.R*P.spread/100*1.6,half=Math.PI/(P.mirror==='rotate'?P.seg/2:P.seg);let a=rnd()*half,r=(.15+.85*Math.sqrt(rnd()))*R;let px=Math.cos(a)*r,py=Math.sin(a)*r;
+  if(P.snap!=='none'){const g=Math.max(6,P.size*e.k*(P.snap==='iso'?1.1:1.3));if(P.snap==='iso'){const q=Math.round(py/(g*.866));px=Math.round(px/g-(q%2)*.5)*g+(q%2)*g*.5;py=q*g*.866}else if(P.snap==='rings'){const rr=Math.max(1,Math.round(r/g))*g;px=Math.cos(a)*rr;py=Math.sin(a)*rr}else{px=Math.round(px/g)*g;py=Math.round(py/g)*g}}
+  return{x:px,y:py}}
+function piece(e){const s=spot(e),sh=P.shapes[Math.floor(rnd()*P.shapes.length)]||'circle';const rot=P.snap==='iso'?Math.floor(rnd()*6)*Math.PI/3:rnd()*6.283;
+  return{x:s.x,y:s.y,rot,sc:P.size*e.k*(1-P.vary/100*.6+rnd()*P.vary/100*1.2),sh,ci:Math.floor(rnd()*99),flip:1,alive:1}}
+function build(keepSeed){if(!keepSeed)seed0=Math.floor(Math.random()*1e9)+1;seed=seed0;const FR=fullR();
+  EMB=layoutEmb().map(e=>{e.k=e.R/FR;e.pv=0;e.fl=0;e.pieces=[];for(let i=0;i<P.count;i++){const p=piece(e);p.t={x:p.x,y:p.y,rot:p.rot,flip:1};e.pieces.push(p)}
+    e.strays=[];for(let i=0;i<P.strays;i++){const a=rnd()*6.283,r=e.R*(1.05+rnd()*.5);e.strays.push({x:Math.cos(a)*r,y:Math.sin(a)*r,rot:rnd()*6.28,sc:P.size*e.k*(.4+rnd()*.4),sh:P.shapes[0]||'tri',ci:Math.floor(rnd()*99)})}
+    e.centre=P.centre==='none'?null:{sh:P.centre};return e});turn=0}
+function colIdx(p,i){let k=p.ci;if(P.colorby==='shape')k=P.shapes.indexOf(p.sh)*2+1;if(P.colorby==='ring')k=Math.floor(Math.hypot(p.x,p.y)/Math.max(8,P.size*1.2));if(P.colorby==='mono')k=1+(i%2);return k}
+function hit(st=1){hitN++;const targets=P.turns==='turns'&&EMB.length>1?[EMB[turn++%EMB.length]]:EMB;const amt=P.shift/100*st;
+  targets.forEach(e=>{e.pv=Math.min(1.5,e.pv+st*P.pulse/70);e.fl=Math.min(1,e.fl+st*P.pulse/140);const ps=e.pieces;
+    if(P.shiftmode==='swap'){const n=ps.length;for(let i=0;i<n;i++)if(rnd()<amt*.6){const j=Math.floor(rnd()*n);const a=ps[i].t,b=ps[j].t;[a.x,b.x]=[b.x,a.x];[a.y,b.y]=[b.y,a.y]}}
+    else ps.forEach(p=>{if(rnd()>amt)return;
+      if(P.shiftmode==='slide'){const s=spot(e);p.t.x=s.x;p.t.y=s.y;p.t.rot=p.rot+(rnd()-.5)*2*amt;p.ci+=rnd()<.5?1:0}
+      if(P.shiftmode==='flip'){p.t.flip=-p.t.flip;p.ci+=1}
+      if(P.shiftmode==='turn'){p.t.rot+=Math.PI/3*(rnd()<.5?1:-1)}
+      if(P.shiftmode==='pop'&&p.alive){p.alive=0;p.pending=spot(e)}
+      if(P.shiftmode==='colour'){p.ci+=1+Math.floor(rnd()*3)}})})}
+function bgCol(){const pal=PALS[P.pal];return P.bg==='palette'?pal.bg:P.bg==='paper'?'#F3EBDD':P.bg==='dark'?'#1E2229':'#FFFFFF'}
+// draws one piece plus its echo copies; `only` = draw just one palette colour (used by goo layers)
+function drawPiece(c,p,i,a,popMul,e,only){if(c===PC)PC.flipM=p.sh==='quarter'?new DOMMatrix([0,1,1,0,0,0]):new DOMMatrix([-1,0,0,1,0,0]);const pal=PALS[P.pal].c,L=pal.length,pm=(p.pop==null?1:p.pop)*(popMul||1);if(pm<=.001)return;
+  const gap=P.gap>0&&only==null,base=colIdx(p,i);
+  for(let k=P.echo;k>=0;k--){let ox=0,oy=0;
+    if(k){const d=P.echodist*e.k*k*(1+.8*e.pv);const ang=P.echodir==='out'?Math.atan2(p.y,p.x):P.echodir==='side'?0:p.rot;ox=Math.cos(ang)*d;oy=Math.sin(ang)*d}
+    c.save();c.translate(p.x+ox,p.y+oy);c.rotate(p.rot);c.scale(p.sc*(p.flip||1)*pm,p.sc*pm);c.globalAlpha=only==null?a:1;
+    if(gap){c.strokeStyle=bgCol();c.lineWidth=P.gap/Math.max(1,p.sc*pm);c.lineJoin='round'}
+    const ci=md(base+k,L);
+    if(p.sh==='circle'){if(only==null||only===ci){c.fillStyle=pal[ci];c.beginPath();c.arc(0,0,.8,0,7);c.fill();DRAWN++;if(gap)c.stroke()}}
+    else path(p.sh).forEach((pp,f)=>{const fi=p.sh==='cube'?md(base+k+f,L):ci;if(only!=null&&only!==fi)return;c.fillStyle=pal[fi];c.fill(pp);DRAWN++;if(gap)c.stroke(pp)});
+    c.restore()}}
+function scene(c,only,a,comp){const segs=P.seg,step=2*Math.PI/segs,ms=P.mirror==='rotate'?[1]:[1,-1];
+  EMB.forEach(e=>{c.save();c.translate(e.cx,e.cy);let sc=1,bloom=1,popMul=1;if(P.pulsemode==='breathe')sc=1+.09*e.pv;if(P.pulsemode==='bloom')bloom=1+.25*e.pv;if(P.pulsemode==='pop')popMul=1+.35*e.pv;c.scale(sc,sc);
+    if(comp)c.globalCompositeOperation=comp;
+    for(let s=0;s<segs;s++)for(const m of ms){c.save();c.rotate(s*step);c.scale(1,m);
+      e.pieces.forEach((p,i)=>drawPiece(c,{x:p.x*bloom,y:p.y*bloom,rot:p.rot,sc:p.sc,sh:p.sh,ci:p.ci,flip:p.flip,pop:p.pop},i,a,popMul,e,only));c.restore()}
+    if(e.centre)drawPiece(c,{x:0,y:0,rot:Math.PI/P.seg,sc:P.size*e.k*.9*(1+.2*e.pv),sh:e.centre.sh,ci:0},0,Math.min(1,a+.2),1,{k:e.k,pv:0},only);
+    e.strays.forEach((p,i)=>drawPiece(c,Object.assign({},p,{x:p.x*(1+.06*e.pv),y:p.y*(1+.06*e.pv)}),i,a,1,e,only));
+    c.restore()})}
+// goo: each colour drawn small, smoothed up (a blur), then cut at a threshold so touching shapes melt into one blob
+let lowC=document.createElement('canvas'),lowX=lowC.getContext('2d'),midC=document.createElement('canvas'),midX=midC.getContext('2d',{willReadFrequently:true});
+let DRAWN=0;
+// goo mask for one colour: drawn small, smoothed up (a blur), then cut at a threshold so touching shapes melt into one blob. Returns midC or null if empty.
+function gooMask(ci){const d=2+P.goo/7,lw=Math.ceil(W/d),lh=Math.ceil(H/d),mw=Math.ceil(W/2),mh=Math.ceil(H/2);
+  if(lowC.width!==lw||lowC.height!==lh){lowC.width=lw;lowC.height=lh}if(midC.width!==mw||midC.height!==mh){midC.width=mw;midC.height=mh}
+  const pal=PALS[P.pal].c;DRAWN=0;lowX.setTransform(1/d,0,0,1/d,0,0);lowX.clearRect(0,0,W,H);scene(lowX,ci,1,'source-over');if(!DRAWN)return null;
+  midX.setTransform(1,0,0,1,0,0);midX.clearRect(0,0,mw,mh);midX.imageSmoothingEnabled=true;midX.imageSmoothingQuality='high';midX.drawImage(lowC,0,0,lw,lh,0,0,mw,mh);
+  const im=midX.getImageData(0,0,mw,mh),u=new Uint32Array(im.data.buffer);const r=parseInt(pal[ci].slice(1,3),16),g=parseInt(pal[ci].slice(3,5),16),b=parseInt(pal[ci].slice(5,7),16);
+  const lut=new Uint32Array(256);for(let v=0;v<256;v++){const t=Math.max(0,Math.min(1,(v-105)/40));lut[v]=t?((Math.round(t*255)<<24)|(b<<16)|(g<<8)|r)>>>0:0}
+  let any=false;for(let j=0;j<u.length;j++){const A=u[j]>>>24;if(A){u[j]=lut[A];any=true}}
+  if(!any)return null;midX.putImageData(im,0,0);return midC}
+function gooDraw(comp,a,passes){const pal=PALS[P.pal].c;
+  for(let ci=0;ci<pal.length;ci++){const m=gooMask(ci);if(!m)continue;
+    x.globalCompositeOperation=comp;passes.forEach(([ox,oy,pa])=>{x.globalAlpha=a*pa;x.drawImage(m,ox,oy,W,H)})}
+  x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+// overprint: each ink is one solid layer (never darkens itself); where two inks cross, their mix is painted, kept no darker than the "Darkest overlap" dial
+const INK=[],tmpC=document.createElement('canvas'),tmpX=tmpC.getContext('2d');
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const lumOf=c=>.3*c[0]+.59*c[1]+.11*c[2];
+// where two inks cross: lean toward the darker ink, deepened a little toward a true multiply, then made more vivid; never darker than the dial allows
+function inkMix(c1,c2,dark){const A=hex(c1),B=hex(c2);let m;
+  if(dark)m=A.map((v,i)=>255-(255-v)*(255-B[i])/255);
+  else{const D=lumOf(A)<lumOf(B)?A:B,M=A.map((v,i)=>v*B[i]/255),t=.75-P.floor/100*.6;m=D.map((v,i)=>v+(M[i]-v)*t);
+    const av=(m[0]+m[1]+m[2])/3;m=m.map(v=>Math.max(0,Math.min(255,av+(v-av)*1.3)));
+    const lum=lumOf(m),fl=P.floor/100*150;if(lum<fl){const k=fl/Math.max(lum,8);m=m.map(v=>Math.min(255,v*k))}}
+  return`rgb(${m.map(v=>Math.round(v)).join(',')})`}
+// collects every shape of each ink into one outline (Path2D), so an ink is filled once and never darkens itself
+class PathCtx{constructor(){this.m=new DOMMatrix();this.st=[];this.paths=[];this.idx={};this.cur=null}
+  save(){this.st.push(this.m)}restore(){this.m=this.st.pop()}translate(a,b){this.m=this.m.translate(a,b)}rotate(r){this.m=this.m.rotate(r*57.29577951308232)}scale(a,b){this.m=this.m.scale(a,b)}
+  setTransform(){}clearRect(){}beginPath(){this.cur=new Path2D()}arc(x,y,r,a0,a1){this.cur.arc(x,y,r,a0,a1)}stroke(){}
+  fill(p){const ci=this.idx[this.fillStyle];if(ci==null)return;let m=this.m;if(m.a*m.d-m.b*m.c<0)m=m.multiply(this.flipM);(this.paths[ci]||(this.paths[ci]=new Path2D())).addPath(p||this.cur,m)}}
+const PC=new PathCtx();
+function overprintDraw(a,dark){const pal=PALS[P.pal].c;const used=[];
+  if(P.goo>0){ // goo needs bitmaps: one mask per ink at screen size, crossings found with canvas masks
+    if(tmpC.width!==W||tmpC.height!==H){tmpC.width=W;tmpC.height=H}
+    for(let ci=0;ci<pal.length;ci++){const m=gooMask(ci);if(!m)continue;if(!INK[ci]){const c=document.createElement('canvas');INK[ci]={c,x:c.getContext('2d')}}const L=INK[ci];if(L.c.width!==W||L.c.height!==H){L.c.width=W;L.c.height=H}
+      L.x.clearRect(0,0,W,H);L.x.drawImage(m,0,0,W,H);const ang=ci*2.4;used.push({ci,L,dx:Math.cos(ang)*P.misreg,dy:Math.sin(ang)*P.misreg})}
+    x.globalCompositeOperation='source-over';
+    used.forEach((u,n)=>{x.globalAlpha=a;x.drawImage(u.L.c,u.dx,u.dy,W,H);
+      for(let k=0;k<n;k++){const v=used[k];tmpX.globalCompositeOperation='source-over';tmpX.clearRect(0,0,W,H);tmpX.drawImage(u.L.c,u.dx,u.dy);
+        tmpX.globalCompositeOperation='destination-in';tmpX.drawImage(v.L.c,v.dx,v.dy);tmpX.globalCompositeOperation='source-in';tmpX.fillStyle=inkMix(pal[u.ci],pal[v.ci],dark);tmpX.fillRect(0,0,W,H);x.drawImage(tmpC,0,0,W,H)}});
+    x.globalAlpha=1;return}
+  PC.paths=[];PC.idx={};pal.forEach((c,i)=>PC.idx[c]=i);PC.m=new DOMMatrix();PC.st=[];scene(PC,null,1,'source-over');
+  pal.forEach((c,ci)=>{if(PC.paths[ci]){const ang=ci*2.4;used.push({ci,p:PC.paths[ci],dx:Math.cos(ang)*P.misreg,dy:Math.sin(ang)*P.misreg})}});
+  x.globalCompositeOperation='source-over';x.globalAlpha=a;
+  used.forEach((u,n)=>{x.save();x.translate(u.dx,u.dy);x.fillStyle=pal[u.ci];x.fill(u.p);x.restore();
+    for(let k=0;k<n;k++){const v=used[k];x.save();x.translate(v.dx,v.dy);x.clip(v.p);x.translate(u.dx-v.dx,u.dy-v.dy);x.fillStyle=inkMix(pal[u.ci],pal[v.ci],dark);x.fill(u.p);x.restore()}});
+  if(P.gap>0){x.strokeStyle=bgCol();x.lineWidth=P.gap;x.lineJoin='round';used.forEach(u=>{x.save();x.translate(u.dx,u.dy);x.stroke(u.p);x.restore()})}
+  x.globalAlpha=1}
+let last=performance.now();
+function frame(n){const dt=Math.min(.05,(n-last)/1000);last=n;const k=1-Math.exp(-dt*(1+P.speed/7)),dr=P.drift/100;let flash=0;
+  EMB.forEach(e=>{e.pieces.forEach((p,i)=>{p.x+=(p.t.x-p.x)*k;p.y+=(p.t.y-p.y)*k;p.rot+=(p.t.rot-p.rot)*k;p.flip=(p.flip||1)+(p.t.flip-(p.flip||1))*k;
+    if(!p.alive){p.pop=(p.pop==null?1:p.pop)-dt*(2+P.speed/10);if(p.pop<=0){p.pop=0;p.x=p.t.x=p.pending.x;p.y=p.t.y=p.pending.y;p.ci+=1;p.alive=1}}else if(p.pop!=null){p.pop=Math.min(1,p.pop+dt*(2+P.speed/10));if(p.pop>=1)p.pop=null}
+    if(dr){p.t.x+=Math.sin(n/900+i)*dr*.6*e.k;p.t.y+=Math.cos(n/1100+i*1.7)*dr*.6*e.k;p.t.rot+=dt*dr*.4*((i%2)?1:-1)}});
+    e.pv*=Math.exp(-dt*(1+P.fade/10));e.fl*=Math.exp(-dt*(2+P.fade/10));flash=Math.max(flash,e.fl/Math.sqrt(EMB.length))});
+  const bg=bgCol();x.setTransform(DPR,0,0,DPR,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.fillStyle=bg;x.fillRect(0,0,W,H);
+  const dark=parseInt(bg.slice(1,3),16)<90;
+  const a=P.alpha/100*(dark&&P.blend==='multiply'?.6:1);
+  const comp=P.blend==='normal'||P.blend==='overprint'?'source-over':(P.blend==='screen'||dark?'screen':'multiply');
+  const passes=P.misreg>0?[[-P.misreg/2,0,.6],[P.misreg/2,P.misreg/3,.6]]:[[0,0,1]];
+  if(P.blend==='overprint')overprintDraw(P.alpha/100,dark);
+  else if(P.goo>0)gooDraw(comp,a,passes);
+  else passes.forEach(([ox,oy,pa])=>{x.save();x.translate(ox,oy);scene(x,null,a*pa,comp);x.restore()});
+  x.globalCompositeOperation='source-over';
+  if((P.pulsemode==='flash'||P.pulsemode==='breathe')&&flash>.01){x.globalAlpha=1;x.fillStyle=`rgba(255,255,255,${flash*(dark?.12:.22)})`;x.fillRect(0,0,W,H)}
+  if(P.grain>0&&grainC){x.globalAlpha=P.grain/100;x.globalCompositeOperation=dark?'screen':'multiply';x.fillStyle=x.createPattern(grainC,'repeat');x.fillRect(0,0,W,H);x.globalAlpha=1;x.globalCompositeOperation='source-over'}
+  requestAnimationFrame(frame)}
+const $=id=>document.getElementById(id);
+function chips(id,opts,key,multi,rebuild){const el=$(id);el.innerHTML='';opts.forEach(([v,n,svg])=>{const b=document.createElement('button');const on=multi?P[key].includes(v):P[key]===v;b.className='chip'+(on?' on':'');b.innerHTML=(svg||'')+n;
+  b.onclick=()=>{if(multi){const i=P[key].indexOf(v);if(i>=0){if(P[key].length>1)P[key].splice(i,1)}else P[key].push(v)}else P[key]=v;ui();if(rebuild)build(true)};el.append(b)})}
+const icon=k=>SHAPES[k]==='C'?'<svg viewBox="-1.2 -1.2 2.4 2.4"><circle r=".8" fill="currentColor"/></svg>':`<svg viewBox="-1.2 -1.2 2.4 2.4">${SHAPES[k].split('|').map(d=>`<path d="${d}" fill="currentColor" opacity=".9"/>`).join('')}</svg>`;
+function ui(){chips('shapes',Object.keys(SHAPES).map(k=>[k,SHNAME[k]+(NEWSH[k]?' ✨':''),icon(k)]),'shapes',true,true);
+  chips('echodir',[['out','Outward'],['side','Sideways'],['along','Along the piece']],'echodir');
+  chips('emblems',[[1,'One big'],[2,'Two'],[3,'Row of 3'],[4,'Grid of 4']],'emblems',false,true);
+  chips('turns',[['all','All at once'],['turns','Take turns']],'turns');
+  chips('snap',[['none','Free'],['iso','Iso grid'],['square','Square grid'],['rings','Rings']],'snap',false,true);
+  chips('centre',[['none','None'],['circle','Circle'],['hex','Hexagon'],['diamond','Diamond'],['square','Square']],'centre',false,true);
+  chips('mirror',[['mirror','Mirrored'],['rotate','Pinwheel (no mirror)']],'mirror',false,true);
+  chips('pals',Object.entries(PALS).map(([k,p])=>[k,p.n,`<span class="sw">${p.c.slice(0,5).map(c=>`<i style="background:${c}"></i>`).join('')}</span>`]),'pal');
+  chips('colorby',[['random','Random'],['shape','By shape'],['ring','By ring'],['mono','Two colours']],'colorby');
+  chips('bg',[['palette','Palette'],['paper','Paper'],['white','White'],['dark','Dark']],'bg');
+  chips('blend',[['overprint','Overprint (no black) ✨'],['multiply','Print (darken)'],['normal','Solid'],['screen','Light (brighten)']],'blend');
+  chips('shiftmode',[['slide','Slide'],['swap','Swap places'],['flip','Flip'],['turn','Turn 60°'],['pop','Pop out & in'],['colour','Colours only']],'shiftmode');
+  chips('pulsemode',[['breathe','Breathe'],['bloom','Bloom out'],['pop','Pieces pop'],['flash','Flash'],['none','None']],'pulsemode');
+  ['floor','goo','echo','echodist','count','size','vary','spread','strays','seg','zoom','alpha','gap','grain','misreg','shift','speed','pulse','fade','drift'].forEach(k=>{const el=$(k);el.value=P[k];$('v_'+k).textContent=P[k];
+    el.oninput=()=>{P[k]=+el.value;$('v_'+k).textContent=P[k];if(['count','size','vary','spread','strays','seg','zoom'].includes(k))build(true)}})}
+$('toggle').onclick=()=>{$('panel').classList.toggle('hide');$('toggle').textContent=$('panel').classList.contains('hide')?'Show dials':'Hide dials'};
+cv.addEventListener('pointerdown',()=>{snd(hitN%4);hit(1)});
+$('relayout').onclick=()=>build();
+$('riff').onclick=()=>{const R=Math.random,j=(v,a,lo,hi)=>Math.max(lo,Math.min(hi,Math.round(v+(R()-.5)*a)));P.seg=j(P.seg,4,2,12);P.count=j(P.count,6,1,30);P.size=j(P.size,30,15,140);P.vary=j(P.vary,40,0,100);P.spread=j(P.spread,30,10,100);
+  if(R()<.5){const all=Object.keys(SHAPES);const add=all[Math.floor(R()*all.length)];if(!P.shapes.includes(add))P.shapes.push(add);if(P.shapes.length>3)P.shapes.shift()}
+  if(R()<.3)P.snap=['none','iso','rings','square'][Math.floor(R()*4)];if(R()<.25)P.centre=['none','circle','hex','diamond'][Math.floor(R()*4)];if(R()<.25){const ks=Object.keys(PALS);P.pal=ks[Math.floor(R()*ks.length)]}
+  if(R()<.3)P.goo=R()<.5?0:Math.round(20+R()*60);if(R()<.3)P.echo=Math.floor(R()*3);if(R()<.2)P.emblems=[1,3,4][Math.floor(R()*3)];
+  if(R()<.3)P.shiftmode=['slide','swap','flip','turn','pop','colour'][Math.floor(R()*6)];ui();build()};
+const KEEP=FAVS.map(clone);
+function favChip(s,i,name){const b=document.createElement('button');b.className='chip';b.textContent='💗 '+(name||('Kept '+(i+1)));b.onclick=()=>{P=full(s);ui();build()};$('saved').append(b)}
+KEEP.forEach((s,i)=>favChip(s,i,FAVNAME[i]));
+$('keep').onclick=()=>{const s=clone(P);KEEP.push(s);favChip(s,KEEP.length-1,'New '+(KEEP.length-FAVS.length))};
+$('copy').onclick=async()=>{const t=JSON.stringify(KEEP.slice(FAVS.length).length?KEEP.slice(FAVS.length):P);$('out').style.display='block';$('out').value=t;$('out').select();try{await navigator.clipboard.writeText(t);$('copy').textContent='Copied! ✓'}catch(e){$('copy').textContent='Select & copy below'}setTimeout(()=>$('copy').textContent='Copy settings',2000)};
+let ac,beatT=null;function snd(i){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);
+  if(i===0){o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.25);g.gain.setValueAtTime(.8,t);g.gain.exponentialRampToValueAtTime(.001,t+.3)}
+  else{o.type='triangle';o.frequency.value=[0,880,1320,660][i];g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.12)}o.start(t);o.stop(t+.35)}catch(e){}}
+$('beat').onclick=()=>{if(beatT){clearInterval(beatT);beatT=null;$('beat').textContent='▶ Beat';return}let s=0;const pat=[1,0,.5,0,1,.4,.5,.3];
+  beatT=setInterval(()=>{const v=pat[s%8];if(v){snd(s%4===0?0:1+(s%3));hit(v)}s++},230);$('beat').textContent='■ Stop'};
+fit();ui();build();requestAnimationFrame(frame);
+</script></body></html>
