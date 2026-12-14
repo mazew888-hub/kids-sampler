@@ -566,11 +566,16 @@ let djF=null,djSend=null,djFreq=20000,djEcho=false,OUT=null;
 const FX={echo:0,cave:false,robot:false,water:false};
 function buildOut(){const a=ctx,o={};o.uw=a.createBiquadFilter();o.uw.type='lowpass';o.uw.frequency.value=uwOff();o.uw.Q.value=1.2;master.connect(o.uw);
   o.dry=a.createGain();o.wet=a.createGain();o.wet.gain.value=0;o.uw.connect(o.dry);
-  // robot: two tuned metallic resonators (a root and a fifth) so everything rings like a synth chord
-  const rin=a.createBiquadFilter();rin.type='highpass';rin.frequency.value=180;o.uw.connect(rin);
-  [[110,.84],[164.8,.8],[220,.72]].forEach(([f,g])=>{const d=a.createDelay(.05);d.delayTime.value=1/f;const fbk=a.createGain();fbk.gain.value=g;const lp2=a.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=3200;
-    rin.connect(d);d.connect(lp2);lp2.connect(fbk);fbk.connect(d);const out=a.createGain();out.gain.value=.12;lp2.connect(out);out.connect(o.wet)});
-  o.sum=a.createGain();o.dry.connect(o.sum);o.wet.connect(o.sum);o.sum.connect(a.destination);o.an=a.createAnalyser();o.an.fftSize=512;o.sum.connect(o.an);
+  // robot: ring modulation (the classic robot voice: the sound wobbles in volume 70 times a second) plus a short metallic doubling.
+  // No feedback loops anywhere, so it can never run away. (The old version's loops could blow up into a full-volume buzz.)
+  const rm=a.createGain();rm.gain.value=0;const car=a.createOscillator();car.type='sine';car.frequency.value=70;car.connect(rm.gain);car.start();o.car=car;o.uw.connect(rm);
+  const met=a.createGain();met.gain.value=.45;rm.connect(met);[7,11.3].forEach(ms=>{const d=a.createDelay(.05);d.delayTime.value=ms/1000;rm.connect(d);d.connect(met)});
+  const rlp=a.createBiquadFilter();rlp.type='lowpass';rlp.frequency.value=2800;rlp.Q.value=0;met.connect(rlp);rlp.connect(o.wet);
+  o.sum=a.createGain();o.dry.connect(o.sum);o.wet.connect(o.sum);
+  // safety: a fast limiter and a hard ceiling on the final output, so nothing from any mode or effect can ever come out painfully loud
+  o.lim=a.createDynamicsCompressor();o.lim.threshold.value=-6;o.lim.knee.value=0;o.lim.ratio.value=20;o.lim.attack.value=.001;o.lim.release.value=.12;
+  o.ceil=a.createWaveShaper();{const n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.max(-.85,Math.min(.85,x))}o.ceil.curve=c}
+  o.sum.connect(o.lim);o.lim.connect(o.ceil);o.ceil.connect(a.destination);o.an=a.createAnalyser();o.an.fftSize=512;o.ceil.connect(o.an);
   o.eSend=a.createGain();o.eSend.gain.value=0;const dl=a.createDelay(1);dl.delayTime.value=.32;const fb=a.createGain();fb.gain.value=.15;o.efb=fb;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;
   master.connect(o.eSend);o.eSend.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(o.uw);
   o.cSend=a.createGain();o.cSend.gain.value=0;const cv=a.createConvolver(),n=Math.floor(a.sampleRate*3.2),ir=a.createBuffer(2,n,a.sampleRate);
@@ -584,7 +589,7 @@ function uwOff(){return Math.min(20000,(ctx?ctx.sampleRate:44100)*.45)}
 function applyFX(){if(!OUT||!ctx)return;const t=ctx.currentTime,o=OUT;
   const e=FX.echo;o.eSend.gain.setTargetAtTime(.5*Math.pow(e,2.3),t,.05);o.efb.gain.setTargetAtTime(.12+.43*Math.pow(e,1.5),t,.05);o.cSend.gain.setTargetAtTime(FX.cave?.55:0,t,.08);
   o.uw.frequency.setTargetAtTime(FX.water?650:uwOff(),t,.08);o.uw.Q.setTargetAtTime(FX.water?6:1,t,.08);
-  o.dry.gain.setTargetAtTime(FX.robot?.6:1,t,.05);o.wet.gain.setTargetAtTime(FX.robot?.9:0,t,.05);
+  o.dry.gain.setTargetAtTime(FX.robot?.35:1,t,.05);o.wet.gain.setTargetAtTime(FX.robot?1:0,t,.05);
   const on=FX.echo>.02||FX.cave||FX.robot||FX.water;const b=document.getElementById('dkFx');if(b)b.classList.toggle('glow',on)}
 // audio log for tracking down drop-outs (open the app with ?debug to see it on screen)
 const ALOG=[];let ctxN=0;function alog(m){ALOG.push(new Date().toTimeString().slice(0,8)+' '+m);if(ALOG.length>14)ALOG.shift()}
@@ -982,11 +987,12 @@ function fxVoice(id,f,out,t){const a=ctx;t=t||a.currentTime;const stops=[],timer
     o.frequency.setValueAtTime(f*.65,t);o.frequency.exponentialRampToValueAtTime(f*.4,t+.2);env(g,.9,.015,.07)}
   else if(id==='duck'){const o=osc('square',f),bp=a.createBiquadFilter(),g=a.createGain();bp.type='bandpass';bp.frequency.value=1300;bp.Q.value=4;o.connect(bp);bp.connect(g);g.connect(G);
     o.frequency.setValueAtTime(f*1.1,t);o.frequency.exponentialRampToValueAtTime(f*.8,t+.16);env(g,1,.01,.06)}
-  else if(id==='robot'){ // a friendly droid: clean chirpy beeps with happy pitch twists, chattering while held
+  else if(id==='robot'){ // a friendly droid: clean chirpy beeps with happy pitch twists, chattering while held (for 4 s at most)
+    while(f>700)f/=2;const tEnd=a.currentTime+4;
     const chirp=t0=>{const n=3+Math.floor(Math.random()*3);let tt=t0;for(let k=0;k<n;k++){const d=.05+Math.random()*.05,o=a.createOscillator(),e=a.createGain();o.type=k%2?'triangle':'sine';
       const r=[1,1.25,1.5,2,1.122][Math.floor(Math.random()*5)];o.frequency.setValueAtTime(f*r,tt);o.frequency.exponentialRampToValueAtTime(f*r*(Math.random()<.5?1.3:.8),tt+d);
-      e.gain.setValueAtTime(0,tt);e.gain.linearRampToValueAtTime(.38,tt+.006);e.gain.linearRampToValueAtTime(0,tt+d);o.connect(e);e.connect(G);o.start(tt);o.stop(tt+d+.02);tt+=d+.015}return tt-t0};
-    const first=chirp(t);let next=a.currentTime+first+.18;timers.push(setInterval(()=>{if(a.currentTime>next-.05){next=a.currentTime+chirp(a.currentTime+.02)+.2}},60))}
+      e.gain.setValueAtTime(0,tt);e.gain.linearRampToValueAtTime(.24,tt+.006);e.gain.linearRampToValueAtTime(0,tt+d);o.connect(e);e.connect(G);o.start(tt);o.stop(tt+d+.02);tt+=d+.015}return tt-t0};
+    const first=chirp(t);let next=a.currentTime+first+.18;timers.push(setInterval(()=>{if(a.currentTime>tEnd)return;if(a.currentTime>next-.05){next=a.currentTime+chirp(a.currentTime+.02)+.2}},60))}
   else if(id==='laser'){ // bright toy "pew" with a sparkle, landing on the note
     const o=osc('sawtooth',f*4),bp=a.createBiquadFilter(),g=a.createGain(),lp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.5;lp.type='lowpass';lp.frequency.value=Math.min(7000,f*10);
     o.frequency.setValueAtTime(f*(f<200?6:4),t);o.frequency.exponentialRampToValueAtTime(f,t+.17);bp.frequency.setValueAtTime(Math.min(6000,f*6),t);bp.frequency.exponentialRampToValueAtTime(Math.max(300,f*1.5),t+.17);
@@ -1244,7 +1250,7 @@ setInterval(audioWatch,1000);
 // the output stage (effects) can trap a bad value in its loops and go silent for good, even though sound still reaches it.
 // Watch the real output, and if it's bad or silent while sound goes in, rebuild just the output stage (no tap needed).
 let outQuiet=0;const owBuf=new Float32Array(512),owIn=new Float32Array(512);
-function resetOut(why){if(!ctx||!master)return;alog('rebuild output: '+why);try{master.disconnect()}catch(e){}try{OUT&&OUT.sum.disconnect()}catch(e){}
+function resetOut(why){if(!ctx||!master)return;alog('rebuild output: '+why);try{master.disconnect()}catch(e){}try{OUT&&OUT.sum.disconnect()}catch(e){}try{OUT&&OUT.car&&OUT.car.stop()}catch(e){}
   try{master.connect(analyser)}catch(e){}buildOut();deck=null;deckBusy=null;djRing=null;outQuiet=0}
 setInterval(()=>{if(!ctx||ctx.state!=='running'||!OUT||!OUT.an||!analyser)return;OUT.an.getFloatTimeDomainData(owBuf);let bad=false,op=0;for(const v of owBuf){if(!isFinite(v)){bad=true;break}op=Math.max(op,Math.abs(v))}
   if(bad){resetOut('bad numbers');return}
