@@ -100,10 +100,11 @@ function budFaceKeys(i){const f=faceOf(i)%8;return [D.BUD[f][1],D.BUD[f][2]]}
 function budOf(i,size,ek,mk){const [e0,m0]=budFaceKeys(i);return budSprite(colOf(i),size,ek||e0,mk||m0)}
 // the mic: crisp lines drawn live; his two glow copies are one baked picture per face
 const MICBOX=[-150,-150,300,470];
-function micGlowSprite(face){const glow=micBody(face).split('fill="#1E1D20"').join('fill="none"').split('#1E1D20').join('none');
-  const defs=`<filter id="mg1" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="5.8"/><feColorMatrix type="saturate" values="2"/><feColorMatrix type="hueRotate" values="-20"/></filter>`+
-    `<filter id="mg2" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="24.8"/><feColorMatrix type="saturate" values="2.2"/><feColorMatrix type="hueRotate" values="-20"/><feComponentTransfer><feFuncR type="linear" slope="1.2"/><feFuncG type="linear" slope="1.2"/><feFuncB type="linear" slope="1.2"/></feComponentTransfer></filter>`;
-  return sprite('mic|'+face,`<g filter="url(#mg2)" opacity=".41">${glow}</g><g filter="url(#mg1)" opacity=".30">${glow}</g>`,...MICBOX,pxu*Math.max(.5,L.hero.s)*.8,defs)}
+// his light as an old arcade vector monitor shows it (approved direction 1, 15 Dec): the beam smears sideways into a soft
+// horizontal bloom, and the red and blue guns sit slightly off (misconvergence), so colour splits off his left and right edges
+function micGlowSprite(face){const line=micBody(face).split('#1E1D20').join('#000000'),tint=c=>line.split(INK).join(c);
+  const defs=`<filter id="mh1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4.5 1.4"/></filter><filter id="mh2" x="-60%" y="-50%" width="220%" height="200%"><feGaussianBlur stdDeviation="15 4.5"/></filter>`;
+  return sprite('mic4|'+face,`<g transform="translate(3.4 0)" opacity=".55">${tint('#F6220F')}</g><g transform="translate(-3.4 0)" opacity=".55">${tint('#194AA1')}</g><g filter="url(#mh1)" opacity=".55">${line}</g><g filter="url(#mh2)" opacity=".42">${line}</g>`,...MICBOX,pxu*Math.max(.5,L.hero.s)*.9,defs)}
 function micBody(face){return `<g fill="#1E1D20" stroke="${INK}" stroke-width="7" stroke-linejoin="round"><circle r="88"/><g transform="rotate(6)"><path d="${D.HANDLE}"/><rect x="-44" y="76" width="88" height="22" rx="11"/></g></g>${D.MICF[face]||D.MICF.happy}`}
 let micBuilt='',micBG=null,micLast='',micPaths=null,micBox=null;
 function micCrispSprite(face){return sprite('micc2|'+face,micBody(face).split('#1E1D20').join('#000000'),...MICBOX,pxu*Math.max(.5,L.hero.s)*1.15)}
@@ -199,7 +200,7 @@ function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||M.mode==='co
 // ---------- buddies: built once, then only nudged (idle wiggles on 2s, reactions when tapped) ----------
 let budsBuilt='';const BUD={react:{},faceOv:{}};
 function budsHidden(){return ['hero','rec','stopped','count','leap'].includes(M.mode)}
-function drawBuddies(){if(budsHidden()){for(let i=0;i<8;i++){imgHide('b'+i);imgHide('bb'+i)}budsBuilt='';return}
+function drawBuddies(){if(budsHidden()){BUD.list=[];for(let i=0;i<8;i++){imgHide('b'+i);imgHide('bb'+i)}budsBuilt='';return}
   BUD.list=[];for(let i=0;i<8;i++){if(i>=S.pads.length||(arrived&&!arrived[i])){imgHide('b'+i);imgHide('bb'+i);continue}
     const ov=BUD.faceOv[i],[e0,m0]=budFaceKeys(i),sp=budSpriteSp(colOf(i),L.bud,ov?ov[0]:e0,ov?ov[1]:m0);BUD.list.push([i,sp]);
     const fav=typeof libHas==='function'&&libHas(i)&&!(badgePop[i]&&now()-badgePop[i]<.3);const q=L.bud/52,[x,y]=L.slots[i];
@@ -227,7 +228,7 @@ function popBadge(i){badgePop[i]=now();const [x,y]=L.slots[i],q=L.bud/52;addFx(.
 function placeBubble(txt,s){const B=M.mode==='hero'?L.heroBubble:L.bubble;if(!txt){imgHide('bub');return}
   const sp=sprite('bub|'+txt+'|'+pxu.toFixed(2),bubbleSVG(txt,1,0,0),-30,-30,210,106,pxu*L.bs);if(!sp){imgHide('bub');return}
   imgAt('bub',sp,B.x,B.y,{s:L.bs*s,px:75*L.bs,py:23*L.bs})}
-function micReady(){return !!(SPR['micc2|'+face]&&SPR['mic|'+face])}
+function micReady(){return !!(SPR['micc2|'+face]&&SPR['mic4|'+face])}
 function micPose(t){const c=L.mic;let x=c.x,y=c.y,s=c.s,sx=1,sy=1,rot=0,f=face;
   if(M.mode==='hero'){const H=L.hero;x=H.x;y=H.y;s=H.s;const b=Math.sin(q12(t)*3.2);y+=-4*Math.max(0,b);sx=1+.02*b;sy=1-.02*b}
   if(M.mode==='leap'&&t-M.t0<1.05)return leapPose(t);
