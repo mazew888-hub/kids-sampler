@@ -97,7 +97,7 @@ if(typeof window.toast==='function'){const tf=window.toast;window.toast=function
 // ---------- state ----------
 const M={mode:'rest',t0:0,hop:-9};       // mic: hero | leap | count | rec | stopped | sing | rest
 let say='AGAIN?',sayT=0,face='happy',arrived=null,fx=[],shake={t:-9,a:0};
-function addFx(dur,draw,t0=now()){fx.push({t0,dur,draw});loop()}
+function addFx(dur,draw,t0=now()){const e={t0,dur,draw};fx.push(e);loop();return e}
 function bubble(t){say=t;sayT=now();loop()}
 // ---------- drawing ----------
 function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||M.mode==='count'||M.mode==='leap';
@@ -192,7 +192,7 @@ root.addEventListener('pointerdown',e=>{ac();const p=pt(e);
   if(window.CRTLIB&&CRTLIB.isOpen()){CRTLIB.down(p,e);return}
   if(M.mode==='rec'){stopRec();return}
   if(['leap','count','stopped'].includes(M.mode))return;
-  const m=M.mode==='hero'?L.hero:L.mic;if(near(p,m.x,m.y+18*m.s/.36,58*m.s/.36)){SFX.tap();startFlow();return}
+  const m=M.mode==='hero'?L.hero:L.mic,onMic=near(p,m.x,m.y,104*m.s)||(Math.abs(p.x-m.x)<48*m.s&&p.y>m.y&&p.y<m.y+260*m.s);if(onMic){SFX.tap();startFlow();return}
   const b=hitButton(p);
   if(b==='wand'){if(S.take){snap();applyChop(true);bubble('MAGIC!')}return}
   if(b==='undo'){$('undo').onclick();return}
