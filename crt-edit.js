@@ -38,7 +38,7 @@ C.root.addEventListener('pointermove',e=>{if(!A)return;const p=C.pt(e);
   if(A.k==='bud'){A.x=p.x;A.y=p.y;if(!A.moved&&Math.hypot(p.x-A.x0,p.y-A.y0)>10){A.moved=true;clearTimeout(A.hold);startDrag()}if(A.moved)C.loop()}});
 const up=e=>{if(!A)return;const a=A;A=null;
   if(a.k==='edge'){rebuild();renderAll();save();hit(a.i);C.draw();return}
-  if(a.k==='tap'){const sp=snapPart(a.t);if(sp){snap();const at=S.pads.filter(q=>q.e<=sp[0]+1e-6).length;S.pads.splice(at,0,newPad(sp[0],sp[1],S.pads.length));clampSel();rebuild();renderAll();save();hit(at);C.draw();C.sparks(a.x0,a.r.y,COLORS[at%8][0])}return}
+  if(a.k==='tap'){const sp=snapPart(a.t);if(sp){snap();const at=S.pads.filter(q=>q.e<=sp[0]+1e-6).length;S.pads.splice(at,0,newPad(sp[0],sp[1],S.pads.length));clampSel();rebuild();renderAll();save();hit(at);C.draw();C.sparks(a.x0,a.r.y,COLORS[colOf(at)][0])}return}
   if(a.k==='bud'){clearTimeout(a.hold);if(!a.moved){hit(a.i);return}endDrag(a)}};
 C.dbg=()=>A;C.root.addEventListener('pointerup',up);C.root.addEventListener('pointercancel',up);
 // ---------- drag a buddy ----------
@@ -60,7 +60,7 @@ function endDrag(a){const [bx,by]=binXY(),i=a.i;
   C.addFx(.36,k=>{const u=q12(k*.36)/.36;return `<g transform="translate(${(x0+(sx-x0)*u).toFixed(1)} ${(y0+(sy-y0)*u-50*Math.sin(Math.PI*u)).toFixed(1)}) scale(.9 1.12)" ${G}>${C.budOf(i,L().bud,'big','laugh')}</g>`});
   setTimeout(()=>{C.SFX.land();C.landSquash(i,()=>{C.arrivedSet(null);C.draw()})},360)}
 // the throw: a quick arc up and over into the bin, the lid snaps, the bin squashes, hops and settles
-function throwIn(i,x0,y0){clearDrag();const [bx,by]=binXY(),col=COLORS[i%8][0];C.SFX.hop();
+function throwIn(i,x0,y0){clearDrag();const [bx,by]=binXY(),col=COLORS[colOf(i)][0];C.SFX.hop();
   C.addFx(.32,k=>{const u=q12(k*.32)/.32,x=x0+(bx-x0)*u,y=y0+(by-8-y0)*u-70*Math.sin(Math.PI*u),s=1.1-.6*u;
     return binSVG(1,1)+`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(u*300).toFixed(0)}) scale(${s.toFixed(2)})" ${G}>${C.budOf(i,L().bud,'xx','O')}</g>`});
   setTimeout(()=>{C.SFX.land();C.shakeIt(4);C.sparks(bx,by-6,col);
@@ -71,7 +71,7 @@ function throwIn(i,x0,y0){clearDrag();const [bx,by]=binXY(),col=COLORS[i%8][0];C
     snap();S.pads.splice(i,1);clampSel();rebuild();renderAll();save();C.arrivedSet(null);C.draw();C.bubble('BYE BYE!')},320)}
 // ---------- favourite: hold still ----------
 function favourite(i){if(libHas(i)){C.bubble('ALREADY LOVED');return}
-  const [x,y]=L().slots[i],T=L().tile,col=COLORS[i%8][0],arr=S.pads.map((_,j)=>j!==i);C.arrivedSet(arr);C.drawBuddies();C.SFX.fizz();
+  const [x,y]=L().slots[i],T=L().tile,col=COLORS[colOf(i)][0],arr=S.pads.map((_,j)=>j!==i);C.arrivedSet(arr);C.drawBuddies();C.SFX.fizz();
   // shake, grow, ring
   C.addFx(.5,k=>{const v=q12(k*.5)/.5,s=1+.25*v,j=3*v;return C.ring(x,y,30+20*v,PK,3,v*.8)+`<g transform="translate(${(x+Math.sin(v*80)*j).toFixed(1)} ${y}) rotate(${(Math.sin(v*60)*6*v).toFixed(1)}) scale(${s.toFixed(3)})" ${G}>${C.budOf(i,L().bud,'big','laugh')}</g>`});
   setTimeout(()=>{C.shakeIt(6);C.SFX.sing();
@@ -81,7 +81,7 @@ function favourite(i){if(libHas(i)){C.bubble('ALREADY LOVED');return}
     setTimeout(()=>{C.arrivedSet(null);C.draw();C.SFX.hop();
       C.addFx(.9,k=>{const u=k<.5?eout(k/.5)*.5:.5+Math.pow((k-.5)/.5,2)*.5,hx=x+(T.x-x)*u,hy=y+(T.y-y)*u-150*Math.sin(Math.PI*Math.min(1,u)),hang=Math.sin(Math.PI*k);
         return C.heartSVG(hx,hy,1.5+.4*hang,Math.sin(k*9)*12,1)});
-      setTimeout(()=>{C.SFX.land();C.shakeIt(3);keepSound(i);
+      setTimeout(()=>{C.SFX.land();C.shakeIt(3);keepSound(i);setTimeout(()=>C.popBadge(i),250);
         C.addFx(.5,k=>{const v=q12(k*.5)/.5;let sx=1,sy=1;if(v<.15){sx=1.25;sy=.75}else{const w=Math.cos(Math.PI*(v-.15)/.85*2.5)*(1-(v-.15)/.85);sx=1+.12*w;sy=1-.14*w}
           let o=C.tileSVG(.18+.8*(1-k),1+.3*(1-k),sx,sy)+`<circle cx="${T.x}" cy="${T.y}" r="${30+40*k}" fill="#FFFFFF" opacity="${(.7*(1-k)).toFixed(2)}" ${G}/>`;
           for(let j=0;j<8;j++){const a=-Math.PI*(j+.5)/8,r=30+50*eout(k);o+=`<circle cx="${(T.x+Math.cos(a)*r).toFixed(1)}" cy="${(T.y+Math.sin(a)*r).toFixed(1)}" r="${(3*(1-k)+.5).toFixed(1)}" fill="${[PK,'#FFFFFF',PKL][j%3]}" opacity="${(1-k).toFixed(2)}" ${G}/>`}return o})},900)},350)},500)}

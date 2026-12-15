@@ -43,7 +43,7 @@ function segsOf(i){const p=S.pads[i],fa=p.s/dur(),fb=Math.min(1,p.e/dur()),out=[
 function light(c,a){const n=parseInt(c.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255,m=v=>Math.round(v+(255-v)*a);return `rgb(${m(r)},${m(g)},${m(b)})`}
 let lit={};  // part i lit while it sings
 function parts(){let cov='',wash='',hand='';
-  S.pads.forEach((p,i)=>{if(p.lib||!S.take)return;const col=COLORS[i%8][0],k=lit[i]||0;
+  S.pads.forEach((p,i)=>{if(p.lib||!S.take)return;const col=COLORS[colOf(i)][0],k=lit[i]||0;
     for(const g of segsOf(i)){const Lx=Math.min(g.xa,g.xb),Rx=Math.max(g.xa,g.xb),w=Rx-Lx,cy=g.cy;if(w<3)continue;const e=Math.min(.45,12/w),u=`${i}_${g.r.y}`;
       cov+=`<defs><linearGradient id="cv${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#141316" stop-opacity="0"/><stop offset="${e.toFixed(3)}" stop-color="#141316"/><stop offset="${(1-e).toFixed(3)}" stop-color="#141316"/><stop offset="1" stop-color="#141316" stop-opacity="0"/></linearGradient></defs><rect x="${Lx.toFixed(1)}" y="${cy-34*L.k}" width="${w.toFixed(1)}" height="${68*L.k}" fill="url(#cv${u})"/>`;
       wash+=`<defs><linearGradient id="wh${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity="0"/><stop offset=".5" stop-color="${col}" stop-opacity="${Math.min(1,.75+.25*k).toFixed(2)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><rect x="${Lx.toFixed(1)}" y="${(cy-(58+8*k)*L.k).toFixed(1)}" width="${w.toFixed(1)}" height="${((116+16*k)*L.k).toFixed(1)}" fill="url(#wh${u})"/>`;
@@ -56,7 +56,7 @@ function handle(x,cy,side,col,u){const lc=light(col,.35),h=54*L.k,w=3.5*Math.sqr
 // ---------- characters ----------
 function budFace(ci,size,ek,mk){const b=D.BUD[ci%8],col=COLORS[ci%8][0],face=D.EY[ek||b[1]]+D.MO[mk||b[2]],sil='<rect x="-80" y="-80" width="160" height="160" rx="44"/>';
   return `<svg x="${-size/2}" y="${-size/2}" width="${size}" height="${size}" viewBox="-100 -100 200 200" overflow="visible"><g fill="#1E1D20" stroke="${col}" stroke-width="13">${sil}</g><g fill="${col}" fill-opacity=".32">${sil}</g><g transform="translate(0 -6) scale(1.12)">${face}</g></svg>`}
-function budOf(i,size,ek,mk){const f=faceOf(i)%8;return budFace(i,size,ek||D.BUD[f][1],mk||D.BUD[f][2])}
+function budOf(i,size,ek,mk){const f=faceOf(i)%8;return budFace(colOf(i),size,ek||D.BUD[f][1],mk||D.BUD[f][2])}
 function screenGrad(id,inv){const W=L.W,H=L.H,k=Math.sqrt(1+(.58/.42)**2),cx=W/2,cy=.42*H,rx=k*W/2,ry=k*.42*H;
   return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${rx.toFixed(2)}" gradientTransform="${inv} translate(${cx} ${cy}) scale(1 ${(ry/rx).toFixed(5)}) translate(${-cx} ${-cy})"><stop offset="0" stop-color="#2A282C"/><stop offset=".55" stop-color="#1B1A1D"/><stop offset="1" stop-color="#121114"/></radialGradient>`}
 let micN=0;
@@ -107,7 +107,13 @@ function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||M.mode==='co
   set('UI',tileSVG()+L.ui+(hero?`<circle cx="${L.hero.x}" cy="${L.hero.y}" r="112" fill="none" stroke="${INK}" stroke-width="2.5" stroke-dasharray="6 9" opacity=".55" ${G}/>`:''));try{(0,eval)(D.CENTER.split('#s ').join('#crtUI '))}catch(e){}
   drawBuddies();loop()}
 function drawBuddies(){if(M.mode==='hero'||M.mode==='rec'||M.mode==='stopped'||M.mode==='count'||M.mode==='leap'){set('BD','');return}
-  set('BD',S.pads.map((p,i)=>{if(i>=8||(arrived&&!arrived[i]))return '';return `<g transform="translate(${L.slots[i][0]} ${L.slots[i][1]})" ${G}>${budOf(i,L.bud)}</g>`}).join(''))}
+  const q=L.bud/52;
+  set('BD',S.pads.map((p,i)=>{if(i>=8||(arrived&&!arrived[i]))return '';const [x,y]=L.slots[i];
+    // a tiny pink heart badge: this one's a favourite
+    const fav=typeof libHas==='function'&&libHas(i)&&!(badgePop[i]&&now()-badgePop[i]<.3)?heartSVG(x+21*q,y-21*q,.42*q):'';
+    return `<g transform="translate(${x} ${y})" ${G}>${budOf(i,L.bud)}</g>`+fav}).join(''))}
+const badgePop={};
+function popBadge(i){badgePop[i]=now();const [x,y]=L.slots[i],q=L.bud/52;addFx(.3,k=>heartSVG(x+21*q,y-21*q,.42*q*outback(k,2.4)));setTimeout(drawBuddies,320)}
 function micPose(t){const c=L.mic;let x=c.x,y=c.y,s=c.s,sx=1,sy=1,rot=0,f=face;
   if(M.mode==='hero'){const H=L.hero;x=H.x;y=H.y;s=H.s;const b=Math.sin(q12(t)*3.2);y+=-4*Math.max(0,b);sx=1+.02*b;sy=1-.02*b}
   if(M.mode==='leap'&&t-M.t0<1.05)return leapPose(t);
@@ -164,7 +170,7 @@ let singCancel=0;
 function crtSingBack(){const run=++singCancel,a=ac();M.mode='sing';Lr.TOP.innerHTML='';arrived=S.pads.map(()=>false);lit={};drawStatic();bubble('LISTEN!');
   const atT=(t,fn)=>setTimeout(()=>{if(run===singCancel&&!rec)fn()},Math.max(0,(t-a.currentTime)*1000));
   let T=a.currentTime+.35;
-  S.pads.forEach((p,i)=>{const b=bufs[i];if(!b||i>=8){if(arrived)arrived[i]=true;return}const col=COLORS[i%8][0],syl=syllables(b),t0=T;hit(i,t0);
+  S.pads.forEach((p,i)=>{const b=bufs[i];if(!b||i>=8){if(arrived)arrived[i]=true;return}const col=COLORS[colOf(i)][0],syl=syllables(b),t0=T;hit(i,t0);
     atT(t0,()=>{face='sing';lit[i]=1;drawStatic()});
     syl.forEach((s,k)=>atT(t0+s,()=>{M.hop=q12(now());addFx(.6,q=>ring(L.mic.x,L.mic.y,24+70*eout(q),col,5*(1-q)+1,1-q));
       const g=segsOf(i)[0];if(g){const Lp=Lnear((g.xa+g.xb)/2,g.cy);addFx(Math.max(.2,Lp/760),q=>{const pp=at(q*Lp);return `<ellipse cx="${pp[0]}" cy="${pp[1]}" rx="11" ry="11" fill="${col}" opacity=".8" ${G}/><ellipse cx="${pp[0]}" cy="${pp[1]}" rx="7" ry="7" fill="url(#core)"/>`})}
@@ -173,7 +179,7 @@ function crtSingBack(){const run=++singCancel,a=ac();M.mode='sing';Lr.TOP.innerH
     T=t0+b.duration+.18});
   atT(T+.6,()=>{face='cheer';bubble('YAY!');M.hop=q12(now());SFX.sing();setTimeout(()=>{if(run!==singCancel)return;face='happy';M.mode='rest';arrived=null;drawStatic();bubble('AGAIN?')},1400)})}
 function ride(i,run){const g=segsOf(i)[0];if(!g||run!==singCancel){if(arrived)arrived[i]=true;drawBuddies();return}
-  const col=COLORS[i%8][0],La=Lnear((g.xa+g.xb)/2,g.cy),Lb=L.lslot[i],dd=Math.max(.35,Math.abs(Lb-La)/1500)+.1,[sx,sy]=L.slots[i];
+  const col=COLORS[colOf(i)][0],La=Lnear((g.xa+g.xb)/2,g.cy),Lb=L.lslot[i],dd=Math.max(.35,Math.abs(Lb-La)/1500)+.1,[sx,sy]=L.slots[i];
   SFX.pop();addFx(dd,q=>{const pp=at(La+(Lb-La)*eout(q));return `<ellipse cx="${pp[0].toFixed(1)}" cy="${pp[1].toFixed(1)}" rx="13" ry="13" fill="${col}" opacity=".85" ${G}/><ellipse cx="${pp[0].toFixed(1)}" cy="${pp[1].toFixed(1)}" rx="9" ry="9" fill="url(#core)"/>`});
   const base=at(Lb);   // then it hops up off the rainbow onto its spot: stretched launch, squash landing with sparks, settle
   setTimeout(()=>{if(run!==singCancel)return;SFX.hop();addFx(.38,q=>{const k=q12(q*.38)/.38,x=base[0]+(sx-base[0])*k,y=base[1]+(sy-base[1])*k-60*Math.sin(Math.PI*k);return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(.85 1.2)" ${G}>${budOf(i,L.bud,'big','laugh')}</g>`});
@@ -209,7 +215,7 @@ let wasBoot=true;
 function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phonep',nl=n==='padp'?D.upright:(n==='pad'||n==='phonel')?D.sideways:D.phone;
   if(nl!==L||!svg.getAttribute('viewBox')){L=nl;prep();svg.setAttribute('viewBox',`0 0 ${L.W} ${L.H}`);Object.values(Lr).forEach(g=>{g.innerHTML='';g._h=null});envFor=null;if(window.CRTLIB)CRTLIB.relayout&&CRTLIB.relayout()}}
 function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on);if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';bubble('TAP ME!')}wasBoot=false;drawStatic()}}
-window.CRT={tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies,M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,heartSVG,tileSVG,ring,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,lit:()=>lit,arrivedSet:v=>{arrived=v}};
+window.CRT={popBadge,tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies,M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,heartSVG,tileSVG,ring,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,lit:()=>lit,arrivedSet:v=>{arrived=v}};
 const wrap=(n,after)=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const r=f.apply(this,arguments);try{after()}catch(e){console.warn(e)}return r}};
 wrap('show',sync);wrap('renderRecord',()=>{if(M.mode!=='rec'&&M.mode!=='stopped')drawStatic()});
 window.singBack=crtSingBack;
