@@ -18,7 +18,7 @@ function idx(v){let lo=0,hi=CUM.length-1;while(lo<hi){const m=(lo+hi)>>1;if(CUM[
 function at(v){return L.pts[idx(Math.max(0,Math.min(CUM[CUM.length-1],v)))]}
 function Lnear(x,y){let b=0,bd=1e9;L.pts.forEach((p,i)=>{const d=(p[0]-x)**2+(p[1]-y)**2;if(d<bd){bd=d;b=i}});return CUM[b]}
 function lane(i0,i1,d){const P=L.pts,o=[];for(let i=i0;i<=i1;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy)||1;o.push((P[i][0]+dy/n*d).toFixed(1)+' '+(P[i][1]-dx/n*d).toFixed(1))}return 'M'+o.join(' L')}
-function bundle(i0,i1,cols=[BL,YE,OR],w=9,gap=1.5,op=1){if(i1-i0<1)return '';return cols.map((c,k)=>`<path d="${lane(i0,i1,(1-k)*(w+gap))}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" opacity="${op}"/>`).join('')}
+function bundle(i0,i1,cols=[BL,YE,OR],w=L.lane[0],gap=L.lane[1],op=1){if(i1-i0<1)return '';return cols.map((c,k)=>`<path d="${lane(i0,i1,(1-k)*(w+gap))}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" opacity="${op}"/>`).join('')}
 function Lof(f){const r0=L.rows[0],r1=L.rows[L.rows.length-1];  // recording fraction -> distance along the rainbow
   if(L.rows.length===1)return L.LA+f*(L.LB-L.LA);
   if(f<=r0.f1)return L.LA+(f/r0.f1)*(L.LE1-L.LA);
@@ -32,7 +32,7 @@ function env(){if(!S.take)return null;if(envFor===S.take)return ENV;const d=S.ta
 const dur=()=>S.take?S.take.data.length/S.take.rate:1;
 function partAt(f){const T=f*dur();return S.pads.findIndex(p=>!p.lib&&T>=p.s&&T<=p.e)}
 function barsFrom(E,fmax,pick){let on='',off='';
-  for(const r of L.rows){const n=Math.abs(r.x1-r.x0);for(let k=0;k<n;k+=3){const f=r.f0+k/n*(r.f1-r.f0);if(f>fmax)break;const x=r.x0+Math.sign(r.x1-r.x0)*k,v=E(f),h=Math.max(2,v*80);
+  for(const r of L.rows){const n=Math.abs(r.x1-r.x0);for(let k=0;k<n;k+=3){const f=r.f0+k/n*(r.f1-r.f0);if(f>fmax)break;const x=r.x0+Math.sign(r.x1-r.x0)*k,v=E(f),h=Math.max(2,v*80*L.k);
     const s=`M${x.toFixed(1)} ${(r.y-h/2).toFixed(1)}v${h.toFixed(1)}`;if(pick(f))on+=s;else off+=s}}
   return `<path d="${on}" stroke="${INK}" stroke-width="1.5" stroke-linecap="round" opacity=".8"/><path d="${off}" stroke="${INK}" stroke-width="1.5" stroke-linecap="round" opacity=".28"/>`}
 function bars(){const E=env();if(!E)return '';return barsFrom(f=>E[Math.min(E.length-1,Math.floor(f*E.length))],1,f=>partAt(f)>=0)}
@@ -45,11 +45,11 @@ let lit={};  // part i lit while it sings
 function parts(){let cov='',wash='',hand='';
   S.pads.forEach((p,i)=>{if(p.lib||!S.take)return;const col=COLORS[i%8][0],k=lit[i]||0;
     for(const g of segsOf(i)){const Lx=Math.min(g.xa,g.xb),Rx=Math.max(g.xa,g.xb),w=Rx-Lx,cy=g.cy;if(w<3)continue;const e=Math.min(.45,12/w),u=`${i}_${g.r.y}`;
-      cov+=`<defs><linearGradient id="cv${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#141316" stop-opacity="0"/><stop offset="${e.toFixed(3)}" stop-color="#141316"/><stop offset="${(1-e).toFixed(3)}" stop-color="#141316"/><stop offset="1" stop-color="#141316" stop-opacity="0"/></linearGradient></defs><rect x="${Lx.toFixed(1)}" y="${cy-34}" width="${w.toFixed(1)}" height="68" fill="url(#cv${u})"/>`;
-      wash+=`<defs><linearGradient id="wh${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity="0"/><stop offset=".5" stop-color="${col}" stop-opacity="${Math.min(1,.75+.25*k).toFixed(2)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><rect x="${Lx.toFixed(1)}" y="${(cy-58-8*k).toFixed(1)}" width="${w.toFixed(1)}" height="${(116+16*k).toFixed(1)}" fill="url(#wh${u})"/>`;
+      cov+=`<defs><linearGradient id="cv${u}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#141316" stop-opacity="0"/><stop offset="${e.toFixed(3)}" stop-color="#141316"/><stop offset="${(1-e).toFixed(3)}" stop-color="#141316"/><stop offset="1" stop-color="#141316" stop-opacity="0"/></linearGradient></defs><rect x="${Lx.toFixed(1)}" y="${cy-34*L.k}" width="${w.toFixed(1)}" height="${68*L.k}" fill="url(#cv${u})"/>`;
+      wash+=`<defs><linearGradient id="wh${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity="0"/><stop offset=".5" stop-color="${col}" stop-opacity="${Math.min(1,.75+.25*k).toFixed(2)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><rect x="${Lx.toFixed(1)}" y="${(cy-(58+8*k)*L.k).toFixed(1)}" width="${w.toFixed(1)}" height="${((116+16*k)*L.k).toFixed(1)}" fill="url(#wh${u})"/>`;
       for(const [x,side,real] of [[Lx,-1,Lx===g.xa?g.starts:g.ends],[Rx,1,Rx===g.xb?g.ends:g.starts]])if(real)hand+=handle(x,cy,side,col,`${u}_${side}`)}});
   return [cov,wash,hand]}
-function handle(x,cy,side,col,u){const lc=light(col,.35),h=54,w=3.5;
+function handle(x,cy,side,col,u){const lc=light(col,.35),h=54*L.k,w=3.5*Math.sqrt(L.k);
   return `<defs><linearGradient id="hd${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lc}" stop-opacity="0"/><stop offset=".24" stop-color="${lc}"/><stop offset=".43" stop-color="#FFFFFF"/><stop offset=".57" stop-color="#FFFFFF"/><stop offset=".76" stop-color="${lc}"/><stop offset="1" stop-color="${lc}" stop-opacity="0"/></linearGradient></defs>`+
     `<rect x="${(x-w/2).toFixed(1)}" y="${cy-h}" width="${w}" height="${2*h}" rx="${w/2}" fill="url(#hd${u})" ${G}/>`+
     `<g style="mix-blend-mode:screen" opacity=".65"><ellipse cx="${(x+side*3).toFixed(1)}" cy="${cy-10.5}" rx="7.5" ry="3" fill="url(#ca0)"/><ellipse cx="${(x+side*3).toFixed(1)}" cy="${cy}" rx="7.5" ry="3" fill="url(#ca1)"/><ellipse cx="${(x+side*3).toFixed(1)}" cy="${cy+10.5}" rx="7.5" ry="3" fill="url(#ca2)"/><ellipse cx="${x.toFixed(1)}" cy="${cy}" rx="6" ry="10" fill="url(#core)"/></g>`}
@@ -67,9 +67,9 @@ function mic(x,y,s,face,sx=1,sy=1,rot=0){const tr=`translate(${x.toFixed(1)} ${y
   const crisp=body.split('#1E1D20').join(`url(#${id})`),glow=body.split('fill="#1E1D20"').join('fill="none"').split('#1E1D20').join('none');
   return `<defs>${screenGrad(id,inv)}</defs><g transform="${tr}">${crisp}</g><g style="filter:blur(${(4.3*k).toFixed(2)}px) saturate(2) hue-rotate(-20deg);mix-blend-mode:screen;opacity:.30"><g transform="${tr}">${glow}</g></g><g style="filter:blur(${(18.4*k).toFixed(2)}px) saturate(2.2) hue-rotate(-20deg) brightness(1.2);mix-blend-mode:screen;opacity:.41"><g transform="${tr}">${glow}</g></g>`}
 function bubbleSVG(txt,s=1){if(!txt||s<=0)return '';const w=150,B=M.mode==='hero'?L.heroBubble:L.bubble;
-  return `<g transform="translate(${B.x} ${B.y}) translate(75 23) scale(${s.toFixed(3)}) translate(-75 -23)"><g ${G}><path d="M14 0 h${w} a14 14 0 0 1 14 14 v18 a14 14 0 0 1 -14 14 h-${w} a14 14 0 0 1 -14 -14 v-3 l-11 -6 l11 -6 v-3 a14 14 0 0 1 14 -14z" fill="#141316" stroke="${INK}" stroke-width="2.5"/><text x="${14+w/2}" y="30" text-anchor="middle" font-family="SP" font-size="18" fill="${INK}">${txt}</text></g>${txt.trim()==='REC'?`<circle cx="56" cy="23" r="6" fill="#FF4B4B" ${G}/>`:''}</g>`}
-function tileSVG(glow=.18,heart=1,sx=1,sy=1,dx=0,rot=0){const T=L.tile,x=T.x,y=T.y,r=T.s/2,bot=y+r;
-  return `<circle cx="${x}" cy="${y}" r="${(44+16*glow).toFixed(1)}" fill="${PK}" opacity="${glow.toFixed(2)}" ${G}/><g transform="translate(${(x+dx).toFixed(1)} ${bot}) rotate(${rot.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-x} ${-bot})"><g ${G}><rect x="${x-r}" y="${y-r}" width="${T.s}" height="${T.s}" rx="15" fill="${PK}" opacity=".45"/><rect x="${x-r}" y="${y-r}" width="${T.s}" height="${T.s}" rx="15" fill="none" stroke="${PKW}" stroke-width="3.4"/><path d="${HP}" transform="translate(${x} ${y+1}) scale(${(.9*heart).toFixed(3)})" fill="#FFFFFF"/></g></g>`}
+  return `<g transform="translate(${B.x} ${B.y}) scale(${L.bs}) translate(75 23) scale(${s.toFixed(3)}) translate(-75 -23)"><g ${G}><path d="M14 0 h${w} a14 14 0 0 1 14 14 v18 a14 14 0 0 1 -14 14 h-${w} a14 14 0 0 1 -14 -14 v-3 l-11 -6 l11 -6 v-3 a14 14 0 0 1 14 -14z" fill="#141316" stroke="${INK}" stroke-width="2.5"/><text x="${14+w/2}" y="30" text-anchor="middle" font-family="SP" font-size="18" fill="${INK}">${txt}</text></g>${txt.trim()==='REC'?`<circle cx="56" cy="23" r="6" fill="#FF4B4B" ${G}/>`:''}</g>`}
+function tileSVG(glow=.18,heart=1,sx=1,sy=1,dx=0,rot=0){const T=L.tile,x=T.x,y=T.y,r=T.s/2,bot=y+r,q=T.s/52;
+  return `<circle cx="${x}" cy="${y}" r="${((44+16*glow)*q).toFixed(1)}" fill="${PK}" opacity="${glow.toFixed(2)}" ${G}/><g transform="translate(${(x+dx).toFixed(1)} ${bot}) rotate(${rot.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-x} ${-bot})"><g ${G}><rect x="${x-r}" y="${y-r}" width="${T.s}" height="${T.s}" rx="${15*q}" fill="${PK}" opacity=".45"/><rect x="${x-r}" y="${y-r}" width="${T.s}" height="${T.s}" rx="${15*q}" fill="none" stroke="${PKW}" stroke-width="${3.4*q}"/><path d="${HP}" transform="translate(${x} ${y+q}) scale(${(.9*heart*q).toFixed(3)})" fill="#FFFFFF"/></g></g>`}
 function heartSVG(x,y,s,rot=0,al=1){return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${s.toFixed(3)})" opacity="${al.toFixed(2)}"><path d="${HP}" fill="${PK}" opacity=".3" transform="scale(1.6)" ${G}/><path d="${HP}" fill="${BL}" opacity=".7" transform="translate(-2 .6)"/><path d="${HP}" fill="${YE}" opacity=".7" transform="translate(2 -.4)"/><path d="${HP}" fill="${PK}"/><path d="${HP}" fill="#FFB3D4" opacity=".7" transform="translate(0 -1.5) scale(.55)"/><path d="${HP}" fill="none" stroke="${INK}" stroke-width="1.4" opacity=".85"/></g>`}
 function ring(x,y,r,col,w,op){return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${Math.max(.1,w).toFixed(1)}" opacity="${Math.max(0,op).toFixed(2)}" ${G}/>`}
 // ---------- sound bits ----------
@@ -180,7 +180,7 @@ function ride(i,run){const g=segsOf(i)[0];if(!g||run!==singCancel){if(arrived)ar
     setTimeout(()=>{if(run!==singCancel)return;SFX.land();sparks(sx,sy+22,col);landSquash(i)},380)},dd*1000)}
 function landSquash(i,after){const [x,y]=L.slots[i];
   addFx(.55,q=>{const v=q12(q*.55);let sx,sy;if(v<.1){sx=1.3;sy=.68}else if(v<.3){const u=(v-.1)/.2;sx=1.3-.42*ease(u);sy=.68+.5*ease(u)}else{const u=(v-.3)/.25,w=Math.cos(Math.PI*u*2.5)*(1-u);sx=1+.12*w;sy=1-.14*w}
-    return `<g transform="translate(${x} ${y}) translate(0 26) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(0 -26)" ${G}>${budOf(i,L.bud,'arcs','laugh')}</g>`});
+    return `<g transform="translate(${x} ${y}) translate(0 ${L.bud/2}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(0 ${-L.bud/2})" ${G}>${budOf(i,L.bud,'arcs','laugh')}</g>`});
   setTimeout(()=>{if(arrived)arrived[i]=true;drawBuddies();after&&after()},550)}
 function sparks(x,y,col){addFx(.4,q=>{let o=ring(x,y,20+40*q,col,4*(1-q),1-q);for(let j=0;j<9;j++){const a=Math.PI+Math.PI*j/8,r=26+34*q;o+=`<circle cx="${(x+Math.cos(a)*r).toFixed(1)}" cy="${(y+Math.sin(a)*r*.6).toFixed(1)}" r="${(2.6*(1-q)+.6).toFixed(1)}" fill="${[col,'#FFF3DC',PKL][j%3]}" opacity="${(1-q).toFixed(2)}" ${G}/>`}return o})}
 // ---------- taps ----------
@@ -200,16 +200,18 @@ root.addEventListener('pointerdown',e=>{ac();const p=pt(e);
   if(b==='chan'){$('dkMode').click();return}
   if(b==='tile'){window.CRTLIB&&CRTLIB.open();return}
   if(H.down&&H.down(p,e))return;
-  for(let i=0;i<Math.min(8,S.pads.length);i++)if(near(p,L.slots[i][0],L.slots[i][1],30)){hit(i);M.hop=q12(now());return}
-  if(S.take&&M.mode!=='hero'){for(const r of L.rows)if(Math.abs(p.y-r.y)<56){const f=r.f0+(p.x-r.x0)/(r.x1-r.x0)*(r.f1-r.f0);if(f>=r.f0&&f<=r.f1){const i=partAt(f);if(i>=0){hit(i);lit[i]=1;drawStatic();setTimeout(()=>{lit[i]=0;drawStatic()},350);return}}}}
+  for(let i=0;i<Math.min(8,S.pads.length);i++)if(near(p,L.slots[i][0],L.slots[i][1],L.bud*.6)){hit(i);M.hop=q12(now());return}
+  if(S.take&&M.mode!=='hero'){for(const r of L.rows)if(Math.abs(p.y-r.y)<56*L.k){const f=r.f0+(p.x-r.x0)/(r.x1-r.x0)*(r.f1-r.f0);if(f>=r.f0&&f<=r.f1){const i=partAt(f);if(i>=0){hit(i);lit[i]=1;drawStatic();setTimeout(()=>{lit[i]=0;drawStatic()},350);return}}}}
 });
 // ---------- follow the app ----------
 function visible(){return typeof cur!=='undefined'&&cur==='record'&&!document.getElementById('boot')}
 let wasBoot=true;
-function sync(){const on=visible();root.classList.toggle('hide',!on);if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';bubble('TAP ME!')}wasBoot=false;drawStatic()}}
+function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phonep',nl=n==='padp'?D.upright:(n==='pad'||n==='phonel')?D.sideways:D.phone;
+  if(nl!==L||!svg.getAttribute('viewBox')){L=nl;prep();svg.setAttribute('viewBox',`0 0 ${L.W} ${L.H}`);Object.values(Lr).forEach(g=>{g.innerHTML='';g._h=null});envFor=null;if(window.CRTLIB)CRTLIB.relayout&&CRTLIB.relayout()}}
+function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on);if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';bubble('TAP ME!')}wasBoot=false;drawStatic()}}
 window.CRT={tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies,M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,heartSVG,tileSVG,ring,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,lit:()=>lit,arrivedSet:v=>{arrived=v}};
 const wrap=(n,after)=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const r=f.apply(this,arguments);try{after()}catch(e){console.warn(e)}return r}};
 wrap('show',sync);wrap('renderRecord',()=>{if(M.mode!=='rec'&&M.mode!=='stopped')drawStatic()});
 window.singBack=crtSingBack;
-prep();setTimeout(sync,0);setInterval(()=>{if(!root.classList.contains('hide')!==visible()){if(document.getElementById('boot'))wasBoot=true;sync()}},250);
+prep();setTimeout(sync,0);addEventListener('resize',()=>setTimeout(sync,60));setInterval(()=>{if(!root.classList.contains('hide')!==visible()){if(document.getElementById('boot'))wasBoot=true;sync()}},250);
 })();

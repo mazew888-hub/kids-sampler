@@ -8,26 +8,26 @@ const {now,ease,eout,outback,q12}=C;
 let A=null;          // active gesture
 const L=()=>C.L();
 const dur=()=>S.take?S.take.data.length/S.take.rate:1;
-function rowAt(p){return L().rows.find(r=>Math.abs(p.y-r.y)<56&&p.x>=Math.min(r.x0,r.x1)-14&&p.x<=Math.max(r.x0,r.x1)+14)}
+function rowAt(p){return L().rows.find(r=>Math.abs(p.y-r.y)<56*L().k&&p.x>=Math.min(r.x0,r.x1)-14&&p.x<=Math.max(r.x0,r.x1)+14)}
 function tOn(r,x){const k=Math.max(0,Math.min(1,(x-r.x0)/(r.x1-r.x0)));return (r.f0+k*(r.f1-r.f0))*dur()}
-function binXY(){return [318,780]}
+function binXY(){const b=L().btn.find(b=>b.id==='fx');return [b.x,b.y-8*L().bs]}
 // the bin: drawn in light, pops up over the Effects button while a buddy is being dragged
-function binSVG(k,lid=0,sx=1,sy=1,dy=0){if(k<=0)return '';const [x,y]=binXY(),s=outback(k)*1;
-  return `<rect x="${x-32}" y="${y-28}" width="64" height="64" rx="12" fill="#161518" opacity="${Math.min(1,k*3).toFixed(2)}"/>`+
-  `<g transform="translate(${x} ${y+24+dy}) scale(${(s*sx).toFixed(3)} ${(s*sy).toFixed(3)}) translate(0 -24)" ${G}><g fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">`+
+function binSVG(k,lid=0,sx=1,sy=1,dy=0){if(k<=0)return '';const [x,y]=binXY(),s=outback(k)*L().bs,q=L().bs;
+  return `<rect x="${x-32*q}" y="${y-28*q}" width="${64*q}" height="${64*q}" rx="12" fill="#161518" opacity="${Math.min(1,k*3).toFixed(2)}"/>`+
+  `<g transform="translate(${x} ${y+(24+dy)*q}) scale(${(s*sx).toFixed(3)} ${(s*sy).toFixed(3)}) translate(0 -24)" ${G}><g fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">`+
   `<path d="M-15 -8 L-12 24 H12 L15 -8Z" fill="#1E1D20"/><path d="M-5 -1 V17 M5 -1 V17"/>`+
   `<g transform="translate(-18 -13) rotate(${(-28*lid).toFixed(1)})"><path d="M0 0 H36"/><path d="M13 0 V-4 H23 V0"/></g></g></g>`}
 // ---------- gestures ----------
 C.H.down=(p,e)=>{
   if(!S.take&&!S.pads.length)return false;
   // buddy on the shelf
-  for(let i=0;i<Math.min(8,S.pads.length);i++){const [sx,sy]=L().slots[i];if(C.near(p,sx,sy,30)){A={k:'bud',i,x0:p.x,y0:p.y,x:p.x,y:p.y,t0:now(),moved:false,id:e.pointerId};
+  for(let i=0;i<Math.min(8,S.pads.length);i++){const [sx,sy]=L().slots[i];if(C.near(p,sx,sy,L().bud*.6)){A={k:'bud',i,x0:p.x,y0:p.y,x:p.x,y:p.y,t0:now(),moved:false,id:e.pointerId};
       A.hold=setTimeout(()=>{if(A&&A.k==='bud'&&!A.moved)favourite(A.i),A=null},650);
       C.M.hop=q12(now());return true}}
   if(!S.take)return false;
   // part edges
-  let best=null,bd=18;
-  S.pads.forEach((pd,i)=>{if(pd.lib)return;for(const g of C.segsOf(i)){if(Math.abs(p.y-g.cy)>56)continue;
+  let best=null,bd=18*L().k;
+  S.pads.forEach((pd,i)=>{if(pd.lib)return;for(const g of C.segsOf(i)){if(Math.abs(p.y-g.cy)>56*L().k)continue;
     for(const [x,k,real] of [[g.xa,'s',g.starts],[g.xb,'e',g.ends]]){if(!real)continue;const d=Math.abs(p.x-x);if(d<bd){bd=d;best={i,side:k,r:g.r}}}}});
   if(best){snap();A={k:'edge',...best};return true}
   const r=rowAt(p);if(r){const t=tOn(r,p.x);const inside=S.pads.findIndex(q=>!q.lib&&t>=q.s&&t<=q.e);if(inside<0){A={k:'tap',r,x0:p.x,t};return true}}
@@ -44,7 +44,7 @@ C.dbg=()=>A;C.root.addEventListener('pointerup',up);C.root.addEventListener('poi
 // ---------- drag a buddy ----------
 let D=null;  // drag drawing state
 function startDrag(){const i=A.i;D={i,binT:now(),over:false};const arr=S.pads.map((_,j)=>j!==i);C.arrivedSet(arr);C.drawBuddies();C.SFX.pop();
-  D.fx=C.addFx(99,(k,t)=>{if(!D||D.i!==i)return '';let o='';const bk=Math.min(1,(t-D.binT)/.25),[bx,by]=binXY(),over=A&&Math.hypot(A.x-bx,A.y-by)<60;
+  D.fx=C.addFx(99,(k,t)=>{if(!D||D.i!==i)return '';let o='';const bk=Math.min(1,(t-D.binT)/.25),[bx,by]=binXY(),over=A&&Math.hypot(A.x-bx,A.y-by)<60*L().bs;
     if(over!==D.over){D.over=over;if(over)C.SFX.tap()}
     o+=binSVG(bk,over?1:0,over?1.08:1,over?1.08:1);
     if(A&&A.k==='bud'){  // sticks to the finger every frame; a little lean the way it's going
@@ -53,7 +53,7 @@ function startDrag(){const i=A.i;D={i,binT:now(),over:false};const arr=S.pads.ma
     return o})}
 function clearDrag(){const f=D;if(f&&f.fx)f.fx.dur=1e-4;D=null;return f}
 function endDrag(a){const [bx,by]=binXY(),i=a.i;
-  if(Math.hypot(a.x-bx,a.y-by)<60){throwIn(i,a.x,a.y);return}
+  if(Math.hypot(a.x-bx,a.y-by)<60*L().bs){throwIn(i,a.x,a.y);return}
   // back to its spot: hop home, squash landing
   const [sx,sy]=L().slots[i],x0=a.x,y0=a.y;clearDrag();const bk0=now();
   C.addFx(.25,k=>binSVG(1-k));
