@@ -96,6 +96,7 @@ function msg(t){const m=root.querySelector('#crtmsg');m.textContent=t;m.style.op
 if(typeof window.toast==='function'){const tf=window.toast;window.toast=function(t){try{tf(t)}catch(e){}if(!root.classList.contains('hide'))msg(String(t).replace(/[^\x20-\x7E]/g,'').trim().toUpperCase())}}
 // ---------- state ----------
 const M={mode:'rest',t0:0,hop:-9};       // mic: hero | leap | count | rec | stopped | sing | rest
+let heroT0=0;function tagFaint(){const due=now()-heroT0>=3;if(!due)setTimeout(()=>{const g=root.querySelector('#crtTag');if(g&&M.mode==='hero')g.style.opacity=.35},Math.max(0,(heroT0+3-now())*1000)+30);return due?.35:0}
 let say='AGAIN?',sayT=0,face='happy',arrived=null,fx=[],shake={t:-9,a:0};
 function addFx(dur,draw,t0=now()){const e={t0,dur,draw};fx.push(e);loop();return e}
 function bubble(t){say=t;sayT=now();loop()}
@@ -104,7 +105,10 @@ function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||M.mode==='co
   if(M.mode==='rec'||M.mode==='stopped')return;
   set('RB',S.take&&!quiet?`<g ${G}>${bundle(0,idx(L.LEND))}</g>`:'');
   if(S.take&&!quiet){const [cov,wash,hand]=parts();set('PT',cov+wash+bars()+hand)}else set('PT','');
-  set('UI',tileSVG()+L.ui+(hero?`<circle cx="${L.hero.x}" cy="${L.hero.y}" r="112" fill="none" stroke="${INK}" stroke-width="2.5" stroke-dasharray="6 9" opacity=".55" ${G}/>`:''));try{(0,eval)(D.CENTER.split('#s ').join('#crtUI '))}catch(e){}
+  // startup = only him + TAP ME! (and his dashed ring); the CHANNELS tag fades in faintly after a few seconds for anyone who came to play something else
+  const ring=`<circle cx="${L.hero.x}" cy="${L.hero.y}" r="${(112*L.hero.s/.95).toFixed(1)}" fill="none" stroke="${INK}" stroke-width="2.5" stroke-dasharray="6 9" opacity=".55" ${G}/>`;
+  set('UI',hero?ring+`<g id="crtTag" style="opacity:${tagFaint()};transition:opacity 1s">${L.tagPlain}</g>`:tileSVG()+L.ui+L.tag);
+  try{(0,eval)(D.CENTER.split('#s ').join('#crtUI '))}catch(e){}
   drawBuddies();loop()}
 function drawBuddies(){if(M.mode==='hero'||M.mode==='rec'||M.mode==='stopped'||M.mode==='count'||M.mode==='leap'){set('BD','');return}
   const q=L.bud/52;
@@ -202,6 +206,7 @@ root.addEventListener('pointerdown',e=>{ac();const p=pt(e);
   if(['leap','count','stopped'].includes(M.mode))return;
   const m=M.mode==='hero'?L.hero:L.mic,onMic=near(p,m.x,m.y,104*m.s)||(Math.abs(p.x-m.x)<48*m.s&&p.y>m.y&&p.y<m.y+260*m.s);if(onMic){SFX.tap();startFlow();return}
   const b=hitButton(p);
+  if(M.mode==='hero'){if(b==='chan'&&now()-heroT0>=3)$('dkMode').click();return}
   if(b==='wand'){if(S.take){snap();applyChop(true);bubble('MAGIC!')}return}
   if(b==='undo'){$('undo').onclick();return}
   if(b==='fx'){$('dkFx').click();return}
@@ -216,8 +221,8 @@ function visible(){return typeof cur!=='undefined'&&cur==='record'&&!document.ge
 let wasBoot=true;
 function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phonep',nl=n==='padp'?D.upright:(n==='pad'||n==='phonel')?D.sideways:D.phone;
   if(nl!==L||!svg.getAttribute('viewBox')){L=nl;prep();svg.setAttribute('viewBox',`0 0 ${L.W} ${L.H}`);Object.values(Lr).forEach(g=>{g.innerHTML='';g._h=null});envFor=null;if(window.CRTLIB)CRTLIB.relayout&&CRTLIB.relayout()}}
-function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on);if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';bubble('TAP ME!')}wasBoot=false;drawStatic()}}
-window.CRT={popBadge,tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies,M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,heartSVG,tileSVG,ring,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,lit:()=>lit,arrivedSet:v=>{arrived=v}};
+function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on);if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';heroT0=now();bubble('TAP ME!')}wasBoot=false;drawStatic()}}
+window.CRT={setFace:f=>{face=f;loop()},popBadge,tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies,M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,heartSVG,tileSVG,ring,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,lit:()=>lit,arrivedSet:v=>{arrived=v}};
 const wrap=(n,after)=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const r=f.apply(this,arguments);try{after()}catch(e){console.warn(e)}return r}};
 wrap('show',sync);wrap('renderRecord',()=>{if(M.mode!=='rec'&&M.mode!=='stopped')drawStatic()});
 window.singBack=crtSingBack;
