@@ -110,10 +110,12 @@ function drawBuddies(){if(M.mode==='hero'||M.mode==='rec'||M.mode==='stopped'||M
   const q=L.bud/52;
   set('BD',S.pads.map((p,i)=>{if(i>=8||(arrived&&!arrived[i]))return '';const [x,y]=L.slots[i];
     // a tiny pink heart badge: this one's a favourite
-    const fav=typeof libHas==='function'&&libHas(i)&&!(badgePop[i]&&now()-badgePop[i]<.3)?heartSVG(x+21*q,y-21*q,.42*q):'';
+    const fav=typeof libHas==='function'&&libHas(i)&&!(badgePop[i]&&now()-badgePop[i]<.3)?badgeSVG(x,y,q):'';
     return `<g transform="translate(${x} ${y})" ${G}>${budOf(i,L.bud)}</g>`+fav}).join(''))}
 const badgePop={};
-function popBadge(i){badgePop[i]=now();const [x,y]=L.slots[i],q=L.bud/52;addFx(.3,k=>heartSVG(x+21*q,y-21*q,.42*q*outback(k,2.4)));setTimeout(drawBuddies,320)}
+// favourite badge (approved 15 Dec): pink heart with a cream rim and a soft pink glow, overlapping the buddy's top-right corner
+function badgeSVG(x,y,q,k=1){const bx=x+22*q,by=y-22*q,s=.84*q*k;return `<g ${G}><ellipse cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" rx="${(14.5*q*k).toFixed(1)}" ry="${(8*q*k).toFixed(1)}" fill="${PK}" opacity=".35"/><path d="${HP}" transform="translate(${bx.toFixed(1)} ${by.toFixed(1)}) scale(${s.toFixed(3)})" fill="${PK}" stroke="#FFF3F8" stroke-width="${(1.3/Math.max(.01,s)).toFixed(2)}"/></g>`}
+function popBadge(i){badgePop[i]=now();const [x,y]=L.slots[i],q=L.bud/52;addFx(.3,k=>badgeSVG(x,y,q,Math.max(.01,outback(k,2.4))));setTimeout(drawBuddies,320)}
 function micPose(t){const c=L.mic;let x=c.x,y=c.y,s=c.s,sx=1,sy=1,rot=0,f=face;
   if(M.mode==='hero'){const H=L.hero;x=H.x;y=H.y;s=H.s;const b=Math.sin(q12(t)*3.2);y+=-4*Math.max(0,b);sx=1+.02*b;sy=1-.02*b}
   if(M.mode==='leap'&&t-M.t0<1.05)return leapPose(t);
