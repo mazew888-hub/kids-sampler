@@ -125,7 +125,7 @@ function frame(){raf=0;if(root.classList.contains('hide'))return;const t=now();
   set('MIC',mic(p.x,p.y,p.s,p.f,p.sx,p.sy,p.rot)+bubbleSVG(say,.5+.5*ease(bk)+.12*Math.sin(Math.PI*bk)));
   let o='';fx=fx.filter(e=>{const k=(t-e.t0)/e.dur;if(k<0)return true;if(k>1)return false;o+=e.draw(k,t);return true});
   Lr.FX.innerHTML=o;
-  const sk=t-shake.t;W.setAttribute('transform',sk<.3?`translate(${((Math.random()-.5)*2*shake.a*(1-sk/.3)).toFixed(1)} ${((Math.random()-.5)*1.4*shake.a*(1-sk/.3)).toFixed(1)})`:'');
+  const sk=t-shake.t;if(!(window.CRTLIB&&CRTLIB.S.st==='closing'))W.setAttribute('transform',sk<.3?`translate(${((Math.random()-.5)*2*shake.a*(1-sk/.3)).toFixed(1)} ${((Math.random()-.5)*1.4*shake.a*(1-sk/.3)).toFixed(1)})`:'');
   const busy=fx.length||M.mode!=='rest'||t-sayT<.3||t-M.hop<.4||sk<.3||(window.CRTLIB&&CRTLIB.busy());
   if(busy||M.mode==='hero')raf=requestAnimationFrame(frame)}
 function loop(){if(!raf)raf=requestAnimationFrame(frame)}
@@ -207,7 +207,7 @@ root.addEventListener('pointerdown',e=>{ac();const p=pt(e);
 function visible(){return typeof cur!=='undefined'&&cur==='record'&&!document.getElementById('boot')}
 let wasBoot=true;
 function sync(){const on=visible();root.classList.toggle('hide',!on);if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';bubble('TAP ME!')}wasBoot=false;drawStatic()}}
-window.CRT={sync,draw:drawStatic,drawBuddies,M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,heartSVG,tileSVG,ring,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,lit:()=>lit,arrivedSet:v=>{arrived=v}};
+window.CRT={tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies,M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,heartSVG,tileSVG,ring,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,lit:()=>lit,arrivedSet:v=>{arrived=v}};
 const wrap=(n,after)=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const r=f.apply(this,arguments);try{after()}catch(e){console.warn(e)}return r}};
 wrap('show',sync);wrap('renderRecord',()=>{if(M.mode!=='rec'&&M.mode!=='stopped')drawStatic()});
 window.singBack=crtSingBack;
