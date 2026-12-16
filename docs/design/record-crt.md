@@ -3,6 +3,7 @@
 ## THE TEST FOR EVERY VISUAL DECISION (15 Dec)
 - Everything must read as an image on an 80s/90s arcade cabinet or CRT television: phosphor light, scanlines, bloom, colour fringing, raster softness. Evaluate every visual choice against that.
 - Mic APPROVED 15 Dec: "vector arcade monitor" look, WARM tone: line #F3C48A, amber bloom #F0A050 smeared sideways (blur 4.5x1.4 @.45 and 15x4.5 @.35), red fringe right (+3.4 @.55), soft blue fringe left (-3.4 @.35), scanlines through him; body = screen background.
+- CHAIN REACTIONS (15 Dec): every interaction starts a chain that travels outward and dissipates. Whatever is hit reacts (buddies hop/wobble, mic hops, screen shakes, CRT flicker), nearest first, weaker further away. Nothing should hit or shut with nothing answering back.
 - NOT neon signage / neon-tube characters (the storyboard's strong gold halo "A" was rejected as "just a neon character", not nostalgic).
 
 ## Look
