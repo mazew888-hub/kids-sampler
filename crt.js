@@ -178,7 +178,7 @@ function streak(d0,d1,col,w=6,op=1){const lo=Math.max(0,Math.min(d0,d1)),hi=Math
 // light travelling through the rainbow = a SHOOTING STAR crossed with an ELECTRIC CURRENT (16 Dec call):
 // a sharp white-hot head with a cross glint and bloom, a tail that tapers to a thread, sparkles shed behind,
 // and jagged bolts that crackle along the rainbow around it, re-struck every frame, with little forks snapping off.
-function energy(d,dir,col,w=6,len=110,op=1){w=(3*L.lane[0]+2*L.lane[1])*.2*(w/5);len*=1.4;const p=at(d),T=now(),gid='eg'+col.slice(1),fr=Math.floor(T*30);
+function energy(d,dir,col,w=6,len=110,op=1){w=(3*L.lane[0]+2*L.lane[1])*.2*(w/5);len*=1.4;const p=atL(d),T=now(),gid='eg'+col.slice(1),fr=Math.floor(T*30);
   const rnd=n=>{const x=Math.sin(n*12.9898+fr*78.233)*43758.5453;return x-Math.floor(x)};
   let o=`<defs><radialGradient id="${gid}"><stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/><stop offset=".14" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".3" stop-color="${col}" stop-opacity=".9"/><stop offset=".55" stop-color="${col}" stop-opacity=".38"/><stop offset=".8" stop-color="${col}" stop-opacity=".1"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><radialGradient id="egw"><stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/><stop offset=".42" stop-color="#FFFFFF" stop-opacity="1"/><stop offset=".62" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset=".82" stop-color="#FFFFFF" stop-opacity=".15"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs>`;
   const path=(d0,d1)=>{const lo=Math.max(0,Math.min(d0,d1)),hi=Math.min(CUM[CUM.length-1],Math.max(d0,d1));if(hi-lo<2)return '';const a_=idx(lo),b_=idx(hi);let pth='';for(let i=a_;i<b_;i+=4)pth+=(pth?'L':'M')+L.pts[i][0].toFixed(1)+' '+L.pts[i][1].toFixed(1);return pth+(pth?'L':'M')+L.pts[b_][0].toFixed(1)+' '+L.pts[b_][1].toFixed(1)};
@@ -186,7 +186,7 @@ function energy(d,dir,col,w=6,len=110,op=1){w=(3*L.lane[0]+2*L.lane[1])*.2*(w/5)
   // shooting-star tail: thin and long at the back, thicker and hotter toward the head
   for(const [lf,ww,c,al] of [[1,w*3,col,.12],[.85,w*1.8,col,.3],[.7,w*.9,col,.55],[.55,w*2.6,col,.3],[.4,w*.9,'#FFF6E8',.85],[.25,w*1.4,'#FFFFFF',.95]])o+=ln(path(d-dir*len*lf,d),ww,c,al);
   // electric current: jagged bolts struck along the rainbow, a new shape every frame
-  const bolt=(sd,reach,amp,wid)=>{let pts=[],br='';const n=Math.max(4,Math.round(reach/9));for(let k=0;k<=n;k++){const dd=d-dir*reach*k/n,q=at(dd),an=(angAt(dd)+90)*Math.PI/180,fall=1-k/n,j=(rnd(sd*31+k)-.5)*2*amp*(k===0?.2:1);
+  const bolt=(sd,reach,amp,wid)=>{let pts=[],br='';const n=Math.max(4,Math.round(reach/9));for(let k=0;k<=n;k++){const dd=d-dir*reach*k/n,q=atL(dd),an=(angAt(dd)+90)*Math.PI/180,fall=1-k/n,j=(rnd(sd*31+k)-.5)*2*amp*(k===0?.2:1);
       pts.push([q[0]+Math.cos(an)*j,q[1]+Math.sin(an)*j]);
       if(k>0&&k<n&&rnd(sd*7+k*3)>.93){let [x,y]=pts[k],bp=`M${x.toFixed(1)} ${y.toFixed(1)}`;const sg=rnd(sd+k)>.5?1:-1;for(let m=1;m<=3;m++){x+=Math.cos(an)*sg*amp*.7+(rnd(sd*5+k*m)-.5)*amp;y+=Math.sin(an)*sg*amp*.7+(rnd(sd*9+k*m)-.5)*amp;bp+=`L${x.toFixed(1)} ${y.toFixed(1)}`}
         br+=ln(bp,wid*.9,col,.55*fall)+ln(bp,wid*.35,'#FFFFFF',.8*fall)}}
@@ -196,7 +196,7 @@ function energy(d,dir,col,w=6,len=110,op=1){w=(3*L.lane[0]+2*L.lane[1])*.2*(w/5)
   const pul=1+.08*Math.sin(T*24),ga=angAt(d)+(dir<0?180:0);
   o+=`<g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${ga.toFixed(1)})" opacity="${op.toFixed(2)}"><ellipse cx="${(-w*4).toFixed(1)}" rx="${(w*38*pul).toFixed(1)}" ry="${(w*28*pul).toFixed(1)}" fill="url(#${gid})" opacity=".4"/><ellipse cx="${(-w*3).toFixed(1)}" rx="${(w*24*pul).toFixed(1)}" ry="${(w*18*pul).toFixed(1)}" fill="url(#${gid})" opacity=".6"/><ellipse cx="${(-w*1.5).toFixed(1)}" rx="${(w*14*pul).toFixed(1)}" ry="${(w*10*pul).toFixed(1)}" fill="url(#${gid})" opacity=".8"/><ellipse rx="${(w*6*pul).toFixed(1)}" ry="${(w*4.6*pul).toFixed(1)}" fill="url(#${gid})"/><ellipse rx="${(w*7).toFixed(1)}" ry="${(w*6).toFixed(1)}" fill="url(#${gid})"/><circle r="${(w*4.2).toFixed(1)}" fill="url(#egw)"/></g>`;
   // soft embers drifting off behind it
-  for(let k=1;k<=8;k++){const dd=d-dir*k*len*.14,q=at(dd),an=(angAt(dd)+90)*Math.PI/180,off=w*3.5*Math.sin(T*5+k*2.3),x=q[0]+Math.cos(an)*off,y=q[1]+Math.sin(an)*off,r=w*(2.6-k*.25);
+  for(let k=1;k<=8;k++){const dd=d-dir*k*len*.14,q=atL(dd),an=(angAt(dd)+90)*Math.PI/180,off=w*3.5*Math.sin(T*5+k*2.3),x=q[0]+Math.cos(an)*off,y=q[1]+Math.sin(an)*off,r=w*(2.6-k*.25);
     if(r>0)o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*1.6).toFixed(1)}" fill="url(#${gid})" opacity="${((1-k/9)*.9*op).toFixed(2)}"/>`}
   return o}
 function poof(x,y,nx,ny){const cols=['#3BA7D3','#F6B41C','#E5571F','#FFF3DC'],P_=[],R=L.k||1;
@@ -225,12 +225,12 @@ root.innerHTML=`<style>
 @font-face{font-family:SP;src:url(fonts/league-spartan-900.woff2) format('woff2')}
 #crt{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 50%,#2E2D31 0%,#232226 55%,#151417 100%);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
 #crt.hide{display:none}#crtw{position:absolute;inset:0;will-change:transform}
-#crtw>svg,#crtw>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#crtLV,#crtDYN,#crtMICC{will-change:transform}#crtS{position:absolute;inset:0;pointer-events:none}#crtS img{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none;-webkit-user-drag:none}
+#crtw>svg,#crtw>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#crtLV,#crtDYN,#crtMICC,#crtBUL{will-change:transform}#crtS{position:absolute;inset:0;pointer-events:none}#crtS img{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none;-webkit-user-drag:none}
 #crt .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 2px,transparent 2px 5px);mix-blend-mode:multiply;pointer-events:none}
 #crt .mask{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,60,60,.10) 0 1px,rgba(60,255,90,.10) 1px 2px,rgba(60,120,255,.10) 2px 3px);mix-blend-mode:screen;pointer-events:none}
 #crt .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.6) 100%);pointer-events:none}
 #crtmsg{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);font:16px SP;letter-spacing:1px;color:#F6D3A1;text-shadow:0 0 10px rgba(246,211,161,.7);pointer-events:none;opacity:0;transition:opacity .3s;z-index:61;white-space:nowrap}
-</style><div id="crtw"><canvas id="crtBASE"></canvas><canvas id="crtLV"></canvas><canvas id="crtBUL"></canvas><canvas id="crtMICC"></canvas><svg id="crtBKS" xmlns="${NS}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:screen"><g id="crtBK"></g></svg><div id="crtS"></div><svg id="crtFRS" xmlns="${NS}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:screen"><g id="crtFR"></g></svg><svg id="crtDYN" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs>${D.DEFS}</defs><g id="crtBD"></g><g id="crtMIC"></g><g id="crtBUB"></g><g id="crtFX"></g><g id="crtTOP"></g></svg><svg id="crtLIB" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs></defs></svg></div><svg id="crtTMP" xmlns="${NS}" style="position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden"><defs>${D.DEFS}</defs><g></g></svg><div class="mask"></div><div class="scan"></div><div class="vig"></div><div id="crtmsg"></div>`;
+</style><div id="crtw"><canvas id="crtBASE"></canvas><canvas id="crtLV"></canvas><canvas id="crtMICC"></canvas><svg id="crtBKS" xmlns="${NS}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:screen"><g id="crtBK"></g></svg><div id="crtS"></div><svg id="crtFRS" xmlns="${NS}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:screen"><g id="crtFR"></g></svg><canvas id="crtBUL"></canvas><svg id="crtDYN" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs>${D.DEFS}</defs><g id="crtBD"></g><g id="crtMIC"></g><g id="crtBUB"></g><g id="crtFX"></g><g id="crtTOP"></g></svg><svg id="crtLIB" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs></defs></svg></div><svg id="crtTMP" xmlns="${NS}" style="position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden"><defs>${D.DEFS}</defs><g></g></svg><div class="mask"></div><div class="scan"></div><div class="vig"></div><div id="crtmsg"></div>`;
 document.body.append(root);
 const W=root.querySelector('#crtw'),Lr={},CV={};
 CV.BASE=root.querySelector('#crtBASE');CV.LV=root.querySelector('#crtLV');CV.BUL=root.querySelector('#crtBUL');CV.MICC=root.querySelector('#crtMICC');const SL=root.querySelector('#crtS');['BD','MIC','BUB','FX','TOP','BK','FR'].forEach(k=>Lr[k]=root.querySelector('#crt'+k));
@@ -303,7 +303,7 @@ function bubble(t){say=t;sayT=now();loop()}
 function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||['count','leap','intro'].includes(M.mode);
   if(M.mode==='rec'||M.mode==='stopped')return;
   rbDirty=true;rbWant=S.take&&!quiet?Infinity:null;drawRB(rbWant);
-  if(S.take&&!quiet){const [cov,wash,hand]=parts();set('PT',cov+wash+bars()+hand)}else set('PT','');
+  if(S.take&&!quiet){const [cov,wash,hand]=parts(),br=bars();set('PT',cov+wash+br+hand);BASE.ptBox=cov+wash+hand;BASE.ptBars=br}else{set('PT','');BASE.ptBox=BASE.ptBars=''}
   // startup = only him + TAP ME! (and his dashed ring); the CHANNELS tag fades in faintly after a few seconds for anyone who came to play something else
   const rg='';
   const uiOn=M.mode==='rest'&&!!S.pads.length;UIS.on=uiOn;
@@ -442,45 +442,83 @@ function frame(){raf=0;if(root.classList.contains('hide'))return;const t=now();
   if(!closing){const tr=sk<.3?`translate(${((Math.random()-.5)*2*shake.a*(1-sk/.3)*FIT.s).toFixed(1)}px,${((Math.random()-.5)*1.4*shake.a*(1-sk/.3)*FIT.s).toFixed(1)}px)`:'';if(W.style.transform!==tr)W.style.transform=tr}
   raf=requestAnimationFrame(frame)}   // keeps ticking while Record is on screen (idle acting); each layer only redraws when it changes
 // the BOW (16 Dec, picked from the line sketch: style C, mid strength, mid spread): only the straight row you grab bows.
-// Each point comes toward you by how close it is to your finger: in perspective (bigger, spread out from the middle of the screen)
-// AND the line curves out like a pulled bow string. Fades to nothing before the row's corners. Clips ride on the row.
-const BUL={on:false,k:0,v:0,fx:0,fy:0,x0:0,x1:0,lt:0,A:.7,S:150,R:300};
-// depth of every point of the rainbow: on the grabbed row it's the sketch's hump around your finger; past the row's ends it carries on
-// round the corners and fades away along the rainbow, so the bend flows out of the row instead of snapping at the tips
-let bowBG=null;
-function bowZrow(px){return BUL.k*BUL.A*Math.exp(-(((px-BUL.fx)/(BUL.S*(L.k||1)))**2))}
-function bowZs(sd,px){if(sd>=BUL.sa&&sd<=BUL.sb)return bowZrow(px);const e=sd<BUL.sa?BUL.sa:BUL.sb,ze=bowZrow(sd<BUL.sa?BUL.ra:BUL.rb);return ze*Math.exp(-Math.abs(sd-e)/(70*(L.k||1)))}
-function bowP(x,y,z){const cx=L.W/2,cy=L.H*.45,p=1/(1-.55*z);return [cx+(x-cx)*p,cy+(y-cy)*p+z*50*(L.k||1),p*(1+.35*z)]}
-function bulgePt(px,py){if(BUL.k<=.001||Math.abs(py-BUL.fy)>90*(L.k||1))return [px,py,1];return bowP(px,py,bowZrow(px))}
-function bulgeMap(x){const q=bulgePt(x,BUL.fy);return [q[0],q[2]]}
-function bulge(on,x,y){if(on){if(!BUL.on){BUL.v=0;BUL.noRB=true;BASE.dirty=true}BUL.on=true;
-    if(y!=null){const r=L.rows.reduce((b,q)=>Math.abs(q.y-y)<Math.abs(b.y-y)?q:b,L.rows[0]);BUL.fy=r.y;BUL.x0=Math.min(r.x0,r.x1);BUL.x1=Math.max(r.x0,r.x1);
-      BUL.ra=r.x0;BUL.rb=r.x1;BUL.sa=Lnear(r.x0,r.y);BUL.sb=Lnear(r.x1,r.y);if(BUL.sa>BUL.sb){[BUL.sa,BUL.sb]=[BUL.sb,BUL.sa];[BUL.ra,BUL.rb]=[BUL.rb,BUL.ra]}}
-    BUL.fx=Math.max(BUL.x0,Math.min(BUL.x1,x))}else BUL.on=false;loop()}
-function renderBulge(t){const c=CV.BUL,dt=Math.min(.05,t-(BUL.lt||t));BUL.lt=t;const tgt=BUL.on?1:0;BUL.v+=(tgt-BUL.k)*260*dt;BUL.v*=Math.exp(-15*dt);BUL.k+=BUL.v*dt;
-  const x=c.getContext('2d');
-  if(!BUL.on&&Math.abs(BUL.k)<.004&&Math.abs(BUL.v)<.05){if(c._used){BUL.k=0;BUL.noRB=false;BASE.dirty=true;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);c._used=0}return}
-  c._used=1;const d=FIT.dpr,S_=FIT.s*d,ox=FIT.ox*d,oy=FIT.oy*d,Lk=L.k||1,h=60*Lk,st=1.5,y0=BUL.fy,srcs=[CV.BASE];if(CV.LV._on)srcs.push(CV.LV);
-  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);
-  // hide the flat clips of the grabbed row (they're redrawn riding the bow)
-  if(!bowBG||bowBG.width!==c.width)bowBG=screenBG();{const X0=BUL.x0-6*Lk,X1=BUL.x1+6*Lk;x.drawImage(bowBG,ox+X0*S_,oy+(y0-h)*S_,(X1-X0)*S_,2*h*S_,ox+X0*S_,oy+(y0-h)*S_,(X1-X0)*S_,2*h*S_)}
-  // the soft fade under where it comes toward you
-  {const pk=Math.max(0,Math.min(1,BUL.k)),q=bulgePt(BUL.fx,y0),g=x.createRadialGradient(ox+q[0]*S_,oy+q[1]*S_,0,ox+q[0]*S_,oy+q[1]*S_,170*Lk*S_);
-   g.addColorStop(0,'rgba(24,23,27,'+(.75*pk)+')');g.addColorStop(.6,'rgba(24,23,27,'+(.45*pk)+')');g.addColorStop(1,'rgba(24,23,27,0)');x.fillStyle=g;x.fillRect(0,0,c.width,c.height)}
-  // the whole rainbow redrawn as three smooth stripes, bent by the bow (round the corners too), with a glow
-  const P=L.pts,i0=idx(Math.max(0,BUL.sa-BUL.R)),n=idx(Math.min(CUM[CUM.length-1],BUL.sb+BUL.R)),w0=L.lane[0],gp=L.lane[1],cols=[BL,YE,OR],pts=[[],[],[]];
-  if(!renderBulge.tc||renderBulge.tc.width!==c.width){renderBulge.tc=document.createElement('canvas');renderBulge.tc.width=c.width;renderBulge.tc.height=c.height}
-  const tc=renderBulge.tc,tx=tc.getContext('2d');
-  for(let i=i0;i<=n;i+=2){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],nn=Math.hypot(dx,dy)||1,z=bowZs(CUM[i],P[i][0]);
-    for(let k=0;k<3;k++){const off=(1-k)*(w0+gp),q=bowP(P[i][0]+dy/nn*off,P[i][1]-dx/nn*off,z);pts[k].push(q)}}
-  for(const [wm,al] of [[3.4,.14],[2,.3],[1,1]]){tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,tc.width,tc.height);tx.setTransform(S_,0,0,S_,ox,oy);tx.lineCap='round';tx.lineJoin='round';
-    for(let k=2;k>=0;k--){tx.strokeStyle=cols[k];const ps=pts[k];for(let j=1;j<ps.length;j++){tx.lineWidth=w0*wm*(ps[j-1][2]+ps[j][2])/2;tx.beginPath();tx.moveTo(ps[j-1][0],ps[j-1][1]);tx.lineTo(ps[j][0],ps[j][1]);tx.stroke()}}
-    x.globalAlpha=al;x.drawImage(tc,0,0);x.globalAlpha=1}
-  // the clips on the grabbed row ride the bow, column by column (the screen picture has no rainbow in it right now, just the clips)
-  for(let px=BUL.x0;px<BUL.x1;px+=st){const a=bulgePt(px,y0),b=bulgePt(px+st,y0),s1=a[2],w=(b[0]-a[0]);
-    for(const sc of srcs)x.drawImage(sc,ox+px*S_,oy+(y0-h)*S_,st*S_,2*h*S_,ox+a[0]*S_,oy+(a[1]-h*s1)*S_,w*S_+.8,2*h*s1*S_)}
-  // and the same row's clips are hidden from the flat picture underneath
-  }
+// ---------- LIFTED ROW (editing): the whole straight row comes forward as one ribbon (approved in the bow sketch, 16 Dec) ----------
+// Tap a part: the row springs forward (overshoot + ring + ripple), every clip on it riding as one continuous strip; corners never move.
+// Each end curls back under and runs behind into its elbow. It stays up while you edit. Let go (tap empty space or a buddy):
+// a small swell, then a wave rolls DOWNSTREAM laying the row back into the rainbow (the start pins to its real place), and a pulse
+// of light runs on toward the buddies. What it covers is dimmed (cut from the lifted shapes themselves, never a dark blob).
+const BUL={on:false,held:false,k:0,v:0,ant:0,rel:false,relT:0,landed:true,lt:0,A:.9,row:null,noRB:false,R:70,sa:0,sb:0};
+let bowBG=null;const LF={on:false};
+function liftAt(p){const F=-.15+BUL.relT/.42*1.3,z=(p-F)/.09;return Math.max(0,Math.min(1,.5+.5*Math.tanh(z*1.6)))+.28*Math.exp(-z*z)*(F<1.1?1:0)}
+function liftSet(){const r=BUL.row;if(!r){LF.on=false;return}const Lk=L.k||1,sg=Math.sign(r.x1-r.x0)||1,Lr=Math.abs(r.x1-r.x0),A=BUL.A,N=Math.max(2,Math.ceil(Lr));
+  const w=new Float32Array(N+1),R=Math.max(-.12,Math.min(.12,.05*BUL.v))*A;
+  for(let i=0;i<=N;i++){const p=i/N,u=p*2-1,c=Math.cos(Math.PI*u/2);w[i]=BUL.rel?1+A*liftAt(p):1+A*BUL.k+R*Math.cos(1.5*Math.PI*u)*c}
+  let W0=0;for(let i=0;i<N;i++)W0+=(w[i]+w[i+1])/2;const eS=Math.max(w[0],w[N]),rr=12*Lk*Math.max(1,eS),cap=L.W-16*Lk-2*rr;
+  const f2=W0>cap?Math.max(0,(cap-Lr)/(W0-Lr)):1;for(let i=0;i<=N;i++)w[i]=1+(w[i]-1)*f2;
+  const X=new Float32Array(N+1);for(let i=0;i<N;i++)X[i+1]=X[i]+(w[i]+w[i+1])/2;const W=X[N]*Lr/N;for(let i=0;i<=N;i++)X[i]*=Lr/N;
+  const xc=(r.x0+r.x1)/2,lC=Math.max(8*Lk+rr,Math.min(L.W-8*Lk-rr-W,xc-W/2)),lP=sg>0?r.x0:r.x0-W;
+  const up=0,pin=Math.max(0,Math.min(1,1-(w[up]-1)/Math.max(.01,A))),wt=BUL.rel?pin:0;
+  Object.assign(LF,{on:true,r,sg,N,Lr,w,X,W,left:lC+(lP-lC)*wt,y:r.y})}
+function liftS(s){const t=Math.max(0,Math.min(LF.N,s/LF.Lr*LF.N)),i=Math.min(LF.N-1,Math.floor(t)),u=t-i;
+  const Xc=LF.X[i]+(LF.X[i+1]-LF.X[i])*u,w=LF.w[i]+(LF.w[i+1]-LF.w[i])*u;return [LF.sg>0?LF.left+Xc:LF.left+LF.W-Xc,w]}
+function bulgePt(px,py){if(!LF.on||Math.abs(py-LF.y)>110*(L.k||1))return [px,py,1];const s=LF.sg*(px-LF.r.x0);if(s<-.5||s>LF.Lr+.5)return [px,py,1];
+  const [X,w]=liftS(s);return [X,LF.y+(py-LF.y)*w,w]}
+function bulgeMap(x){const q=bulgePt(x,LF.on?LF.y:0);return [q[0],q[2]]}
+function unmapX(X){if(!LF.on)return X;let lo=0,hi=LF.Lr;for(let k=0;k<30;k++){const m=(lo+hi)/2,q=liftS(m)[0];if((q<X)===(LF.sg>0))lo=m;else hi=m}return LF.r.x0+LF.sg*(lo+hi)/2}
+function liftExtent(){if(!LF.on)return null;const a=liftS(0)[0],b=liftS(LF.Lr)[0],h=(70*(L.k||1))*Math.max(LF.w[0],LF.w[LF.N>>1],LF.w[LF.N]);return {x0:Math.min(a,b),x1:Math.max(a,b),y0:LF.y-h,y1:LF.y+h}}
+function atL(d){const p=at(d);if(!LF.on||BUL.k<.01)return p;const q=bulgePt(p[0],p[1]);return [q[0],q[1]]}
+function bulge(on,x,y){
+  if(on){if(y!=null){const r=L.rows.reduce((b,q)=>Math.abs(q.y-y)<Math.abs(b.y-y)?q:b,L.rows[0]);if(r!==BUL.row){BUL.k=0;BUL.v=0}BUL.row=r}
+    BUL.on=true;BUL.held=true;BUL.rel=false;BUL.ant=0}
+  else{if(BUL.held&&BUL.k>.3&&!BUL.rel){BUL.ant=.11;BUL.landed=false}BUL.held=false;BUL.on=false}
+  loop()}
+function letGo(){bulge(false)}
+function renderBulge(t){const c=CV.BUL,dt=Math.min(.05,Math.max(0,t-(BUL.lt||t)));BUL.lt=t;const x=c.getContext('2d');
+  if(BUL.held){BUL.v+=(1-BUL.k)*200*dt;BUL.v*=Math.exp(-7*dt);BUL.k+=BUL.v*dt}
+  else if(BUL.ant>0){BUL.ant-=dt;BUL.k+=(1.14-BUL.k)*Math.min(1,dt*28);BUL.v=0;if(BUL.ant<=0){BUL.rel=true;BUL.relT=0}}
+  else if(BUL.rel){BUL.relT+=dt;BUL.k=1;if(BUL.relT>=.44&&!BUL.landed&&BUL.row){BUL.landed=true;landPulse(BUL.row)}if(BUL.relT>=.5){BUL.rel=false;BUL.k=0}}
+  else{BUL.v+=(0-BUL.k)*200*dt;BUL.v*=Math.exp(-20*dt);BUL.k=Math.max(0,BUL.k+BUL.v*dt)}
+  const active=BUL.held||BUL.rel||BUL.ant>0||BUL.k>.004;
+  if(!active){LF.on=false;if(c._used){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);c._used=0;c._band=null}return}
+  c._used=1;liftSet();   // (frame() already ticks every frame on Record; never schedule a second chain here)
+  const d=FIT.dpr,S_=FIT.s*d,ox=FIT.ox*d,oy=FIT.oy*d,Lk=L.k||1,h=62*Lk,r=LF.r,y=r.y,sg=LF.sg,w0=L.lane[0],gp=L.lane[1],cols=[BL,YE,OR],srcs=[CV.BASE];if(CV.LV._on)srcs.push(CV.LV);
+  // all the work happens in a band around the row (much cheaper than the whole screen)
+  const hb=h*Math.max(LF.w[0],LF.w[LF.N>>1],LF.w[LF.N])+34*Lk,Y0=Math.max(0,Math.floor(oy+(y-hb)*S_)),HH=Math.min(c.height-Y0,Math.ceil(2*hb*S_));
+  const mk=(n,wd,ht)=>{let o=renderBulge[n];if(!o){o=renderBulge[n]=document.createElement('canvas')}if(o.width!==wd||o.height!==ht){o.width=wd;o.height=ht}return o};
+  const FRc=mk('fr',c.width,HH),fx=FRc.getContext('2d');fx.setTransform(1,0,0,1,0,0);fx.clearRect(0,0,FRc.width,FRc.height);fx.setTransform(S_,0,0,S_,ox,oy-Y0);
+  const yo=k=>-(1-k)*(w0+gp)*sg,dk=(hex,f)=>{const n=parseInt(hex.slice(1),16);return `rgb(${(n>>16&255)*f|0},${(n>>8&255)*f|0},${(n&255)*f|0})`};
+  const ribbon=(pts,fill,blur)=>{for(let k=0;k<3;k++){const L_=[],R_=[];pts.forEach(([px,dy,sc])=>{L_.push([px,y+dy+(yo(k)-w0/2)*sc]);R_.push([px,y+dy+(yo(k)+w0/2)*sc])});
+    fx.beginPath();L_.forEach((q,i)=>i?fx.lineTo(q[0],q[1]):fx.moveTo(q[0],q[1]));for(let i=R_.length-1;i>=0;i--)fx.lineTo(R_[i][0],R_[i][1]);fx.closePath();
+    const f=fill(k);fx.fillStyle=f;if(blur){fx.shadowColor=cols[k];fx.shadowBlur=blur*S_}fx.fill();fx.shadowBlur=0}};
+  // the ends: each curls back under, then runs behind into its elbow
+  [[0,r.x0],[LF.N,r.x1]].forEach(([iE,ex])=>{const S=LF.w[iE],kk=Math.min(1,Math.max(0,(S-1)/BUL.A)*3);if(kk<.02)return;
+    const sE=iE?LF.Lr:0,x0=liftS(sE)[0],dir=(iE?1:-1)*sg,off=Math.sign(L.H*.45-y)*26*Lk*kk,rr=11*Lk*kk*Math.max(1,S);
+    const back=[];for(let i=0;i<=24;i++){const t=i/24,e=t*t*(3-2*t);back.push([x0+(ex-x0)*t,off*(1-e),1+(S-1)*.15*(1-t)])}ribbon(back,k=>dk(cols[k],.5),4);
+    const at_=th=>{const q=(1-Math.cos(th))/2;return [x0+dir*rr*Math.sin(th),off*q,S-(S-1)*q]};
+    for(const [t0,t1,d0,d1] of [[Math.PI,Math.PI/2,.35,.5],[Math.PI/2,0,.6,1]]){const pts=[];for(let i=0;i<=14;i++)pts.push(at_(t0+(t1-t0)*i/14));
+      ribbon(pts,k=>{const g=fx.createLinearGradient(x0+dir*rr,0,x0,0);g.addColorStop(0,dk(cols[k],d0));g.addColorStop(1,d1>=1?cols[k]:dk(cols[k],d1));return g},0)}});
+  // the row itself, lifted, in the approved retro look (16 Dec): rainbow + clip boxes STEPPED (chunky pixels), waveform bars SHARP on their own layer
+  const rbS=rbHead?rbSprite():null,bxS=statSprite(BASE.ptBox),brS=statSprite(BASE.ptBars),split=rbS&&(!BASE.ptBox||bxS)&&(!BASE.ptBars||brS);
+  const FBc=mk('fb',c.width,HH),fb=FBc.getContext('2d');fb.setTransform(1,0,0,1,0,0);fb.clearRect(0,0,FBc.width,FBc.height);fb.setTransform(S_,0,0,S_,ox,oy-Y0);
+  const copy=(ctx,img,ws,hs,sx,sw,X0,Ww,sc)=>{const kx=img.width/ws,ky=img.height/hs;ctx.drawImage(img,sx*kx,(y-h)*ky,sw*kx,2*h*ky,X0,y-h*sc,Ww,2*h*sc)};
+  const lay=(sx,sw,X0,Ww,sc)=>{if(split){copy(fx,rbS.cv,L.W,L.H,sx,sw,X0,Ww,sc);if(bxS)copy(fx,bxS.cv,L.W,L.H,sx,sw,X0,Ww,sc);if(brS)copy(fb,brS.cv,L.W,L.H,sx,sw,X0,Ww,sc)}
+    else for(const src of srcs)fx.drawImage(src,ox+sx*S_,oy+(y-h)*S_,sw*S_,2*h*S_,X0,y-h*sc,Ww,2*h*sc);
+    if(split&&CV.LV._on)fb.drawImage(CV.LV,ox+sx*S_,oy+(y-h)*S_,sw*S_,2*h*S_,X0,y-h*sc,Ww,2*h*sc)};
+  if(!BUL.rel){const a=liftS(0),b=liftS(LF.Lr),X0=Math.min(a[0],b[0]),Ww=Math.abs(b[0]-a[0]),sc=LF.w[LF.N>>1],sx=Math.min(r.x0,r.x1);lay(sx,LF.Lr,X0,Ww,sc)}
+  else{const st=3;for(let s=0;s<LF.Lr;s+=st){const i=Math.min(LF.N,Math.round(s/LF.Lr*LF.N));if(LF.w[i]-1<.004*BUL.A)continue;
+    const sx=Math.min(r.x0+sg*s,r.x0+sg*(s+st)),a=liftS(s),b=liftS(Math.min(LF.Lr,s+st)),X0=Math.min(a[0],b[0]),Ww=Math.abs(b[0]-a[0]);lay(sx,st,X0,Ww+.6/S_,a[1])}}
+  // step the rainbow + boxes into chunky pixels (3 screen points each)
+  {const px=3*FIT.s*d,Q=mk('q',Math.ceil(c.width/px),Math.ceil(HH/px)),qx=Q.getContext('2d');qx.setTransform(1,0,0,1,0,0);qx.clearRect(0,0,Q.width,Q.height);qx.imageSmoothingEnabled=true;qx.drawImage(FRc,0,0,Q.width,Q.height);
+    fx.setTransform(1,0,0,1,0,0);fx.clearRect(0,0,FRc.width,FRc.height);fx.imageSmoothingEnabled=false;fx.drawImage(Q,0,0,FRc.width,FRc.height);fx.imageSmoothingEnabled=true}
+  // dim what the lifted row covers (cut from its own shapes, nudged down a touch) by showing the screen's background through it
+  const F=6,CLc=mk('cl',Math.ceil(c.width/F),Math.ceil(HH/F)),cx=CLc.getContext('2d');cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,CLc.width,CLc.height);
+  for(let i=0;i<3;i++){cx.drawImage(FRc,0,0,CLc.width,CLc.height);cx.drawImage(FBc,0,0,CLc.width,CLc.height)}
+  if(!bowBG||bowBG.width!==c.width)bowBG=screenBG();const PT=mk('pt',c.width,HH),px_=PT.getContext('2d');px_.globalCompositeOperation='source-over';px_.clearRect(0,0,PT.width,PT.height);
+  px_.drawImage(bowBG,0,Y0,c.width,HH,0,0,c.width,HH);px_.globalCompositeOperation='destination-in';px_.drawImage(CLc,0,8*Lk*S_,c.width,HH);px_.globalCompositeOperation='source-over';
+  x.setTransform(1,0,0,1,0,0);if(c._band)x.clearRect(0,c._band[0],c.width,c._band[1]);x.clearRect(0,Y0,c.width,HH);c._band=[Y0,HH];
+  x.globalAlpha=.6*Math.min(1,BUL.k);x.drawImage(PT,0,Y0);x.globalAlpha=1;x.drawImage(FRc,0,Y0);x.drawImage(FBc,0,Y0)}
+// when the row lands back, a pulse of light leaves its downstream end and runs on toward the buddies
+function landPulse(r){const d0=Lnear(r.x1,r.y),T=.6;addFxB(T,q=>energy(d0+q*Math.min(900*(L.k||1),CUM[CUM.length-1]-d0),1,'#FFF3DC',2.6,80,.5*(1-q)))}
 function loop(){if(!raf)raf=requestAnimationFrame(frame)}
 // ---------- recording: leap, 3-2-1, SING!, the rainbow pours out with your voice ----------
 const LIVE={level:0,lev:[],t0:0,stopAt:0,stretch0:0,pulses:[],last:0,drawnF:0,head0:0};
@@ -606,7 +644,7 @@ async function crtSingBack(){const run=++singCancel;if(M.mode==='stopped'&&stopD
     setTimeout(()=>{if(run!==singCancel)return;face='happy';M.mode='rest';arrived=null;revealUI();bubble('AGAIN?');react('rest_ready',2500)},1400)})}
 function ride(i,run){const g=segsOf(i)[0];if(!g||run!==singCancel){if(arrived)arrived[i]=true;budsBuilt='';drawBuddies();return}
   const col=COLORS[colOf(i)][0],La=Lnear((g.xa+g.xb)/2,g.cy),Lb=L.lslot[i],dir=Lb>=La?1:-1;let dd=Math.max(.5,Math.min(1.05,Math.abs(Lb-La)/1000))+.1,[sx,sy]=L.slots[i];
-  const sp=at(La),POP=.62,UP=52*(L.bud/52);SFX.pop();shock(sp[0],sp[1],.25,1400,-1);burst(sp[0],sp[1]-10,14,46,8,.4,.3);
+  const sp=atL(La),POP=.62,UP=52*(L.bud/52);SFX.pop();shock(sp[0],sp[1],.25,1400,-1);burst(sp[0],sp[1]-10,14,46,8,.4,.3);
   addFx(POP,q=>{const v=q12(q*POP)/POP;let sc,sx_=1,sy_=1,y;
     if(v<.3){const k=v/.3;sc=.2+.9*outback(k);sx_=1-.14*Math.sin(Math.PI*k);sy_=1+.2*Math.sin(Math.PI*k);y=sp[1]-UP*eout(k)}          // bursts up, stretched
     else if(v<.58){const k=(v-.3)/.28,w=Math.cos(Math.PI*k*2)*(1-k);sc=1.1;sx_=1+.08*w;sy_=1-.08*w;y=sp[1]-UP-5*Math.sin(Math.PI*k)}    // hangs, happy
@@ -679,7 +717,7 @@ function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on
   if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';heroT0=now();bubble('TAP ME!')}wasBoot=false;drawStatic()}}
 // bake every face in the quiet moments so the first time he pulls one it's already there
 {const q=[...Object.keys(D.MICF).filter(k=>k.startsWith('p_bean')),...Object.keys(window.CRTFACES||{}),...Object.keys(D.MICF).filter(k=>/^p_(happy|dreamy)/.test(k))];const warm=()=>{if(!q.length)return;if(!root.classList.contains('hide')&&!['rec','stopped','leap','intro'].includes(M.mode)){const f=q[0];const a=micCrispSprite(f),b=micGlowSprite(f);if(a&&b)q.shift()}setTimeout(warm,180)};setTimeout(warm,2500)}
-window.CRT={faceId:()=>FXF.id,bulge,bulgeMap,bulgePt,BUL,dbgPoof:()=>{const dv=visEnd(),e=at(dv),e2=at(dv-20),nl=Math.hypot(e[0]-e2[0],e[1]-e2[1])||1;poof(e[0],e[1],(e2[0]-e[0])/nl,(e2[1]-e[1])/nl)},dbgArrived:()=>arrived,lipSync,dbgEnergy:(q,c)=>addFxB(3,k=>{const Lq=L.LA+(L.LEND-L.LA)*q;return energy(Lq,1,c||BL,5,130,1)+litBuddies(Lq,c||BL,-1)}),dbgLq:j=>(L.lslot[j]-L.LA)/(L.LEND-L.LA),faceSvg:id=>D.MICF[id],intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.mode='intro';M.t0=now();bubble('');drawStatic();SFX.hop();
+window.CRT={faceId:()=>FXF.id,bulge,bulgeMap,bulgePt,BUL,unmapX,letGo,liftOn:()=>BUL.held&&LF.on,liftExtent,liftScale:()=>LF.on?LF.w[LF.N>>1]:1,dbgPoof:()=>{const dv=visEnd(),e=at(dv),e2=at(dv-20),nl=Math.hypot(e[0]-e2[0],e[1]-e2[1])||1;poof(e[0],e[1],(e2[0]-e[0])/nl,(e2[1]-e[1])/nl)},dbgArrived:()=>arrived,lipSync,dbgEnergy:(q,c)=>addFxB(3,k=>{const Lq=L.LA+(L.LEND-L.LA)*q;return energy(Lq,1,c||BL,5,130,1)+litBuddies(Lq,c||BL,-1)}),dbgLq:j=>(L.lslot[j]-L.LA)/(L.LEND-L.LA),faceSvg:id=>D.MICF[id],intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.mode='intro';M.t0=now();bubble('');drawStatic();SFX.hop();
     setTimeout(()=>{addFx(.7,k=>ring(M.from.x,M.from.y,(60+260*eout(k))*L.hero.s/.95,INK,5*(1-k)+1,.7*(1-k)))},170);
     setTimeout(()=>{SFX.land();shake={t:now(),a:1.5}},500);
     setTimeout(()=>{M.mode='hero';heroT0=now();BASE.tag='';drawStatic();SFX.pop();if(p.go){react('ready',600);setTimeout(()=>{if(M.mode==='hero')startFlow()},380)}else bubble('TAP ME!')},1000)},shock,sprite,imgAt,imgHide,budSpriteSp,react:(i,side,amp)=>{BUD.react[i]={t0:now(),side:side||1,amp:amp??1};loop()},micHop:(amp)=>{M.hop=q12(now());M.hopA=1;M.hopA=amp??1;loop()},BASEel:CV.BASE,setFace:f=>{face=f;loop()},popBadge,poke,tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies:()=>{budsBuilt='';drawBuddies()},M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,budSprite,heartSVG,tileSVG,ring,orb,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,FIT:()=>FIT,lit:()=>lit,dbgLive:()=>LIVE,react,dbgSwell:(a,b,v)=>swell(a,b,v),tileHide:h=>{if(UIS.tile===!h)return;UIS.tile=!h;drawStatic()},arrivedSet:v=>{arrived=v;budsBuilt=''},slide,rideNew:(i,moves)=>{arrived=S.pads.map((_,j)=>j!==i&&!moves.some(m=>m[0]===j));budsBuilt='';drawBuddies();slide(moves);ride(i,singCancel);setTimeout(()=>{if(arrived&&arrived.every(Boolean)){arrived=null;budsBuilt='';drawBuddies()}},2600)},lightOrb};
