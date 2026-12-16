@@ -153,3 +153,7 @@
 - 15 Dec, closing: add a CRT artifact on the shut hit (~0.2s): RGB colour split, a few horizontal bands tearing sideways, a bright roll band + flicker; then clean. Rigid bounce kept.
 - 15 Dec: LIBRARY CLOSE APPROVED = sample/library-close.mp4 (script test/look/libclose.py): tap -> squash, boop, ring -> ring hits the pink edge (flare, click) -> panel kicked straight up (Newton's cradle) -> shuts at the top: firm shake, rigid bounce, ~0.2s CRT glitch (RGB split, tearing bands, roll band, buzz). The whole Library (open, drag-out, close) is now designed.
 - 15 Dec: Library on iPhone + iPad (upright, sideways) APPROVED = sample/library-phone-ipad.png. iPad: table ~1.6x (upright, 8 rows) / ~1.2x wide arcade board (sideways, 7 rows + scroll); heart tile at the start of the shelf; decluttered bottom row at iPad size; Undo by the bubble. iPad parts still need the locked iPhone part style when built.
+
+## v32 walkthrough notes (15 Dec, user on a call, recording 21:46)
+- OPENING: the app just blinks on (black -> him in one frame); no cohesive feeling. Wants it to feel like an ARCADE MACHINE TURNING ON, and then you see the little guy. (Note: Startup v3 on 14 Dec dropped the TV power-on; this brings a power-on back, as an arcade boot.)
+- LOGO-SCREEN TAP CUE: "TAP!" text doesn't work for a child too young to read. Needs a visual pull toward him, e.g. lines/pulses blinking off him.
