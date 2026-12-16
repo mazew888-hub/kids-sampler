@@ -86,3 +86,4 @@ Review notes, 15 Dec call:
 - Pass 3 (15 Dec call): Belt = B (as high as possible, mouth tucked up) APPROVED; Tick = C (flat-top half moons + wide flat mouth) APPROVED. Bop: still not found.
 - BOP (15 Dec call): Bop = compression + expansion. Bop 3 (kiss-pop) and 5 (head nod) work as the COMPRESSION. Expansion not found yet.
 - BOP press (compression) = Bop 5 (head nod, everything drops). Expansion NOT chosen yet (options: /tmp/cute/s26.html). Note: Expand 5 was NOT picked; that was a mix-up.
+- BOP LOCKED (15 Dec call): press = Bop 5 (head nod, face drops low), pop = Expand 2 (^ ^ + big D, face high). On each kick: snap low/closed -> high/open.
