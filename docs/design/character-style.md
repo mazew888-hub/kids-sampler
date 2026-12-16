@@ -63,3 +63,6 @@ Review notes, 15 Dec call:
   13 Touched: cut (black dots in eyes again). 14 Determined: reads worried, cut. 15 Mischief: cut. 16 Pout: cut (cheek lines don't work on him). 17 Drool: cut.
   18 Eee!: really cool, KEEP. 19 Sparkle: cut. 20 Speechless: great, KEEP.
   RULE: never put black dots/pupils/shine cut-outs inside his eyes. RULE: no extra lines on his cheeks/head.
+- Reworks (15 Dec call): KEEP Cool (lowering helped), Laugh-cry (perfect), X_X (great; user calls it "dead"). Content: cut (not legible).
+  Nervous: love the down-and-away angle, but the short wavy mouth reads as a moustache (go back to the longer squiggle); FLIP so he looks down-RIGHT.
+  RULE: the mic sits upper-left on Record, so looking low-left makes him look off screen; glances should go INTO the screen (right / down-right).
