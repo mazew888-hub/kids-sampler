@@ -405,10 +405,13 @@ function micPose(t){const c=L.mic;let x=c.x,y=c.y,s=c.s,sx=1,sy=1,rot=0,f=face;
   if(t-M.hop<.33){const k=(q12(t)-M.hop)/.33,A=M.hopA??1;y-=16*A*s/.36*Math.sin(Math.PI*k)}
   return {x,y,s,sx,sy,rot,f:moodFace(t,f)}}
 let safeProbe=null;function safeTop(){if(!safeProbe){safeProbe=document.createElement('div');safeProbe.style.cssText='position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';document.body.appendChild(safeProbe)}return ((safeProbe.offsetHeight||0)-FIT.oy)/FIT.s}
-function leapPose(t){const H=L.hero,C=L.mic,u=q12(t-M.t0);  // wind-up squash + shake, stretched launch, shrinking arc, squash landing + settle
-  if(u<.25){const k=u/.25;return {x:H.x+Math.sin(u*90)*3*k,y:H.y,s:H.s,sx:1+.04*k,sy:1-.05*k,rot:Math.sin(u*70)*3*k,f:'happy'}}
-  if(u<.7){const k=(u-.25)/.45,e=eout(k),ym=H.y+(C.y-H.y)*.75,sm=H.s+(C.s-H.s)*.75,arc=Math.max(30,Math.min(150,ym-105*sm-Math.max(0,safeTop())-8));return {x:H.x+(C.x-H.x)*e,y:H.y+(C.y-H.y)*ease(k)-arc*Math.sin(Math.PI*Math.pow(k,.8))*(1-.25*k),s:H.s+(C.s-H.s)*e,sx:.95+.05*k,sy:1.07-.07*k,rot:-12*Math.sin(Math.PI*k),f:'happy'}}
-  const k=(u-.7)/.35,w=Math.sin(Math.PI*Math.min(1,k)*2)*(1-Math.min(1,k));return {x:C.x,y:C.y,s:C.s,sx:1+.025*w,sy:1-.025*w,rot:0,f:'happy'}}
+function leapPose(t){const H=L.hero,C=L.mic,u=q12(t-M.t0);  // APPROVED 14 Dec: wind-up squash + shake, stretched launch, shrinking arc, squash landing + settle
+  if(u<.25){const k=u/.25;return {x:H.x+Math.sin(u*90)*3*k,y:H.y,s:H.s,sx:1+.14*k,sy:1-.18*k,rot:Math.sin(u*70)*3*k,f:'happy'}}
+  // launch: stretched, then rounds out; he shrinks evenly along the whole arc (no snap in the first frames)
+  if(u<.7){const k=(u-.25)/.45,e=eout(k),es=ease(k),ym=H.y+(C.y-H.y)*.75,sm=H.s+(C.s-H.s)*.75,arc=Math.max(30,Math.min(150,ym-105*sm-Math.max(0,safeTop())-8));
+    return {x:H.x+(C.x-H.x)*e,y:H.y+(C.y-H.y)*ease(k)-arc*Math.sin(Math.PI*Math.pow(k,.8))*(1-.25*k),s:H.s+(C.s-H.s)*es,sx:.88+.12*k,sy:1.22-.22*k,rot:-12*Math.sin(Math.PI*k),f:'happy'}}
+  // landing: a softer squash than the first version (note: 'lands too hard'), then a stretch-settle
+  const k=(u-.7)/.35,w=Math.sin(Math.PI*Math.min(1,k)*2.2)*(1-Math.min(1,k));return {x:C.x,y:C.y,s:C.s,sx:1+.1*w,sy:1-.11*w,rot:0,f:'happy'}}
 let raf=0,crackN=-1,heroPulse=-1;const FLOW={busy:false};
 const FT={cur:null,prev:null,t:-9,out:0,F:{sx:1,sy:1}},ECHO=[];
 function faceNow(t,f){if(FT.cur==null)FT.cur=f;
