@@ -173,3 +173,6 @@
 - RECORDING HEAD LIGHT (0:29): we used to have a beautiful white glow that SPAWNED the rainbow ("gorgeous"). Now the light rides ABOVE the rainbow, disconnected, nothing magical. (Regression from the v32 head-light rework: restore the earlier big white glow sitting ON the rainbow's leading edge so the rainbow pours out of it.)
 - RAINBOW GLOW: should glow more; the colour bleed barely feels there.
 - SOUND BARS while recording: were supposed to glow a little too; now they read as an EQUALIZER and feel out of place in the layout. Need glow and to belong to the rainbow (approved storyboard 8: dense cream waveform drawn in light).
+- RAINBOW RENDERING while recording (0:39): first elbow has a BLACK LINE on its left and a BLUE SQUARE FADE on its right; the right-side elbow BUBBLES OUTWARD, loses its tight formation, looks hand-painted; not clean and uniform like the references. (Cause to confirm: the v32 "stripes swell with your voice" strokes. Remove/redo; corners must stay tight.)
+- GLOW: still deeply disappointed that the glow just isn't there.
+- VOICE PULSES: the white balls drop out of the MIDDLE OF HIS HEAD and roll out of his body ("like poop"). Terrible. WANTED: his whole SILHOUETTE (the outline, not the inside) glows and pulses with the voice; that pulse runs DOWN HIS OUTLINE and then into the rainbow.
