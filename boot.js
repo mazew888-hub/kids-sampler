@@ -25,6 +25,11 @@ function drawMIC(d){const dash=v=>`pathLength="1" stroke-dasharray="${v.toFixed(
   // when he fills in, his full drawing fades up over the lines (identical lines, so nothing jumps)
   const full=f>0?`<g opacity="${f.toFixed(2)}" fill="#1E1D20" stroke="${MLINE}" stroke-width="7" stroke-linejoin="round"><circle r="88"/><g transform="rotate(6)"><path d="${HANDLE}"/><rect x="-44" y="76" width="88" height="22" rx="11"/></g></g>`:'';
   return sil+full+core+tip}
+// his face arrives after his body is drawn: closed lines stretch on from the middle, a beat, then it blinks open with an overshoot
+function faceArrive(t){const a=1.5,k=(t-a);if(k>=.75)return null;if(k<0)return {hide:true};
+  if(k<.16){const u=k/.16;return {closed:true,sx:.15+.85*outc(u),sy:1}}
+  if(k<.3)return {closed:true,sx:1,sy:1};
+  const u=(k-.3)/.45,sy=u<.35?.15+1.1*outc(u/.35):1.25-.25*outc((u-.35)/.65)+.06*Math.sin((u-.35)*20)*(1-u),sx=u<.35?1.12-.06*(u/.35):1.06-.06*outc((u-.35)/.65);return {sx,sy}}
 // while he waits he's alive: his eyes glance about now and then (toward you, to the side), and drift back
 function glance(t){const c=(t-2)%5.2;let x=0,y=0;if(c>1.6&&c<2.5){const k=c<1.75?(c-1.6)/.15:c>2.35?(2.5-c)/.15:1;x=-7*k;y=3*k}else if(c>3.6&&c<4.3){const k=c<3.72?(c-3.6)/.12:c>4.18?(4.3-c)/.12:1;x=8*k;y=-2*k}return [x,y]}
 const clamp=x=>Math.max(0,Math.min(1,x)),outc=x=>{x=clamp(x);return 1-Math.pow(1-x,3)};
@@ -79,7 +84,7 @@ function scene(t,layer,idle){
       tag=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})" opacity="${op.toFixed(3)}">${TAGIN}</g>`}}}
   const p=micPose(t,idle);
   const DR=idle?drawIn(t):null;
-  const CF=window.CRTFACES,FM={wait:'tapme',listen:'listen1',sing:'s_singalong',sing2:'s_hum',cheer:'s_finish',pop:'ready'},fid=p.face[0]==='@'?p.face.slice(1):FM[p.face],face=((CF&&CF[fid])||FACES[p.face]||FACES.wait).split(INK).join(MLINE),GL=idle&&t>2?glance(t):[0,0],mb=(DR?drawMIC(DR):MIC)+`<g transform="translate(${GL[0].toFixed(1)} ${GL[1].toFixed(1)})" opacity="${DR?DR.face.toFixed(2):1}">${face}</g>`,lineOnly=c=>mb.split('#1E1D20').join('none').split(MLINE).join(c);
+  const CF=window.CRTFACES,FM={wait:'tapme',listen:'listen1',sing:'s_singalong',sing2:'s_hum',cheer:'s_finish',pop:'ready'},fid=p.face[0]==='@'?p.face.slice(1):FM[p.face],face=((CF&&CF[fid])||FACES[p.face]||FACES.wait).split(INK).join(MLINE),GL=idle&&t>2?glance(t):[0,0],FA=idle?faceArrive(t):null,fstr=FA&&FA.closed?`<g stroke="${MLINE}" stroke-width="6" stroke-linecap="round" fill="none"><path d="M-44 0 H-24 M24 0 H44"/><path d="M-7 22 q7 5 14 0"/></g>`:face,mb=(DR?drawMIC(DR):MIC)+(FA&&FA.hide?"":`<g transform="translate(${GL[0].toFixed(1)} ${GL[1].toFixed(1)})${FA?` translate(0 8) scale(${FA.sx.toFixed(3)} ${FA.sy.toFixed(3)}) translate(0 -8)`:""}">${fstr}</g>`),lineOnly=c=>mb.split('#1E1D20').join('none').split(MLINE).join(c);
   const fr=layer==='c'?`<g transform="translate(3.4 0)" opacity=".55">${lineOnly('#F6300F')}</g><g transform="translate(-3.4 0)" opacity=".35">${lineOnly('#3A4F8A')}</g>`:'';
   const micg=`<g transform="translate(${L.MX} ${(L.MY+p.dy).toFixed(1)}) scale(${L.MS}) translate(0 250) scale(${p.sx.toFixed(3)} ${p.sy.toFixed(3)}) rotate(${p.rot.toFixed(2)}) translate(0 -250)" opacity="${layer==='c'?1:.55}">${fr}${mb}</g>`;
   let rip='';
