@@ -7,7 +7,8 @@ const y0=128,h=24;
 const STR=[BL,YE,OR].map((c,i)=>`<path d="M0 ${y0+i*h} H${216-i*6} l-6 ${h-3} H0z" fill="${c}"/>`);
 const WORD=`<g transform="translate(226 ${y0+60}) skewX(-12)"><text font-family="EPSpartan" font-size="82" fill="${INK}" letter-spacing="-3">Echo</text></g>`;
 const TAGIN=`<g transform="skewX(-12)"><rect x="-96" y="-20" width="192" height="40" rx="3" fill="${INK}"/><text x="0" y="11" text-anchor="middle" font-family="EPSpartan" font-size="32" fill="#2B2A2D" letter-spacing="1">POP!</text></g>`;
-const MIC=`<g fill="#1E1D20" stroke="${INK}" stroke-width="7" stroke-linejoin="round"><circle r="88"/><g transform="rotate(6)"><path d="${HANDLE}"/><rect x="-44" y="76" width="88" height="22" rx="11"/></g></g>`;
+const MLINE='#F3C48A';
+const MIC=`<g fill="#1E1D20" stroke="${MLINE}" stroke-width="7" stroke-linejoin="round"><circle r="88"/><g transform="rotate(6)"><path d="${HANDLE}"/><rect x="-44" y="76" width="88" height="22" rx="11"/></g></g>`;
 const clamp=x=>Math.max(0,Math.min(1,x)),outc=x=>{x=clamp(x);return 1-Math.pow(1-x,3)};
 const outBack=(x,o=1.7)=>{x=clamp(x);const c=o+1;return 1+c*Math.pow(x-1,3)+o*Math.pow(x-1,2)};
 const pulse=(t,arr,d)=>{let s=0;for(const e of arr)if(t>=e)s+=Math.exp(-(t-e)/d);return Math.min(1.3,s)};
@@ -54,7 +55,9 @@ function scene(t,layer,idle){
       const x=L.MX+(hx-L.MX)*ke,y=L.MY+(hy-L.MY)*ke-60*(L.MS/1.18)*Math.sin(k*Math.PI),s=(.35+.65*ke)*L.LS,pl=pulse(t,EV.pop,.25),op=layer==='c'?clamp(k*3):.5*clamp(k*3)+.9*pl;
       tag=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})" opacity="${op.toFixed(3)}">${TAGIN}</g>`}}}
   const p=micPose(t,idle);
-  const micg=`<g transform="translate(${L.MX} ${(L.MY+p.dy).toFixed(1)}) scale(${L.MS}) translate(0 250) scale(${p.sx.toFixed(3)} ${p.sy.toFixed(3)}) rotate(${p.rot.toFixed(2)}) translate(0 -250)" opacity="${layer==='c'?1:.55}">${MIC}${FACES[p.face]}</g>`;
+  const face=FACES[p.face].split(INK).join(MLINE),mb=MIC+face,lineOnly=c=>mb.split('#1E1D20').join('none').split(MLINE).join(c);
+  const fr=layer==='c'?`<g transform="translate(3.4 0)" opacity=".55">${lineOnly('#F6300F')}</g><g transform="translate(-3.4 0)" opacity=".35">${lineOnly('#3A4F8A')}</g>`:'';
+  const micg=`<g transform="translate(${L.MX} ${(L.MY+p.dy).toFixed(1)}) scale(${L.MS}) translate(0 250) scale(${p.sx.toFixed(3)} ${p.sy.toFixed(3)}) rotate(${p.rot.toFixed(2)}) translate(0 -250)" opacity="${layer==='c'?1:.55}">${fr}${mb}</g>`;
   let rip='';
   if(!idle)EV.answer.forEach((e,i)=>{const a=t-e;if(a<0||a>.6)return;const K=L.MS/1.18,kk=a/.6;let r,w,o;
     if(A){r=(96+70*outc(kk))*K;w=(6*(1-kk)+2)*K;o=.45*Math.pow(1-kk,1.4)}else{r=(100+230*outc(kk))*K;w=(14*(1-kk)+3)*K;o=Math.pow(1-kk,1.4)}

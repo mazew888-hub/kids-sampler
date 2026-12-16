@@ -5,16 +5,16 @@ const GD=window.CRTG;if(!GD)return;
 const NS='http://www.w3.org/2000/svg';
 const el=document.createElement('div');el.id='crtguide';el.className='hide';
 el.innerHTML=`<style>
-#crtguide{position:fixed;inset:0;z-index:70;background:radial-gradient(ellipse at 50% 42%,#2A282C 0%,#1B1A1D 55%,#121114 100%);touch-action:pan-y;-webkit-user-select:none;user-select:none;overflow-y:auto;transform-origin:50% 50%}
+#crtguide{position:fixed;inset:0;z-index:70;background:radial-gradient(ellipse at 50% 42%,#2A282C 0%,#1B1A1D 55%,#121114 100%);touch-action:pan-y;-webkit-user-select:none;user-select:none;overflow-y:auto;transform-origin:50% 50%;padding:calc(env(safe-area-inset-top) + 6px) 0 calc(env(safe-area-inset-bottom) + 10px);box-sizing:border-box}
 #crtguide.hide{display:none}#crtguide svg{display:block;margin:0 auto;width:100%;max-width:520px;height:auto}
 #crtguide .scan,#crtsw .scan{position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);pointer-events:none}
 #crtguide .vig{position:fixed;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55));pointer-events:none}
 #crtsw{position:fixed;inset:0;z-index:80;pointer-events:none;display:none}
-#crtsw .h{position:absolute;left:0;right:0;height:50.5%;background:#0B0A0C}#crtsw .t{top:0}#crtsw .b{bottom:0}
+#crtsw .h{position:absolute;left:0;right:0;height:50.5%;background:#0B0A0C}#crtsw .t{top:0}#crtsw .b{bottom:0}#crtsw .t::after,#crtsw .b::before{content:'';position:absolute;left:0;right:0;height:46px}#crtsw .t::after{top:100%;background:linear-gradient(#0B0A0C,rgba(11,10,12,0))}#crtsw .b::before{bottom:100%;background:linear-gradient(rgba(11,10,12,0),#0B0A0C)}#crtsw .fl{position:fixed;inset:0;background:#FFF1DE;opacity:0;mix-blend-mode:screen}
 #crtsw .ln{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;background:#FFF6E6;box-shadow:0 0 18px 6px rgba(255,236,210,.8),0 0 60px 20px rgba(255,200,160,.35)}
 </style><svg viewBox="0 0 390 810" xmlns="${NS}"><defs>${CRTD.DEFS}</defs><g id="gdS"></g></svg><div class="scan"></div><div class="vig"></div>`;
 document.body.append(el);
-const sw=document.createElement('div');sw.id='crtsw';sw.innerHTML='<div class="h t"></div><div class="h b"></div><div class="ln"></div><div class="scan"></div>';document.body.append(sw);
+const sw=document.createElement('div');sw.id='crtsw';sw.innerHTML='<div class="fl"></div><div class="h t"></div><div class="h b"></div><div class="ln"></div><div class="scan"></div>';document.body.append(sw);
 const S=el.querySelector('#gdS'),svg=el.querySelector('svg');
 const ids=MODES.map(m=>m.id);
 function draw(){const k=ids.indexOf(cur);S.innerHTML=GD.title+GD.off.map((t,i)=>`<g data-i="${i}">${i===k?GD.on[i]:t}</g>`).join('')+`<g data-close="1">${GD.close}</g>`;
@@ -34,11 +34,12 @@ function coverClose(after){  // black halves slam together into a bright line th
   sw.style.display='block';const ln=swL(),t=swT(),b=swB();sw.getAnimations({subtree:true}).forEach(a=>a.cancel());
   t.animate([{transform:'translateY(-101%)'},{transform:'translateY(0)'}],{duration:170,easing:'ease-in',fill:'forwards'});
   b.animate([{transform:'translateY(101%)'},{transform:'translateY(0)'}],{duration:170,easing:'ease-in',fill:'forwards'});
+  sw.querySelector('.fl').animate([{opacity:0},{opacity:.45,offset:.55},{opacity:0}],{duration:300,fill:'forwards'});
   ln.animate([{opacity:0,transform:'scaleX(1) scaleY(30)'},{opacity:1,transform:'scaleX(1) scaleY(1)',offset:.6},{opacity:1,transform:'scaleX(0) scaleY(1)'}],{duration:300,easing:'ease-in',fill:'forwards'}).onfinish=()=>after&&after()}
 function open(){ac();el.classList.remove('hide');draw();el.scrollTop=0;tone(900,1400,.06,.08,'square');sw.style.display='block';coverOpen()}
 function closeG(){tone(1400,700,.06,.06,'square');coverClose(()=>{el.classList.add('hide');try{CRT.sync()}catch(e){}coverOpen()})}
 // the old TV switching off and on into the picked channel
-function switchTo(id,tileEl){tone(320,60,.28,.18,'sawtooth');noise(.25,.06,4000);
+function switchTo(id,tileEl){if(id===cur){closeG();return}tone(320,60,.28,.18,'sawtooth');noise(.25,.06,4000);
   if(tileEl)tileEl.animate([{transform:'scale(1)'},{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:120,transformOrigin:'center'});
   coverClose(()=>{el.classList.add('hide');if(id!==cur)show(id);try{CRT.sync()}catch(e){}
     setTimeout(()=>{tone(80,140,.35,.12,'sine');noise(.2,.04,7000);coverOpen()},120)})}
