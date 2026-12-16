@@ -199,7 +199,7 @@ let say='AGAIN?',sayT=0,face='happy',arrived=null,fx=[],shake={t:-9,a:0},bubShow
 function addFx(dur,draw,t0=now()){const e={t0,dur,draw};fx.push(e);loop();return e}
 function bubble(t){say=t;sayT=now();loop()}
 // ---------- drawing ----------
-function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||M.mode==='count'||M.mode==='leap';
+function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||['count','leap','intro'].includes(M.mode);
   if(M.mode==='rec'||M.mode==='stopped')return;
   rbDirty=true;rbWant=S.take&&!quiet?Infinity:null;drawRB(rbWant);
   if(S.take&&!quiet){const [cov,wash,hand]=parts();set('PT',cov+wash+bars()+hand)}else set('PT','');
@@ -211,7 +211,7 @@ function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||M.mode==='co
   set('TOP',litSVG());drawBuddies();loop()}
 // ---------- buddies: built once, then only nudged (idle wiggles on 2s, reactions when tapped) ----------
 let budsBuilt='';const BUD={react:{},faceOv:{}};
-function budsHidden(){return ['hero','rec','stopped','count','leap'].includes(M.mode)}
+function budsHidden(){return ['intro','hero','rec','stopped','count','leap'].includes(M.mode)}
 function drawBuddies(){if(budsHidden()){BUD.list=[];for(let i=0;i<8;i++){imgHide('b'+i);imgHide('bb'+i)}budsBuilt='';return}
   BUD.list=[];for(let i=0;i<8;i++){if(i>=S.pads.length||(arrived&&!arrived[i])){imgHide('b'+i);imgHide('bb'+i);continue}
     const ov=BUD.faceOv[i],[e0,m0]=budFaceKeys(i),sp=budSpriteSp(colOf(i),L.bud,ov?ov[0]:e0,ov?ov[1]:m0);BUD.list.push([i,sp]);
@@ -245,6 +245,10 @@ function placeBubble(txt,s){const B=M.mode==='hero'?L.heroBubble:L.bubble;if(!tx
   imgAt('bub',sp,B.x,B.y,{s:L.bs*s,px:75*L.bs,py:23*L.bs})}
 function micReady(){return !!(micCrispSprite(face)&&micGlowSprite(face))}
 function micPose(t){const c=L.mic;let x=c.x,y=c.y,s=c.s,sx=1,sy=1,rot=0,f=face;
+  if(M.mode==='intro'){const F0=M.from,H=L.hero,u=q12(t-M.t0);  // the small hop: squash, pop up growing, bouncy squash landing, settle
+    if(u<.17){const k=u/.17;return {x:F0.x,y:F0.y,s:F0.s,sx:1+.1*k,sy:1-.13*k,rot:0,f:'happy'}}
+    if(u<.5){const k=(u-.17)/.33,e=eout(k);return {x:F0.x+(H.x-F0.x)*e,y:F0.y+(H.y-F0.y)*e-50*Math.sin(Math.PI*k),s:F0.s+(H.s-F0.s)*e,sx:.93,sy:1.09,rot:-3*Math.sin(Math.PI*k),f:'happy'}}
+    const k=(u-.5)/.5,w=Math.cos(Math.PI*Math.min(1,k)*2.5)*(1-Math.min(1,k));return {x:H.x,y:H.y,s:H.s,sx:1+.1*w,sy:1-.12*w,rot:0,f:'happy'}}
   if(M.mode==='hero'){const H=L.hero;x=H.x;y=H.y;s=H.s;const b=Math.sin(q12(t)*3.2);y+=-4*Math.max(0,b);sx=1+.02*b;sy=1-.02*b}
   if(M.mode==='leap'&&t-M.t0<1.05)return leapPose(t);
   if(M.mode==='rec'){const v=Math.min(1,LIVE.level),tq=q12(t);y-=v*6;sx=1+v*.08;sy=1-v*.05;rot=Math.sin(tq*37)*v*6;f='listen'}
@@ -372,7 +376,7 @@ const H={};  // extra handlers other parts plug in (editing, Library)
 root.addEventListener('pointerdown',e=>{ac();const p=pt(e);
   if(window.CRTLIB&&CRTLIB.isOpen()){CRTLIB.down(p,e);return}
   if(M.mode==='rec'){stopRec();return}
-  if(['leap','count','stopped'].includes(M.mode))return;
+  if(['leap','count','stopped','intro'].includes(M.mode))return;
   const m=M.mode==='hero'?L.hero:L.mic,onMic=near(p,m.x,m.y,104*m.s)||(Math.abs(p.x-m.x)<48*m.s&&p.y>m.y&&p.y<m.y+260*m.s);if(onMic){SFX.tap();startFlow();return}
   const b=hitButton(p);
   if(M.mode==='hero'){if(b==='chan'&&now()-heroT0>=3)$('dkMode').click();return}
@@ -391,7 +395,10 @@ let wasBoot=true,lastLay='';
 function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phonep',nl=n==='padp'?D.upright:(n==='pad'||n==='phonel')?D.sideways:D.phone,sig=(nl===D.phone?'p':nl===D.upright?'u':'s')+innerWidth+'x'+innerHeight;
   if(sig!==lastLay){lastLay=sig;L=nl;prep();fitLayers();Object.values(Lr).forEach(g=>{g.innerHTML='';g._h=null;g._k=null});micBuilt='';micLast='';micBG=null;micBox=null;budsBuilt='';imgClearAll();envFor=null;if(window.CRTLIB)CRTLIB.relayout&&CRTLIB.relayout()}}
 function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on);if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';heroT0=now();bubble('TAP ME!')}wasBoot=false;drawStatic()}}
-window.CRT={shock,sprite,imgAt,imgHide,budSpriteSp,react:(i,side,amp)=>{BUD.react[i]={t0:now(),side:side||1,amp:amp??1};loop()},micHop:(amp)=>{M.hop=q12(now());M.hopA=1;M.hopA=amp??1;loop()},BASEel:CV.BASE,setFace:f=>{face=f;loop()},popBadge,poke,tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies:()=>{budsBuilt='';drawBuddies()},M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,budSprite,heartSVG,tileSVG,ring,orb,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,FIT:()=>FIT,lit:()=>lit,arrivedSet:v=>{arrived=v;budsBuilt=''}};
+window.CRT={intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.mode='intro';M.t0=now();bubble('');drawStatic();SFX.hop();
+    setTimeout(()=>{addFx(.7,k=>ring(M.from.x,M.from.y,(60+260*eout(k))*L.hero.s/.95,INK,5*(1-k)+1,.7*(1-k)))},170);
+    setTimeout(()=>{SFX.land();shake={t:now(),a:1.5}},500);
+    setTimeout(()=>{M.mode='hero';heroT0=now();BASE.tag='';drawStatic();bubble('TAP ME!');SFX.pop()},1000)},shock,sprite,imgAt,imgHide,budSpriteSp,react:(i,side,amp)=>{BUD.react[i]={t0:now(),side:side||1,amp:amp??1};loop()},micHop:(amp)=>{M.hop=q12(now());M.hopA=1;M.hopA=amp??1;loop()},BASEel:CV.BASE,setFace:f=>{face=f;loop()},popBadge,poke,tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies:()=>{budsBuilt='';drawBuddies()},M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,budSprite,heartSVG,tileSVG,ring,orb,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,FIT:()=>FIT,lit:()=>lit,arrivedSet:v=>{arrived=v;budsBuilt=''}};
 const wrap=(n,after)=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const r=f.apply(this,arguments);try{after()}catch(e){console.warn(e)}return r}};
 wrap('show',sync);wrap('renderRecord',()=>{if(M.mode!=='rec'&&M.mode!=='stopped')drawStatic()});
 window.singBack=crtSingBack;
