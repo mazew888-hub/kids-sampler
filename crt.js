@@ -92,9 +92,13 @@ function imgHide(id){const e=IMG[id];if(e&&e.style.display!=='none')e.style.disp
 function imgClearAll(){for(const k in IMG){IMG[k].remove();delete IMG[k]}}
 const sprImg=(sp,extra='')=>`<image href="${sp.url}" x="${sp.x}" y="${sp.y}" width="${sp.w}" height="${sp.h}" ${extra}/>`;
 // a buddy as a picture (glow baked in); falls back to plain lines until the picture is ready
-function budSpriteSp(ci,size,ek,mk){const key=`b${ci%8}|${ek}|${mk}|${size}`,m=size*.5+26;return sprite(key,`<g ${G}>${budFace(ci,size,ek,mk)}</g>`,-m,-m,2*m,2*m,pxu*1.5)}
-function budSprite(ci,size,ek,mk){const key=`b${ci%8}|${ek}|${mk}|${size}`,m=size*.5+26;
-  const sp=sprite(key,`<g ${G}>${budFace(ci,size,ek,mk)}</g>`,-m,-m,2*m,2*m,pxu*1.5);
+// buddies on the same tube as the mic (vector arcade monitor): crisp lines, red fringe right, soft blue fringe left,
+// bloom smeared sideways in their own colour - not a round neon halo
+const BUDTUBE=`<filter id="bt_r" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix values="0 0 0 0 .965 0 0 0 0 .19 0 0 0 0 .06 0 0 0 1 0"/></filter><filter id="bt_b" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix values="0 0 0 0 .23 0 0 0 0 .31 0 0 0 0 .54 0 0 0 1 0"/></filter><filter id="bt_h1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2 1"/></filter><filter id="bt_h2" x="-80%" y="-60%" width="260%" height="220%"><feGaussianBlur stdDeviation="10 3"/></filter>`;
+function budTube(ci,size,ek,mk){const f=budFace(ci,size,ek,mk),o=Math.max(.9,size/30);
+  return `<g filter="url(#bt_h2)" opacity=".42">${f}</g><g filter="url(#bt_h1)" opacity=".55">${f}</g><g transform="translate(${o.toFixed(2)} 0)" filter="url(#bt_r)" opacity=".5">${f}</g><g transform="translate(${(-o).toFixed(2)} 0)" filter="url(#bt_b)" opacity=".35">${f}</g>${f}`}
+function budSpriteSp(ci,size,ek,mk){const key=`t${ci%8}|${ek}|${mk}|${size}`,m=size*.5+40;return sprite(key,budTube(ci,size,ek,mk),-m,-m,2*m,2*m,pxu*1.5,BUDTUBE)}
+function budSprite(ci,size,ek,mk){const sp=budSpriteSp(ci,size,ek,mk);
   return sp?sprImg(sp):budFace(ci,size,ek,mk)}
 function budFaceKeys(i){const f=faceOf(i)%8;return [D.BUD[f][1],D.BUD[f][2]]}
 function budOf(i,size,ek,mk){const [e0,m0]=budFaceKeys(i);return budSprite(colOf(i),size,ek||e0,mk||m0)}
@@ -134,6 +138,9 @@ function tileSVG(glow=.18,heart=1,sx=1,sy=1,dx=0,rot=0,f=G){const T=L.tile,x=T.x
 // moving effects never use the blur filter: soft glow = a wide faint stroke under a thin bright one
 function heartSVG(x,y,s,rot=0,al=1){return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${s.toFixed(3)})" opacity="${Math.max(0,al).toFixed(2)}"><path d="${HP}" fill="${PK}" opacity=".22" transform="scale(1.7)"/><path d="${HP}" fill="${BL}" opacity=".7" transform="translate(-2 .6)"/><path d="${HP}" fill="${YE}" opacity=".7" transform="translate(2 -.4)"/><path d="${HP}" fill="${PK}"/><path d="${HP}" fill="#FFB3D4" opacity=".7" transform="translate(0 -1.5) scale(.55)"/><path d="${HP}" fill="none" stroke="${INK}" stroke-width="1.4" opacity=".85"/></g>`}
 function ring(x,y,r,col,w,op){w=Math.max(.1,w);op=Math.max(0,op);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(w*3.2).toFixed(1)}" opacity="${(op*.22).toFixed(2)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w.toFixed(1)}" opacity="${op.toFixed(2)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="#FFFFFF" stroke-width="${(w*.35).toFixed(1)}" opacity="${(op*.6).toFixed(2)}"/>`}
+// a buddy travelling as light: white-hot core, buddy-colour halo, fading comet trail (no filters: stacked circles)
+const lightOrb=(x,y,col,r,tr)=>{let o='';tr.forEach((p,k)=>{if(!k)return;const f=1-k/tr.length;o+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(r*(.4+.6*f)).toFixed(1)}" fill="${col}" opacity="${(.35*f).toFixed(2)}"/>`});
+  return o+`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*2.6).toFixed(1)}" fill="${col}" opacity=".18"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*1.55).toFixed(1)}" fill="${col}" opacity=".5"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*.95).toFixed(1)}" fill="#FFF8EC"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*.5).toFixed(1)}" fill="#FFFFFF"/>`};
 const orb=(x,y,r,col,op=.85)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*1.9).toFixed(1)}" fill="${col}" opacity="${(op*.25).toFixed(2)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" opacity="${op}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*.7).toFixed(1)}" fill="url(#core)"/>`;
 // ---------- the screen: separate layers, so only what moves gets redrawn ----------
 const root=document.createElement('div');root.id='crt';root.className='hide';
@@ -199,7 +206,7 @@ let say='AGAIN?',sayT=0,face='happy',arrived=null,fx=[],shake={t:-9,a:0},bubShow
 function addFx(dur,draw,t0=now()){const e={t0,dur,draw};fx.push(e);loop();return e}
 function bubble(t){say=t;sayT=now();loop()}
 // ---------- drawing ----------
-function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||M.mode==='count'||M.mode==='leap';
+function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||['count','leap','intro'].includes(M.mode);
   if(M.mode==='rec'||M.mode==='stopped')return;
   rbDirty=true;rbWant=S.take&&!quiet?Infinity:null;drawRB(rbWant);
   if(S.take&&!quiet){const [cov,wash,hand]=parts();set('PT',cov+wash+bars()+hand)}else set('PT','');
@@ -211,7 +218,7 @@ function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||M.mode==='co
   set('TOP',litSVG());drawBuddies();loop()}
 // ---------- buddies: built once, then only nudged (idle wiggles on 2s, reactions when tapped) ----------
 let budsBuilt='';const BUD={react:{},faceOv:{}};
-function budsHidden(){return ['hero','rec','stopped','count','leap'].includes(M.mode)}
+function budsHidden(){return ['intro','hero','rec','stopped','count','leap'].includes(M.mode)}
 function drawBuddies(){if(budsHidden()){BUD.list=[];for(let i=0;i<8;i++){imgHide('b'+i);imgHide('bb'+i)}budsBuilt='';return}
   BUD.list=[];for(let i=0;i<8;i++){if(i>=S.pads.length||(arrived&&!arrived[i])){imgHide('b'+i);imgHide('bb'+i);continue}
     const ov=BUD.faceOv[i],[e0,m0]=budFaceKeys(i),sp=budSpriteSp(colOf(i),L.bud,ov?ov[0]:e0,ov?ov[1]:m0);BUD.list.push([i,sp]);
@@ -245,6 +252,10 @@ function placeBubble(txt,s){const B=M.mode==='hero'?L.heroBubble:L.bubble;if(!tx
   imgAt('bub',sp,B.x,B.y,{s:L.bs*s,px:75*L.bs,py:23*L.bs})}
 function micReady(){return !!(micCrispSprite(face)&&micGlowSprite(face))}
 function micPose(t){const c=L.mic;let x=c.x,y=c.y,s=c.s,sx=1,sy=1,rot=0,f=face;
+  if(M.mode==='intro'){const F0=M.from,H=L.hero,u=q12(t-M.t0);  // the small hop: squash, pop up growing, bouncy squash landing, settle
+    if(u<.17){const k=u/.17;return {x:F0.x,y:F0.y,s:F0.s,sx:1+.1*k,sy:1-.13*k,rot:0,f:'happy'}}
+    if(u<.5){const k=(u-.17)/.33,e=eout(k);return {x:F0.x+(H.x-F0.x)*e,y:F0.y+(H.y-F0.y)*e-50*Math.sin(Math.PI*k),s:F0.s+(H.s-F0.s)*e,sx:.93,sy:1.09,rot:-3*Math.sin(Math.PI*k),f:'happy'}}
+    const k=(u-.5)/.5,w=Math.cos(Math.PI*Math.min(1,k)*2.5)*(1-Math.min(1,k));return {x:H.x,y:H.y,s:H.s,sx:1+.1*w,sy:1-.12*w,rot:0,f:'happy'}}
   if(M.mode==='hero'){const H=L.hero;x=H.x;y=H.y;s=H.s;const b=Math.sin(q12(t)*3.2);y+=-4*Math.max(0,b);sx=1+.02*b;sy=1-.02*b}
   if(M.mode==='leap'&&t-M.t0<1.05)return leapPose(t);
   if(M.mode==='rec'){const v=Math.min(1,LIVE.level),tq=q12(t);y-=v*6;sx=1+v*.08;sy=1-v*.05;rot=Math.sin(tq*37)*v*6;f='listen'}
@@ -254,12 +265,18 @@ function leapPose(t){const H=L.hero,C=L.mic,u=q12(t-M.t0);  // wind-up squash + 
   if(u<.25){const k=u/.25;return {x:H.x+Math.sin(u*90)*3*k,y:H.y,s:H.s,sx:1+.14*k,sy:1-.18*k,rot:Math.sin(u*70)*3*k,f:'happy'}}
   if(u<.7){const k=(u-.25)/.45,e=eout(k);return {x:H.x+(C.x-H.x)*e,y:H.y+(C.y-H.y)*e-150*Math.sin(Math.PI*k),s:H.s+(C.s-H.s)*e,sx:.88+.12*k,sy:1.22-.22*k,rot:-12*Math.sin(Math.PI*k),f:'happy'}}
   const k=(u-.7)/.35,w=Math.sin(Math.PI*Math.min(1,k)*2.2)*(1-Math.min(1,k));return {x:C.x,y:C.y,s:C.s,sx:1+.18*w,sy:1-.2*w,rot:0,f:'happy'}}
-let raf=0;
+let raf=0,crackN=-1;
 function frame(){raf=0;if(root.classList.contains('hide'))return;const t=now();
   const lvOn=M.mode==='rec'||M.mode==='stopped'||CV.LV._keep;if(CV.LV._on!==lvOn){CV.LV._on=lvOn;CV.LV.style.display=lvOn?'':'none'}
   if(M.mode==='rec'||M.mode==='stopped')drawLive(t);else if(rbDirty)drawRB(rbWant);
   composeBase(t);
-  const p=micPose(t);placeMic(p.x,p.y,p.s,p.f,p.sx,p.sy,p.rot);if(M.mode==='hero'&&!micReady())loop();
+  const p=micPose(t);placeMic(p.x,p.y,p.s,p.f,p.sx,p.sy,p.rot);
+  {const u=M.mode==='leap'?q12(t-M.t0):-1,on=u>.2&&u<.78;let tr='',op='';
+    if(on){const n=Math.floor(u*12);const r=k=>{const v=Math.sin(n*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)};
+      tr=`translate(${((r(1)-.5)*7*FIT.s).toFixed(1)}px,${((r(2)-.5)*2*FIT.s).toFixed(1)}px)`;op=(.72+.28*r(3)).toFixed(2);
+      if(crackN!==n){crackN=n;const x=p.x,y=p.y+80*p.s,w=(60+90*r(4))*p.s,yy=y+(r(5)-.5)*200*p.s;
+        addFx(.28,k=>`<rect x="${(x-w/2-4).toFixed(1)}" y="${yy.toFixed(1)}" width="${w.toFixed(1)}" height="${(3*(1-k)+1).toFixed(1)}" fill="${BL}" opacity="${(.6*(1-k)).toFixed(2)}"/><rect x="${(x-w/2+4).toFixed(1)}" y="${(yy+2).toFixed(1)}" width="${w.toFixed(1)}" height="${(3*(1-k)+1).toFixed(1)}" fill="${OR}" opacity="${(.6*(1-k)).toFixed(2)}"/><rect x="${(x-w/2).toFixed(1)}" y="${(yy+1).toFixed(1)}" width="${w.toFixed(1)}" height="1.4" fill="#FFF3DC" opacity="${(.8*(1-k)).toFixed(2)}"/>`)}}
+    if(CV.MICC._tr!==tr){CV.MICC._tr=tr;CV.MICC.style.transform=tr;CV.MICC.style.opacity=op}}if(M.mode==='hero'&&!micReady())loop();
   const bk=Math.min(1,(t-sayT)/.16),bs=bk>=1?'1':(.5+.5*ease(bk)+.12*Math.sin(Math.PI*bk)).toFixed(3);
   placeBubble(say,+bs)
   animBuddies(t);
@@ -287,7 +304,7 @@ async function startFlow(){if(['leap','count','rec','stopped'].includes(M.mode))
   else M.mode='count';
   drawStatic();bubble('');
   const T0=fromHero?1050:150;
-  [0,1,2].forEach(k=>setTimeout(()=>{M.mode='count';bubble(String(3-k));SFX.blip(k);const c=[BL,YE,OR][k];addFx(.6,q=>ring(L.mic.x,L.mic.y,30+90*eout(q),c,6*(1-q)+1,1-q))},T0+k*600));
+  [0,1,2].forEach(k=>setTimeout(()=>{M.mode='count';bubble(String(3-k));SFX.blip(k);M.hop=q12(now());M.hopA=.55;const c=[BL,YE,OR][k];addFx(.6,q=>ring(L.mic.x,L.mic.y,30+90*eout(q),c,6*(1-q)+1,1-q))},T0+k*600));
   setTimeout(()=>{bubble('SING!');SFX.sing();[BL,YE,OR].forEach((c,j)=>addFx(.7,q=>ring(L.mic.x,L.mic.y,30+(120+30*j)*eout(q),c,7*(1-q)+1,1-q)));beginRec(stream)},T0+1800)}
 function beginRec(stream){recStream=stream;recChunks=[];rec=new MediaRecorder(recStream);rec.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};rec.onstop=finishRec;rec.start();
   // Safari only runs audio nodes that lead to the speakers: the level meter goes through a silent gain so it actually gets data on iPhone/iPad
@@ -304,9 +321,9 @@ function stopRec(){if(M.mode!=='rec'||!rec)return;M.mode='stopped';const t=now()
   setTimeout(()=>{stopDoneRes&&stopDoneRes()},(zip+LIVE.stretch+.1)*1000)}
 function liveLevel(T){const a=LIVE.lev;if(!a.length)return 0;let lo=0,hi=a.length-1;while(lo<hi){const m=(lo+hi)>>1;if(a[m][0]<T)lo=m+1;else hi=m}let v=0;for(let j=Math.max(0,lo-2);j<=Math.min(a.length-1,lo+2);j++)v=Math.max(v,a[j][1]);return Math.min(1,Math.pow(v,.8))}
 function rowXY(f){for(const r of L.rows)if(f>=r.f0&&f<=r.f1+1e-9)return [r.x0+(f-r.f0)/(r.f1-r.f0)*(r.x1-r.x0),r.y];return null}
-function liveBars(c,f0,f1,span,glow){const n=L.rows.reduce((a,r)=>a+Math.abs(r.x1-r.x0),0),step=3/n;  // cream sound bars, a fresh bar every 3 units
-  c.lineCap='round';c.shadowBlur=0;const path=new Path2D();for(let f=Math.ceil(f0/step)*step;f<=f1;f+=step){const xy=rowXY(f);if(!xy)continue;const h=Math.max(2,liveLevel(f*span)*80*L.k);path.moveTo(xy[0],xy[1]-h/2);path.lineTo(xy[0],xy[1]+h/2)}
-  if(glow){c.strokeStyle='rgba(246,211,161,.22)';c.lineWidth=5;c.stroke(path)}c.strokeStyle=INK;c.lineWidth=1.6;c.stroke(path)}
+function liveBars(c,f0,f1,span,glow){const n=L.rows.reduce((a,r)=>a+Math.abs(r.x1-r.x0),0),step=4/n;  // cream sound bars, a fresh bar every 3 units
+  c.lineCap='round';c.shadowBlur=0;const path=new Path2D();for(let f=Math.ceil(f0/step)*step;f<=f1;f+=step){const xy=rowXY(f);if(!xy)continue;const h=Math.max(3,liveLevel(f*span)*104*L.k);path.moveTo(xy[0],xy[1]-h/2);path.lineTo(xy[0],xy[1]+h/2)}
+  if(glow){c.strokeStyle='rgba(246,211,161,.25)';c.lineWidth=6.5;c.stroke(path)}c.strokeStyle=INK;c.lineWidth=2.4;c.stroke(path)}
 function headGlow(c,p,v,big){const r=(40+34*v)*L.k*big;  // white-hot heart with the three colours split out of it
   for(const [dx,dy,col] of [[-.18,-.12,'59,167,211'],[0,0,'246,180,28'],[.18,.12,'229,87,31']]){const g=c.createRadialGradient(p[0]+dx*r,p[1]+dy*r,0,p[0]+dx*r,p[1]+dy*r,r);g.addColorStop(0,`rgba(${col},.85)`);g.addColorStop(.45,`rgba(${col},.45)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.beginPath();c.arc(p[0]+dx*r,p[1]+dy*r,r,0,7);c.fill()}
   const g=c.createRadialGradient(p[0],p[1],0,p[0],p[1],r*.8);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,246,226,.95)');g.addColorStop(.65,'rgba(255,233,196,.35)');g.addColorStop(1,'rgba(255,233,196,0)');c.fillStyle=g;c.beginPath();c.arc(p[0],p[1],r*.8,0,7);c.fill()}
@@ -315,6 +332,11 @@ function headSVG(p,v,big){const r=(40+34*v)*L.k*big,x=p[0],y=p[1],e=(dx,dy,id,rr
   return e(-.18,-.12,'ca0',1,.8)+e(0,0,'ca1',1,.7)+e(.18,.12,'ca2',1,.8)+e(0,0,'core',.85,1)}
 function headAt(p,v,big){const sp=sprite('head|'+L.k,headSVG([0,0],0,1),-60*L.k,-60*L.k,120*L.k,120*L.k,pxu);if(sp)imgAt('head',sp,p[0],p[1],{s:(1+34/40*v)*big})}
 function pulseSVG(t,head){const sp=sprite('pulse|'+L.k,`<ellipse cx="0" cy="0" rx="22" ry="22" fill="url(#core)"/>`,-24,-24,48,48,pxu);LIVE.pulses=LIVE.pulses.filter(q=>q.t>t-3);for(let j=0;j<8;j++){const q=LIVE.pulses[LIVE.pulses.length-1-j];if(!q||!sp){imgHide('pu'+j);continue}const d=(t-q.t)*900;if(d>head){imgHide('pu'+j);continue}const pp=at(d);imgAt('pu'+j,sp,pp[0],pp[1],{s:(10+12*q.v)*L.k/22,op:+(.6+.4*q.v).toFixed(2)})}return ''}
+function swell(from,to,v){if(v<.08)return;const c=ctxOf('LV'),P=L.pts,a=Math.max(0,idx(from)-1),n=idx(to);if(n<=a)return;
+  const pth=new Path2D();pth.moveTo(P[a][0],P[a][1]);for(let i=a+1;i<=n;i++)pth.lineTo(P[i][0],P[i][1]);
+  const w=74*Math.max(1,L.lane[0]/9);c.save();c.globalCompositeOperation='lighter';c.lineJoin='round';c.lineCap='butt';
+  c.strokeStyle=`rgba(240,160,80,${(.16*v).toFixed(3)})`;c.lineWidth=w*(1+.7*v);c.stroke(pth);
+  c.strokeStyle=`rgba(255,225,180,${(.16*v).toFixed(3)})`;c.lineWidth=w*(.9+.25*v);c.stroke(pth);c.restore()}
 // the rainbow is painted on, only the newly revealed stretch each frame
 function revealRB(from,to){const sp=rbSprite();if(!sp)return false;clearCV('BASE');const c=ctxOf('BASE'),pat=c.createPattern(sp.cv,'no-repeat');pat.setTransform(new DOMMatrix([1/sp.res,0,0,1/sp.res,0,0]));
   const ui=statSprite(BASE.ui);if(ui)c.drawImage(ui.cv,0,0,L.W,L.H);
@@ -323,7 +345,7 @@ function revealRB(from,to){const sp=rbSprite();if(!sp)return false;clearCV('BASE
 function drawLive(t){
   if(M.mode==='rec'){const el=t-LIVE.t0,f=Math.min(1,el/REC_MAX),head=Math.max(1,el<.15?L.LA*el/.15:Lof(f));
     if(LIVE.rb==null){clearCV('BASE');BASE.dirty=false;LIVE.rb=0;const ui=statSprite(BASE.ui);if(ui)ctxOf('BASE').drawImage(ui.cv,0,0,L.W,L.H)}
-    if(head>LIVE.rb+6&&revealRB(LIVE.rb,head))LIVE.rb=head;rbHead=head;rbDirty=false;BASE.dirty=false;
+    if(head>LIVE.rb+6){const from=LIVE.rb;if(revealRB(from,head)){LIVE.rb=head;swell(from,head,Math.min(1,LIVE.level))}}rbHead=head;rbDirty=false;BASE.dirty=false;
     if(f>LIVE.drawnF){liveBars(ctxOf('LV'),LIVE.drawnF,f,REC_MAX,true);LIVE.drawnF=f}   // bars are added as they come in
     pulseSVG(t,head);headAt(at(head),Math.min(1,LIVE.level),1);return}
   // stopped: zip the light on to the end, then stretch the sound to fill both rows
@@ -354,11 +376,31 @@ async function crtSingBack(){const run=++singCancel;if(M.mode==='stopped'&&stopD
     S.pads.forEach((_,i)=>setTimeout(()=>{if(run===singCancel&&i<8){BUD.react[i]={t0:now(),side:i%2?1:-1}}},i*70));
     setTimeout(()=>{if(run!==singCancel)return;face='happy';M.mode='rest';arrived=null;revealUI();bubble('AGAIN?')},1400)})}
 function ride(i,run){const g=segsOf(i)[0];if(!g||run!==singCancel){if(arrived)arrived[i]=true;budsBuilt='';drawBuddies();return}
-  const col=COLORS[colOf(i)][0],La=Lnear((g.xa+g.xb)/2,g.cy),Lb=L.lslot[i],dd=Math.max(.35,Math.abs(Lb-La)/1500)+.1,[sx,sy]=L.slots[i];
-  SFX.pop();addFx(dd,q=>{const pp=at(La+(Lb-La)*eout(q));return orb(pp[0],pp[1],11,col)});
+  const col=COLORS[colOf(i)][0],La=Lnear((g.xa+g.xb)/2,g.cy),Lb=L.lslot[i];let dd=Math.max(.35,Math.abs(Lb-La)/1500)+.1,[sx,sy]=L.slots[i];
+  // pops out of ITS sound (squash-pop up, happy), then dives into the rainbow as a light
+  const sp=at(La),POP=.34;SFX.pop();shock(sp[0],sp[1],.25,1400,-1);
+  addFx(POP,q=>{const v=q12(q*POP)/POP;let sc,sx_=1,sy_=1,op=1;if(v<.45){const k=v/.45;sc=.2+.9*outback(k);sx_=1-.12*Math.sin(Math.PI*k);sy_=1+.16*Math.sin(Math.PI*k)}else{const k=(v-.45)/.55;sc=1.1*(1-k*k);sx_=1-.4*k;sy_=1+.5*k;op=1-k*.6}
+    const y=sp[1]-34*Math.sin(Math.PI*Math.min(1,v/.6));return `<g opacity="${op.toFixed(2)}" transform="translate(${sp[0].toFixed(1)} ${y.toFixed(1)}) scale(${(sc*sx_).toFixed(3)} ${(sc*sy_).toFixed(3)})">${budOf(i,L.bud,'big','laugh')}</g>`+(v>.45?lightOrb(sp[0],y,col,10*(v-.45)/.55+2,[]):'')});
+  // travels through the rainbow as white light with a buddy-colour halo; seated buddies hop over it as it passes (leapfrog)
+  const passed={},trail=[];
+  setTimeout(()=>{if(run!==singCancel)return;addFx(dd,q=>{const Lq=La+(Lb-La)*ease(q),pp=at(Lq);trail.unshift(pp);if(trail.length>7)trail.length=7;
+    if(arrived)arrived.forEach((ok,j)=>{if(ok&&j!==i&&!passed[j]&&Math.abs(Lq-L.lslot[j])<30){passed[j]=1;BUD.react[j]={t0:now(),side:Lb>La?1:-1,amp:1.1};SFX.blip(j%3)}});
+    return lightOrb(pp[0],pp[1],col,12,trail)})},POP*1000-40);
+  dd+=POP;
   const base=at(Lb);   // then it hops up off the rainbow onto its spot: stretched launch, squash landing with sparks, settle
   setTimeout(()=>{if(run!==singCancel)return;SFX.hop();addFx(.38,q=>{const k=q12(q*.38)/.38,x=base[0]+(sx-base[0])*k,y=base[1]+(sy-base[1])*k-60*Math.sin(Math.PI*k);return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(.85 1.2)">${budOf(i,L.bud,'big','laugh')}</g>`});
     setTimeout(()=>{if(run!==singCancel)return;SFX.land();sparks(sx,sy+22,col);landSquash(i);shock(sx,sy,.35,1400,i)},380)},dd*1000)}
+// buddies sliding along the rainbow to new slots (after a sound is added or removed): moves=[[newIndex,oldIndex],...]
+function slide(moves,after){if(!moves.length){after&&after();return}const run=++slideRun;
+  arrived=S.pads.map((_,j)=>(!arrived||arrived[j]!==false)&&!moves.some(m=>m[0]===j));budsBuilt='';drawBuddies();
+  let left=moves.length;
+  moves.forEach(([j,from],n)=>{const La=L.lslot[from],Lb=L.lslot[j],[sx,sy]=L.slots[j],d=.32+Math.min(.4,Math.abs(Lb-La)/900);
+    setTimeout(()=>{if(run!==slideRun)return;SFX.blip(n%3);
+      addFx(d,q=>{const e=ease(q),pp=at(La+(Lb-La)*e),[fx,fy]=L.slots[from],bob=Math.sin(Math.PI*q);   // rides the rainbow, lifted a little off it, leaning into the move
+        const x=fx+(sx-fx)*e,y=fy+(sy-fy)*e-26*bob,lean=(Lb>La?1:-1)*10*bob;
+        return lightOrb(pp[0],pp[1],COLORS[colOf(j)][0],7*bob+2,[])+`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${lean.toFixed(1)}) scale(${(1-.08*bob).toFixed(3)} ${(1+.1*bob).toFixed(3)})">${budOf(j,L.bud,'big','laugh')}</g>`});
+      setTimeout(()=>{if(run!==slideRun)return;SFX.land();sparks(sx,sy+22,COLORS[colOf(j)][0]);landSquash(j,()=>{if(--left===0){if(!arrived||arrived.every(Boolean)){arrived=null;budsBuilt='';drawBuddies()}after&&after()}});shock(sx,sy,.25,1400,j)},d*1000)},n*90)})}
+let slideRun=0;
 function landSquash(i,after){const [x,y]=L.slots[i];
   addFx(.55,q=>{const v=q12(q*.55);let sx,sy;if(v<.1){sx=1.3;sy=.68}else if(v<.3){const u=(v-.1)/.2;sx=1.3-.42*ease(u);sy=.68+.5*ease(u)}else{const u=(v-.3)/.25,w=Math.cos(Math.PI*u*2.5)*(1-u);sx=1+.12*w;sy=1-.14*w}
     return `<g transform="translate(${x} ${y}) translate(0 ${L.bud/2}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(0 ${-L.bud/2})">${budOf(i,L.bud,'arcs','laugh')}</g>`});
@@ -372,7 +414,7 @@ const H={};  // extra handlers other parts plug in (editing, Library)
 root.addEventListener('pointerdown',e=>{ac();const p=pt(e);
   if(window.CRTLIB&&CRTLIB.isOpen()){CRTLIB.down(p,e);return}
   if(M.mode==='rec'){stopRec();return}
-  if(['leap','count','stopped'].includes(M.mode))return;
+  if(['leap','count','stopped','intro'].includes(M.mode))return;
   const m=M.mode==='hero'?L.hero:L.mic,onMic=near(p,m.x,m.y,104*m.s)||(Math.abs(p.x-m.x)<48*m.s&&p.y>m.y&&p.y<m.y+260*m.s);if(onMic){SFX.tap();startFlow();return}
   const b=hitButton(p);
   if(M.mode==='hero'){if(b==='chan'&&now()-heroT0>=3)$('dkMode').click();return}
@@ -390,8 +432,14 @@ function visible(){return typeof cur!=='undefined'&&cur==='record'}
 let wasBoot=true,lastLay='';
 function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phonep',nl=n==='padp'?D.upright:(n==='pad'||n==='phonel')?D.sideways:D.phone,sig=(nl===D.phone?'p':nl===D.upright?'u':'s')+innerWidth+'x'+innerHeight;
   if(sig!==lastLay){lastLay=sig;L=nl;prep();fitLayers();Object.values(Lr).forEach(g=>{g.innerHTML='';g._h=null;g._k=null});micBuilt='';micLast='';micBG=null;micBox=null;budsBuilt='';imgClearAll();envFor=null;if(window.CRTLIB)CRTLIB.relayout&&CRTLIB.relayout()}}
-function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on);if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';heroT0=now();bubble('TAP ME!')}wasBoot=false;drawStatic()}}
-window.CRT={shock,sprite,imgAt,imgHide,budSpriteSp,react:(i,side,amp)=>{BUD.react[i]={t0:now(),side:side||1,amp:amp??1};loop()},micHop:(amp)=>{M.hop=q12(now());M.hopA=1;M.hopA=amp??1;loop()},BASEel:CV.BASE,setFace:f=>{face=f;loop()},popBadge,poke,tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies:()=>{budsBuilt='';drawBuddies()},M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,budSprite,heartSVG,tileSVG,ring,orb,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,FIT:()=>FIT,lit:()=>lit,arrivedSet:v=>{arrived=v;budsBuilt=''}};
+function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on);
+  // the strip under the iPhone home bar shows the page colour, not our screen: keep it the tube's edge colour while the TV is on
+  {const bg=on?'#121114':'';document.documentElement.style.background=bg;document.body.style.background=bg}
+  if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';heroT0=now();bubble('TAP ME!')}wasBoot=false;drawStatic()}}
+window.CRT={intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.mode='intro';M.t0=now();bubble('');drawStatic();SFX.hop();
+    setTimeout(()=>{addFx(.7,k=>ring(M.from.x,M.from.y,(60+260*eout(k))*L.hero.s/.95,INK,5*(1-k)+1,.7*(1-k)))},170);
+    setTimeout(()=>{SFX.land();shake={t:now(),a:1.5}},500);
+    setTimeout(()=>{M.mode='hero';heroT0=now();BASE.tag='';drawStatic();bubble('TAP ME!');SFX.pop()},1000)},shock,sprite,imgAt,imgHide,budSpriteSp,react:(i,side,amp)=>{BUD.react[i]={t0:now(),side:side||1,amp:amp??1};loop()},micHop:(amp)=>{M.hop=q12(now());M.hopA=1;M.hopA=amp??1;loop()},BASEel:CV.BASE,setFace:f=>{face=f;loop()},popBadge,poke,tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies:()=>{budsBuilt='';drawBuddies()},M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,budSprite,heartSVG,tileSVG,ring,orb,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,FIT:()=>FIT,lit:()=>lit,arrivedSet:v=>{arrived=v;budsBuilt=''},slide,rideNew:(i,moves)=>{arrived=S.pads.map((_,j)=>j!==i&&!moves.some(m=>m[0]===j));budsBuilt='';drawBuddies();slide(moves);ride(i,singCancel);setTimeout(()=>{if(arrived&&arrived.every(Boolean)){arrived=null;budsBuilt='';drawBuddies()}},2600)},lightOrb};
 const wrap=(n,after)=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const r=f.apply(this,arguments);try{after()}catch(e){console.warn(e)}return r}};
 wrap('show',sync);wrap('renderRecord',()=>{if(M.mode!=='rec'&&M.mode!=='stopped')drawStatic()});
 window.singBack=crtSingBack;

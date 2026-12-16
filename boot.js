@@ -27,6 +27,7 @@ function micPose(t,idle){ // characters move on 2s: 12 drawings a second
   else if(t<3){face='sing';const hp=pulse(t,EV.answer,.11);dy=-22*hp;sx=1-.05*hp;sy=1+.07*hp}
   else{face='cheer';const x=(t-3)/.42;if(x<1)dy=-60*Math.sin(x*Math.PI);const land=Math.max(0,1-Math.abs((t-3.42)/.08));sx=1+.08*land;sy=1-.08*land}
   return {dy:dy*L.MS/1.18,sx,sy,rot,face}}
+let NOMIC=false,lastT=0,lastIdle=true;
 function scene(t,layer,idle){
   const P=layer;let defs='',g='',parts=[];const A=L.A;
   if(!idle){
@@ -60,7 +61,7 @@ function scene(t,layer,idle){
     const col=A?INK:[BL,YE,OR,BL][i];rip+=`<circle cx="${L.MX}" cy="${(L.MY+p.dy).toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w.toFixed(1)}" opacity="${o.toFixed(2)}"/>`});
   // the "tap" cue while he waits
   let cue='';if(idle){const pul=.55+.45*Math.sin(t*4);const [cx,cy]=A?LP(250,178):[L.MX,L.MY+(250+70)*L.MS];cue=`<text x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" text-anchor="middle" font-family="EPSpartan" font-size="${((A?62*L.LS:40*L.MS)).toFixed(1)}" fill="${INK}" opacity="${pul.toFixed(2)}" letter-spacing="${((A?6*L.LS:4*L.MS)).toFixed(1)}">TAP!</text>`}
-  const body=A?logo+micg:micg+logo;
+  const body=NOMIC?logo:(A?logo+micg:micg+logo);if(NOMIC)rip='';
   return `<defs>${defs}</defs>${rip}${body}${tag}${cue}`}
 // ---------- page ----------
 const css=`@font-face{font-family:EPSpartan;src:url(fonts/league-spartan-900.woff2) format('woff2');font-display:block}
@@ -91,7 +92,7 @@ function start(){
     let t,idle=t0===null;
     if(idle)t=(performance.now()-idleStart)/1000;else{const c=(typeof ctx!=='undefined')?ctx:null;t=(c&&src)?c.currentTime-t0:(performance.now()-t0)/1000}
     for(const s of [sc,s1,s2])s.setAttribute('viewBox',`0 0 ${W} ${H}`);
-    sc.innerHTML=scene(t,'c',idle);const gl=scene(t,'g',idle);s1.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'a$1');s2.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'b$1');
+    lastT=t;lastIdle=idle;sc.innerHTML=scene(t,'c',idle);const gl=scene(t,'g',idle);s1.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'a$1');s2.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'b$1');
     roll.style.top=((t*240)%(H+240)-120)+'px';
     if(!idle&&t>=DUR+.35)return off();
     requestAnimationFrame(draw)}
@@ -102,8 +103,17 @@ function start(){
     t0=performance.now();src=null        // no sound available: still play the picture
   }
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();go()});
-  function off(){ // CRT switch-off: squash to a line, then to a dot, then gone
+  function off(){
     if(ended)return;ended=true;try{if(src)src.stop(src.context.currentTime+.25)}catch(e){}
+    // the small hop into Record (locked 14 Dec): he leaves the logo and hops up into his TAP ME! spot on the TV underneath;
+    // his spring sends a soft ripple that makes the logo waver and dissolve
+    if(window.CRT&&CRT.intro&&typeof cur!=='undefined'&&cur==='record'){
+      NOMIC=true;const W=innerWidth,H=innerHeight;L=layout(W,H);sc.innerHTML=scene(lastT,'c',lastIdle);const gl=scene(lastT,'g',lastIdle);s1.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'a$1');s2.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'b$1');
+      const p=micPose(lastT,lastIdle);b.style.background='transparent';b.querySelectorAll('.fx').forEach(e=>e.style.display='none');b.style.pointerEvents='none';
+      CRT.intro({x:L.MX,y:L.MY+p.dy,s:L.MS});
+      const a=b.animate([{opacity:1,transform:'none'},{opacity:1,transform:'none',offset:.22},{opacity:.75,transform:'translateX(-7px) skewX(-5deg)',offset:.34},{opacity:.5,transform:'translateX(6px) skewX(4deg)',offset:.48},{opacity:.25,transform:'translateX(-3px) skewX(-2deg)',offset:.66},{opacity:0,transform:'none'}],{duration:760,easing:'linear',fill:'forwards'});
+      a.onfinish=()=>{b.remove();line.remove();st.remove();window.dispatchEvent(new Event('echopop-boot-done'))};return}
+    // anywhere else: CRT switch-off (squash to a line, then a dot, then gone)
     const a=b.animate([{transform:'scale(1,1)',filter:'brightness(1)'},{transform:'scale(1,.006)',filter:'brightness(3)',offset:.6},{transform:'scale(0,.006)',filter:'brightness(3)'}],{duration:420,easing:'cubic-bezier(.6,0,.9,.4)',fill:'forwards'});
     line.style.opacity='1';line.animate([{width:'100vw',opacity:0},{width:'100vw',opacity:1,offset:.55},{width:'0px',opacity:1,offset:.9},{width:'0px',opacity:0}],{duration:420,fill:'forwards'});
     a.onfinish=()=>{b.remove();line.remove();st.remove();window.dispatchEvent(new Event('echopop-boot-done'))}}
