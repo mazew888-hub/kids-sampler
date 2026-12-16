@@ -41,3 +41,4 @@ Review notes, 15 Dec call:
 - Beatbox mouths (user, 15 Dec call): sounds are mostly beats, so he should 'beep and bop' along with mouth shapes per sound (E, B, M, K, ...). First mouth chart: /tmp/cute/s11.html (REST, M hum, B pop, EE, AH, OH, OO, K, TS, F/V, L/D, BOP!).
 - Beatbox mouth idea APPROVED in principle (15 Dec): mouth picked from the sound, eyes from the mood family. Still to gather: phoneme / lip-sync mouth refs that suit his style (Preston Blair chart, simple 2D mouth charts, beatboxer mouth clips for B/K/P pops).
 - LISTENING family LOCKED (15 Dec): LX2 (eyes shut curving up), LX6 (tilted beans, head-tilt), LX7 (soft lids, awake). He cycles between them while listening.
+- Mouth chart v2 (15 Dec) from user's 11 mouth refs: tiny stylized mouths between the eyes (u, ω, smooch 3, small D, o, ▽, line, ~, tongue drop). /tmp/cute/s12.html. Refs kept locally in docs/expression-refs/mic-2026-12-15 (never committed) for a deep expression library.
