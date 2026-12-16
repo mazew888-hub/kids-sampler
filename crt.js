@@ -185,7 +185,7 @@ function composeBase(t){if(M.mode==='rec'||(M.mode==='stopped'&&!LIVE.zipped))re
   if(tg&&t>=BASE.tagT){const k=Math.min(1,(t-BASE.tagT)/1);c.globalAlpha=BASE.tagA*k;c.drawImage(tg.cv,0,0,L.W,L.H);c.globalAlpha=1}}
 // ---------- state ----------
 const M={mode:'rest',t0:0,hop:-9};       // mic: hero | leap | count | rec | stopped | sing | rest
-let heroT0=0;const UIS={on:false,tile:true};
+let heroT0=0,MICOK=false;const UIS={on:false,tile:true};
 function revealUI(){UIS.tile=false;drawStatic();SFX.pop();setTimeout(()=>{const T=L.tile;SFX.hop();addFx(.4,k=>`<g transform="translate(${T.x} ${T.y}) scale(${Math.max(.01,outback(k,2.6)).toFixed(3)}) translate(${-T.x} ${-T.y})">${tileSVG(.18+.5*(1-k),1,1,1,0,0,'')}</g>`);setTimeout(()=>{UIS.tile=true;drawStatic()},400)},450)}
 let say='AGAIN?',sayT=0,face='happy',arrived=null,fx=[],shake={t:-9,a:0},bubShown='';
 function addFx(dur,draw,t0=now()){const e={t0,dur,draw};fx.push(e);loop();return e}
@@ -267,7 +267,12 @@ let stopDone=null,stopDoneRes=null;
 async function startFlow(){if(['leap','count','rec','stopped'].includes(M.mode))return;
   const a=ac();try{stopTransport()}catch(e){}
   if(!navigator.mediaDevices||!window.MediaRecorder){bubble("CAN'T HERE");return}
-  let stream;try{try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}stream=await getMic({echoCancellation:false,noiseSuppression:false,autoGainControl:false})}catch(e){bubble('NEED THE MIC!');return}
+  // the iPhone/iPad asks for the mic once per launch: he makes it part of the game (15 Dec, option 3)
+  let granted=MICOK;try{if(!granted&&navigator.permissions){const p=await navigator.permissions.query({name:'microphone'});granted=p.state==='granted'}}catch(e){}
+  const askT=setTimeout(()=>{if(!MICOK){face='listen';bubble('TAP ALLOW!');M.hop=q12(now());M.hopA=.6}},granted?600:0);let asked=false;
+  let stream;try{try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}const t0=now();stream=await getMic({echoCancellation:false,noiseSuppression:false,autoGainControl:false});asked=!MICOK&&(!granted||now()-t0>.6)}catch(e){clearTimeout(askT);face='listen';bubble('I NEED EARS!');M.hop=q12(now());M.hopA=.8;setTimeout(()=>{if(M.mode==='hero'||M.mode==='rest')bubble(M.mode==='hero'?'TAP ME!':'AGAIN?')},2600);return}
+  clearTimeout(askT);MICOK=true;
+  if(asked){face='cheer';bubble('YAY! I HEAR YOU!');SFX.sing();M.hop=q12(now());M.hopA=1;const m0=M.mode==='hero'?L.hero:L.mic;[BL,YE,OR].forEach((c,j)=>addFx(.7,q=>ring(m0.x,m0.y+20*m0.s/.36,(40+(110+30*j)*eout(q))*m0.s/.36,c,7*(1-q)+1,1-q)));await new Promise(r=>setTimeout(r,1100));face='happy'}
   try{a&&a.state!=='running'&&a.resume()}catch(e){}
   const fromHero=M.mode==='hero';singCancel++;arrived=null;lit={};
   if(fromHero){M.mode='leap';M.t0=now();SFX.crackle();setTimeout(()=>{SFX.land();shake={t:now(),a:3};sparks(L.mic.x,L.mic.y+40,INK);CV.BASE.animate([{transform:'translateY(0)'},{transform:`translateY(${3*FIT.s}px)`},{transform:'translateY(0)'}],{duration:220})},700)}
