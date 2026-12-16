@@ -112,7 +112,7 @@ function frame(){raf=0;const t=now(),E=EDGE(),T=Lay().tile,v=t-S2.tTap,rel=.07,f
     tileFx(t,S2.tTap);ringDraw(ringR);jostleAt(ringR,f);
     if(v>=tStrike&&!f.knock){f.knock=1;sfx.knock();C.shakeIt(3.5)}
     let py=-(E+80);if(v>=tDrop){if(v<tLand){const u=(v-tDrop)/(tLand-tDrop);py=-(E+80)*(1-u*u)}else{const w=v-tLand;py=12*Math.exp(-w*9)*Math.sin(w*26)}
-      if(v>=tLand&&!f.land){f.land=1;sfx.thunk();sfx.jingle();C.shakeIt(2.2);shock(Wd()/2,E,1800,.75,f,'land')}}
+      if(v>=tLand&&!f.land){f.land=1;sfx.thunk();sfx.jingle();C.react&&C.react('wow',900);C.shakeIt(2.2);shock(Wd()/2,E,1800,.75,f,'land')}}
     setPanelY(py);layoutList(t);
     if(v>tLand+.6&&(ringR==null||ringR>1000)){S2.st='open';ringDraw(null);setPanelY(0);tileFx(t,-9)}}
   else if(S2.st==='open'){layoutList(t);dragFrame(t)}
@@ -123,7 +123,7 @@ function frame(){raf=0;const t=now(),E=EDGE(),T=Lay().tile,v=t-S2.tTap,rel=.07,f
     if(v<tShut){const py=v<tLift?0:-(E+80)*(1-Math.pow(1-(v-tLift)/(tShut-tLift),1.25));setPanelY(py);layoutList(t);
       if(v>=tLift&&!f.lift){f.lift=1;sfx.edge()}
       const k=(v-tLift)/.22;if(v>=tLift&&k<1){const c=RC.getContext('2d'),fi=F();c.setTransform(fi.s*fi.dpr,0,0,fi.s*fi.dpr,fi.ox*fi.dpr,fi.oy*fi.dpr);c.globalAlpha=.8*(1-k);const g=c.createLinearGradient(0,E+py-12,0,E+py+12);g.addColorStop(0,'rgba(255,95,162,0)');g.addColorStop(.5,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,95,162,0)');c.fillStyle=g;c.fillRect(-20,E+py-12,Wd()+40,24);c.globalAlpha=1}}
-    else{if(!f.shut){f.shut=1;sfx.thunk();setPanelY(-(E+80));shock(Wd()/2,0,1500,1,f,'shut')}
+    else{if(!f.shut){f.shut=1;sfx.thunk();C.react&&C.react('dizzy',1100);setPanelY(-(E+80));shock(Wd()/2,0,1500,1,f,'shut')}
       const w=v-tShut,k=w/.22;
       // rigid bounce + shake: the whole picture moves as one solid piece (no squash), plus the CRT glitch on the hit
       const a=7*Math.max(0,1-w/.3),b=-7*Math.sin(w*24)*Math.exp(-w*6.5),s=F().s,jx=k<1?(Math.random()-.5)*10*(1-k):0;
