@@ -185,7 +185,8 @@ function composeBase(t){if(M.mode==='rec'||(M.mode==='stopped'&&!LIVE.zipped))re
   if(tg&&t>=BASE.tagT){const k=Math.min(1,(t-BASE.tagT)/1);c.globalAlpha=BASE.tagA*k;c.drawImage(tg.cv,0,0,L.W,L.H);c.globalAlpha=1}}
 // ---------- state ----------
 const M={mode:'rest',t0:0,hop:-9};       // mic: hero | leap | count | rec | stopped | sing | rest
-let heroT0=0;
+let heroT0=0;const UIS={on:false,tile:true};
+function revealUI(){UIS.tile=false;drawStatic();SFX.pop();setTimeout(()=>{const T=L.tile;SFX.hop();addFx(.4,k=>`<g transform="translate(${T.x} ${T.y}) scale(${Math.max(.01,outback(k,2.6)).toFixed(3)}) translate(${-T.x} ${-T.y})">${tileSVG(.18+.5*(1-k),1,1,1,0,0,'')}</g>`);setTimeout(()=>{UIS.tile=true;drawStatic()},400)},450)}
 let say='AGAIN?',sayT=0,face='happy',arrived=null,fx=[],shake={t:-9,a:0},bubShown='';
 function addFx(dur,draw,t0=now()){const e={t0,dur,draw};fx.push(e);loop();return e}
 function bubble(t){say=t;sayT=now();loop()}
@@ -196,7 +197,8 @@ function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||M.mode==='co
   if(S.take&&!quiet){const [cov,wash,hand]=parts();set('PT',cov+wash+bars()+hand)}else set('PT','');
   // startup = only him + TAP ME! (and his dashed ring); the CHANNELS tag fades in faintly after a few seconds for anyone who came to play something else
   const rg=`<circle cx="${L.hero.x}" cy="${L.hero.y}" r="${(112*L.hero.s/.95).toFixed(1)}" fill="none" stroke="${INK}" stroke-width="2.5" stroke-dasharray="6 9" opacity=".55" ${G}/>`;
-  set('UI',hero?rg:tileSVG()+L.ui+L.tag);
+  const uiOn=M.mode==='rest'&&!!S.pads.length;UIS.on=uiOn;
+  set('UI',hero?rg:uiOn?(UIS.tile?tileSVG():'')+L.ui+L.tag:'');
   if(hero){if(BASE.tag!==L.tagPlain){BASE.tag=L.tagPlain;BASE.tagA=.35;BASE.tagT=heroT0+3;BASE.dirty=true}}else if(BASE.tag){BASE.tag='';BASE.dirty=true}
   set('TOP',litSVG());drawBuddies();loop()}
 // ---------- buddies: built once, then only nudged (idle wiggles on 2s, reactions when tapped) ----------
@@ -334,7 +336,7 @@ async function crtSingBack(){const run=++singCancel;if(M.mode==='stopped'&&stopD
   atT(T+.6,()=>{face='cheer';bubble('YAY!');M.hop=q12(now());SFX.sing();
     // buddies bounce in a wave
     S.pads.forEach((_,i)=>setTimeout(()=>{if(run===singCancel&&i<8){BUD.react[i]={t0:now(),side:i%2?1:-1}}},i*70));
-    setTimeout(()=>{if(run!==singCancel)return;face='happy';M.mode='rest';arrived=null;drawStatic();bubble('AGAIN?')},1400)})}
+    setTimeout(()=>{if(run!==singCancel)return;face='happy';M.mode='rest';arrived=null;revealUI();bubble('AGAIN?')},1400)})}
 function ride(i,run){const g=segsOf(i)[0];if(!g||run!==singCancel){if(arrived)arrived[i]=true;budsBuilt='';drawBuddies();return}
   const col=COLORS[colOf(i)][0],La=Lnear((g.xa+g.xb)/2,g.cy),Lb=L.lslot[i],dd=Math.max(.35,Math.abs(Lb-La)/1500)+.1,[sx,sy]=L.slots[i];
   SFX.pop();addFx(dd,q=>{const pp=at(La+(Lb-La)*eout(q));return orb(pp[0],pp[1],11,col)});
@@ -349,7 +351,7 @@ function sparks(x,y,col){addFx(.4,q=>{let o=ring(x,y,20+40*q,col,4*(1-q),1-q);fo
 // ---------- taps ----------
 function pt(e){const r=root.getBoundingClientRect();return {x:(e.clientX-r.left-FIT.ox)/FIT.s,y:(e.clientY-r.top-FIT.oy)/FIT.s}}
 function near(p,x,y,r){return Math.hypot(p.x-x,p.y-y)<r}
-function hitButton(p){for(const b of L.btn)if(Math.abs(p.x-b.x)<b.w/2+6&&Math.abs(p.y-b.y)<b.h/2+6)return b.id;return null}
+function hitButton(p){if(!UIS.on&&M.mode!=='hero')return null;for(const b of L.btn)if(Math.abs(p.x-b.x)<b.w/2+6&&Math.abs(p.y-b.y)<b.h/2+6)return b.id;return null}
 const H={};  // extra handlers other parts plug in (editing, Library)
 root.addEventListener('pointerdown',e=>{ac();const p=pt(e);
   if(window.CRTLIB&&CRTLIB.isOpen()){CRTLIB.down(p,e);return}
