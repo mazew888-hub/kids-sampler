@@ -206,10 +206,15 @@ function poof(x,y,nx,ny){const cols=['#3BA7D3','#F6B41C','#E5571F','#FFF3DC'],P_
     P_.forEach((p,k)=>{const u=Math.max(0,T_-p.d);if(u<=0)return;const dist=p.sp*(1-Math.exp(-u*2.2))/2.2,a=p.a+p.cu*(1-Math.exp(-u*1.8)),px=x+Math.cos(a)*dist,py=y+Math.sin(a)*dist-14*R*u*u,r=p.r0*(1+2.6*(1-Math.exp(-u*2))),al=Math.min(1,u*8)*Math.max(0,1-u/1.5)**1.3;
       o+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r.toFixed(1)}" fill="url(#pf${k%4})" opacity="${al.toFixed(2)}"/>`});
     const fl=Math.max(0,1-q*5);return o+`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(40*R*(1+q*3)).toFixed(1)}" fill="url(#pf3)" opacity="${fl.toFixed(2)}"/>`})}
-function litBuddies(Lq,col,skip){if(!arrived&&M.mode!=='rest')return '';let o='';const n=Math.min(8,S.pads.length),gid='eg'+col.slice(1);
+function litBuddies(Lq,col,skip){if(!arrived&&M.mode!=='rest')return '';let o='',fr='';const n=Math.min(8,S.pads.length),gid='eg'+col.slice(1);
   for(let j=0;j<n;j++){if(j===skip||(arrived&&!arrived[j]))continue;const dd=Math.abs(Lq-L.lslot[j]),k=Math.max(0,1-dd/(L.bud*2.2));if(k<=0)continue;const [x,y]=L.slots[j],e=k*k*(3-2*k);
-    o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(L.bud*(1.4+1.3*e)).toFixed(1)}" fill="url(#${gid})" opacity="${e.toFixed(2)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(L.bud*1.05).toFixed(1)}" fill="url(#egw)" opacity="${(.85*e).toFixed(2)}"/>`}
-  return o}
+    o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(L.bud*(1.4+1.3*e)).toFixed(1)}" fill="url(#${gid})" opacity="${e.toFixed(2)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(L.bud*1.05).toFixed(1)}" fill="url(#egw)" opacity="${(.85*e).toFixed(2)}"/>`;
+    const bc=COLORS[colOf(j)][0],bs=L.bud,h=bs/2,rx=bs*.24;
+    fr+=`<rect x="${(x-h).toFixed(1)}" y="${(y-h).toFixed(1)}" width="${bs.toFixed(1)}" height="${bs.toFixed(1)}" rx="${rx.toFixed(1)}" fill="${bc}" opacity="${(.42*e).toFixed(2)}"/>`+
+      `<rect x="${(x-h).toFixed(1)}" y="${(y-h).toFixed(1)}" width="${bs.toFixed(1)}" height="${bs.toFixed(1)}" rx="${rx.toFixed(1)}" fill="none" stroke="${bc}" stroke-width="${(bs*.22).toFixed(1)}" opacity="${(.5*e).toFixed(2)}"/>`+
+      `<rect x="${(x-h).toFixed(1)}" y="${(y-h).toFixed(1)}" width="${bs.toFixed(1)}" height="${bs.toFixed(1)}" rx="${rx.toFixed(1)}" fill="none" stroke="#FFFFFF" stroke-width="${(bs*.06).toFixed(1)}" opacity="${(.7*e).toFixed(2)}"/>`+
+      `<circle cx="${x.toFixed(1)}" cy="${(y+bs*.04).toFixed(1)}" r="${(bs*.42).toFixed(1)}" fill="url(#egw)" opacity="${(.28*e).toFixed(2)}"/>`}
+  return fr?o+'\u0001'+`<defs><radialGradient id="egw"><stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/><stop offset=".42" stop-color="#FFFFFF" stop-opacity="1"/><stop offset=".62" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset=".82" stop-color="#FFFFFF" stop-opacity=".15"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs>`+fr:o}
 function burst(x,y,r0=20,r1=60,n=9,dur=.45,a0=0){addFx(dur,q=>{let o='';const e=eout(q);for(let j=0;j<n;j++){const a=a0+Math.PI*2*j/n,ra=r0+(r1-r0)*e,rb=ra+(r1-r0)*.35*(1-q),c=Math.cos(a),sn=Math.sin(a);
   o+=`<path d="M${(x+c*ra).toFixed(1)} ${(y+sn*ra).toFixed(1)}L${(x+c*rb).toFixed(1)} ${(y+sn*rb).toFixed(1)}" stroke="${[BL,YE,OR][j%3]}" stroke-width="${(4*(1-q)+1).toFixed(1)}" stroke-linecap="round" opacity="${(1-q*q).toFixed(2)}"/>`}return o})}
 const orb=(x,y,r,col,op=.85)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*1.9).toFixed(1)}" fill="${col}" opacity="${(op*.25).toFixed(2)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" opacity="${op}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*.7).toFixed(1)}" fill="url(#core)"/>`;
@@ -225,10 +230,10 @@ root.innerHTML=`<style>
 #crt .mask{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,60,60,.10) 0 1px,rgba(60,255,90,.10) 1px 2px,rgba(60,120,255,.10) 2px 3px);mix-blend-mode:screen;pointer-events:none}
 #crt .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.6) 100%);pointer-events:none}
 #crtmsg{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);font:16px SP;letter-spacing:1px;color:#F6D3A1;text-shadow:0 0 10px rgba(246,211,161,.7);pointer-events:none;opacity:0;transition:opacity .3s;z-index:61;white-space:nowrap}
-</style><div id="crtw"><canvas id="crtBASE"></canvas><canvas id="crtLV"></canvas><canvas id="crtMICC"></canvas><svg id="crtBKS" xmlns="${NS}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:screen"><g id="crtBK"></g></svg><div id="crtS"></div><svg id="crtDYN" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs>${D.DEFS}</defs><g id="crtBD"></g><g id="crtMIC"></g><g id="crtBUB"></g><g id="crtFX"></g><g id="crtTOP"></g></svg><svg id="crtLIB" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs></defs></svg></div><svg id="crtTMP" xmlns="${NS}" style="position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden"><defs>${D.DEFS}</defs><g></g></svg><div class="mask"></div><div class="scan"></div><div class="vig"></div><div id="crtmsg"></div>`;
+</style><div id="crtw"><canvas id="crtBASE"></canvas><canvas id="crtLV"></canvas><canvas id="crtMICC"></canvas><svg id="crtBKS" xmlns="${NS}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:screen"><g id="crtBK"></g></svg><div id="crtS"></div><svg id="crtFRS" xmlns="${NS}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:screen"><g id="crtFR"></g></svg><svg id="crtDYN" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs>${D.DEFS}</defs><g id="crtBD"></g><g id="crtMIC"></g><g id="crtBUB"></g><g id="crtFX"></g><g id="crtTOP"></g></svg><svg id="crtLIB" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs></defs></svg></div><svg id="crtTMP" xmlns="${NS}" style="position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden"><defs>${D.DEFS}</defs><g></g></svg><div class="mask"></div><div class="scan"></div><div class="vig"></div><div id="crtmsg"></div>`;
 document.body.append(root);
 const W=root.querySelector('#crtw'),Lr={},CV={};
-CV.BASE=root.querySelector('#crtBASE');CV.LV=root.querySelector('#crtLV');CV.MICC=root.querySelector('#crtMICC');const SL=root.querySelector('#crtS');['BD','MIC','BUB','FX','TOP','BK'].forEach(k=>Lr[k]=root.querySelector('#crt'+k));
+CV.BASE=root.querySelector('#crtBASE');CV.LV=root.querySelector('#crtLV');CV.MICC=root.querySelector('#crtMICC');const SL=root.querySelector('#crtS');['BD','MIC','BUB','FX','TOP','BK','FR'].forEach(k=>Lr[k]=root.querySelector('#crt'+k));
 const svg=root.querySelector('#crtLIB'),svgs=[...root.querySelectorAll('#crtw>svg')];
 const BASE={pt:'',ui:'',tag:'',tagA:0,tagT:-9,dirty:true};
 const set=(k,h)=>{if(k==='PT'||k==='UI'){const n=k.toLowerCase();if(BASE[n]!==h){BASE[n]=h;BASE.dirty=true;loop()}return}if(Lr[k]._h!==h){Lr[k].innerHTML=h;Lr[k]._h=h}};
@@ -429,8 +434,8 @@ function frame(){raf=0;if(root.classList.contains('hide'))return;const t=now();
   const bk=Math.min(1,(t-sayT)/.16),bs=bk>=1?'1':(.82+.18*ease(bk)+.1*Math.sin(Math.PI*bk)).toFixed(3);
   placeBubble(say,+bs)
   animBuddies(t);
-  let o='',ob='';fx=fx.filter(e=>{const k=(t-e.t0)/e.dur;if(k<0)return true;if(k>1)return false;if(e.back)ob+=e.draw(k,t);else o+=e.draw(k,t);return true});
-  if(o||Lr.FX._h){Lr.FX.innerHTML=o;Lr.FX._h=o}if(ob||Lr.BK._h){Lr.BK.innerHTML=ob;Lr.BK._h=ob}
+  let o='',ob='',ofr='';fx=fx.filter(e=>{const k=(t-e.t0)/e.dur;if(k<0)return true;if(k>1)return false;if(e.back){const r=e.draw(k,t),cut=r.indexOf('\u0001');if(cut<0)ob+=r;else{ob+=r.slice(0,cut);ofr+=r.slice(cut+1)}}else o+=e.draw(k,t);return true});
+  if(o||Lr.FX._h){Lr.FX.innerHTML=o;Lr.FX._h=o}if(ob||Lr.BK._h){Lr.BK.innerHTML=ob;Lr.BK._h=ob}if(ofr||Lr.FR._h){Lr.FR.innerHTML=ofr;Lr.FR._h=ofr}
   const sk=t-shake.t,closing=window.CRTLIB&&CRTLIB.S.st==='closing';
   if(!closing){const tr=sk<.3?`translate(${((Math.random()-.5)*2*shake.a*(1-sk/.3)*FIT.s).toFixed(1)}px,${((Math.random()-.5)*1.4*shake.a*(1-sk/.3)*FIT.s).toFixed(1)}px)`:'';if(W.style.transform!==tr)W.style.transform=tr}
   raf=requestAnimationFrame(frame)}   // keeps ticking while Record is on screen (idle acting); each layer only redraws when it changes
