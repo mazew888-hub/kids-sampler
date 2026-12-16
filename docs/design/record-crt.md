@@ -182,3 +182,6 @@
 - BRACKETS forming around the sounds (after recording): doesn't look or feel right. Needs to be a MOMENT: the rainbow itself pulses / glows out, and ON that pulse the brackets form, boom.
 - SING-BACK: as the mic repeats each sound, his pulse should pulse the SOUND WAVE it corresponds to.
 - BUDDY BIRTH (liked, keep and sharpen): a little sound buddy bursts UP out of its sound wave, then goes DOWN INTO the rainbow (not landing on it), runs along inside it, and pops out at its spot. "Feels pretty cool."
+- TRAVELLING LIGHT in sing-back: reads as white DOTS; should be GLOWS: energy / light-electricity flowing through the rainbow. It renders ON TOP of seated buddies as it passes; it must render BEHIND them (glow behind the buddy).
+- BAD BUG: buddies render in RANDOM PLACES and tapping them barely works. (Suspect: v32 under-the-home-bar change left the moving layers and the picture using different screen heights, so drawings and touch targets are offset from each other.)
+- HEART (Library) TILE spawn: just pops in "like no one cares". It should arrive like the LAST BUDDY: same sequence, same energy as the buddies.
