@@ -80,3 +80,6 @@ Review notes, 15 Dec call:
   Tick: go wider (now as wide as tall). Big finish: PERFECT; could go even higher on the face (like he's getting taller).
   Sing-along: egg mouth weird; eyes are boomerangs, not arcs. Fast: triangle mouth too open for speed.
   Belt: good but higher on the face. Groove: eyes slightly further apart, keep low. Tss: like it, riff; reads slightly annoyed.
+- WHILE-SOUND-PLAYS pass 2 (15 Dec call): APPROVED Hum, Dreamy, Low note, High note, Big finish (higher was right), Sing-along, Fast!, Groove, Tss.
+  Bop: looks old, the pop marks read as wrinkles; not reading. Tick: not reading; try another, smaller eye shape with the wide mouth.
+  Belt: go even higher, and pull the mouth up toward the eyes.
