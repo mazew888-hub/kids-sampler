@@ -67,3 +67,4 @@ Review notes, 15 Dec call:
   Nervous: love the down-and-away angle, but the short wavy mouth reads as a moustache (go back to the longer squiggle); FLIP so he looks down-RIGHT.
   RULE: the mic sits upper-left on Record, so looking low-left makes him look off screen; glances should go INTO the screen (right / down-right).
 - RULE (user, 15 Dec call): faces read far more appealing OFF dead centre. Default to the LOWER third; the rare face can go to the UPPER third (big surprise, looking up). Never park every face in the middle, or the set reads stale. Apply to every future pass, including revisiting the locked faces.
+- Nervous v3 APPROVED (looks down-right, longer squiggle). Added from kawaii round: Eee!, Speechless, Flustered, Cool, Laugh-cry, X_X ('dead'), Nervous; Adore = maybe.
