@@ -184,21 +184,20 @@ function energy(d,dir,col,w=6,len=110,op=1){w=(3*L.lane[0]+2*L.lane[1])*.2*(w/5)
   const path=(d0,d1)=>{const lo=Math.max(0,Math.min(d0,d1)),hi=Math.min(CUM[CUM.length-1],Math.max(d0,d1));if(hi-lo<2)return '';const a_=idx(lo),b_=idx(hi);let pth='';for(let i=a_;i<b_;i+=4)pth+=(pth?'L':'M')+L.pts[i][0].toFixed(1)+' '+L.pts[i][1].toFixed(1);return pth+(pth?'L':'M')+L.pts[b_][0].toFixed(1)+' '+L.pts[b_][1].toFixed(1)};
   const ln=(pth,ww,c,al)=>pth?`<path d="${pth}" fill="none" stroke="${c}" stroke-width="${ww.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${(al*op).toFixed(3)}"/>`:'';
   // shooting-star tail: thin and long at the back, thicker and hotter toward the head
-  for(const [lf,ww,c,al] of [[1,w*.45,col,.35],[.8,w*.9,col,.5],[.58,w*1.5,col,.45],[.4,w*.8,'#FFF6E8',.8],[.22,w*1.2,'#FFFFFF',.95]])o+=ln(path(d-dir*len*lf,d),ww,c,al);
+  for(const [lf,ww,c,al] of [[1,w*3,col,.12],[.85,w*1.8,col,.3],[.7,w*.9,col,.55],[.55,w*2.6,col,.3],[.4,w*.9,'#FFF6E8',.85],[.25,w*1.4,'#FFFFFF',.95]])o+=ln(path(d-dir*len*lf,d),ww,c,al);
   // electric current: jagged bolts struck along the rainbow, a new shape every frame
   const bolt=(sd,reach,amp,wid)=>{let pts=[],br='';const n=Math.max(4,Math.round(reach/9));for(let k=0;k<=n;k++){const dd=d-dir*reach*k/n,q=at(dd),an=(angAt(dd)+90)*Math.PI/180,fall=1-k/n,j=(rnd(sd*31+k)-.5)*2*amp*(k===0?.2:1);
       pts.push([q[0]+Math.cos(an)*j,q[1]+Math.sin(an)*j]);
-      if(k>0&&k<n&&rnd(sd*7+k*3)>.8){let [x,y]=pts[k],bp=`M${x.toFixed(1)} ${y.toFixed(1)}`;const sg=rnd(sd+k)>.5?1:-1;for(let m=1;m<=3;m++){x+=Math.cos(an)*sg*amp*.7+(rnd(sd*5+k*m)-.5)*amp;y+=Math.sin(an)*sg*amp*.7+(rnd(sd*9+k*m)-.5)*amp;bp+=`L${x.toFixed(1)} ${y.toFixed(1)}`}
+      if(k>0&&k<n&&rnd(sd*7+k*3)>.93){let [x,y]=pts[k],bp=`M${x.toFixed(1)} ${y.toFixed(1)}`;const sg=rnd(sd+k)>.5?1:-1;for(let m=1;m<=3;m++){x+=Math.cos(an)*sg*amp*.7+(rnd(sd*5+k*m)-.5)*amp;y+=Math.sin(an)*sg*amp*.7+(rnd(sd*9+k*m)-.5)*amp;bp+=`L${x.toFixed(1)} ${y.toFixed(1)}`}
         br+=ln(bp,wid*.9,col,.55*fall)+ln(bp,wid*.35,'#FFFFFF',.8*fall)}}
     const pth='M'+pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');return ln(pth,wid*3,col,.25)+ln(pth,wid*1.4,col,.7)+ln(pth,wid*.55,'#FFFFFF',.95)+br};
-  o+=bolt(1,len*.75,w*1.9,w*.55)+bolt(2,len*.5,w*2.4,w*.45)+(rnd(77)>.4?bolt(3,len*.35,w*3,w*.35):'');
-  // the head: bloom, a hot core and a four-point glint (the star)
-  const pul=1+.12*Math.sin(T*28),ga=angAt(d);
-  o+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(w*8*pul).toFixed(1)}" fill="url(#${gid})" opacity="${(.9*op).toFixed(2)}"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(w*3.4*pul).toFixed(1)}" fill="url(#${gid})" opacity="${op.toFixed(2)}"/>`+
-     `<g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${(ga+45+T*120%90).toFixed(1)})" opacity="${op.toFixed(2)}"><path d="M${-w*5*pul} 0 Q0 ${-w*.35} ${w*5*pul} 0 Q0 ${w*.35} ${-w*5*pul} 0Z" fill="#FFFFFF"/><path d="M0 ${-w*3.2*pul} Q${w*.3} 0 0 ${w*3.2*pul} Q${-w*.3} 0 0 ${-w*3.2*pul}Z" fill="#FFFFFF"/></g><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(w*1.1).toFixed(1)}" fill="#FFFFFF" opacity="${op.toFixed(2)}"/>`;
-  // sparkles shed behind
-  for(let k=1;k<=7;k++){const dd=d-dir*k*len*.15,q=at(dd),an=(angAt(dd)+90)*Math.PI/180,off=w*3*(rnd(k*13)-.5)*2,x=q[0]+Math.cos(an)*off,y=q[1]+Math.sin(an)*off,r=w*(1.3-k*.14);
-    if(r>0)o+=`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(rnd(k)*90).toFixed(0)})" d="M0 ${-r*1.8} L${r*.3} ${-r*.3} L${r*1.8} 0 L${r*.3} ${r*.3} L0 ${r*1.8} L${-r*.3} ${r*.3} L${-r*1.8} 0 L${-r*.3} ${-r*.3}Z" fill="${k%2?'#FFFFFF':col}" opacity="${((1-k/8)*op).toFixed(2)}"/>`}
+  o+=`<g opacity=".45">${bolt(1,len*.6,w*.9,w*.3)}</g>`;
+  // the head: big, soft, round bloom (no sharp points), a little stretched along the way it's going, with a round hot core
+  const pul=1+.08*Math.sin(T*24),ga=angAt(d)+(dir<0?180:0);
+  o+=`<g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${ga.toFixed(1)})" opacity="${op.toFixed(2)}"><ellipse cx="${(-w*3).toFixed(1)}" rx="${(w*26*pul).toFixed(1)}" ry="${(w*19*pul).toFixed(1)}" fill="url(#${gid})" opacity=".45"/><ellipse cx="${(-w*1.5).toFixed(1)}" rx="${(w*14*pul).toFixed(1)}" ry="${(w*10*pul).toFixed(1)}" fill="url(#${gid})" opacity=".8"/><ellipse rx="${(w*6*pul).toFixed(1)}" ry="${(w*4.6*pul).toFixed(1)}" fill="url(#${gid})"/><ellipse rx="${(w*3.4).toFixed(1)}" ry="${(w*2.8).toFixed(1)}" fill="url(#${gid})"/><ellipse rx="${(w*2.2).toFixed(1)}" ry="${(w*1.9).toFixed(1)}" fill="url(#${gid})"/></g>`;
+  // soft embers drifting off behind it
+  for(let k=1;k<=8;k++){const dd=d-dir*k*len*.14,q=at(dd),an=(angAt(dd)+90)*Math.PI/180,off=w*3.5*Math.sin(T*5+k*2.3),x=q[0]+Math.cos(an)*off,y=q[1]+Math.sin(an)*off,r=w*(2.6-k*.25);
+    if(r>0)o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*1.6).toFixed(1)}" fill="url(#${gid})" opacity="${((1-k/9)*.9*op).toFixed(2)}"/>`}
   return o}
 function burst(x,y,r0=20,r1=60,n=9,dur=.45,a0=0){addFx(dur,q=>{let o='';const e=eout(q);for(let j=0;j<n;j++){const a=a0+Math.PI*2*j/n,ra=r0+(r1-r0)*e,rb=ra+(r1-r0)*.35*(1-q),c=Math.cos(a),sn=Math.sin(a);
   o+=`<path d="M${(x+c*ra).toFixed(1)} ${(y+sn*ra).toFixed(1)}L${(x+c*rb).toFixed(1)} ${(y+sn*rb).toFixed(1)}" stroke="${[BL,YE,OR][j%3]}" stroke-width="${(4*(1-q)+1).toFixed(1)}" stroke-linecap="round" opacity="${(1-q*q).toFixed(2)}"/>`}return o})}
