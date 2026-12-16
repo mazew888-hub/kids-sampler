@@ -220,3 +220,14 @@ Still open: arcade words instead of speech bubbles + game select (waiting on ref
 - No way yet to REMOVE a favourite: needs designing.
 - Most Loved menu is bland, doesn't feel like a high-score screen; titles/words not celebratory enough.
 - Spotted in frames: pink arc line across the top (2:48, 3:02) before the panel drops; "ALREADY LOVED" bubble.
+- (07:05, watching back) Boot: flash is sudden then he's there. Is that the right face? maybe cycle a few faces while he waits.
+- Tap him on the opening and he just FREEZES: feels wrong.
+- Opening goes too far: yelling face, then star eyes.
+- Jump back + land into the corner lands too hard.
+- Rainbow coming out at the start of recording is abrupt.
+- Odd colour rendering at the FIRST ELBOW still there.
+- Voice waves running down the rainbow: good idea, but must be LIGHT-based; right now they look identical to the bars.
+- End of recording: everything freezes as the rainbow hits the wall (frames: the light runs off the bottom-left, then a dead stop).
+- Buddies coming down are still just dots; play much more with light.
+- Heart box arriving flickers on and off (frames confirm: lands, vanishes, reappears).
+- Every action sends him into a yelling phase. Laughing now and then is OK (maybe with written HA HA), but use phonemes when he's actually using sound.
