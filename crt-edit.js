@@ -35,7 +35,7 @@ C.H.down=(p,e)=>{
 C.root.addEventListener('pointermove',e=>{if(!A)return;const p=C.pt(e);
   if(A.k==='edge'){const pd=S.pads[A.i],r=rowAt(p)||A.r,t=tOn(r,p.x),prev=S.pads[A.i-1],next=S.pads[A.i+1];
     if(A.side==='s')pd.s=Math.max(prev&&!prev.lib?prev.e:0,Math.min(t,pd.e-.04));else pd.e=Math.min(next&&!next.lib?next.s:dur(),Math.max(t,pd.s+.04));C.draw();return}
-  if(A.k==='bud'){A.x=p.x;A.y=p.y;if(!A.moved&&Math.hypot(p.x-A.x0,p.y-A.y0)>10){A.moved=true;clearTimeout(A.hold);startDrag()}if(A.moved)C.loop()}});
+  if(A.k==='bud'){A.x=p.x;A.y=p.y;(A.hist=A.hist||[]).push([now(),p.x,p.y]);if(A.hist.length>8)A.hist.shift();if(!A.moved&&Math.hypot(p.x-A.x0,p.y-A.y0)>10){A.moved=true;clearTimeout(A.hold);startDrag()}if(A.moved)C.loop()}});
 const up=e=>{if(!A)return;const a=A;A=null;
   if(a.k==='edge'){rebuild();renderAll();save();C.draw();C.poke(a.i);return}
   if(a.k==='tap'){const sp=snapPart(a.t);if(sp){snap();const at=S.pads.filter(q=>q.e<=sp[0]+1e-6).length;S.pads.splice(at,0,newPad(sp[0],sp[1],S.pads.length));clampSel();rebuild();renderAll();save();const mv=[];for(let j=at+1;j<Math.min(8,S.pads.length);j++)mv.push([j,j-1]);C.draw();hit(at);C.react('laugh',900);C.sparks(a.x0,a.r.y,COLORS[colOf(at)][0]);if(at<8)C.rideNew(at,mv)}return}
@@ -43,7 +43,8 @@ const up=e=>{if(!A)return;const a=A;A=null;
 C.dbg=()=>A;C.root.addEventListener('pointerup',up);C.root.addEventListener('pointercancel',up);
 // ---------- drag a buddy ----------
 let D=null;  // drag drawing state
-function startDrag(){const i=A.i;D={i,binT:now(),over:false};C.react('looking',60000);const arr=S.pads.map((_,j)=>j!==i);C.arrivedSet(arr);C.drawBuddies();C.SFX.pop();
+const AWAY=new Set();function syncAway(){C.arrivedSet(AWAY.size?S.pads.map((_,j)=>!AWAY.has(j)):null);C.drawBuddies()}
+function startDrag(){const i=A.i;D={i,binT:now(),over:false};C.react('looking',60000);AWAY.add(i);syncAway();C.SFX.pop();
   D.fx=C.addFx(99,(k,t)=>{if(!D||D.i!==i)return '';let o='';const bk=Math.min(1,(t-D.binT)/.25),[bx,by]=binXY(),over=A&&Math.hypot(A.x-bx,A.y-by)<60*L().bs;
     if(over!==D.over){D.over=over;if(over)C.SFX.tap()}
     o+=binSVG(bk,over?1:.35,over?1.12:1,over?1.12:1);
@@ -54,11 +55,24 @@ function startDrag(){const i=A.i;D={i,binT:now(),over:false};C.react('looking',6
 function clearDrag(){if(D)C.react('rest_ready',1200);const f=D;if(f&&f.fx)f.fx.dur=1e-4;D=null;return f}
 function endDrag(a){const [bx,by]=binXY(),i=a.i;
   if(Math.hypot(a.x-bx,a.y-by)<60*L().bs){throwIn(i,a.x,a.y);return}
-  // back to its spot: hop home, squash landing
-  const [sx,sy]=L().slots[i],x0=a.x,y0=a.y;clearDrag();const bk0=now();
+  // a FLICK upward throws it: it sings its sound, flies up high (harder flick, higher), spins, falls back and lands on its own spot
+  const h=a.hist||[],tn=now();let v=null;for(let k=h.length-1;k>=0;k--)if(tn-h[k][0]>=.05){const dt=Math.max(.016,tn-h[k][0]);v=[(a.x-h[k][1])/dt,(a.y-h[k][2])/dt];break}
+  if(v&&v[1]<-350&&Math.hypot(v[0],v[1])>450){toss(i,a.x,a.y,v[0],v[1]);return}
+  // otherwise: back to its spot: hop home, squash landing
+  const [sx,sy]=L().slots[i],x0=a.x,y0=a.y;clearDrag();
   C.addFx(.25,k=>binSVG(1-k));
   C.addFx(.36,k=>{const u=q12(k*.36)/.36;return `<g transform="translate(${(x0+(sx-x0)*u).toFixed(1)} ${(y0+(sy-y0)*u-50*Math.sin(Math.PI*u)).toFixed(1)}) scale(.9 1.12)">${C.budOf(i,L().bud,'big','laugh')}</g>`});
-  setTimeout(()=>{C.SFX.land();C.shock(sx,sy,.3,1400,i);C.landSquash(i,()=>{C.arrivedSet(null);C.draw()})},360)}
+  setTimeout(()=>{C.SFX.land();C.shock(sx,sy,.3,1400,i);C.landSquash(i,()=>{AWAY.delete(i);syncAway();C.draw()})},360)}
+function toss(i,x0,y0,vx,vy){const [sx,sy]=L().slots[i],col=COLORS[colOf(i)][0],G=2800,top=36;clearDrag();C.addFx(.25,k=>binSVG(1-k));
+  const hgt=Math.max(140,Math.min(y0-top,-vy*.5)),ya=y0-hgt,tU=Math.sqrt(2*hgt/G),xa=Math.max(30,Math.min(L().W-30,x0+vx*tU*.7)),tD=Math.sqrt(2*Math.max(20,sy-ya)/G),T=tU+tD,spin=Math.max(-540,Math.min(540,vx*.45))+(Math.random()<.5?-360:360);
+  hit(i);C.lipSync&&C.lipSync(i);C.SFX.hop();C.sparks(x0,y0,col);
+  C.addFx(T,k=>{const t=k*T;let x,y,sxq=1,syq=1;
+    if(t<tU){const u=t/tU;x=x0+(xa-x0)*u;y=y0-hgt*(1-(1-u)*(1-u));sxq=.9;syq=1.12-.12*u}           // rising, slowing at the top
+    else{const u=(t-tU)/tD;x=xa+(sx-xa)*u;y=ya+(sy-ya)*u*u;sxq=.92;syq=1.1*u+(1-u)}                  // falling, faster and faster
+    let o='';for(let g=1;g<=5;g++){const tt=Math.max(0,t-g*.035),xx=tt<tU?x0+(xa-x0)*tt/tU:xa+(sx-xa)*(tt-tU)/tD,yy=tt<tU?y0-hgt*(1-(1-tt/tU)**2):ya+(sy-ya)*((tt-tU)/tD)**2;
+      o+=`<circle cx="${xx.toFixed(1)}" cy="${yy.toFixed(1)}" r="${(L().bud*.32*(1-g/6)).toFixed(1)}" fill="${col}" opacity="${(.35*(1-g/6)).toFixed(2)}"/>`}
+    return o+`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(spin*ease(k)).toFixed(1)}) scale(${sxq.toFixed(3)} ${syq.toFixed(3)})">${C.budOf(i,L().bud,'big','laugh')}</g>`});
+  setTimeout(()=>{C.SFX.land();C.shakeIt(2);C.sparks(sx,sy+22,col);C.shock(sx,sy,.4,1400,i);C.landSquash(i,()=>{AWAY.delete(i);syncAway();C.draw()})},T*1000)}
 // the throw: a quick arc up and over into the bin, the lid snaps, the bin squashes, hops and settles
 function throwIn(i,x0,y0){clearDrag();const [bx,by]=binXY(),col=COLORS[colOf(i)][0],dir=bx>=x0?1:-1,WU=.14,FL=.42;
   // wind-up: carried up and back, squashing into it
@@ -75,7 +89,7 @@ function throwIn(i,x0,y0){clearDrag();const [bx,by]=binXY(),col=COLORS[colOf(i)]
       if(v<.08){sx=1.32;sy=.66}else if(v<.25){const u=(v-.08)/.17;sx=1.32-.4*ease(u);sy=.66+.5*ease(u);dy=-22*Math.sin(Math.PI*u)}
       else if(v<.4){const u=(v-.25)/.15;sx=1.12;sy=.86;dy=-22*(1-u)*(1-u)+0}else{const u=(v-.4)/.3,w=Math.cos(Math.PI*u*2.5)*(1-u);sx=1+.08*w;sy=1-.1*w}
       return binSVG(1-ease((k-.75)/.25),0,sx,sy,dy)});
-    snap();S.pads.splice(i,1);clampSel();rebuild();renderAll();save();const mv=[];for(let j=i;j<Math.min(8,S.pads.length);j++)mv.push([j,j+1]);C.arrivedSet(null);C.slide(mv);C.draw();C.bubble('BYE BYE!')},(WU+FL)*1000)}
+    snap();S.pads.splice(i,1);clampSel();rebuild();renderAll();save();const mv=[];for(let j=i;j<Math.min(8,S.pads.length);j++)mv.push([j,j+1]);AWAY.clear();C.arrivedSet(null);C.slide(mv);C.draw();C.bubble('BYE BYE!')},(WU+FL)*1000)}
 // a puff of little stars in the buddy colour
 function starPuff(x,y,col){C.addFx(.55,k=>{let o='';for(let j=0;j<7;j++){const a=-Math.PI*(j+.5)/7,r=18+46*eout(k),px=x+Math.cos(a)*r,py=y+Math.sin(a)*r+30*k*k,s=(1-k)*(j%2?5:7);
   o+=`<path transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${(k*200+j*40).toFixed(0)}) scale(${(s/10).toFixed(3)})" d="M0 -10 L2.6 -3.4 L9.5 -3.1 L4.1 1.3 L5.9 8.1 L0 4.2 L-5.9 8.1 L-4.1 1.3 L-9.5 -3.1 L-2.6 -3.4Z" fill="${j%3?col:'#FFF3DC'}" opacity="${(1-k).toFixed(2)}"/>`}return o})}
@@ -88,7 +102,7 @@ function favourite(i){if(libHas(i)){C.bubble('ALREADY LOVED');return}
     C.addFx(.5,k=>{let o=C.ring(x,y,30+80*eout(k),PK,6*(1-k)+1,1-k);for(let j=0;j<10;j++){const a=j/10*Math.PI*2,r=20+60*eout(k);o+=C.heartSVG(x+Math.cos(a)*r,y+Math.sin(a)*r,.5*(1-k)+.2,a*57,1-k)}return o});
     C.addFx(.35,k=>`<g transform="translate(${x} ${y}) scale(${(1.25-.25*ease(k)).toFixed(3)})">${C.budOf(i,L().bud,'big','laugh')}</g>`);
     // the heart's long-hang jump into the tile
-    setTimeout(()=>{C.arrivedSet(null);C.draw();C.SFX.hop();
+    setTimeout(()=>{AWAY.delete(i);syncAway();C.draw();C.SFX.hop();
       const tr=[];C.addFx(1.05,k=>{const CR=.14/1.05;
         if(k<CR){const c=k/CR;return `<g transform="translate(${x} ${y+8*c}) scale(${(1+.25*c).toFixed(3)} ${(1-.3*c).toFixed(3)}) translate(${-x} ${-y})">${C.heartSVG(x,y,1.5,0,1)}</g>`}
         const kk=(k-CR)/(1-CR),u=kk<.5?eout(kk/.5)*.5:.5+Math.pow((kk-.5)/.5,2)*.5,hx=x+(T.x-x)*u,hy=y+(T.y-y)*u-150*Math.sin(Math.PI*Math.min(1,u)),sp=Math.abs(Math.cos(Math.PI*kk));
