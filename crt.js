@@ -487,7 +487,9 @@ function renderBulge(t){const c=CV.BUL,dt=Math.min(.05,Math.max(0,t-(BUL.lt||t))
   const d=FIT.dpr,S_=FIT.s*d,ox=FIT.ox*d,oy=FIT.oy*d,Lk=L.k||1,h=62*Lk,r=LF.r,y=r.y,sg=LF.sg,w0=L.lane[0],gp=L.lane[1],cols=[BL,YE,OR],srcs=[CV.BASE];if(CV.LV._on)srcs.push(CV.LV);
   // all the work happens in a band around the row (much cheaper than the whole screen)
   const hb=h*Math.max(LF.w[0],LF.w[LF.N>>1],LF.w[LF.N])+34*Lk,Y0=Math.max(0,Math.floor(oy+(y-hb)*S_)),HH=Math.min(c.height-Y0,Math.ceil(2*hb*S_));
-  const mk=(n,wd,ht)=>{let o=renderBulge[n];if(!o){o=renderBulge[n]=document.createElement('canvas')}if(o.width!==wd||o.height!==ht){o.width=wd;o.height=ht}return o};
+  const ex0=Math.min(liftS(0)[0],liftS(LF.Lr)[0],r.x0,r.x1)-50*Lk,ex1=Math.max(liftS(0)[0],liftS(LF.Lr)[0],r.x0,r.x1)+50*Lk,XA=Math.max(0,Math.floor(ox+ex0*S_)),XW=Math.max(1,Math.min(c.width,Math.ceil(ox+ex1*S_))-XA);
+  const mk=(n,wd,ht,exact)=>{let o=renderBulge[n];if(!o){o=renderBulge[n]=document.createElement('canvas')}   // SPEED: work canvases only ever grow (resizing one every frame was the big cost on the phone)
+    if(exact?(o.width!==wd||o.height!==ht):(o.width<wd||o.height<ht||o.width>wd*1.5)){o.width=exact?wd:wd;o.height=exact?ht:Math.ceil(ht*1.25/32)*32}return o};
   const FRc=mk('fr',c.width,HH),fx=FRc.getContext('2d');fx.setTransform(1,0,0,1,0,0);fx.clearRect(0,0,FRc.width,FRc.height);fx.setTransform(S_,0,0,S_,ox,oy-Y0);
   const yo=k=>-(1-k)*(w0+gp)*sg,dk=(hex,f)=>{const n=parseInt(hex.slice(1),16);return `rgb(${(n>>16&255)*f|0},${(n>>8&255)*f|0},${(n&255)*f|0})`};
   const ribbon=(pts,fill,blur)=>{for(let k=0;k<3;k++){const L_=[],R_=[];pts.forEach(([px,dy,sc])=>{L_.push([px,y+dy+(yo(k)-w0/2)*sc]);R_.push([px,y+dy+(yo(k)+w0/2)*sc])});
@@ -506,7 +508,7 @@ function renderBulge(t){const c=CV.BUL,dt=Math.min(.05,Math.max(0,t-(BUL.lt||t))
   // SPEED: the row's own picture (rainbow + boxes, and the bars) is cut out ONCE per grab into two small strips; every frame only moves/scales those
   const xs=Math.min(r.x0,r.x1),SW=Math.max(1,Math.ceil(LF.Lr*S_)),SH=Math.max(1,Math.ceil(2*h*S_));
   const key=[r.y,xs,LF.Lr,S_,BASE.ver,split?1:0,rbS&&rbS.cv.width,bxS?1:0,brS?1:0].join('|');
-  if(renderBulge._key!==key){renderBulge._key=key;const A=mk('sa',SW,SH),B=mk('sb',SW,SH),ax=A.getContext('2d'),bx=B.getContext('2d');ax.clearRect(0,0,SW,SH);bx.clearRect(0,0,SW,SH);
+  if(renderBulge._key!==key){renderBulge._key=key;const A=mk('sa',SW,SH,1),B=mk('sb',SW,SH,1),ax=A.getContext('2d'),bx=B.getContext('2d');ax.clearRect(0,0,SW,SH);bx.clearRect(0,0,SW,SH);
     const cut=(ctx,img,ws,hs)=>{const kx=img.width/ws,ky=img.height/hs;ctx.drawImage(img,xs*kx,(y-h)*ky,LF.Lr*kx,2*h*ky,0,0,SW,SH)};
     if(split){cut(ax,rbS.cv,L.W,L.H);if(bxS)cut(ax,bxS.cv,L.W,L.H);if(brS)cut(bx,brS.cv,L.W,L.H)}
     else for(const src of srcs)ax.drawImage(src,ox+xs*S_,oy+(y-h)*S_,SW,SH,0,0,SW,SH)}
@@ -517,15 +519,17 @@ function renderBulge(t){const c=CV.BUL,dt=Math.min(.05,Math.max(0,t-(BUL.lt||t))
   else{const st=4;for(let s=0;s<LF.Lr;s+=st){const i=Math.min(LF.N,Math.round(s/LF.Lr*LF.N));if(LF.w[i]-1<.004*BUL.A)continue;
     const sx=Math.min(r.x0+sg*s,r.x0+sg*(s+st)),a=liftS(s),b=liftS(Math.min(LF.Lr,s+st)),X0=Math.min(a[0],b[0]),Ww=Math.abs(b[0]-a[0]);lay(sx,st,X0,Ww+.6/S_,a[1])}}
   // step the rainbow + boxes into chunky pixels (3 screen points each)
-  {const px=3*FIT.s*d,Q=mk('q',Math.ceil(c.width/px),Math.ceil(HH/px)),qx=Q.getContext('2d');qx.setTransform(1,0,0,1,0,0);qx.clearRect(0,0,Q.width,Q.height);qx.imageSmoothingEnabled=true;qx.drawImage(FRc,0,0,Q.width,Q.height);
-    fx.setTransform(1,0,0,1,0,0);fx.clearRect(0,0,FRc.width,FRc.height);fx.imageSmoothingEnabled=false;fx.drawImage(Q,0,0,FRc.width,FRc.height);fx.imageSmoothingEnabled=true}
+  {const px=3*FIT.s*d,QW=Math.ceil(c.width/px),QH=Math.ceil(HH/px),Q=mk('q',QW,QH),qx=Q.getContext('2d'),qa=Math.floor(XA/px),qw=Math.min(QW-qa,Math.ceil(XW/px)+2);qx.setTransform(1,0,0,1,0,0);qx.clearRect(qa,0,qw,QH+1);qx.imageSmoothingEnabled=true;
+    const kx=c.width/QW;qx.drawImage(FRc,qa*kx,0,qw*kx,HH,qa,0,qw,QH);
+    fx.setTransform(1,0,0,1,0,0);fx.clearRect(qa*kx,0,qw*kx,FRc.height);fx.imageSmoothingEnabled=false;fx.drawImage(Q,qa,0,qw,QH,qa*kx,0,qw*kx,HH);fx.imageSmoothingEnabled=true;
+    fx.drawImage(FBc,XA,0,XW,HH,XA,0,XW,HH)}
   // dim what the lifted row covers (cut from its own shapes, nudged down a touch) by showing the screen's background through it
-  const F=6,CLc=mk('cl',Math.ceil(c.width/F),Math.ceil(HH/F)),cx=CLc.getContext('2d');cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,CLc.width,CLc.height);
-  cx.globalCompositeOperation='lighter';cx.drawImage(FRc,0,0,CLc.width,CLc.height);cx.drawImage(FRc,0,0,CLc.width,CLc.height);cx.drawImage(FBc,0,0,CLc.width,CLc.height);cx.globalCompositeOperation='source-over';
+  const F=6,CW=Math.ceil(c.width/F),CH=Math.ceil(HH/F),CLc=mk('cl',CW,CH),cx=CLc.getContext('2d');cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,CLc.width,CLc.height);
+  cx.globalCompositeOperation='lighter';cx.drawImage(FRc,0,0,c.width,HH,0,0,CW,CH);cx.drawImage(FRc,0,0,c.width,HH,0,0,CW,CH);cx.globalCompositeOperation='source-over';
   if(!bowBG||bowBG.width!==c.width)bowBG=screenBG();const PT=mk('pt',c.width,HH),px_=PT.getContext('2d');px_.globalCompositeOperation='source-over';px_.clearRect(0,0,PT.width,PT.height);
-  px_.drawImage(bowBG,0,Y0,c.width,HH,0,0,c.width,HH);px_.globalCompositeOperation='destination-in';px_.drawImage(CLc,0,8*Lk*S_,c.width,HH);px_.globalCompositeOperation='source-over';
-  x.setTransform(1,0,0,1,0,0);if(c._band)x.clearRect(0,c._band[0],c.width,c._band[1]);x.clearRect(0,Y0,c.width,HH);c._band=[Y0,HH];
-  x.globalAlpha=.6*Math.min(1,BUL.k);x.drawImage(PT,0,Y0);x.globalAlpha=1;x.drawImage(FRc,0,Y0);x.drawImage(FBc,0,Y0)}
+  px_.drawImage(bowBG,XA,Y0,XW,HH,XA,0,XW,HH);px_.globalCompositeOperation='destination-in';px_.drawImage(CLc,0,0,CW,CH,0,8*Lk*S_,c.width,HH);px_.globalCompositeOperation='source-over';
+  x.setTransform(1,0,0,1,0,0);if(c._band)x.clearRect(c._band[2],c._band[0],c._band[3],c._band[1]);x.clearRect(XA,Y0,XW,HH);c._band=[Y0,HH,XA,XW];
+  x.globalAlpha=.6*Math.min(1,BUL.k);x.drawImage(PT,XA,0,XW,HH,XA,Y0,XW,HH);x.globalAlpha=1;x.drawImage(FRc,XA,0,XW,HH,XA,Y0,XW,HH)}
 // when the row lands back, a pulse of light leaves its downstream end and runs on toward the buddies
 function landPulse(r){const d0=Lnear(r.x1,r.y),T=.6;addFxB(T,q=>energy(d0+q*Math.min(900*(L.k||1),CUM[CUM.length-1]-d0),1,'#FFF3DC',2.6,80,.5*(1-q)))}
 function loop(){if(!raf)raf=requestAnimationFrame(frame)}
