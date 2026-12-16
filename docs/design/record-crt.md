@@ -153,3 +153,54 @@
 - 15 Dec, closing: add a CRT artifact on the shut hit (~0.2s): RGB colour split, a few horizontal bands tearing sideways, a bright roll band + flicker; then clean. Rigid bounce kept.
 - 15 Dec: LIBRARY CLOSE APPROVED = sample/library-close.mp4 (script test/look/libclose.py): tap -> squash, boop, ring -> ring hits the pink edge (flare, click) -> panel kicked straight up (Newton's cradle) -> shuts at the top: firm shake, rigid bounce, ~0.2s CRT glitch (RGB split, tearing bands, roll band, buzz). The whole Library (open, drag-out, close) is now designed.
 - 15 Dec: Library on iPhone + iPad (upright, sideways) APPROVED = sample/library-phone-ipad.png. iPad: table ~1.6x (upright, 8 rows) / ~1.2x wide arcade board (sideways, 7 rows + scroll); heart tile at the start of the shelf; decluttered bottom row at iPad size; Undo by the bubble. iPad parts still need the locked iPhone part style when built.
+
+## v32 walkthrough notes (15 Dec, user on a call, recording 21:46)
+- OPENING: the app just blinks on (black -> him in one frame); no cohesive feeling. Wants it to feel like an ARCADE MACHINE TURNING ON, and then you see the little guy. (Note: Startup v3 on 14 Dec dropped the TV power-on; this brings a power-on back, as an arcade boot.)
+- LOGO-SCREEN TAP CUE: "TAP!" text doesn't work for a child too young to read. Needs a visual pull toward him, e.g. lines/pulses blinking off him.
+- TAPPING HIM (logo screen): no tactile feeling that you tapped; his reaction is no bigger than his idle wiggle. The tap needs a clear, immediate response (squash/pop, flash, sound) distinct from idle.
+- AFTER THE INTRO (~14s in): feels like a completely different mode. The intro reads as an old arcade machine; then you're "in an abyss" with a "glowing TV guy". Not cohesive (raised before, still not reconciled).
+- TWO TAPS: "TAP!" on the logo screen, the show plays, then "TAP ME!" again. Being asked to tap twice feels odd.
+- THE HOP FORWARD: he seems to become a different character with different proportions: circular head before, OVAL head after. Doesn't look good. (Check: hop/leap stretch, and the hero-size mic drawing vs the logo-screen one.)
+- TAP ME STATE: proportions differ from the logo-screen mic. The DOTTED RING around him expresses nothing ("for no reason"). The SPARKLE from the T1 face reads as a shine on his head: again feels like a changed character.
+- TAP ME BUBBLE (the weirdest bit): its tail points LEFT while he is BELOW it, so it doesn't belong to him; its fill is pitch black, matching nothing, so it doesn't belong to this world either. Tail must point at him; fill must be the screen's own tone.
+- ONE CHARACTER: his idle shapes are interesting, but we keep making "a different character per screen": the approved face style hasn't been carried into the intro or this screen. Needs one cohesive character everywhere.
+- TAPS NOT REGISTERING on TAP ME: tapped several times, nothing happened; when it finally registered it "takes forever". (Investigate: tap target / permission wait.)
+- CHANNELS TAG fading in on the Tap me screen is confusing ("am I supposed to tap that?"). Remove it from this screen.
+- "TAP ALLOW!" bubble comes in SMALLER than "TAP ME!". Feels strange; same size.
+- GREY BAR across the bottom cutting the interface in half (bug; likely from the v32 under-the-home-bar change; the CHANNELS tag is clipped there too).
+- LIKES: the injection of colour when he jumps to the corner (the 3-2-1 rings). We lack colour; expressive lines could bring in more red / blue / yellow.
+- Count + REC bubbles: still pitch-black boxes (at least pointing at him now). Style inconsistent overall.
+- RECORDING HEAD LIGHT (0:29): we used to have a beautiful white glow that SPAWNED the rainbow ("gorgeous"). Now the light rides ABOVE the rainbow, disconnected, nothing magical. (Regression from the v32 head-light rework: restore the earlier big white glow sitting ON the rainbow's leading edge so the rainbow pours out of it.)
+- RAINBOW GLOW: should glow more; the colour bleed barely feels there.
+- SOUND BARS while recording: were supposed to glow a little too; now they read as an EQUALIZER and feel out of place in the layout. Need glow and to belong to the rainbow (approved storyboard 8: dense cream waveform drawn in light).
+- RAINBOW RENDERING while recording (0:39): first elbow has a BLACK LINE on its left and a BLUE SQUARE FADE on its right; the right-side elbow BUBBLES OUTWARD, loses its tight formation, looks hand-painted; not clean and uniform like the references. (Cause to confirm: the v32 "stripes swell with your voice" strokes. Remove/redo; corners must stay tight.)
+- GLOW: still deeply disappointed that the glow just isn't there.
+- VOICE PULSES: the white balls drop out of the MIDDLE OF HIS HEAD and roll out of his body ("like poop"). Terrible. WANTED: his whole SILHOUETTE (the outline, not the inside) glows and pulses with the voice; that pulse runs DOWN HIS OUTLINE and then into the rainbow.
+- VOICE PULSES should feel like WAVES, not glowing circles running down the line: waves and pulses, it needs to feel like AUDIO.
+- PACING: everything is RUSHED; things fly out of him too fast for no reason. Slow down.
+- END OF RECORDING: when the white light hits the end (the zip to the shelves) it just rushes off, "like it has an appointment"; no fun movement. Needs a playful, readable move.
+- BRACKETS forming around the sounds (after recording): doesn't look or feel right. Needs to be a MOMENT: the rainbow itself pulses / glows out, and ON that pulse the brackets form, boom.
+- SING-BACK: as the mic repeats each sound, his pulse should pulse the SOUND WAVE it corresponds to.
+- BUDDY BIRTH (liked, keep and sharpen): a little sound buddy bursts UP out of its sound wave, then goes DOWN INTO the rainbow (not landing on it), runs along inside it, and pops out at its spot. "Feels pretty cool."
+- TRAVELLING LIGHT in sing-back: reads as white DOTS; should be GLOWS: energy / light-electricity flowing through the rainbow. It renders ON TOP of seated buddies as it passes; it must render BEHIND them (glow behind the buddy).
+- BAD BUG: buddies render in RANDOM PLACES and tapping them barely works. (Suspect: v32 under-the-home-bar change left the moving layers and the picture using different screen heights, so drawings and touch targets are offset from each other.)
+- HEART (Library) TILE spawn: just pops in "like no one cares". It should arrive like the LAST BUDDY: same sequence, same energy as the buddies.
+- HEART TILE also feels offset from everything else; couldn't tap it.
+- BOTTOM ROW (1:06): the entire lower bar (wand / CHANNELS / effects) is CUT IN HALF; can't read anything; looks broken. (Same v32 screen-height bug: fix first.)
+- FACE CHANGES: he switches expressions very rapidly and the hard snap isn't working, especially since faces jump between the lower and upper third. Wanted (animator's notes):
+  * BREAKDOWN poses between expressions: ease out of one then snap into the next, or snap out then ease in.
+  * OVERSHOOT and SETTLE into an expression.
+  * SQUASH and STRETCH on the face itself during the change.
+- AGAIN? bubble: black box again. Same fix as every bubble.
+- HEAD SHAPE: his head keeps shifting between OVAL and CIRCULAR over and over at rest; feels terrible, no consistency. (Investigate on device frames: hop squash vs face sprites drawn at different shapes.) His head must stay one shape.
+- LIKES / DIRECTION: the app feels really nice when you tap him and red, blue and yellow come out (waves, sparks). Juice the interactivity more with those colours, especially in the early sections.
+- DECISION NEEDED: the opening screen is themed with a much LIGHTER screen than the interactive Record screen. Pick one screen tone and use it everywhere.
+- TAPPING SOUNDS: the mic sings along (good), but big mouths and tiny mouths flicker really fast: "a ball of noise". Decide how quickly he may change expression, then add the breakdowns / overshoots. (Interim: a face now holds at least ~0.26 s.)
+
+## ARCADE MACHINE frame (decided on the 15 Dec call)
+- The whole app is an ARCADE MACHINE, not a television (arcade = CRT + interactivity; fits the 80s/90s theme). This is the cohesion.
+- Follows from it: a boot-up; an attract mode that pulls a kid in without reading; MOST LOVED is already the high-score table; the channel guide becomes a GAME SELECT screen; he is the game's MASCOT with one sprite that never changes; text becomes chunky arcade words flashed on screen (READY, GO, CONTINUE) rather than speech bubbles; the flow is a game loop (3-2-1 SING = round start, sing-back = stage clear, AGAIN = continue).
+- Face pacing rules (liked): every mouth holds a minimum beat; eyes change far less often than the mouth (mood steady, mouth does the beatboxing).
+- Refs to gather: attract-mode screens, vector games (Tempest, Asteroids) for light, cabinet art (marquee, bezel), high-score entry screens.
+- SCREEN TONE (user, looking at screen-tone-options): the LIGHTER opening look wins. It has texture and depth that pull the eye in (the vignetting); the dark one has almost none. Slightly washed out is the whole idea; Echo Pop and the character read against it, and it all feels nice and layered. => carry the opening screen's full treatment (tone, texture, vignette) into Record and everywhere.
+- APPROVED on the call (15 Dec): the four-frame sample (logo, Tap me, tap, Record) on the lighter textured screen "feels like one machine". Tone is settled; do not reopen.
