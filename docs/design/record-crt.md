@@ -170,3 +170,5 @@
 - GREY BAR across the bottom cutting the interface in half (bug; likely from the v32 under-the-home-bar change; the CHANNELS tag is clipped there too).
 - LIKES: the injection of colour when he jumps to the corner (the 3-2-1 rings). We lack colour; expressive lines could bring in more red / blue / yellow.
 - Count + REC bubbles: still pitch-black boxes (at least pointing at him now). Style inconsistent overall.
+- RECORDING HEAD LIGHT (0:29): we used to have a beautiful white glow that SPAWNED the rainbow ("gorgeous"). Now the light rides ABOVE the rainbow, disconnected, nothing magical. (Regression from the v32 head-light rework: restore the earlier big white glow sitting ON the rainbow's leading edge so the rainbow pours out of it.)
+- RAINBOW GLOW: should glow more; the colour bleed barely feels there.
