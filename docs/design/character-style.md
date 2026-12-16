@@ -51,3 +51,11 @@ Review notes, 15 Dec call:
   SHY: the tiny u mouth sits too low: closer to eye level (not fully), eyes further apart, cheeks closer to the bottom edges of the eyes.
   THINKING: reads as a blank stare; another pass.
 - Redraw v2 APPROVED (15 Dec): Wow (gasp), Sleepy (lower, z's outside), Shy (u mouth near eye level, eyes apart, cheeks under eyes), Thinking (hmm). /tmp/cute/s14.html
+- Kawaii-ref round (new-from-refs-20, /tmp/cute/s16.html) notes, 15 Dec call:
+  RULE: kaomoji-style faces read better in the LOWER THIRD of the head; mouth flattened up toward the eye line (not centred).
+  RULE: tongues keep landing disconnected from the mouth; a tongue must come out of its mouth.
+  1 Yum: cut (tongue disconnected). 2 Cool: interesting; glasses too high and squished; lower + taller.
+  3 Side-eye: pupils don't work (first time drawing pupils); cut/rethink. 4 Nervous: cute; give it directionality (look/lean to a side).
+  5 Worried: reads concerned; unsure it has a place. 6 Flustered: works.
+  7 Kiss: too much going on, too many red things; hard to read. 8 Content: flatten mouth to eyes, lower in the head.
+  9 Laugh-cry: mouth too small, tears too high.
