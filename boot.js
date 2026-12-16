@@ -16,10 +16,13 @@ function drawMIC(d){const dash=v=>`pathLength="1" stroke-dasharray="${v.toFixed(
   // the bright tip that is doing the drawing
   const tipA=(-90+360*h)*Math.PI/180,tip=h>0&&h<1?`<circle cx="${(88*Math.cos(tipA)).toFixed(1)}" cy="${(88*Math.sin(tipA)).toFixed(1)}" r="34" fill="url(#bootbl)" style="mix-blend-mode:screen"/>`:'';
   const core=`<defs><radialGradient id="bootbl"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".16" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".34" stop-color="#FFD7A0" stop-opacity=".75"/><stop offset=".6" stop-color="#F0A050" stop-opacity=".28"/><stop offset="1" stop-color="#F0A050" stop-opacity="0"/></radialGradient></defs><circle r="${(10+60*d.pt+150*d.bloom).toFixed(1)}" fill="url(#bootbl)" opacity="${Math.min(1,(d.pt*(1-h)+d.bloom)*(1-f)).toFixed(2)}" style="mix-blend-mode:screen"/><circle r="${(6+22*d.pt+30*d.bloom).toFixed(1)}" fill="url(#bootbl)" opacity="${(d.pt*Math.max(0,1-h*1.1)).toFixed(2)}" style="mix-blend-mode:screen"/>`;
-  const shp=c=>`<circle r="88" fill="${c}"/><g transform="rotate(6)" fill="${c}"><path d="${HANDLE}"/><rect x="-44" y="76" width="88" height="22" rx="11"/></g>`;
-  const sil=`<defs><mask id="bootsil" maskUnits="userSpaceOnUse" x="-400" y="-400" width="800" height="1000"><rect x="-400" y="-400" width="800" height="1000" fill="#fff"/>${shp('#000')}</mask></defs>`+
-    `<g mask="url(#bootsil)" opacity="${(1-f).toFixed(2)}" stroke="${MLINE}" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" fill="none"><circle r="88" transform="rotate(-90)" ${dash(h)}/><g transform="rotate(6)"><path d="${HANDLE}" ${dash(hd)}/><rect x="-44" y="76" width="88" height="22" rx="11" ${dash(hd)}/></g></g>`;
-  // when he fills in, his full drawing (with the collar lines) fades up over the silhouette
+  // draw exactly the lines that show on the finished character, nothing more: in his finished drawing the handle covers the bottom of
+  // his head, and the collar covers the top of the handle. So each line is hidden where a part drawn after it covers it (painter's order).
+  const H6=`<g transform="rotate(6)">`,hdl=c=>`${H6}<path d="${HANDLE}" fill="${c}"/></g>`,col=c=>`${H6}<rect x="-44" y="76" width="88" height="22" rx="11" fill="${c}"/></g>`,
+    mk=(id,cover)=>`<mask id="${id}" maskUnits="userSpaceOnUse" x="-400" y="-400" width="800" height="1000"><rect x="-400" y="-400" width="800" height="1000" fill="#fff"/>${cover}</mask>`;
+  const sil=`<defs>${mk('bootmh',hdl('#000')+col('#000'))}${mk('bootmc',col('#000'))}</defs><g opacity="${(1-f).toFixed(2)}" stroke="${MLINE}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none">`+
+    `<g mask="url(#bootmh)"><circle r="88" transform="rotate(-90)" ${dash(h)}/></g><g mask="url(#bootmc)">${H6}<path d="${HANDLE}" ${dash(hd)}/></g></g>${H6}<rect x="-44" y="76" width="88" height="22" rx="11" ${dash(hd)}/></g></g>`;
+  // when he fills in, his full drawing fades up over the lines (identical lines, so nothing jumps)
   const full=f>0?`<g opacity="${f.toFixed(2)}" fill="#1E1D20" stroke="${MLINE}" stroke-width="7" stroke-linejoin="round"><circle r="88"/><g transform="rotate(6)"><path d="${HANDLE}"/><rect x="-44" y="76" width="88" height="22" rx="11"/></g></g>`:'';
   return sil+full+core+tip}
 // while he waits he's alive: his eyes glance about now and then (toward you, to the side), and drift back
