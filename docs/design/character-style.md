@@ -74,3 +74,9 @@ Review notes, 15 Dec call:
   UPPER THIRD: Wow, Curious, Thinking.
   Listening 2 tilt feels a bit broken; straighten it a little.
   RULE refined: faces that engage the viewer stay centred; dreamy/inward/mood faces drop low; surprise/looking-up go high.
+- WHILE-SOUND-PLAYS v1 notes (15 Dec call, /tmp/cute/s21.html):
+  Hum: pretty good, another pass. Dreamy: the circular mouth isn't reading. Low note: expression good, mouth not.
+  High note: needs a wider OPEN mouth (current pulled-back E only suits E sounds). Bop (kick): riff again.
+  Tick: go wider (now as wide as tall). Big finish: PERFECT; could go even higher on the face (like he's getting taller).
+  Sing-along: egg mouth weird; eyes are boomerangs, not arcs. Fast: triangle mouth too open for speed.
+  Belt: good but higher on the face. Groove: eyes slightly further apart, keep low. Tss: like it, riff; reads slightly annoyed.
