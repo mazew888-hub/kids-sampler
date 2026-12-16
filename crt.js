@@ -92,9 +92,13 @@ function imgHide(id){const e=IMG[id];if(e&&e.style.display!=='none')e.style.disp
 function imgClearAll(){for(const k in IMG){IMG[k].remove();delete IMG[k]}}
 const sprImg=(sp,extra='')=>`<image href="${sp.url}" x="${sp.x}" y="${sp.y}" width="${sp.w}" height="${sp.h}" ${extra}/>`;
 // a buddy as a picture (glow baked in); falls back to plain lines until the picture is ready
-function budSpriteSp(ci,size,ek,mk){const key=`b${ci%8}|${ek}|${mk}|${size}`,m=size*.5+26;return sprite(key,`<g ${G}>${budFace(ci,size,ek,mk)}</g>`,-m,-m,2*m,2*m,pxu*1.5)}
-function budSprite(ci,size,ek,mk){const key=`b${ci%8}|${ek}|${mk}|${size}`,m=size*.5+26;
-  const sp=sprite(key,`<g ${G}>${budFace(ci,size,ek,mk)}</g>`,-m,-m,2*m,2*m,pxu*1.5);
+// buddies on the same tube as the mic (vector arcade monitor): crisp lines, red fringe right, soft blue fringe left,
+// bloom smeared sideways in their own colour - not a round neon halo
+const BUDTUBE=`<filter id="bt_r" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix values="0 0 0 0 .965 0 0 0 0 .19 0 0 0 0 .06 0 0 0 1 0"/></filter><filter id="bt_b" x="-20%" y="-20%" width="140%" height="140%"><feColorMatrix values="0 0 0 0 .23 0 0 0 0 .31 0 0 0 0 .54 0 0 0 1 0"/></filter><filter id="bt_h1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2 1"/></filter><filter id="bt_h2" x="-80%" y="-60%" width="260%" height="220%"><feGaussianBlur stdDeviation="10 3"/></filter>`;
+function budTube(ci,size,ek,mk){const f=budFace(ci,size,ek,mk),o=Math.max(.9,size/30);
+  return `<g filter="url(#bt_h2)" opacity=".42">${f}</g><g filter="url(#bt_h1)" opacity=".55">${f}</g><g transform="translate(${o.toFixed(2)} 0)" filter="url(#bt_r)" opacity=".5">${f}</g><g transform="translate(${(-o).toFixed(2)} 0)" filter="url(#bt_b)" opacity=".35">${f}</g>${f}`}
+function budSpriteSp(ci,size,ek,mk){const key=`t${ci%8}|${ek}|${mk}|${size}`,m=size*.5+40;return sprite(key,budTube(ci,size,ek,mk),-m,-m,2*m,2*m,pxu*1.5,BUDTUBE)}
+function budSprite(ci,size,ek,mk){const sp=budSpriteSp(ci,size,ek,mk);
   return sp?sprImg(sp):budFace(ci,size,ek,mk)}
 function budFaceKeys(i){const f=faceOf(i)%8;return [D.BUD[f][1],D.BUD[f][2]]}
 function budOf(i,size,ek,mk){const [e0,m0]=budFaceKeys(i);return budSprite(colOf(i),size,ek||e0,mk||m0)}
@@ -261,12 +265,18 @@ function leapPose(t){const H=L.hero,C=L.mic,u=q12(t-M.t0);  // wind-up squash + 
   if(u<.25){const k=u/.25;return {x:H.x+Math.sin(u*90)*3*k,y:H.y,s:H.s,sx:1+.14*k,sy:1-.18*k,rot:Math.sin(u*70)*3*k,f:'happy'}}
   if(u<.7){const k=(u-.25)/.45,e=eout(k);return {x:H.x+(C.x-H.x)*e,y:H.y+(C.y-H.y)*e-150*Math.sin(Math.PI*k),s:H.s+(C.s-H.s)*e,sx:.88+.12*k,sy:1.22-.22*k,rot:-12*Math.sin(Math.PI*k),f:'happy'}}
   const k=(u-.7)/.35,w=Math.sin(Math.PI*Math.min(1,k)*2.2)*(1-Math.min(1,k));return {x:C.x,y:C.y,s:C.s,sx:1+.18*w,sy:1-.2*w,rot:0,f:'happy'}}
-let raf=0;
+let raf=0,crackN=-1;
 function frame(){raf=0;if(root.classList.contains('hide'))return;const t=now();
   const lvOn=M.mode==='rec'||M.mode==='stopped'||CV.LV._keep;if(CV.LV._on!==lvOn){CV.LV._on=lvOn;CV.LV.style.display=lvOn?'':'none'}
   if(M.mode==='rec'||M.mode==='stopped')drawLive(t);else if(rbDirty)drawRB(rbWant);
   composeBase(t);
-  const p=micPose(t);placeMic(p.x,p.y,p.s,p.f,p.sx,p.sy,p.rot);if(M.mode==='hero'&&!micReady())loop();
+  const p=micPose(t);placeMic(p.x,p.y,p.s,p.f,p.sx,p.sy,p.rot);
+  {const u=M.mode==='leap'?q12(t-M.t0):-1,on=u>.2&&u<.78;let tr='',op='';
+    if(on){const n=Math.floor(u*12);const r=k=>{const v=Math.sin(n*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)};
+      tr=`translate(${((r(1)-.5)*7*FIT.s).toFixed(1)}px,${((r(2)-.5)*2*FIT.s).toFixed(1)}px)`;op=(.72+.28*r(3)).toFixed(2);
+      if(crackN!==n){crackN=n;const x=p.x,y=p.y+80*p.s,w=(60+90*r(4))*p.s,yy=y+(r(5)-.5)*200*p.s;
+        addFx(.28,k=>`<rect x="${(x-w/2-4).toFixed(1)}" y="${yy.toFixed(1)}" width="${w.toFixed(1)}" height="${(3*(1-k)+1).toFixed(1)}" fill="${BL}" opacity="${(.6*(1-k)).toFixed(2)}"/><rect x="${(x-w/2+4).toFixed(1)}" y="${(yy+2).toFixed(1)}" width="${w.toFixed(1)}" height="${(3*(1-k)+1).toFixed(1)}" fill="${OR}" opacity="${(.6*(1-k)).toFixed(2)}"/><rect x="${(x-w/2).toFixed(1)}" y="${(yy+1).toFixed(1)}" width="${w.toFixed(1)}" height="1.4" fill="#FFF3DC" opacity="${(.8*(1-k)).toFixed(2)}"/>`)}}
+    if(CV.MICC._tr!==tr){CV.MICC._tr=tr;CV.MICC.style.transform=tr;CV.MICC.style.opacity=op}}if(M.mode==='hero'&&!micReady())loop();
   const bk=Math.min(1,(t-sayT)/.16),bs=bk>=1?'1':(.5+.5*ease(bk)+.12*Math.sin(Math.PI*bk)).toFixed(3);
   placeBubble(say,+bs)
   animBuddies(t);
@@ -294,7 +304,7 @@ async function startFlow(){if(['leap','count','rec','stopped'].includes(M.mode))
   else M.mode='count';
   drawStatic();bubble('');
   const T0=fromHero?1050:150;
-  [0,1,2].forEach(k=>setTimeout(()=>{M.mode='count';bubble(String(3-k));SFX.blip(k);const c=[BL,YE,OR][k];addFx(.6,q=>ring(L.mic.x,L.mic.y,30+90*eout(q),c,6*(1-q)+1,1-q))},T0+k*600));
+  [0,1,2].forEach(k=>setTimeout(()=>{M.mode='count';bubble(String(3-k));SFX.blip(k);M.hop=q12(now());M.hopA=.55;const c=[BL,YE,OR][k];addFx(.6,q=>ring(L.mic.x,L.mic.y,30+90*eout(q),c,6*(1-q)+1,1-q))},T0+k*600));
   setTimeout(()=>{bubble('SING!');SFX.sing();[BL,YE,OR].forEach((c,j)=>addFx(.7,q=>ring(L.mic.x,L.mic.y,30+(120+30*j)*eout(q),c,7*(1-q)+1,1-q)));beginRec(stream)},T0+1800)}
 function beginRec(stream){recStream=stream;recChunks=[];rec=new MediaRecorder(recStream);rec.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};rec.onstop=finishRec;rec.start();
   // Safari only runs audio nodes that lead to the speakers: the level meter goes through a silent gain so it actually gets data on iPhone/iPad
@@ -311,9 +321,9 @@ function stopRec(){if(M.mode!=='rec'||!rec)return;M.mode='stopped';const t=now()
   setTimeout(()=>{stopDoneRes&&stopDoneRes()},(zip+LIVE.stretch+.1)*1000)}
 function liveLevel(T){const a=LIVE.lev;if(!a.length)return 0;let lo=0,hi=a.length-1;while(lo<hi){const m=(lo+hi)>>1;if(a[m][0]<T)lo=m+1;else hi=m}let v=0;for(let j=Math.max(0,lo-2);j<=Math.min(a.length-1,lo+2);j++)v=Math.max(v,a[j][1]);return Math.min(1,Math.pow(v,.8))}
 function rowXY(f){for(const r of L.rows)if(f>=r.f0&&f<=r.f1+1e-9)return [r.x0+(f-r.f0)/(r.f1-r.f0)*(r.x1-r.x0),r.y];return null}
-function liveBars(c,f0,f1,span,glow){const n=L.rows.reduce((a,r)=>a+Math.abs(r.x1-r.x0),0),step=3/n;  // cream sound bars, a fresh bar every 3 units
-  c.lineCap='round';c.shadowBlur=0;const path=new Path2D();for(let f=Math.ceil(f0/step)*step;f<=f1;f+=step){const xy=rowXY(f);if(!xy)continue;const h=Math.max(2,liveLevel(f*span)*80*L.k);path.moveTo(xy[0],xy[1]-h/2);path.lineTo(xy[0],xy[1]+h/2)}
-  if(glow){c.strokeStyle='rgba(246,211,161,.22)';c.lineWidth=5;c.stroke(path)}c.strokeStyle=INK;c.lineWidth=1.6;c.stroke(path)}
+function liveBars(c,f0,f1,span,glow){const n=L.rows.reduce((a,r)=>a+Math.abs(r.x1-r.x0),0),step=4/n;  // cream sound bars, a fresh bar every 3 units
+  c.lineCap='round';c.shadowBlur=0;const path=new Path2D();for(let f=Math.ceil(f0/step)*step;f<=f1;f+=step){const xy=rowXY(f);if(!xy)continue;const h=Math.max(3,liveLevel(f*span)*104*L.k);path.moveTo(xy[0],xy[1]-h/2);path.lineTo(xy[0],xy[1]+h/2)}
+  if(glow){c.strokeStyle='rgba(246,211,161,.25)';c.lineWidth=6.5;c.stroke(path)}c.strokeStyle=INK;c.lineWidth=2.4;c.stroke(path)}
 function headGlow(c,p,v,big){const r=(40+34*v)*L.k*big;  // white-hot heart with the three colours split out of it
   for(const [dx,dy,col] of [[-.18,-.12,'59,167,211'],[0,0,'246,180,28'],[.18,.12,'229,87,31']]){const g=c.createRadialGradient(p[0]+dx*r,p[1]+dy*r,0,p[0]+dx*r,p[1]+dy*r,r);g.addColorStop(0,`rgba(${col},.85)`);g.addColorStop(.45,`rgba(${col},.45)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.beginPath();c.arc(p[0]+dx*r,p[1]+dy*r,r,0,7);c.fill()}
   const g=c.createRadialGradient(p[0],p[1],0,p[0],p[1],r*.8);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,246,226,.95)');g.addColorStop(.65,'rgba(255,233,196,.35)');g.addColorStop(1,'rgba(255,233,196,0)');c.fillStyle=g;c.beginPath();c.arc(p[0],p[1],r*.8,0,7);c.fill()}
@@ -322,6 +332,11 @@ function headSVG(p,v,big){const r=(40+34*v)*L.k*big,x=p[0],y=p[1],e=(dx,dy,id,rr
   return e(-.18,-.12,'ca0',1,.8)+e(0,0,'ca1',1,.7)+e(.18,.12,'ca2',1,.8)+e(0,0,'core',.85,1)}
 function headAt(p,v,big){const sp=sprite('head|'+L.k,headSVG([0,0],0,1),-60*L.k,-60*L.k,120*L.k,120*L.k,pxu);if(sp)imgAt('head',sp,p[0],p[1],{s:(1+34/40*v)*big})}
 function pulseSVG(t,head){const sp=sprite('pulse|'+L.k,`<ellipse cx="0" cy="0" rx="22" ry="22" fill="url(#core)"/>`,-24,-24,48,48,pxu);LIVE.pulses=LIVE.pulses.filter(q=>q.t>t-3);for(let j=0;j<8;j++){const q=LIVE.pulses[LIVE.pulses.length-1-j];if(!q||!sp){imgHide('pu'+j);continue}const d=(t-q.t)*900;if(d>head){imgHide('pu'+j);continue}const pp=at(d);imgAt('pu'+j,sp,pp[0],pp[1],{s:(10+12*q.v)*L.k/22,op:+(.6+.4*q.v).toFixed(2)})}return ''}
+function swell(from,to,v){if(v<.08)return;const c=ctxOf('LV'),P=L.pts,a=Math.max(0,idx(from)-1),n=idx(to);if(n<=a)return;
+  const pth=new Path2D();pth.moveTo(P[a][0],P[a][1]);for(let i=a+1;i<=n;i++)pth.lineTo(P[i][0],P[i][1]);
+  const w=74*Math.max(1,L.lane[0]/9);c.save();c.globalCompositeOperation='lighter';c.lineJoin='round';c.lineCap='butt';
+  c.strokeStyle=`rgba(240,160,80,${(.16*v).toFixed(3)})`;c.lineWidth=w*(1+.7*v);c.stroke(pth);
+  c.strokeStyle=`rgba(255,225,180,${(.16*v).toFixed(3)})`;c.lineWidth=w*(.9+.25*v);c.stroke(pth);c.restore()}
 // the rainbow is painted on, only the newly revealed stretch each frame
 function revealRB(from,to){const sp=rbSprite();if(!sp)return false;clearCV('BASE');const c=ctxOf('BASE'),pat=c.createPattern(sp.cv,'no-repeat');pat.setTransform(new DOMMatrix([1/sp.res,0,0,1/sp.res,0,0]));
   const ui=statSprite(BASE.ui);if(ui)c.drawImage(ui.cv,0,0,L.W,L.H);
@@ -330,7 +345,7 @@ function revealRB(from,to){const sp=rbSprite();if(!sp)return false;clearCV('BASE
 function drawLive(t){
   if(M.mode==='rec'){const el=t-LIVE.t0,f=Math.min(1,el/REC_MAX),head=Math.max(1,el<.15?L.LA*el/.15:Lof(f));
     if(LIVE.rb==null){clearCV('BASE');BASE.dirty=false;LIVE.rb=0;const ui=statSprite(BASE.ui);if(ui)ctxOf('BASE').drawImage(ui.cv,0,0,L.W,L.H)}
-    if(head>LIVE.rb+6&&revealRB(LIVE.rb,head))LIVE.rb=head;rbHead=head;rbDirty=false;BASE.dirty=false;
+    if(head>LIVE.rb+6){const from=LIVE.rb;if(revealRB(from,head)){LIVE.rb=head;swell(from,head,Math.min(1,LIVE.level))}}rbHead=head;rbDirty=false;BASE.dirty=false;
     if(f>LIVE.drawnF){liveBars(ctxOf('LV'),LIVE.drawnF,f,REC_MAX,true);LIVE.drawnF=f}   // bars are added as they come in
     pulseSVG(t,head);headAt(at(head),Math.min(1,LIVE.level),1);return}
   // stopped: zip the light on to the end, then stretch the sound to fill both rows
