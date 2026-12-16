@@ -58,12 +58,12 @@ function endDrag(a){const [bx,by]=binXY(),i=a.i;
   const [sx,sy]=L().slots[i],x0=a.x,y0=a.y;clearDrag();const bk0=now();
   C.addFx(.25,k=>binSVG(1-k));
   C.addFx(.36,k=>{const u=q12(k*.36)/.36;return `<g transform="translate(${(x0+(sx-x0)*u).toFixed(1)} ${(y0+(sy-y0)*u-50*Math.sin(Math.PI*u)).toFixed(1)}) scale(.9 1.12)">${C.budOf(i,L().bud,'big','laugh')}</g>`});
-  setTimeout(()=>{C.SFX.land();C.landSquash(i,()=>{C.arrivedSet(null);C.draw()})},360)}
+  setTimeout(()=>{C.SFX.land();C.shock(sx,sy,.3,1400,i);C.landSquash(i,()=>{C.arrivedSet(null);C.draw()})},360)}
 // the throw: a quick arc up and over into the bin, the lid snaps, the bin squashes, hops and settles
 function throwIn(i,x0,y0){clearDrag();const [bx,by]=binXY(),col=COLORS[colOf(i)][0];C.SFX.hop();
   C.addFx(.32,k=>{const u=q12(k*.32)/.32,x=x0+(bx-x0)*u,y=y0+(by-8-y0)*u-70*Math.sin(Math.PI*u),s=1.1-.6*u;
     return binSVG(1,1)+`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(u*300).toFixed(0)}) scale(${s.toFixed(2)})">${C.budOf(i,L().bud,'xx','O')}</g>`});
-  setTimeout(()=>{C.SFX.land();C.shakeIt(4);C.sparks(bx,by-6,col);
+  setTimeout(()=>{C.SFX.land();C.shakeIt(4);C.sparks(bx,by-6,col);C.shock(bx,by,.6,1500,i);
     C.addFx(.7,k=>{const v=q12(k*.7);let sx=1,sy=1,dy=0;
       if(v<.08){sx=1.32;sy=.66}else if(v<.25){const u=(v-.08)/.17;sx=1.32-.4*ease(u);sy=.66+.5*ease(u);dy=-22*Math.sin(Math.PI*u)}
       else if(v<.4){const u=(v-.25)/.15;sx=1.12;sy=.86;dy=-22*(1-u)*(1-u)+0}else{const u=(v-.4)/.3,w=Math.cos(Math.PI*u*2.5)*(1-u);sx=1+.08*w;sy=1-.1*w}
@@ -81,7 +81,7 @@ function favourite(i){if(libHas(i)){C.bubble('ALREADY LOVED');return}
     setTimeout(()=>{C.arrivedSet(null);C.draw();C.SFX.hop();
       C.addFx(.9,k=>{const u=k<.5?eout(k/.5)*.5:.5+Math.pow((k-.5)/.5,2)*.5,hx=x+(T.x-x)*u,hy=y+(T.y-y)*u-150*Math.sin(Math.PI*Math.min(1,u)),hang=Math.sin(Math.PI*k);
         return C.heartSVG(hx,hy,1.5+.4*hang,Math.sin(k*9)*12,1)});
-      setTimeout(()=>{C.SFX.land();C.shakeIt(3);keepSound(i);setTimeout(()=>C.popBadge(i),250);
+      setTimeout(()=>{C.SFX.land();C.shakeIt(3);keepSound(i);C.shock(T.x,T.y,.6,1500);setTimeout(()=>C.popBadge(i),250);
         C.addFx(.5,k=>{const v=q12(k*.5)/.5;let sx=1,sy=1;if(v<.15){sx=1.25;sy=.75}else{const w=Math.cos(Math.PI*(v-.15)/.85*2.5)*(1-(v-.15)/.85);sx=1+.12*w;sy=1-.14*w}
           let o=C.tileSVG(.18+.8*(1-k),1+.3*(1-k),sx,sy,0,0,'')+`<circle cx="${T.x}" cy="${T.y}" r="${30+40*k}" fill="#FFFFFF" opacity="${(.7*(1-k)).toFixed(2)}"/>`;
           for(let j=0;j<8;j++){const a=-Math.PI*(j+.5)/8,r=30+50*eout(k);o+=`<circle cx="${(T.x+Math.cos(a)*r).toFixed(1)}" cy="${(T.y+Math.sin(a)*r).toFixed(1)}" r="${(3*(1-k)+.5).toFixed(1)}" fill="${[PK,'#FFFFFF',PKL][j%3]}" opacity="${(1-k).toFixed(2)}"/>`}return o})},900)},350)},500)}

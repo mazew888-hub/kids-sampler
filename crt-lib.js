@@ -153,7 +153,7 @@ function dragFrame(t){const d=S2.drag;if(!d){if(spotFx){spotFx.dur=1e-4;spotFx=n
     pic(DR,'drag',sp(ek,mk),x,y,{s});if(u>=1){S2.drag=null;hide('drag')}}}
 function land(d){const i=d.slot,L=d.L;S2.drag=null;if(spotFx){spotFx.dur=1e-4;spotFx=null}
   libUse(L,i);L.score=(L.score||0)+1;libSave();
-  C.SFX.land();C.sparks(...Lay().slots[i].map((v,j)=>j?v+20:v),COLORS[(L.c||0)%8][0]);C.arrivedSet(S.pads.map((_,j)=>j!==i));C.draw();C.landSquash(i,()=>{C.arrivedSet(null);C.draw()})}
+  C.SFX.land();C.sparks(...Lay().slots[i].map((v,j)=>j?v+20:v),COLORS[(L.c||0)%8][0]);C.shock(...Lay().slots[i],.5,1500,i);C.arrivedSet(S.pads.map((_,j)=>j!==i));C.draw();C.landSquash(i,()=>{C.arrivedSet(null);C.draw()})}
 // ---------- input while open ----------
 let P=null;
 function down(p,e){const T=Lay().tile,E=EDGE();
