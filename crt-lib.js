@@ -38,7 +38,7 @@ function loved(){return LIB.map((L,j)=>({L,j})).sort((a,b)=>((b.L.score||0)-(a.L
 const rankTxt=i=>i<3?['1ST','2ND','3RD'][i]:`${i+1}TH`,rankCol=i=>i<3?[GOLD,SILV,BRON][i]:INK;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let TY=86,Y0=150,STEP=44,TS=1,L0=14,TW=362;
-function geo(){const l=Lay();TS=l.ts||1;TW=l.tw||362;L0=l.W/2-TW/2;TY=86*TS;Y0=150*TS;STEP=44*TS}
+function geo(){const l=Lay();TS=l.ts||1;TW=l.tw||362;L0=l.W/2-TW/2;TY=104*TS;Y0=166*TS;STEP=44*TS}
 function faceKeys(L){const b=CRTD.BUD[(L.face||0)%8];return [b[1],b[2]]}
 const pxu=()=>F().s*F().dpr;
 // the still parts of the panel: body, blush, title, column heads, the pink edge
@@ -47,9 +47,9 @@ function panelSprite(){const E=EDGE(),W=Wd(),z=TS,cx=W/2,xR=L0+28*z,xN=L0+116*z,
     `<filter id="psh" filterUnits="userSpaceOnUse" x="-80" y="${E-120}" width="${W+160}" height="260"><feGaussianBlur stdDeviation="14"/></filter><filter id="pln" filterUnits="userSpaceOnUse" x="-40" y="${E-40}" width="${W+80}" height="80"><feGaussianBlur stdDeviation="3"/></filter>`;
   let o=`<rect x="-30" y="${E-14}" width="${W+60}" height="46" fill="#000" opacity=".5" filter="url(#psh)"/><rect x="-30" y="${E-10}" width="${W+60}" height="30" fill="${PK}" opacity=".28" filter="url(#psh)"/>`+
     `<rect x="0" y="0" width="${W}" height="${E}" fill="url(#pgrad)"/><rect x="0" y="0" width="${W}" height="${E}" fill="url(#pblush)"/>`+
-    `<text x="${cx}" y="${TY}" text-anchor="middle" font-family="SP" font-size="${25*z}" letter-spacing="${3*z}" fill="#FFFFFF" ${G}>MOST LOVED</text>`;
+    `<text x="${cx}" y="${TY}" text-anchor="middle" font-family="SP" font-size="${26*z}" letter-spacing="${3*z}" fill="${PK}" opacity=".7" ${G}>MOST LOVED</text><text x="${cx}" y="${TY}" text-anchor="middle" font-family="SP" font-size="${26*z}" letter-spacing="${3*z}" fill="#FFFFFF">MOST LOVED</text>`;
   for(const sg of [-1,1])o+=`<path transform="translate(${cx+sg*116*z} ${TY-10*z}) scale(${(1.25*z).toFixed(3)})" d="${HP}" fill="${PK}" ${G}/>`;
-  o+=[[xR,'middle','RANK'],[xN,'start','NAME'],[xS,'end','SCORE']].map(([x,a,s_])=>`<text x="${x}" y="${TY+38*z}" text-anchor="${a}" font-family="SP" font-size="${12*z}" letter-spacing="${2*z}" fill="${PKL}" ${G}>${s_}</text>`).join('');
+  o+=[[xR,'middle','RANK'],[xN,'start','NAME'],[xS,'end','SCORE']].map(([x,a,s_])=>`<text x="${x}" y="${TY+38*z}" text-anchor="${a}" font-family="SP" font-size="${15*z}" letter-spacing="${2*z}" fill="${PKL}">${s_}</text>`).join('');
   if(!LIB.length)o+=`<text x="${cx}" y="${Y0+40*z}" text-anchor="middle" font-family="SP" font-size="${16*z}" fill="${INK}" opacity=".8" ${G}>HOLD A BUDDY STILL</text><text x="${cx}" y="${Y0+66*z}" text-anchor="middle" font-family="SP" font-size="${16*z}" fill="${INK}" opacity=".8" ${G}>TO LOVE ITS SOUND</text>`;
   o+=`<rect x="0" y="${E-3.5}" width="${W}" height="3" fill="${BL}" opacity=".55"/><rect x="0" y="${E+.5}" width="${W}" height="3" fill="${OR}" opacity=".45"/><rect x="0" y="${E-2}" width="${W}" height="4" fill="${PK}" opacity=".6" filter="url(#pln)"/><rect x="0" y="${E-1.5}" width="${W}" height="3" fill="#FF8DBF"/>`;
   return C.sprite('libpanel|'+W+'|'+E+'|'+(LIB.length?1:0)+'|'+pxu().toFixed(2),o,-30,0,W+60,E+60,pxu(),defs)}
@@ -80,7 +80,7 @@ function tileSp(glow){const T=Lay().tile;return C.sprite('libtile|'+glow+'|'+T.s
 function tileUnder(){const T=Lay().tile;return C.sprite('libtileU|'+T.s+'|'+pxu().toFixed(2),`<rect x="${T.x-T.s*.62}" y="${T.y-T.s*.62}" width="${T.s*1.24}" height="${T.s*1.24}" rx="${T.s*.36}" fill="#141316"/>`,T.x-T.s,T.y-T.s,T.s*2,T.s*2,pxu())}
 function tileFx(t,tap){const T=Lay().tile,v=t-tap;let sx=1,sy=1,glow=0;  // pressed squash, then spring (the tile in the base picture is covered while it acts)
   if(v<.07){const k=ease(v/.07);sx=1+.2*k;sy=1-.24*k}else{const u=v-.07,w=Math.sin(Math.PI*Math.min(1,u/.35)*2.2)*(1-Math.min(1,u/.35));sx=1-.16*w;sy=1+.22*w;glow=Math.exp(-u*4)}
-  const bot=T.y+T.s/2,on=v<.9;pic(DR,'tu',on?tileUnder():null,0,0);pic(DR,'t1',on?tileSp(.18):null,0,0,{px:T.x,py:bot,sx,sy});pic(DR,'t2',on?tileSp(.43):null,0,0,{px:T.x,py:bot,sx,sy,op:+glow.toFixed(3)})}
+  const bot=T.y+T.s/2,on=v<.9;if(C.tileHide)C.tileHide(on);pic(DR,'t1',on?tileSp(.18):null,0,0,{px:T.x,py:bot,sx,sy});pic(DR,'t2',on?tileSp(.43):null,0,0,{px:T.x,py:bot,sx,sy,op:+glow.toFixed(3)})}
 function ringDraw(r,clipBelow){const c=RC.getContext('2d'),f=F();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,RC.width,RC.height);if(r==null||r>950)return;
   const T=Lay().tile,k=Math.min(1,(r-30)/900),al=Math.pow(1-k,1.2);c.setTransform(f.s*f.dpr,0,0,f.s*f.dpr,f.ox*f.dpr,f.oy*f.dpr);c.save();
   if(clipBelow!=null){c.beginPath();c.rect(-50,clipBelow,Wd()+100,Hd());c.clip()}
@@ -123,12 +123,11 @@ function frame(){raf=0;const t=now(),E=EDGE(),T=Lay().tile,v=t-S2.tTap,rel=.07,f
     if(v<tShut){const py=v<tLift?0:-(E+80)*(1-Math.pow(1-(v-tLift)/(tShut-tLift),1.25));setPanelY(py);layoutList(t);
       if(v>=tLift&&!f.lift){f.lift=1;sfx.edge()}
       const k=(v-tLift)/.22;if(v>=tLift&&k<1){const c=RC.getContext('2d'),fi=F();c.setTransform(fi.s*fi.dpr,0,0,fi.s*fi.dpr,fi.ox*fi.dpr,fi.oy*fi.dpr);c.globalAlpha=.8*(1-k);const g=c.createLinearGradient(0,E+py-12,0,E+py+12);g.addColorStop(0,'rgba(255,95,162,0)');g.addColorStop(.5,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,95,162,0)');c.fillStyle=g;c.fillRect(-20,E+py-12,Wd()+40,24);c.globalAlpha=1}}
-    else{if(!f.shut){f.shut=1;sfx.thunk();sfx.buzz();setPanelY(-(E+80));shock(Wd()/2,0,1500,1,f,'shut')}
+    else{if(!f.shut){f.shut=1;sfx.thunk();setPanelY(-(E+80));shock(Wd()/2,0,1500,1,f,'shut')}
       const w=v-tShut,k=w/.22;
       // rigid bounce + shake: the whole picture moves as one solid piece (no squash), plus the CRT glitch on the hit
       const a=7*Math.max(0,1-w/.3),b=-7*Math.sin(w*24)*Math.exp(-w*6.5),s=F().s,jx=k<1?(Math.random()-.5)*10*(1-k):0;
       C.W.style.transform=w<1?`translate(${(((Math.random()-.5)*2*a+jx)*s).toFixed(1)}px,${(((Math.random()-.5)*1.4*a+b)*s).toFixed(1)}px)`:'';
-      glitch(k<1?k:null);
       if(w>1){shutNow();keep=false}}}
   else keep=false;
   if(keep)raf=requestAnimationFrame(frame)}
