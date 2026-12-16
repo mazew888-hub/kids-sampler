@@ -193,3 +193,5 @@
   * SQUASH and STRETCH on the face itself during the change.
 - AGAIN? bubble: black box again. Same fix as every bubble.
 - HEAD SHAPE: his head keeps shifting between OVAL and CIRCULAR over and over at rest; feels terrible, no consistency. (Investigate on device frames: hop squash vs face sprites drawn at different shapes.) His head must stay one shape.
+- LIKES / DIRECTION: the app feels really nice when you tap him and red, blue and yellow come out (waves, sparks). Juice the interactivity more with those colours, especially in the early sections.
+- DECISION NEEDED: the opening screen is themed with a much LIGHTER screen than the interactive Record screen. Pick one screen tone and use it everywhere.
