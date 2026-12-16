@@ -73,9 +73,9 @@ const SFX={tap:()=>tone(900,700,.05,.12),blip:k=>{const f=[523,659,784][k]||880;
 const SPR={},sprWait={};
 let pxu=2;  // device pixels per layout unit
 function sprite(key,inner,x,y,w,h,res,defs=''){const c=SPR[key];if(c)return c;if(sprWait[key])return null;sprWait[key]=1;
-  const font=inner.indexOf('"SP"')>=0;if(font&&!FONTCSS){delete sprWait[key];return null}
+  const font=inner.indexOf('<text')>=0;if(font&&!FONTCSS){delete sprWait[key];return null}if(font)inner=textToPaths(inner);
   const pw=Math.max(2,Math.round(w*res)),ph=Math.max(2,Math.round(h*res)),
-    s=`<svg xmlns="${NS}" width="${pw}" height="${ph}" viewBox="${x} ${y} ${w} ${h}"><defs><style>${font?FONTCSS:''}</style>${D.DEFS}${defs}</defs>${inner}</svg>`,img=new Image();
+    s=`<svg xmlns="${NS}" width="${pw}" height="${ph}" viewBox="${x} ${y} ${w} ${h}"><defs>${D.DEFS}${defs}</defs>${inner}</svg>`,img=new Image();
   img.onload=()=>{const cv=document.createElement('canvas');cv.width=pw;cv.height=ph;cv.getContext('2d').drawImage(img,0,0,pw,ph);
     let url='';if(!/^(st|rb)\|/.test(key))try{url=cv.toDataURL('image/png')}catch(e){}
     SPR[key]={cv,url,x,y,w,h,res};delete sprWait[key];spriteReady()};
@@ -154,7 +154,15 @@ const svg=root.querySelector('#crtLIB'),svgs=[...root.querySelectorAll('#crtw>sv
 const BASE={pt:'',ui:'',tag:'',tagA:0,tagT:-9,dirty:true};
 const set=(k,h)=>{if(k==='PT'||k==='UI'){const n=k.toLowerCase();if(BASE[n]!==h){BASE[n]=h;BASE.dirty=true;loop()}return}if(Lr[k]._h!==h){Lr[k].innerHTML=h;Lr[k]._h=h}};
 // static art (parts, buttons) becomes one picture each; text keeps the app's font by carrying it inside the picture
-let FONTCSS='';fetch('fonts/league-spartan-900.woff2').then(r=>r.arrayBuffer()).then(buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));FONTCSS=`@font-face{font-family:SP;src:url(data:font/woff2;base64,${btoa(s)}) format('woff2')}`;spriteReady()}).catch(()=>{FONTCSS=' '});
+let FONTCSS='',OTF=null;fetch('fonts/league-spartan-900.woff').then(r=>r.arrayBuffer()).then(buf=>{try{OTF=opentype.parse(buf)}catch(e){}FONTCSS=OTF?'ok':' ';spriteReady()}).catch(()=>{FONTCSS=' '});
+const ENT={'&amp;':'&','&lt;':'<','&gt;':'>','&quot;':'"','&#39;':"'"};
+function textToPaths(inner){if(!OTF)return inner;return inner.replace(/<text([^>]*)>([\s\S]*?)<\/text>/g,(m,attrs,body)=>{
+  const at=n=>{const r=attrs.match(new RegExp('\\s'+n+'="([^"]*)"'));return r?r[1]:null};
+  const str=body.replace(/<[^>]+>/g,'').replace(/&[a-z#0-9]+;/g,e=>ENT[e]||e),x=+(at('x')||0),y=+(at('y')||0),size=+(at('font-size')||16),ls=+(at('letter-spacing')||0),anchor=at('text-anchor')||'start',k=size/OTF.unitsPerEm;
+  const gl=OTF.stringToGlyphs(str);let w=0;gl.forEach((g,i)=>{w+=g.advanceWidth*k+(i<gl.length-1?ls:0)});
+  let cx=anchor==='middle'?x-w/2:anchor==='end'?x-w:x,d='';gl.forEach(g=>{d+=g.getPath(cx,y,size).toPathData(2);cx+=g.advanceWidth*k+ls});
+  const keep=attrs.replace(/\s(x|y|font-family|font-size|letter-spacing|text-anchor|textLength|lengthAdjust)="[^"]*"/g,'');
+  return `<path d="${d}"${keep}/>`})}
 const TMP=root.querySelector('#crtTMP g');
 function centred(h){TMP.innerHTML=h;try{TMP.querySelectorAll('g[transform^="translate"]').forEach(g=>{const inner=g.firstElementChild;if(!inner||!inner.getAttribute('transform'))return;const m=inner.getAttribute('transform').match(/^scale\(([\d.]+)\)$/);if(!m)return;
   const core=inner.lastElementChild;if(!core||!core.getBBox)return;const b=core.getBBox();if(!b.width)return;inner.setAttribute('transform',`scale(${m[1]}) translate(${-(b.x+b.width/2)} ${-(b.y+b.height/2)})`)})}catch(e){}const o=TMP.innerHTML;TMP.innerHTML='';return o}
@@ -170,7 +178,7 @@ function fitLayers(){const w=root.clientWidth||innerWidth,h=root.clientHeight||i
 function ctxOf(k){const c=CV[k].getContext('2d');c.setTransform(FIT.s*FIT.dpr,0,0,FIT.s*FIT.dpr,FIT.ox*FIT.dpr,FIT.oy*FIT.dpr);return c}
 function clearCV(k){const c=CV[k].getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,CV[k].width,CV[k].height)}
 function msg(t){const m=root.querySelector('#crtmsg');m.textContent=t;m.style.opacity=1;clearTimeout(m._t);m._t=setTimeout(()=>m.style.opacity=0,1800)}
-if(typeof window.toast==='function'){const tf=window.toast;window.toast=function(t){try{tf(t)}catch(e){}if(!root.classList.contains('hide')&&!/IN SLOT/i.test(String(t)))msg(String(t).replace(/[^\x20-\x7E]/g,'').trim().toUpperCase())}}
+if(typeof window.toast==='function'){const tf=window.toast;window.toast=function(t){try{tf(t)}catch(e){}if(false)msg(String(t).replace(/[^\x20-\x7E]/g,'').trim().toUpperCase())}}
 // ---------- the rainbow: one baked picture, revealed along its path ----------
 let rbDirty=true,rbHead=null,rbWant=null;
 function rbSprite(){return sprite('rb|'+L.W+'|'+pxu.toFixed(2),`<g ${G}>${bundle(0,idx(L.LEND))}</g>`,0,0,L.W,L.H,pxu)}
@@ -297,8 +305,8 @@ function stopRec(){if(M.mode!=='rec'||!rec)return;M.mode='stopped';const t=now()
 function liveLevel(T){const a=LIVE.lev;if(!a.length)return 0;let lo=0,hi=a.length-1;while(lo<hi){const m=(lo+hi)>>1;if(a[m][0]<T)lo=m+1;else hi=m}let v=0;for(let j=Math.max(0,lo-2);j<=Math.min(a.length-1,lo+2);j++)v=Math.max(v,a[j][1]);return Math.min(1,Math.pow(v,.8))}
 function rowXY(f){for(const r of L.rows)if(f>=r.f0&&f<=r.f1+1e-9)return [r.x0+(f-r.f0)/(r.f1-r.f0)*(r.x1-r.x0),r.y];return null}
 function liveBars(c,f0,f1,span,glow){const n=L.rows.reduce((a,r)=>a+Math.abs(r.x1-r.x0),0),step=3/n;  // cream sound bars, a fresh bar every 3 units
-  c.lineCap='round';c.strokeStyle=INK;c.lineWidth=1.6;if(glow){c.shadowColor='rgba(246,211,161,.85)';c.shadowBlur=7*FIT.s*FIT.dpr}else c.shadowBlur=0;
-  c.beginPath();for(let f=Math.ceil(f0/step)*step;f<=f1;f+=step){const xy=rowXY(f);if(!xy)continue;const h=Math.max(2,liveLevel(f*span)*80*L.k);c.moveTo(xy[0],xy[1]-h/2);c.lineTo(xy[0],xy[1]+h/2)}c.stroke();c.shadowBlur=0}
+  c.lineCap='round';c.shadowBlur=0;const path=new Path2D();for(let f=Math.ceil(f0/step)*step;f<=f1;f+=step){const xy=rowXY(f);if(!xy)continue;const h=Math.max(2,liveLevel(f*span)*80*L.k);path.moveTo(xy[0],xy[1]-h/2);path.lineTo(xy[0],xy[1]+h/2)}
+  if(glow){c.strokeStyle='rgba(246,211,161,.22)';c.lineWidth=5;c.stroke(path)}c.strokeStyle=INK;c.lineWidth=1.6;c.stroke(path)}
 function headGlow(c,p,v,big){const r=(40+34*v)*L.k*big;  // white-hot heart with the three colours split out of it
   for(const [dx,dy,col] of [[-.18,-.12,'59,167,211'],[0,0,'246,180,28'],[.18,.12,'229,87,31']]){const g=c.createRadialGradient(p[0]+dx*r,p[1]+dy*r,0,p[0]+dx*r,p[1]+dy*r,r);g.addColorStop(0,`rgba(${col},.85)`);g.addColorStop(.45,`rgba(${col},.45)`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.beginPath();c.arc(p[0]+dx*r,p[1]+dy*r,r,0,7);c.fill()}
   const g=c.createRadialGradient(p[0],p[1],0,p[0],p[1],r*.8);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,246,226,.95)');g.addColorStop(.65,'rgba(255,233,196,.35)');g.addColorStop(1,'rgba(255,233,196,0)');c.fillStyle=g;c.beginPath();c.arc(p[0],p[1],r*.8,0,7);c.fill()}
@@ -306,7 +314,7 @@ function headGlow(c,p,v,big){const r=(40+34*v)*L.k*big;  // white-hot heart with
 function headSVG(p,v,big){const r=(40+34*v)*L.k*big,x=p[0],y=p[1],e=(dx,dy,id,rr,o)=>`<ellipse cx="${(x+dx*r).toFixed(1)}" cy="${(y+dy*r).toFixed(1)}" rx="${(rr*r).toFixed(1)}" ry="${(rr*r).toFixed(1)}" fill="url(#${id})" opacity="${o}"/>`;
   return e(-.18,-.12,'ca0',1,.8)+e(0,0,'ca1',1,.7)+e(.18,.12,'ca2',1,.8)+e(0,0,'core',.85,1)}
 function headAt(p,v,big){const sp=sprite('head|'+L.k,headSVG([0,0],0,1),-60*L.k,-60*L.k,120*L.k,120*L.k,pxu);if(sp)imgAt('head',sp,p[0],p[1],{s:(1+34/40*v)*big})}
-function pulseSVG(t,head){let o='';LIVE.pulses=LIVE.pulses.filter(q=>{const d=(t-q.t)*900;if(d>head)return false;const pp=at(d),r=(10+12*q.v)*L.k;o+=`<ellipse cx="${pp[0].toFixed(1)}" cy="${pp[1].toFixed(1)}" rx="${r.toFixed(1)}" ry="${r.toFixed(1)}" fill="url(#core)" opacity="${(.6+.4*q.v).toFixed(2)}"/>`;return true});return o}
+function pulseSVG(t,head){const sp=sprite('pulse|'+L.k,`<ellipse cx="0" cy="0" rx="22" ry="22" fill="url(#core)"/>`,-24,-24,48,48,pxu);LIVE.pulses=LIVE.pulses.filter(q=>q.t>t-3);for(let j=0;j<8;j++){const q=LIVE.pulses[LIVE.pulses.length-1-j];if(!q||!sp){imgHide('pu'+j);continue}const d=(t-q.t)*900;if(d>head){imgHide('pu'+j);continue}const pp=at(d);imgAt('pu'+j,sp,pp[0],pp[1],{s:(10+12*q.v)*L.k/22,op:+(.6+.4*q.v).toFixed(2)})}return ''}
 // the rainbow is painted on, only the newly revealed stretch each frame
 function revealRB(from,to){const sp=rbSprite();if(!sp)return false;clearCV('BASE');const c=ctxOf('BASE'),pat=c.createPattern(sp.cv,'no-repeat');pat.setTransform(new DOMMatrix([1/sp.res,0,0,1/sp.res,0,0]));
   const ui=statSprite(BASE.ui);if(ui)c.drawImage(ui.cv,0,0,L.W,L.H);
@@ -315,14 +323,14 @@ function revealRB(from,to){const sp=rbSprite();if(!sp)return false;clearCV('BASE
 function drawLive(t){
   if(M.mode==='rec'){const el=t-LIVE.t0,f=Math.min(1,el/REC_MAX),head=Math.max(1,el<.15?L.LA*el/.15:Lof(f));
     if(LIVE.rb==null){clearCV('BASE');BASE.dirty=false;LIVE.rb=0;const ui=statSprite(BASE.ui);if(ui)ctxOf('BASE').drawImage(ui.cv,0,0,L.W,L.H)}
-    if(head>LIVE.rb&&revealRB(LIVE.rb,head))LIVE.rb=head;rbHead=head;rbDirty=false;BASE.dirty=false;
+    if(head>LIVE.rb+6&&revealRB(LIVE.rb,head))LIVE.rb=head;rbHead=head;rbDirty=false;BASE.dirty=false;
     if(f>LIVE.drawnF){liveBars(ctxOf('LV'),LIVE.drawnF,f,REC_MAX,true);LIVE.drawnF=f}   // bars are added as they come in
-    Lr.TOP.innerHTML=pulseSVG(t,head);headAt(at(head),Math.min(1,LIVE.level),1);return}
+    pulseSVG(t,head);headAt(at(head),Math.min(1,LIVE.level),1);return}
   // stopped: zip the light on to the end, then stretch the sound to fill both rows
   const v=t-LIVE.stretch0;
   if(v<LIVE.zip){const k=ease(v/LIVE.zip),head=LIVE.head0+(L.LEND-LIVE.head0)*k;if(head>LIVE.rb&&revealRB(LIVE.rb,head))LIVE.rb=head;BASE.dirty=false;
     headAt(at(head),.5,1.1-.3*k);return}
-  if(!LIVE.zipped){LIVE.zipped=1;shake={t:now(),a:2.2};SFX.land();Lr.TOP.innerHTML='';imgHide('head');rbHead=Infinity;rbDirty=false;BASE.dirty=true}
+  if(!LIVE.zipped){LIVE.zipped=1;for(let j=0;j<8;j++)imgHide('pu'+j);shake={t:now(),a:2.2};SFX.land();Lr.TOP.innerHTML='';imgHide('head');rbHead=Infinity;rbDirty=false;BASE.dirty=true}
   const k=eout((v-LIVE.zip)/LIVE.stretch);if(LIVE.lastK===1)return;LIVE.lastK=k>=1?1:k;
   const span=REC_MAX+(Math.max(.5,LIVE.stopAt)-REC_MAX)*k,fEnd=Math.min(1,LIVE.stopAt/span),c=ctxOf('LV');
   clearCV('LV');liveBars(ctxOf('LV'),0,fEnd,span,k>=1)}
@@ -378,7 +386,7 @@ root.addEventListener('pointerdown',e=>{ac();const p=pt(e);
   if(S.take&&M.mode!=='hero'){for(const r of L.rows)if(Math.abs(p.y-r.y)<56*L.k){const f=r.f0+(p.x-r.x0)/(r.x1-r.x0)*(r.f1-r.f0);if(f>=r.f0&&f<=r.f1){const i=partAt(f);if(i>=0){poke(i);lit[i]=1;drawStatic();setTimeout(()=>{lit[i]=0;drawStatic()},350);return}}}}
 });
 // ---------- follow the app ----------
-function visible(){return typeof cur!=='undefined'&&cur==='record'&&!document.getElementById('boot')}
+function visible(){return typeof cur!=='undefined'&&cur==='record'}
 let wasBoot=true,lastLay='';
 function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phonep',nl=n==='padp'?D.upright:(n==='pad'||n==='phonel')?D.sideways:D.phone,sig=(nl===D.phone?'p':nl===D.upright?'u':'s')+innerWidth+'x'+innerHeight;
   if(sig!==lastLay){lastLay=sig;L=nl;prep();fitLayers();Object.values(Lr).forEach(g=>{g.innerHTML='';g._h=null;g._k=null});micBuilt='';micLast='';micBG=null;micBox=null;budsBuilt='';imgClearAll();envFor=null;if(window.CRTLIB)CRTLIB.relayout&&CRTLIB.relayout()}}
