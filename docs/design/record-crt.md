@@ -179,3 +179,6 @@
 - VOICE PULSES should feel like WAVES, not glowing circles running down the line: waves and pulses, it needs to feel like AUDIO.
 - PACING: everything is RUSHED; things fly out of him too fast for no reason. Slow down.
 - END OF RECORDING: when the white light hits the end (the zip to the shelves) it just rushes off, "like it has an appointment"; no fun movement. Needs a playful, readable move.
+- BRACKETS forming around the sounds (after recording): doesn't look or feel right. Needs to be a MOMENT: the rainbow itself pulses / glows out, and ON that pulse the brackets form, boom.
+- SING-BACK: as the mic repeats each sound, his pulse should pulse the SOUND WAVE it corresponds to.
+- BUDDY BIRTH (liked, keep and sharpen): a little sound buddy bursts UP out of its sound wave, then goes DOWN INTO the rainbow (not landing on it), runs along inside it, and pops out at its spot. "Feels pretty cool."
