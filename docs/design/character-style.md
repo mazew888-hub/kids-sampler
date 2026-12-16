@@ -50,3 +50,4 @@ Review notes, 15 Dec call:
   SLEEPY: adorable; second z eaten by the head (put z's outside); face a bit lower, head at rest.
   SHY: the tiny u mouth sits too low: closer to eye level (not fully), eyes further apart, cheeks closer to the bottom edges of the eyes.
   THINKING: reads as a blank stare; another pass.
+- Redraw v2 APPROVED (15 Dec): Wow (gasp), Sleepy (lower, z's outside), Shy (u mouth near eye level, eyes apart, cheeks under eyes), Thinking (hmm). /tmp/cute/s14.html
