@@ -278,9 +278,10 @@ function animBuddies(t,force){if(!BUD.list)return;const tq=q12(t);if(!force&&BUD
       else delete BUD.react[i]}
     const [x,y]=L.slots[i];imgAt('b'+i,sp,x,y+dy,{px:0,py:h,rot,sx,sy})}}
 // tap a buddy: it plays, reacts and sings with an open mouth while its sound plays
-function poke(i){if(i>=S.pads.length)return;hit(i);react(Math.random()<.5?'giggle':'laugh',700);const b=bufs[i],col=COLORS[colOf(i)][0],[x,y]=L.slots[i];
+let pokeN=0;function poke(i){if(i>=S.pads.length)return;hit(i);const b=bufs[i],col=COLORS[colOf(i)][0],[x,y]=L.slots[i];
   BUD.react[i]={t0:now(),side:Math.random()<.5?-1:1};BUD.faceOv[i]=['squeeze','O'];drawBuddies();shock(x,y,.4,1400,i);burst(x,y,L.bud*.6,L.bud*1.15,9,.4,Math.random()*6);
   addFx(.4,k=>ring(x,y,L.bud*.55+30*eout(k)*(L.bud/52),col,4*(1-k)+.6,(1-k)*.9));
+  if(b){const syl=syllables(b),n=++pokeN;SYLF.buf=null;if(!syl.length)react('giggle',500);syl.forEach((t,k)=>setTimeout(()=>{if(n!==pokeN)return;const nx=k<syl.length-1?syl[k+1]-t:Math.max(.25,b.duration-t);sayFace(sylFace(b,syl,k,false),Math.min(.7,nx))},t*1000))}
   clearTimeout(BUD['to'+i]);BUD['to'+i]=setTimeout(()=>{delete BUD.faceOv[i];drawBuddies()},Math.max(350,(b?b.duration:.4)*1000));loop()}
 function shock(x0,y0,amp=.6,speed=1600,skip){if(budsHidden())return;S.pads.forEach((_,i)=>{if(i>=8||i===skip)return;const [x,y]=L.slots[i],d=Math.hypot(x-x0,y-y0),a=amp*Math.max(0,1-d/(520*L.bud/52));
     if(a>.12)setTimeout(()=>{BUD.react[i]={t0:now(),side:x<x0?-1:1,amp:a};loop()},d/speed*1000)});
@@ -298,7 +299,7 @@ function micReady(){return !!(micBodyCrisp()&&micBodyGlow()&&micCrispSprite(face
 // react(id,ms) shows a face for a moment; otherwise the mode picks: Tap me on the start screen, the three listening faces in turn
 // while recording, Rest / Rest-ready (just after you did something) with blinks, Sleepy if left alone
 const FXF={id:null,until:0},MOOD={lastInt:0,blinkAt:0};
-function react(id,ms=800){if(!D.MICF[id])return;const t_=now();if(FXF.id&&FXF.id!==id&&t_-(FXF.since||0)<.26&&id!=='s_bop2')return;if(FXF.id!==id)FXF.since=t_;FXF.id=id;FXF.until=now()+ms/1000;MOOD.lastInt=now();loop()}
+function react(id,ms=800){if(!D.MICF[id])return;const t_=now();if(FXF.id&&FXF.id!==id&&t_-(FXF.since||0)<.26&&id!=='s_bop2'&&!id.startsWith('p_'))return;if(FXF.id!==id)FXF.since=t_;FXF.id=id;FXF.until=now()+ms/1000;MOOD.lastInt=now();loop()}
 function wake(){const t=now(),was=M.mode==='rest'&&t-MOOD.lastInt>25;MOOD.lastInt=t;if(was)react('curious',700)}
 function blinkOr(t,id){if(!MOOD.blinkAt)MOOD.blinkAt=t+3;if(t>MOOD.blinkAt){if(t<MOOD.blinkAt+.13)return 'blink';MOOD.blinkAt=t+2.5+Math.random()*3.5}return id}
 function moodFace(t,base){if(FXF.id&&t<FXF.until)return FXF.id;FXF.id=null;
@@ -309,16 +310,31 @@ function moodFace(t,base){if(FXF.id&&t<FXF.until)return FXF.id;FXF.id=null;
   return base}
 // what a syllable sounds like decides his mouth (beatbox faces, 15 Dec): kick = bop, hiss = hi-hat, click = snare, loud = belt,
 // low / high hum = low / high note; otherwise a sing-along face, never the same one twice in a row
-const SYLF={pool:['s_singalong','s_hum','s_groove','singing','s_dreamy'],last:''};
+// SING-BACK MOUTHS (16 Dec): he lip-syncs with the small approved phoneme mouths (mouth chart v2), not the big shouting faces.
+// The MOUTH follows each syllable; the EYES are picked once per sound and hold (eyes change far less often than the mouth).
+const PH=(()=>{const L_='#F3C48A',T_='#FF8FC0',my=20,S_=(d,w=6.5)=>`<path d="${d}" stroke="${L_}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,F_=(d,c=L_)=>`<path d="${d}" fill="${c}"/>`,
+  bean=x=>`<ellipse cx="${x}" cy="0" rx="10" ry="16" fill="${L_}"/>`,
+  drop=(y,w,h)=>`<path d="M${-w} ${y} q${w*.33} -5 ${w*.66} 0 q${w*.17} -5 ${w*.34} -1 q${w*.17} -4 ${w*.34} 1 q${w*.33} -5 ${w*.66} 0 V${y+h-w} a${w} ${w} 0 0 1 ${-2*w} 0z" fill="${T_}" stroke="${L_}" stroke-width="4" stroke-linejoin="round"/>`;
+  const E={bean:bean(-36)+bean(36),happy:[-1,1].map(g=>S_(`M${g*44} -4 q${-g*10} -12 ${-g*20} 0`,7)).join(''),dreamy:[-1,1].map(g=>S_(`M${g*46} -2 q${-g*12} 10 ${-g*24} 0`,6.5)).join('')};
+  const Mo={rest:S_(`M-7 ${my-3} q2 9 8 8 q6 -1 6 -10`),m:S_(`M-14 ${my-4} q0 9 7 9 q7 0 7 -7 q0 7 7 7 q7 0 7 -9`),b:S_(`M-3 ${my-10} q11 2 3 9 q9 4 -3 10`,6),
+    ee:F_(`M-14 ${my-5} h28 q-2 10 -14 10 q-12 0 -14 -10z`),ah:F_(`M-10 ${my-6} h20 v8 a10 10 0 0 1 -20 0z`)+F_(`M-6 ${my+6} q6 -5 12 0 q-6 5 -12 0z`,T_),
+    oh:`<ellipse cx="0" cy="${my+2}" rx="7.5" ry="10" fill="${L_}"/>`,oo:`<ellipse cx="0" cy="${my}" rx="5.5" ry="6.5" fill="none" stroke="${L_}" stroke-width="5"/>`,
+    k:F_(`M-10 ${my-6} h20 l-10 14z`),ts:S_(`M-11 ${my} h22`,6),f:S_(`M-15 ${my} q4 -6 7.5 0 q3.5 6 7.5 0 q4 -6 7.5 0 q3.5 6 7.5 0`,5),l:drop(my-6,9,22)};
+  for(const e in E)for(const m in Mo)D.MICF['p_'+e+'_'+m]=E[e]+Mo[m];return {E:Object.keys(E),M:Object.keys(Mo)}})();
+const SYLF={last:'',eyes:'bean',buf:null};
+// eyes for one whole sound: punchy/loud -> happy ^ ^, soft and low -> dreamy, otherwise his round eyes
+function soundEyes(buf,syl){const st=syl.map(s=>sylStats(buf,s)),n=st.length||1,att=st.reduce((a,q)=>a+q.att,0)/n,z=st.reduce((a,q)=>a+q.zcr,0)/n,r=Math.max(...st.map(q=>q.rms),0);
+  return att>2.6||r>.35?'happy':(z<.04&&r<.12?'dreamy':'bean')}
 function sylStats(buf,s){const d=buf.getChannelData(0),sr=buf.sampleRate,a=Math.floor(s*sr),n=Math.floor(.06*sr),p=Math.floor(.03*sr);let e=0,z=0,pe=0;
   for(let i=a;i<Math.min(d.length,a+n);i++){e+=d[i]*d[i];if(i>a&&(d[i]>=0)!==(d[i-1]>=0))z++}
   for(let i=Math.max(0,a-p);i<a;i++)pe+=d[i]*d[i];return {rms:Math.sqrt(e/n),zcr:z/n,att:Math.sqrt(e/n)/(Math.sqrt(pe/Math.max(1,Math.min(p,a)))+1e-4)}}
-function sylFace(buf,syl,k,final){if(final)return 's_finish';const st=syl.map(s=>sylStats(buf,s)),me=st[k],mx=Math.max(...st.map(q=>q.rms))||1,gap=k<syl.length-1?syl[k+1]-syl[k]:1;
-  let id;if(me.att>3&&me.zcr<.08)id='bop';else if(me.zcr>.25)id='s_tss';else if(me.zcr>.16)id='s_tick';else if(gap<.18)id='s_fast';
-  else if(me.rms>.85*mx&&k>0)id='s_belt';else if(me.zcr<.035)id='s_low';else if(me.zcr>.11)id='s_high';
-  else{id=SYLF.pool[(SYLF.pool.indexOf(SYLF.last)+1+Math.floor(Math.random()*2))%SYLF.pool.length]}
-  if(id===SYLF.last&&id!=='bop')id=SYLF.pool[(SYLF.pool.indexOf(id)+1)%SYLF.pool.length];SYLF.last=id;return id}
-function sayFace(id,hold){if(id==='bop'){react('s_bop1',90);setTimeout(()=>react('s_bop2',Math.max(150,hold*1000-90)),90)}else react(id,hold*1000)}
+function sylFace(buf,syl,k,final){if(final)return 's_finish';
+  if(SYLF.buf!==buf){SYLF.buf=buf;SYLF.eyes=soundEyes(buf,syl)}
+  const st=syl.map(s=>sylStats(buf,s)),me=st[k],mx=Math.max(...st.map(q=>q.rms))||1,gap=k<syl.length-1?syl[k+1]-syl[k]:1;
+  let m;if(me.zcr>.25)m='ts';else if(me.zcr>.16)m=me.att>2?'k':'f';else if(me.att>3&&me.zcr<.08)m=SYLF.last.endsWith('_b')?'m':'b';
+  else if(gap<.18)m=['k','ts','oo'][k%3];else if(me.rms>.85*mx)m='ah';else if(me.zcr<.035)m=me.rms<.5*mx?'m':'oo';else if(me.zcr>.11)m='ee';else m=['oh','ah','l','oo'][k%4];
+  let id='p_'+SYLF.eyes+'_'+m;if(id===SYLF.last)id='p_'+SYLF.eyes+'_'+(m==='oh'?'oo':m==='ah'?'oh':'rest');SYLF.last=id;return id}
+function sayFace(id,hold){if(id.startsWith('p_')){react(id,Math.min(hold,.32)*1000);if(hold>.42)setTimeout(()=>{if(FXF.id===id)react('p_'+SYLF.eyes+'_rest',(hold-.32)*1000)},320);return}if(id==='bop'){react('s_bop1',90);setTimeout(()=>react('s_bop2',Math.max(150,hold*1000-90)),90)}else react(id,hold*1000)}
 function micPose(t){const c=L.mic;let x=c.x,y=c.y,s=c.s,sx=1,sy=1,rot=0,f=face;
   if(M.mode==='intro'){const F0=M.from,H=L.hero,u=q12(t-M.t0);  // the small hop: squash, pop up growing, bouncy squash landing, settle
     if(u<.17){const k=u/.17;return {x:F0.x,y:F0.y,s:F0.s,sx:1+.03*k,sy:1-.04*k,rot:0,f:'happy'}}
@@ -337,10 +353,10 @@ function leapPose(t){const H=L.hero,C=L.mic,u=q12(t-M.t0);  // wind-up squash + 
 let raf=0,crackN=-1,heroPulse=-1;const FLOW={busy:false};
 const FT={cur:null,prev:null,t:-9,out:0,F:{sx:1,sy:1}},ECHO=[];
 function faceNow(t,f){if(FT.cur==null)FT.cur=f;
-  if(f!==FT.cur){const snap=f==='blink'||FT.cur==='blink'||['intro','leap'].includes(M.mode);FT.prev=FT.cur;FT.cur=f;FT.t=snap?-9:t;FT.out=/^s_bop/.test(f)?0:.06}
+  if(f!==FT.cur){const snap=f==='blink'||FT.cur==='blink'||['intro','leap'].includes(M.mode);FT.prev=FT.cur;FT.cur=f;FT.t=snap?-9:t;FT.out=/^(s_bop|p_)/.test(f)?0:.06;FT.amp=/^p_/.test(f)&&/^p_/.test(FT.prev||'')?.12:.45}
   const u=t-FT.t,IN=.26;
   if(u<FT.out){const k=u/FT.out;FT.F={sx:1+.16*k,sy:1-.45*k};return FT.prev}
-  if(u<FT.out+IN){const k=(u-FT.out)/IN,w=.45*Math.exp(-3.5*k)*Math.cos(Math.PI*2.5*k);FT.F={sx:1+.4*w,sy:1-w};return FT.cur}
+  if(u<FT.out+IN){const k=(u-FT.out)/IN,w=(FT.amp||.45)*Math.exp(-3.5*k)*Math.cos(Math.PI*2.5*k);FT.F={sx:1+.4*w,sy:1-w};return FT.cur}
   FT.F={sx:1,sy:1};return FT.cur}
 function echo(v=1){ECHO.push({t:now(),v});if(ECHO.length>4)ECHO.shift();loop()}
 function micFX(t){while(ECHO.length&&t-ECHO[0].t>.8)ECHO.shift();
@@ -558,8 +574,8 @@ function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on
   {const bg=on?'#151417':'';document.documentElement.style.background=bg;document.body.style.background=bg}
   if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';heroT0=now();bubble('TAP ME!')}wasBoot=false;drawStatic()}}
 // bake every face in the quiet moments so the first time he pulls one it's already there
-{const q=Object.keys(window.CRTFACES||{});const warm=()=>{if(!q.length)return;if(!root.classList.contains('hide')&&!['rec','stopped','leap','intro'].includes(M.mode)){const f=q[0];const a=micCrispSprite(f),b=micGlowSprite(f);if(a&&b)q.shift()}setTimeout(warm,180)};setTimeout(warm,2500)}
-window.CRT={intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.mode='intro';M.t0=now();bubble('');drawStatic();SFX.hop();
+{const q=[...Object.keys(D.MICF).filter(k=>k.startsWith('p_bean')),...Object.keys(window.CRTFACES||{}),...Object.keys(D.MICF).filter(k=>/^p_(happy|dreamy)/.test(k))];const warm=()=>{if(!q.length)return;if(!root.classList.contains('hide')&&!['rec','stopped','leap','intro'].includes(M.mode)){const f=q[0];const a=micCrispSprite(f),b=micGlowSprite(f);if(a&&b)q.shift()}setTimeout(warm,180)};setTimeout(warm,2500)}
+window.CRT={faceId:()=>FXF.id,faceSvg:id=>D.MICF[id],intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.mode='intro';M.t0=now();bubble('');drawStatic();SFX.hop();
     setTimeout(()=>{addFx(.7,k=>ring(M.from.x,M.from.y,(60+260*eout(k))*L.hero.s/.95,INK,5*(1-k)+1,.7*(1-k)))},170);
     setTimeout(()=>{SFX.land();shake={t:now(),a:1.5}},500);
     setTimeout(()=>{M.mode='hero';heroT0=now();BASE.tag='';drawStatic();SFX.pop();if(p.go){react('ready',600);setTimeout(()=>{if(M.mode==='hero')startFlow()},380)}else bubble('TAP ME!')},1000)},shock,sprite,imgAt,imgHide,budSpriteSp,react:(i,side,amp)=>{BUD.react[i]={t0:now(),side:side||1,amp:amp??1};loop()},micHop:(amp)=>{M.hop=q12(now());M.hopA=1;M.hopA=amp??1;loop()},BASEel:CV.BASE,setFace:f=>{face=f;loop()},popBadge,poke,tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies:()=>{budsBuilt='';drawBuddies()},M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,budSprite,heartSVG,tileSVG,ring,orb,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,FIT:()=>FIT,lit:()=>lit,dbgLive:()=>LIVE,react,dbgSwell:(a,b,v)=>swell(a,b,v),tileHide:h=>{if(UIS.tile===!h)return;UIS.tile=!h;drawStatic()},arrivedSet:v=>{arrived=v;budsBuilt=''},slide,rideNew:(i,moves)=>{arrived=S.pads.map((_,j)=>j!==i&&!moves.some(m=>m[0]===j));budsBuilt='';drawBuddies();slide(moves);ride(i,singCancel);setTimeout(()=>{if(arrived&&arrived.every(Boolean)){arrived=null;budsBuilt='';drawBuddies()}},2600)},lightOrb};
