@@ -40,3 +40,4 @@ Review notes, 15 Dec call:
 - GOAL (user, 15 Dec call): a library big enough for a REACTION SYSTEM. Many sounds and rhythms play, so he must not cycle the same two faces: engaged while things play, reacts when they stop, answers everything you do in the app.
 - Beatbox mouths (user, 15 Dec call): sounds are mostly beats, so he should 'beep and bop' along with mouth shapes per sound (E, B, M, K, ...). First mouth chart: /tmp/cute/s11.html (REST, M hum, B pop, EE, AH, OH, OO, K, TS, F/V, L/D, BOP!).
 - Beatbox mouth idea APPROVED in principle (15 Dec): mouth picked from the sound, eyes from the mood family. Still to gather: phoneme / lip-sync mouth refs that suit his style (Preston Blair chart, simple 2D mouth charts, beatboxer mouth clips for B/K/P pops).
+- LISTENING family LOCKED (15 Dec): LX2 (eyes shut curving up), LX6 (tilted beans, head-tilt), LX7 (soft lids, awake). He cycles between them while listening.
