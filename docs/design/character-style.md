@@ -83,3 +83,4 @@ Review notes, 15 Dec call:
 - WHILE-SOUND-PLAYS pass 2 (15 Dec call): APPROVED Hum, Dreamy, Low note, High note, Big finish (higher was right), Sing-along, Fast!, Groove, Tss.
   Bop: looks old, the pop marks read as wrinkles; not reading. Tick: not reading; try another, smaller eye shape with the wide mouth.
   Belt: go even higher, and pull the mouth up toward the eyes.
+- Pass 3 (15 Dec call): Belt = B (as high as possible, mouth tucked up) APPROVED; Tick = C (flat-top half moons + wide flat mouth) APPROVED. Bop: still not found.
