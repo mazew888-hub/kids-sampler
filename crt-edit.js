@@ -56,14 +56,14 @@ function liftPart(i,side){const col=COLORS[colOf(i)][0],t0=now();C.SFX.blip(1);C
   LIFT.fx=C.addFx(99,(k,t)=>{const lf=LIFT;if(!lf||lf.i!==i)return '';const up=A&&A.k==='edge'&&A.i===i,v=t-lf.t0,u=up?Math.min(1,v/.12):1-Math.min(1,(t-(lf.tUp||t))/.14);
     if(!up&&!lf.tUp)lf.tUp=t;if(!up&&u<=0){LIFT=null;return ''}
     const z=1+.08*u,blink=Math.floor(t*8)%2===0,K=L().k;let o='';
-    for(const g of C.segsOf(i)){const M_=x=>C.bulgeMap?C.bulgeMap(x):[x,1],lo0=Math.min(g.xa,g.xb),hi0=Math.max(g.xa,g.xb),bs=M_((lo0+hi0)/2)[1],lo=M_(lo0)[0],hi=M_(hi0)[0],cx=(lo+hi)/2,w=(hi-lo)*z,hh=58*K*z*bs,cy=g.cy,x0=cx-w/2,x1=cx+w/2;
+    for(const g of C.segsOf(i)){const P_=(x,y)=>C.bulgePt?C.bulgePt(x,y):[x,y,1],M_=x=>{const q=P_(x,g.cy);return [q[0],q[2]]},lo0=Math.min(g.xa,g.xb),hi0=Math.max(g.xa,g.xb),pc=P_((lo0+hi0)/2,g.cy),bs=pc[2],lo=M_(lo0)[0],hi=M_(hi0)[0],cx=(lo+hi)/2,w=(hi-lo)*z,hh=58*K*z*bs,cy=pc[1],x0=cx-w/2,x1=cx+w/2;
       // lit up: the part's colour glows brighter on the glass
       o+=`<rect x="${x0.toFixed(1)}" y="${(cy-hh).toFixed(1)}" width="${w.toFixed(1)}" height="${(2*hh).toFixed(1)}" fill="${col}" opacity="${(.28*u).toFixed(2)}"/>`;
       // corner brackets snap in from wide to tight, then blink
-      const sn=Math.max(0,1-v/.14)*18*K,a=10*K,bx0=x0-6*K-sn,bx1=x1+6*K+sn,by0=cy-hh-6*K-sn,by1=cy+hh+6*K+sn,bo=(blink||v<.3?1:.35)*u,bw=(3.2*K).toFixed(1);
+      const sn=Math.max(0,1-v/.14)*18*K,a=10*K,bx0=x0-14*K-sn,bx1=x1+14*K+sn,by0=cy-hh-10*K-sn,by1=cy+hh+10*K+sn,bo=(blink||v<.3?1:.35)*u,bw=(3.2*K).toFixed(1);
       o+=`<path d="M${bx0} ${by0+a} V${by0} H${bx0+a} M${bx1-a} ${by0} H${bx1} V${by0+a} M${bx1} ${by1-a} V${by1} H${bx1-a} M${bx0+a} ${by1} H${bx0} V${by1-a}" fill="none" stroke="#FFFFFF" stroke-width="${bw}" stroke-linecap="square" opacity="${bo.toFixed(2)}"/>`;
       // the edge you're moving: a bright beam with chunky arrows
-      for(const [x,sd,real] of [[cx+(M_(g.xa)[0]-cx)*z,'s',g.starts],[cx+(M_(g.xb)[0]-cx)*z,'e',g.ends]]){if(!real||sd!==lf.side)continue;const hl=hh*1.15,ar=8*K,ao=(blink?1:.45)*u;
+      for(const [x,sd,real] of [[cx+(M_(g.xa)[0]-cx)*z,'s',g.starts],[cx+(M_(g.xb)[0]-cx)*z,'e',g.ends]]){if(!real||sd!==lf.side)continue;const hl=hh*.9,ar=7*K,ao=(blink?1:.45)*u;
         o+=`<rect x="${(x-6*K).toFixed(1)}" y="${(cy-hl).toFixed(1)}" width="${(12*K).toFixed(1)}" height="${(2*hl).toFixed(1)}" fill="${col}" opacity="${(.5*u).toFixed(2)}"/><rect x="${(x-1.8*K).toFixed(1)}" y="${(cy-hl).toFixed(1)}" width="${(3.6*K).toFixed(1)}" height="${(2*hl).toFixed(1)}" fill="#FFFFFF" opacity="${u.toFixed(2)}"/>`+
           `<path d="M${(x-10*K).toFixed(1)} ${(cy-ar).toFixed(1)} l${(-ar).toFixed(1)} ${ar.toFixed(1)} l${ar.toFixed(1)} ${ar.toFixed(1)}Z M${(x+10*K).toFixed(1)} ${(cy-ar).toFixed(1)} l${ar.toFixed(1)} ${ar.toFixed(1)} l${(-ar).toFixed(1)} ${ar.toFixed(1)}Z" fill="#FFFFFF" opacity="${ao.toFixed(2)}"/>`}}
     return o})}
