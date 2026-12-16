@@ -187,3 +187,7 @@
 - HEART (Library) TILE spawn: just pops in "like no one cares". It should arrive like the LAST BUDDY: same sequence, same energy as the buddies.
 - HEART TILE also feels offset from everything else; couldn't tap it.
 - BOTTOM ROW (1:06): the entire lower bar (wand / CHANNELS / effects) is CUT IN HALF; can't read anything; looks broken. (Same v32 screen-height bug: fix first.)
+- FACE CHANGES: he switches expressions very rapidly and the hard snap isn't working, especially since faces jump between the lower and upper third. Wanted (animator's notes):
+  * BREAKDOWN poses between expressions: ease out of one then snap into the next, or snap out then ease in.
+  * OVERSHOOT and SETTLE into an expression.
+  * SQUASH and STRETCH on the face itself during the change.
