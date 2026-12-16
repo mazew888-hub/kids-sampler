@@ -103,15 +103,10 @@ function tileUnder(){const T=Lay().tile;return C.sprite('libtileU|'+T.s+'|'+pxu(
 function tileFx(t,tap){const T=Lay().tile,v=t-tap;let sx=1,sy=1,glow=0;  // pressed squash, then spring (the tile in the base picture is covered while it acts)
   if(v<.07){const k=ease(v/.07);sx=1+.2*k;sy=1-.24*k}else{const u=v-.07,w=Math.sin(Math.PI*Math.min(1,u/.35)*2.2)*(1-Math.min(1,u/.35));sx=1-.16*w;sy=1+.22*w;glow=Math.exp(-u*4)}
   const bot=T.y+T.s/2,on=v<.9;if(C.tileHide)C.tileHide(on);pic(DR,'t1',on?tileSp(.18):null,0,0,{px:T.x,py:bot,sx,sy});pic(DR,'t2',on?tileSp(.43):null,0,0,{px:T.x,py:bot,sx,sy,op:+glow.toFixed(3)})}
-function ringDraw(r,clipBelow,capY){const c=RC.getContext('2d'),f=F();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,RC.width,RC.height);if(r==null||r>1400)return;
-  const T=Lay().tile,top=Math.max(capY??-40,T.y-r),fade=r<T.y+60?1:Math.max(0,1-(r-T.y-60)/500),wob=1+.08*Math.sin(r*.05);
-  c.setTransform(f.s*f.dpr,0,0,f.s*f.dpr,f.ox*f.dpr,f.oy*f.dpr);c.save();if(clipBelow!=null){c.beginPath();c.rect(-50,clipBelow,Wd()+100,Hd());c.clip()}
-  const bot=T.y-T.s*.45;
-  for(const [w,col,o] of [[T.s*1.25*wob,PK,.12],[T.s*.62*wob,PK,.3],[T.s*.26,PKL,.65],[T.s*.09,'#FFFFFF',.95]]){c.globalAlpha=o*fade;c.fillStyle=col;c.beginPath();c.roundRect?c.roundRect(T.x-w/2,top,w,bot-top,w/2):c.rect(T.x-w/2,top,w,bot-top);c.fill()}
-  // the bright head of the beam, and a burst where it hits the top
-  c.globalAlpha=fade;for(const [rr,col,o] of [[T.s*1.1,PK,.25],[T.s*.55,PKL,.6],[T.s*.25,'#FFFFFF',1]]){c.globalAlpha=o*fade;c.fillStyle=col;c.beginPath();c.arc(T.x,top,rr,0,7);c.fill()}
-  if(T.y-r<=0&&capY==null){const k=Math.min(1,(r-T.y)/300);c.globalAlpha=.7*(1-k);const g=c.createLinearGradient(0,0,0,60);g.addColorStop(0,'#FFFFFF');g.addColorStop(.3,PK);g.addColorStop(1,'rgba(255,95,162,0)');c.fillStyle=g;c.fillRect(-20,0,Wd()+40,60)}
-  c.globalAlpha=1;c.restore()}
+function ringDraw(r,clipBelow){const c=RC.getContext('2d'),f=F();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,RC.width,RC.height);if(r==null||r>950)return;
+  const T=Lay().tile,k=Math.min(1,(r-30)/900),al=Math.pow(1-k,1.2);c.setTransform(f.s*f.dpr,0,0,f.s*f.dpr,f.ox*f.dpr,f.oy*f.dpr);c.save();
+  if(clipBelow!=null){c.beginPath();c.rect(-50,clipBelow,Wd()+100,Hd());c.clip()}
+  for(const [w,col,o] of [[(26*(1-k)+6)*2.2,PK,.12*al],[26*(1-k)+6,PK,.3*al],[5*(1-k)+1.5,PKW,.9*al]]){c.globalAlpha=o;c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.arc(T.x,T.y,r,0,7);c.stroke()}c.globalAlpha=1;c.restore()}
 function shock(x0,y0,speed,amp,f,tag,dir){const T=Lay();
   T.slots.forEach(([x,y],i)=>{if(i>=S.pads.length)return;const d=Math.hypot(x-x0,y-y0),a=Math.max(.3,amp*(1-d/1300));setTimeout(()=>C.react(i,x<x0?-1:1,a),d/speed*1000)});
   {const d=Math.hypot(T.mic.x-x0,T.mic.y-y0),a=Math.max(.3,amp*(1-d/1300));setTimeout(()=>C.micHop(a),d/speed*1000)}
@@ -136,11 +131,11 @@ function frame(){raf=0;const t=now(),E=EDGE(),T=Lay().tile,v=t-S2.tTap,rel=.07,f
   if(S2.st==='opening'){
     const tStrike=rel+(T.y-30)/SPEED,tDrop=tStrike+.06,tLand=tDrop+.35;
     if(v>=rel&&!f.boop){f.boop=1;sfx.boop()}
-    tileFx(t,S2.tTap);if(v<tDrop)ringDraw(ringR);jostleAt(ringR,f);
+    tileFx(t,S2.tTap);ringDraw(ringR);jostleAt(ringR,f);
     if(v>=tStrike&&!f.knock){f.knock=1;sfx.knock();C.shakeIt(3.5)}
     let py=-(E+80);if(v>=tDrop){if(v<tLand){const u=(v-tDrop)/(tLand-tDrop);py=-(E+80)*(1-u*u)}else{const w=v-tLand;py=12*Math.exp(-w*9)*Math.sin(w*26)}
       if(v>=tLand&&!f.land){f.land=1;S2.revealT=now()+.05;S2._blip=0;sfx.thunk();sfx.jingle();C.react&&C.react('wow',900);C.shakeIt(2.2);shock(Wd()/2,E,1800,.75,f,'land')}}
-    setPanelY(py);layoutList(t);if(v>=tDrop&&v<tLand+.45)ringDraw(Math.min(ringR,T.y+60+(v-tLand>0?(v-tLand)*1100:0)),null,E+py);
+    setPanelY(py);layoutList(t);
     if(v>tLand+.6&&(ringR==null||ringR>1000)){S2.st='open';ringDraw(null);setPanelY(0);tileFx(t,-9)}}
   else if(S2.st==='open'){layoutList(t);dragFrame(t)}
   else if(S2.st==='closing'){
