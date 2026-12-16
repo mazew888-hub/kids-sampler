@@ -86,8 +86,14 @@ function layoutList(t){const list=loved(),E=EDGE(),f=F(),z=TS;
   for(let i=0;i<Math.max(list.length,S2._n||0);i++){const it=list[i];if(!it){hide('rb'+i);continue}
     const L=it.L,sel=S2.sel===i,lifted=S2.drag&&S2.drag.L===L,[ek,mk]=faceKeys(L);if(lifted||i>=shown){hide('rb'+i);hide('x'+i);continue}
     const swd=i===swI&&S2.sw,cl=swd&&(S2.sw.cling||Math.abs(S2.sw.x)>TW*.3),dxo=swd?S2.sw.x:0;
-    const sp=sel||cl?C.budSpriteSp(L.c||0,(sel?46:38)*z,'squeeze','O'):C.budSpriteSp(L.c||0,36*z,ek,mk),ph=i*1.7,rot=cl?9*Math.sin(t*40):sel?0:4*Math.sin(tq*5+ph),sq=sel?0:.04*Math.sin(tq*7+ph);
-    pic(ST,'rb'+i,sp,L0+78*z+dxo,Y0+i*STEP,{px:0,py:18*z,rot,sx:1+sq,sy:1-sq})}
+    const sp=sel||cl?C.budSpriteSp(L.c||0,(sel?46:38)*z,'squeeze','O'):C.budSpriteSp(L.c||0,36*z,ek,mk),ph=i*1.7,sq=sel?0:.04*Math.sin(tq*7+ph);
+    let bx=L0+78*z+dxo,by=Y0+i*STEP,rot=cl?9*Math.sin(t*40):sel?0:4*Math.sin(tq*5+ph);
+    if(swd){const sw=S2.sw,dt=Math.min(.05,t-(sw.ct||t));sw.ct=t;const goal=sw.cling&&!sw.fly?1:sw.fly?(sw.cp||0):0;sw.cp=(sw.cp||0)+(goal-(sw.cp||0))*Math.min(1,dt*9);
+      // as the row slides away, he scrambles back to its trailing end and hangs on, half out of the row
+      const trail=sw.x>0?L0+sw.x+2*z:L0+TW+sw.x-2*z,c=sw.cp,ce=c*c*(3-2*c);bx=bx+(trail-bx)*ce;by-=22*z*Math.sin(Math.PI*Math.min(1,c));if(c>.6)rot=(sw.x>0?-14:14)+8*Math.sin(t*36);
+      // flicked: he's thrown, tumbling up and off the screen the way the row went
+      if(sw.fly){if(sw.fx0==null){sw.fx0=bx;sw.fy0=by;sw.flyT=t}const u=t-sw.flyT,sg=Math.sign(sw.target);bx=sw.fx0+sg*620*u;by=sw.fy0-420*u+900*u*u;rot=sg*900*u}}
+    pic(ST,'rb'+i,sp,bx,by,{px:0,py:18*z,rot,sx:1+sq,sy:1-sq})}
   if(list.length&&shown>0){pic(ST,'crown',crownSprite(),xR0(),Y0-19*z,{op:Math.floor(t*2.5)%2===0?1:.25})}else hide('crown');
   S2._n=list.length;
   if(S2.sel>=0){const y=Y0+S2.sel*STEP;pic(ST,'sel',selSprite(),0,y);pic(ST,'arr',arrowSprite(),0,y,{op:Math.floor(t*3)%2===0?1:0})}else{hide('sel');hide('arr')}}
@@ -201,7 +207,7 @@ C.root.addEventListener('pointermove',e=>{if(!P)return;const p=C.pt(e);
 const up=e=>{if(!P)return;clearTimeout(P.hold);const p=P;P=null;
   if(p.mode==='swipe'&&S2.sw){const sw=S2.sw,C_=TW*.5,x=sw.x,sg=Math.sign(x)||1,h=p.hist,tn=performance.now()/1000;let vx=0;for(let k=h.length-1;k>=0;k--)if(tn-h[k][0]>=.04){vx=(h[h.length-1][1]-h[k][1])/Math.max(.016,tn-h[k][0]);break}
     S2.swDrag=false;sw.lt=now();const was=sw.cling,out=Math.sign(vx)===sg;
-    if(Math.abs(x)>C_*1.2||(was&&out&&Math.abs(vx)>500&&Math.abs(x)>C_*.8)||(!was&&out&&Math.abs(vx)>1400)){sw.fly=true;sw.target=sg*(Wd()+80);C.tone(500,1400,.22,.1,'triangle');C.noise(.18,.06,3000)}   // flicked off
+    if(Math.abs(x)>C_*1.2||(was&&out&&Math.abs(vx)>500&&Math.abs(x)>C_*.8)||(!was&&out&&Math.abs(vx)>1400)){sw.fly=true;sw.target=sg*(Wd()+80);rowsSprite(loved().filter(q=>q.L!==sw.L),null);C.tone(500,1400,.22,.1,'triangle');C.noise(.18,.06,3000)}   // flicked off
     else if(Math.abs(x)>C_*.5){sw.cling=true;sw.target=sg*C_;C.tone(880,660,.12,.08,'square');C.tone(660,880,.12,.06,'square',.12)}     // clings on at the edge, nervous
     else{if(was){C.SFX.blip(2);C.SFX.sing()}sw.cling=false;sw.target=0}                                                                            // pulled back: saved
     go();return}
@@ -210,7 +216,7 @@ const up=e=>{if(!P)return;clearTimeout(P.hold);const p=P;P=null;
     d.ph='back';d.tB=now()}};
 function removeFav(L,j){const k=LIB.indexOf(L);if(k<0)return;LIB.splice(k,1);libSave();
   C.shakeIt(2);hide('rb'+j);hide('swr');
-  lastRows=null;if(!LIB.length)setPanelY(0);go()}
+  if(!LIB.length)setPanelY(0);go()}
 C.root.addEventListener('pointerup',up);C.root.addEventListener('pointercancel',up);
 function shutNow(){S2.st='shut';S2.drag=null;D.style.display='none';glitch(null);C.W.style.transform='';ringDraw(null);for(const k in IM)hide(k)}
 window.CRTLIB={relayout:()=>{shutNow();for(const k in IM){IM[k].remove();delete IM[k]}},open,close,isOpen:()=>S2.st!=='shut',busy:()=>S2.st==='opening'||S2.st==='closing',down,S:S2};
