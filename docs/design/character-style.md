@@ -22,3 +22,17 @@ Layout A (sideways + iPad upright): neon-outline mic on the left, stripes stream
 Layout B (iPhone upright): logo centred over mic; stripes slide in from left edge; full rings in stripe colours; last ripple carries POP! up.
 Glow layers sit ABOVE the crisp art so POP! letters glow like the rest. Mic: dark fill, cream neon outline, faces in cream; listening during call, singing answer, cheering hop (lands upright).
 Source: scene4.py, final5.py, clip5.py (iPad sideways), clip6.py (iPhone upright).
+
+## Mic expression set (15 Dec, CRT direction)
+Language (from user refs): solid glowing shapes on his dark head (red sheet), big mouth with cream teeth + pink tongue (green sheet). Picks rounds 1+2 -> expression-set-v2 (24 faces, /tmp/cute/s7.html).
+Review notes, 15 Dec call:
+- TAP ME = T1 (hopeful soft smile + sparkle) LOCKED.
+- Old RESTING (crescents + blush) reads shy/embarrassed -> becomes SHY. New resting: options A-F (beans), pending.
+- LISTENING: wide beans + o reads shocked; L1 (eyes shut) reads sleeping. Exploring LX1-LX9, pending.
+- Keep as is: Singing, Giggle, Happy laugh, Love, Grumpy, Looking, Shock, Blink, Curious (move ? further outside head).
+- YAY and HUGE both read as big laugh -> differentiate (YAY = cheer).
+- SLEEPY reads annoyed -> droopier.
+- DIZZY: keep, rework with bigger shapes (small swirls too fiddly); needs a reason.
+- THINKING reads bewildered; dots go nowhere -> proper thought trail.
+- PROUD: maybe. READY: good face, remove the lines on his head.
+- CUT: Flinch, Sad, Crying (as drawn), Wink + tongue (tongues keep landing badly).
