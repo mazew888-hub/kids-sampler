@@ -203,3 +203,4 @@
 - Face pacing rules (liked): every mouth holds a minimum beat; eyes change far less often than the mouth (mood steady, mouth does the beatboxing).
 - Refs to gather: attract-mode screens, vector games (Tempest, Asteroids) for light, cabinet art (marquee, bezel), high-score entry screens.
 - SCREEN TONE (user, looking at screen-tone-options): the LIGHTER opening look wins. It has texture and depth that pull the eye in (the vignetting); the dark one has almost none. Slightly washed out is the whole idea; Echo Pop and the character read against it, and it all feels nice and layered. => carry the opening screen's full treatment (tone, texture, vignette) into Record and everywhere.
+- APPROVED on the call (15 Dec): the four-frame sample (logo, Tap me, tap, Record) on the lighter textured screen "feels like one machine". Tone is settled; do not reopen.
