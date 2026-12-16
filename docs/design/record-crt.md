@@ -208,3 +208,15 @@
 ## v33 (pushed live 15 Dec, user asked: fix everything from the walkthrough, then push straight to the live app)
 Built: one tap starts it all (the opening tap counts; after the show he hops to the corner and counts in); power-on flicker; wordless tap cue (coloured rings) on the opening; instant pop + colour burst on tap; approved faces used in the opening too; his body is ONE sprite and only the face squashes/overshoots/settles on a change (breakdown out, overshoot in); while recording his outline glows with your voice and throws outline waves; voice travels down the rainbow as ))) sound waves, slower; bars drawn in light; end of recording winds up, whooshes and bursts; bracket moment (rainbow swells, brackets snap in on the pulse); each sung sound gets energy run down the rainbow to it and flashes; buddies burst up, hang, dive into the rainbow, run inside it as energy BEHIND seated buddies, pop out; heart tile arrives like the last buddy; colour bursts on buddy taps; more rainbow glow.
 Still open: arcade words instead of speech bubbles + game select (waiting on refs); eyes changing less often than mouths; iPad: speech bubble overlaps his head (check on device).
+
+## v33 walkthrough (16 Dec, iPhone recording 06:50, 3:49, plus Tulip)
+- Sing-back mouths shouting (Tulip): FIXED in v34 (small phoneme lip-sync mouths).
+- Boot-up: reads as a flicker and then he's just there, like a bug. Wants a real power-on: a FLASH and BOOM, he's there; it should meet you, not feel dull.
+- Opening has busy facial expressions we don't need (tap ><, star eyes, wink during logo).
+- After the first tap the sequence runs on with or without your interaction (odd).
+- Missing sounds sometimes as the buddies are made and come down the rainbow.
+- FLICK buddies up (found by accident, lean into it): flicked buddy should make its sound, be throwable a bit higher, come back and land on its spot. Bug: sometimes their bodies get left behind.
+- Favourites: hitting the heart box then the window coming down feels disconnected.
+- No way yet to REMOVE a favourite: needs designing.
+- Most Loved menu is bland, doesn't feel like a high-score screen; titles/words not celebratory enough.
+- Spotted in frames: pink arc line across the top (2:48, 3:02) before the panel drops; "ALREADY LOVED" bubble.
