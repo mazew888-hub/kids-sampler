@@ -22,20 +22,26 @@ function draw(){const k=ids.indexOf(cur);S.innerHTML=GD.title+GD.off.map((t,i)=>
   S.querySelectorAll('g[transform^="translate"]').forEach(g=>{const inner=g.firstElementChild;if(!inner||!(inner.getAttribute('transform')||'').startsWith('scale'))return;
     const core=inner.lastElementChild;try{const b=core.getBBox(),s=parseFloat(inner.getAttribute('transform').match(/scale\(([\d.]+)/)[1]);inner.setAttribute('transform',`scale(${s}) translate(${-(b.x+b.width/2)} ${-(b.y+b.height/2)})`)}catch(e){}})}
 const tone=(...a)=>{try{CRT.tone(...a)}catch(e){}},noise=(...a)=>{try{CRT.noise(...a)}catch(e){}};
-function open(){ac();el.classList.remove('hide');draw();el.scrollTop=0;tone(900,1400,.06,.08,'square');
-  el.animate([{transform:'scaleY(.01)',filter:'brightness(3)'},{transform:'scaleY(1.03)',filter:'brightness(1.3)',offset:.7},{transform:'scaleY(1)',filter:'brightness(1)'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'})}
-function closeG(){el.animate([{transform:'scaleY(1)',opacity:1},{transform:'scaleY(.01)',opacity:.6}],{duration:160,easing:'ease-in'}).onfinish=()=>el.classList.add('hide');tone(1400,700,.06,.06,'square')}
+// the guide itself never scales (Safari kept a blurry squashed copy); the TV effects happen on a cover in front of it
+const swT=()=>sw.querySelector('.t'),swB=()=>sw.querySelector('.b'),swL=()=>sw.querySelector('.ln');
+function coverOpen(after){  // black halves part from a bright line: the tube switching on
+  sw.style.display='block';const ln=swL(),t=swT(),b=swB();sw.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  ln.animate([{transform:'scaleX(0)',opacity:1},{transform:'scaleX(1)',opacity:1}],{duration:120,easing:'ease-out',fill:'forwards'}).onfinish=()=>{
+    t.animate([{transform:'translateY(0)'},{transform:'translateY(-101%)'}],{duration:240,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'});
+    b.animate([{transform:'translateY(0)'},{transform:'translateY(101%)'}],{duration:240,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'});
+    ln.animate([{opacity:1,transform:'scaleX(1) scaleY(1)'},{opacity:0,transform:'scaleX(1) scaleY(40)'}],{duration:240,fill:'forwards'}).onfinish=()=>{sw.style.display='none';sw.getAnimations({subtree:true}).forEach(a=>a.cancel());after&&after()}}}
+function coverClose(after){  // black halves slam together into a bright line that shrinks to a dot: the tube switching off
+  sw.style.display='block';const ln=swL(),t=swT(),b=swB();sw.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  t.animate([{transform:'translateY(-101%)'},{transform:'translateY(0)'}],{duration:170,easing:'ease-in',fill:'forwards'});
+  b.animate([{transform:'translateY(101%)'},{transform:'translateY(0)'}],{duration:170,easing:'ease-in',fill:'forwards'});
+  ln.animate([{opacity:0,transform:'scaleX(1) scaleY(30)'},{opacity:1,transform:'scaleX(1) scaleY(1)',offset:.6},{opacity:1,transform:'scaleX(0) scaleY(1)'}],{duration:300,easing:'ease-in',fill:'forwards'}).onfinish=()=>after&&after()}
+function open(){ac();el.classList.remove('hide');draw();el.scrollTop=0;tone(900,1400,.06,.08,'square');sw.style.display='block';coverOpen()}
+function closeG(){tone(1400,700,.06,.06,'square');coverClose(()=>{el.classList.add('hide');try{CRT.sync()}catch(e){}coverOpen()})}
 // the old TV switching off and on into the picked channel
 function switchTo(id,tileEl){tone(320,60,.28,.18,'sawtooth');noise(.25,.06,4000);
   if(tileEl)tileEl.animate([{transform:'scale(1)'},{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:120,transformOrigin:'center'});
-  const off=el.animate([{transform:'scale(1,1)',filter:'brightness(1)'},{transform:'scale(1,.006)',filter:'brightness(4)',offset:.55},{transform:'scale(.0,.004)',filter:'brightness(6)'}],{duration:300,easing:'ease-in',fill:'forwards'});
-  off.onfinish=()=>{sw.style.display='block';const ln=sw.querySelector('.ln'),t=sw.querySelector('.t'),b=sw.querySelector('.b');t.style.transform=b.style.transform='';ln.style.transform='scaleX(0)';
-    el.classList.add('hide');off.cancel();if(id!==cur)show(id);try{CRT.sync()}catch(e){}
-    setTimeout(()=>{tone(80,140,.35,.12,'sine');noise(.2,.04,7000);
-      ln.animate([{transform:'scaleX(0)',opacity:1},{transform:'scaleX(1)',opacity:1}],{duration:140,easing:'ease-out',fill:'forwards'}).onfinish=()=>{
-        t.animate([{transform:'translateY(0)'},{transform:'translateY(-101%)'}],{duration:280,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'});
-        b.animate([{transform:'translateY(0)'},{transform:'translateY(101%)'}],{duration:280,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'});
-        ln.animate([{opacity:1,transform:'scaleX(1) scaleY(1)'},{opacity:0,transform:'scaleX(1) scaleY(40)'}],{duration:280,fill:'forwards'}).onfinish=()=>{sw.style.display='none';sw.getAnimations({subtree:true}).forEach(a=>a.cancel())}}},120)}}
+  coverClose(()=>{el.classList.add('hide');if(id!==cur)show(id);try{CRT.sync()}catch(e){}
+    setTimeout(()=>{tone(80,140,.35,.12,'sine');noise(.2,.04,7000);coverOpen()},120)})}
 el.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c){closeG();return}const g=e.target.closest('[data-i]');if(!g)return;switchTo(ids[+g.dataset.i],g)});
 // the channel tag opens the guide on every screen
 const dk=document.getElementById('dkMode');if(dk)dk.onclick=()=>{open()};

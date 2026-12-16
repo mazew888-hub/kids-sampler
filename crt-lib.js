@@ -1,4 +1,5 @@
-// Echo Pop: the Library on the CRT screen (approved Dec 2026).
+// Echo Pop: the Library on the CRT screen (approved Dec 2026), drawn the iPhone/iPad-friendly way:
+// the panel, the list and the buddies are ready-made pictures that only slide, so nothing is redrawn while it moves.
 // Tap the heart tile: it squashes, boops and sends out one pink ring that jostles what it passes; when the ring
 // strikes the top there's a soft knock and a small shake, and the MOST LOVED panel drops down over the top of the
 // screen and lands with a thunk, a small bounce and a jingle. Tap a row to hear it; drag to scroll; press and hold
@@ -10,10 +11,21 @@ const C=window.CRT;if(!C)return;
 const G='filter="url(#glow)"',INK=CRTD.INK,PK='#FF5FA2',PKL='#FF9CC8',PKW='#FFF3F8',HP='M0 9 C-14 -1 -11 -13 0 -6 C11 -13 14 -1 0 9Z',
   BL='#3BA7D3',OR='#E5571F',GOLD='#F6C94A',SILV='#D5DCE6',BRON='#E0915A',SPEED=1500;
 const {now,ease,eout,outback,q12}=C;
-const Lay=()=>C.L(),EDGE=()=>Lay().edge,Wd=()=>Lay().W,Hd=()=>Lay().H;
-const svg=C.svg,NS='http://www.w3.org/2000/svg';
-const g=document.createElementNS(NS,'g');g.id='crtLIB';svg.append(g);
-const defs=document.createElementNS(NS,'defs');svg.querySelector('defs').after(defs);
+const Lay=()=>C.L(),EDGE=()=>Lay().edge,Wd=()=>Lay().W,Hd=()=>Lay().H,F=()=>C.FIT();
+// ---------- DOM: a ring canvas + a sliding group (panel, list strip) + a top layer for the dragged buddy ----------
+const D=document.createElement('div');D.id='crtLibD';D.style.cssText='position:absolute;inset:0;pointer-events:none;display:none';
+D.innerHTML=`<canvas style="position:absolute;inset:0;width:100%;height:100%"></canvas><div class="pg" style="position:absolute;inset:0;will-change:transform"><div class="pn" style="position:absolute;inset:0"></div><div class="rb" style="position:absolute;inset:0;overflow:hidden"><div class="st" style="position:absolute;inset:0;will-change:transform"></div></div></div><div class="dr" style="position:absolute;inset:0"></div>`;
+C.W.append(D);
+const RC=D.querySelector('canvas'),PG=D.querySelector('.pg'),PN=D.querySelector('.pn'),RB=D.querySelector('.rb'),ST=D.querySelector('.st'),DR=D.querySelector('.dr');
+const GL=document.createElement('div');GL.style.cssText='position:absolute;inset:0;pointer-events:none;display:none;z-index:2';C.root.insertBefore(GL,C.root.querySelector('.scan'));
+// pictures placed in layout units inside a container
+const IM={};
+function pic(host,id,sp,x,y,o={}){let e=IM[id];if(!e){e=IM[id]=document.createElement('img');e.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none';host.append(e)}
+  if(e.parentNode!==host)host.append(e);
+  if(!sp){e.style.display='none';return}const f=F().s;if(e._sp!==sp){e._sp=sp;e.src=sp.url;e.style.width=sp.w*f+'px';e.style.height=sp.h*f+'px'}
+  const px=o.px||0,py=o.py||0,tr=`translate(${(F().ox+x*f).toFixed(2)}px,${(F().oy+y*f).toFixed(2)}px) translate(${(px*f).toFixed(2)}px,${(py*f).toFixed(2)}px) rotate(${(o.rot||0).toFixed(2)}deg) scale(${(o.sx??o.s??1).toFixed(4)},${(o.sy??o.s??1).toFixed(4)}) translate(${((sp.x-px)*f).toFixed(2)}px,${((sp.y-py)*f).toFixed(2)}px)`;
+  if(e._tr!==tr){e._tr=tr;e.style.transform=tr}const op=o.op??1;if(e._op!==op){e._op=op;e.style.opacity=op}if(e.style.display)e.style.display=''}
+function hide(id){const e=IM[id];if(e)e.style.display='none'}
 // state
 const S2={st:'shut',t0:0,tTap:-9,sel:-1,scroll:0,drag:null,press:null};
 let raf=0;
@@ -28,120 +40,120 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 let TY=86,Y0=150,STEP=44,TS=1,L0=14,TW=362;
 function geo(){const l=Lay();TS=l.ts||1;TW=l.tw||362;L0=l.W/2-TW/2;TY=86*TS;Y0=150*TS;STEP=44*TS}
 function faceKeys(L){const b=CRTD.BUD[(L.face||0)%8];return [b[1],b[2]]}
-function rowsSVG(t,tIn){const list=loved(),E=EDGE(),W=Wd(),z=TS;let o='';const cx=W/2,xR=L0+28*z,xB=L0+78*z,xN=L0+116*z,xS=L0+TW-12*z;
-  const k=tIn==null?1:(t-tIn)/.3;
-  if(k>0){const s=outback(Math.min(1,k),2.2),beat=1+.08*Math.pow(Math.max(0,Math.sin((t-(tIn||0))*6)),8),hk=tIn==null?1:(t>tIn+.1?outback(Math.min(1,(t-tIn-.1)/.3),2.6):0);
-    o+=`<g transform="translate(${cx} ${TY-9*z}) scale(${s.toFixed(3)}) translate(${-cx} ${-TY+9*z})"><text x="${cx}" y="${TY}" text-anchor="middle" font-family="SP" font-size="${25*z}" letter-spacing="${3*z}" fill="#FFFFFF" ${G}>MOST LOVED</text></g>`;
-    for(const sg of [-1,1])o+=`<path transform="translate(${cx+sg*116*z} ${TY-10*z}) scale(${(1.25*z*hk*beat).toFixed(3)})" d="${HP}" fill="${PK}" ${G}/>`;
-    o+=[[xR,'middle','RANK'],[xN,'start','NAME'],[xS,'end','SCORE']].map(([x,a,s_])=>`<text x="${x}" y="${TY+38*z}" text-anchor="${a}" font-family="SP" font-size="${12*z}" letter-spacing="${2*z}" fill="${PKL}" ${G}>${s_}</text>`).join('')}
-  if(!list.length){o+=`<text x="${cx}" y="${Y0+40*z}" text-anchor="middle" font-family="SP" font-size="${16*z}" fill="${INK}" opacity=".8" ${G}>HOLD A BUDDY STILL</text><text x="${cx}" y="${Y0+66*z}" text-anchor="middle" font-family="SP" font-size="${16*z}" fill="${INK}" opacity=".8" ${G}>TO LOVE ITS SOUND</text>`;return o}
-  let r='';const blink=Math.floor(t*3)%2===0;
-  list.forEach(({L},i)=>{const y=Y0+i*STEP-S2.scroll;if(y<Y0-30*z||y>E-10*z)return;
-    const ph=i*1.7,tq=q12(t),rot=4*Math.sin(tq*5+ph),sq=.04*Math.sin(tq*7+ph);
-    const rc=rankCol(i),sel=S2.sel===i,lifted=S2.drag&&S2.drag.L===L,[ek,mk]=faceKeys(L),dim=lifted?.35:1;
-    const nm=esc((L.name||'').toUpperCase()),fs=z*Math.max(13,Math.min(sel?21:19,(sel?21:19)*13/Math.max(13,nm.length)));
-    r+=`<g opacity="${dim}">`;
-    if(i<3)r+=`<rect x="${L0}" y="${y-19*z}" width="${TW}" height="${38*z}" rx="${11*z}" fill="${rc}" opacity=".08"/>`;
-    if(sel)r+=`<rect x="${L0}" y="${y-24*z}" width="${TW}" height="${48*z}" rx="${14*z}" fill="none" stroke="${PKW}" stroke-width="2.6" ${G}/>`+(blink?`<path d="M${L0-12*z} ${y-8*z} L${L0} ${y} L${L0-12*z} ${y+8*z} Z" fill="${PKW}" ${G}/>`:'');
-    const face=lifted?'':(sel?C.budFace(L.c||0,46*z,'squeeze','O'):C.budFace(L.c||0,36*z,ek,mk));
-    r+=`<text x="${xR}" y="${y+6*z}" text-anchor="middle" font-family="SP" font-size="${16*z}" fill="${rc}" ${G}>${rankTxt(i)}</text>`+
-      `<g transform="translate(${xB} ${y}) rotate(${sel?0:rot.toFixed(1)}) translate(0 ${18*z}) scale(${(1+sq).toFixed(3)} ${(1-sq).toFixed(3)}) translate(0 ${-18*z})" ${G}>${face}</g>`+
-      `<text x="${xN}" y="${y+7*z}" font-family="SP" font-size="${fs.toFixed(1)}" fill="${sel?'#FFFFFF':INK}" ${G}>${nm}</text>`+
-      `<text x="${xS}" y="${y+7*z}" text-anchor="end" font-family="SP" font-size="${19*z}" fill="${rc}" ${G}>${String(L.score||0).padStart(3,'0')}</text></g>`});
-  return o+`<g clip-path="url(#libclip)">${r}</g>`}
-// ---------- panel ----------
-function panelSVG(py,t,tIn){const E=EDGE(),W=Wd();
-  return `<g transform="translate(0 ${py.toFixed(1)})">`+
-    `<rect x="-30" y="${E-14}" width="${W+60}" height="46" fill="#000" opacity=".5" filter="url(#psh)"/>`+
-    `<rect x="-30" y="${E-10}" width="${W+60}" height="30" fill="${PK}" opacity=".28" filter="url(#psh)"/>`+
-    `<rect x="0" y="-900" width="${W}" height="${E+900}" fill="url(#pgrad)"/><rect x="0" y="-900" width="${W}" height="${E+900}" fill="url(#pblush)"/>`+
-    rowsSVG(t,tIn)+
-    `<rect x="0" y="${E-3.5}" width="${W}" height="3" fill="${BL}" opacity=".55"/><rect x="0" y="${E+.5}" width="${W}" height="3" fill="${OR}" opacity=".45"/>`+
-    `<rect x="0" y="${E-2}" width="${W}" height="4" fill="${PK}" opacity=".6" filter="url(#pln)"/><rect x="0" y="${E-1.5}" width="${W}" height="3" fill="#FF8DBF"/></g>`}
-function setDefs(){geo();const E=EDGE(),W=Wd();
-  defs.innerHTML=C.screenGrad('pgrad','')+
-    `<linearGradient id="pblush" gradientUnits="userSpaceOnUse" x1="0" y1="${E}" x2="0" y2="0"><stop offset="0" stop-color="${PK}" stop-opacity=".4"/><stop offset=".35" stop-color="${PK}" stop-opacity=".15"/><stop offset="1" stop-color="${PK}" stop-opacity="0"/></linearGradient>`+
-    `<filter id="psh" filterUnits="userSpaceOnUse" x="-80" y="${E-120}" width="${W+160}" height="260"><feGaussianBlur stdDeviation="14"/></filter>`+
-    `<filter id="pln" filterUnits="userSpaceOnUse" x="-40" y="${E-40}" width="${W+80}" height="80"><feGaussianBlur stdDeviation="3"/></filter>`+
-    `<clipPath id="libclip"><rect x="0" y="${Y0-30*TS}" width="${W}" height="${E-Y0+24*TS}"/></clipPath><clipPath id="below"><rect x="0" y="${E+2}" width="${W}" height="${Hd()}"/></clipPath>`+
-    `<filter id="jost" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${Hd()}" color-interpolation-filters="sRGB"><feImage id="jimg" x="0" y="0" width="${W}" height="${Hd()}" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="-22" xChannelSelector="R" yChannelSelector="G"/></filter>`+
-    `<filter id="crtglitch" filterUnits="userSpaceOnUse" x="-20" y="-20" width="${W+40}" height="${Hd()+40}" color-interpolation-filters="sRGB"><feImage id="gimg" x="0" y="0" width="${W}" height="${Hd()}" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="44" xChannelSelector="R" yChannelSelector="G" result="torn"/>`+
-    `<feColorMatrix in="torn" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/><feOffset id="goR" in="r" dx="0" result="r2"/><feColorMatrix in="torn" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="g"/>`+
-    `<feColorMatrix in="torn" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="b"/><feOffset id="goB" in="b" dx="0" result="b2"/><feBlend in="r2" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="b2" mode="screen"/></filter>`}
-setDefs();
-const dataSVG=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
-function jostle(r){const img=defs.querySelector('#jimg'),W=Wd(),H=Hd();if(r==null||r>1000){C.W.removeAttribute('filter');return}
-  const amp=1-Math.min(1,(r-30)/950),T=Lay().tile;
-  img.setAttribute('href',dataSVG(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><filter id="b"><feGaussianBlur stdDeviation="16"/></filter></defs><rect width="${W}" height="${H}" fill="rgb(128,128,128)"/><circle cx="${T.x}" cy="${T.y}" r="${r.toFixed(1)}" fill="none" stroke="rgb(128,${Math.round(128+120*amp)},128)" stroke-width="34" filter="url(#b)"/></svg>`));
-  C.W.setAttribute('filter','url(#jost)')}
-function glitch(k){const img=defs.querySelector('#gimg'),W=Wd(),H=Hd();if(k==null||k>=1){svg.removeAttribute('filter');svg.style.filter='';return}
-  const a=Math.pow(1-k,1.5);let b='';for(let j=0;j<5;j++)b+=`<rect x="0" y="${(Math.random()*H).toFixed(0)}" width="${W}" height="${(6+Math.random()*20).toFixed(0)}" fill="rgb(${Math.round(128+(Math.random()<.5?-1:1)*(60+Math.random()*67)*a)},128,128)"/>`;
-  img.setAttribute('href',dataSVG(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="rgb(128,128,128)"/>${b}</svg>`));
-  defs.querySelector('#goR').setAttribute('dx',(6*a).toFixed(1));defs.querySelector('#goB').setAttribute('dx',(-6*a).toFixed(1));
-  C.W.setAttribute('filter','url(#crtglitch)');g.setAttribute('filter','url(#crtglitch)')}
-function tileFx(t,tap){const T=Lay().tile;let sx=1,sy=1,heart=1,glow=.18;const v=t-tap;  // pressed squash, then spring
-  if(v<.07){const k=ease(v/.07);sx=1+.2*k;sy=1-.24*k;heart=1-.1*k}else{const u=v-.07,w=Math.sin(Math.PI*Math.min(1,u/.35)*2.2)*(1-Math.min(1,u/.35));sx=1-.16*w;sy=1+.22*w;heart=1+.18*Math.exp(-u*8);glow=.18+.25*Math.exp(-u*4)}
-  return `<rect x="${T.x-34}" y="${T.y-34}" width="68" height="68" fill="#161518" opacity="0"/>`+C.tileSVG(glow,heart,sx,sy)}
-function ringSVG(r){if(r==null||r>950)return '';const T=Lay().tile,k=Math.min(1,(r-30)/900),al=Math.pow(1-k,1.2);
-  return `<circle cx="${T.x}" cy="${T.y}" r="${r.toFixed(1)}" fill="none" stroke="${PK}" stroke-width="${(26*(1-k)+6).toFixed(1)}" opacity="${(.35*al).toFixed(2)}" ${G}/><circle cx="${T.x}" cy="${T.y}" r="${r.toFixed(1)}" fill="none" stroke="${PKW}" stroke-width="${(5*(1-k)+1.5).toFixed(1)}" opacity="${(.9*al).toFixed(2)}" ${G}/>`}
+const pxu=()=>F().s*F().dpr;
+// the still parts of the panel: body, blush, title, column heads, the pink edge
+function panelSprite(){const E=EDGE(),W=Wd(),z=TS,cx=W/2,xR=L0+28*z,xN=L0+116*z,xS=L0+TW-12*z;
+  const defs=C.screenGrad('pgrad','')+`<linearGradient id="pblush" gradientUnits="userSpaceOnUse" x1="0" y1="${E}" x2="0" y2="0"><stop offset="0" stop-color="${PK}" stop-opacity=".4"/><stop offset=".35" stop-color="${PK}" stop-opacity=".15"/><stop offset="1" stop-color="${PK}" stop-opacity="0"/></linearGradient>`+
+    `<filter id="psh" filterUnits="userSpaceOnUse" x="-80" y="${E-120}" width="${W+160}" height="260"><feGaussianBlur stdDeviation="14"/></filter><filter id="pln" filterUnits="userSpaceOnUse" x="-40" y="${E-40}" width="${W+80}" height="80"><feGaussianBlur stdDeviation="3"/></filter>`;
+  let o=`<rect x="-30" y="${E-14}" width="${W+60}" height="46" fill="#000" opacity=".5" filter="url(#psh)"/><rect x="-30" y="${E-10}" width="${W+60}" height="30" fill="${PK}" opacity=".28" filter="url(#psh)"/>`+
+    `<rect x="0" y="0" width="${W}" height="${E}" fill="url(#pgrad)"/><rect x="0" y="0" width="${W}" height="${E}" fill="url(#pblush)"/>`+
+    `<text x="${cx}" y="${TY}" text-anchor="middle" font-family="SP" font-size="${25*z}" letter-spacing="${3*z}" fill="#FFFFFF" ${G}>MOST LOVED</text>`;
+  for(const sg of [-1,1])o+=`<path transform="translate(${cx+sg*116*z} ${TY-10*z}) scale(${(1.25*z).toFixed(3)})" d="${HP}" fill="${PK}" ${G}/>`;
+  o+=[[xR,'middle','RANK'],[xN,'start','NAME'],[xS,'end','SCORE']].map(([x,a,s_])=>`<text x="${x}" y="${TY+38*z}" text-anchor="${a}" font-family="SP" font-size="${12*z}" letter-spacing="${2*z}" fill="${PKL}" ${G}>${s_}</text>`).join('');
+  if(!LIB.length)o+=`<text x="${cx}" y="${Y0+40*z}" text-anchor="middle" font-family="SP" font-size="${16*z}" fill="${INK}" opacity=".8" ${G}>HOLD A BUDDY STILL</text><text x="${cx}" y="${Y0+66*z}" text-anchor="middle" font-family="SP" font-size="${16*z}" fill="${INK}" opacity=".8" ${G}>TO LOVE ITS SOUND</text>`;
+  o+=`<rect x="0" y="${E-3.5}" width="${W}" height="3" fill="${BL}" opacity=".55"/><rect x="0" y="${E+.5}" width="${W}" height="3" fill="${OR}" opacity=".45"/><rect x="0" y="${E-2}" width="${W}" height="4" fill="${PK}" opacity=".6" filter="url(#pln)"/><rect x="0" y="${E-1.5}" width="${W}" height="3" fill="#FF8DBF"/>`;
+  return C.sprite('libpanel|'+W+'|'+E+'|'+(LIB.length?1:0)+'|'+pxu().toFixed(2),o,-30,0,W+60,E+60,pxu(),defs)}
+// the rows' words (ranks, names, scores) as one tall strip; buddies sit on it as separate pictures
+function rowsSprite(list){const z=TS,xR=L0+28*z,xN=L0+116*z,xS=L0+TW-12*z;let o='';
+  list.forEach(({L},i)=>{const y=Y0+i*STEP,rc=rankCol(i),sel=S2.sel===i,nm=esc((L.name||'').toUpperCase()),fs=z*Math.max(13,Math.min(sel?21:19,(sel?21:19)*13/Math.max(13,nm.length)));
+    if(i<3)o+=`<rect x="${L0}" y="${y-19*z}" width="${TW}" height="${38*z}" rx="${11*z}" fill="${rc}" opacity=".08"/>`;
+    o+=`<text x="${xR}" y="${y+6*z}" text-anchor="middle" font-family="SP" font-size="${16*z}" fill="${rc}" ${G}>${rankTxt(i)}</text><text x="${xN}" y="${y+7*z}" font-family="SP" font-size="${fs.toFixed(1)}" fill="${sel?'#FFFFFF':INK}" ${G}>${nm}</text><text x="${xS}" y="${y+7*z}" text-anchor="end" font-family="SP" font-size="${19*z}" fill="${rc}" ${G}>${String(L.score||0).padStart(3,'0')}</text>`});
+  const key='librows|'+list.map(({L})=>L.id+':'+(L.score||0)+':'+L.name).join(',')+'|'+S2.sel+'|'+Wd()+'|'+pxu().toFixed(2);
+  return C.sprite(key,o,0,Y0-30*z,Wd(),list.length*STEP+60*z,pxu())}
+function selSprite(){const z=TS;return C.sprite('libsel|'+Wd()+'|'+pxu().toFixed(2),`<rect x="${L0}" y="${-24*z}" width="${TW}" height="${48*z}" rx="${14*z}" fill="none" stroke="${PKW}" stroke-width="2.6" ${G}/>`,L0-30,-40*z,TW+60,80*z,pxu())}
+function arrowSprite(){const z=TS;return C.sprite('libarr|'+Wd()+'|'+pxu().toFixed(2),`<path d="M${L0-12*z} ${-8*z} L${L0} 0 L${L0-12*z} ${8*z} Z" fill="${PKW}" ${G}/>`,L0-40*z,-30*z,60*z,60*z,pxu())}
+let lastRows=null;
+function layoutList(t){const list=loved(),E=EDGE(),f=F(),z=TS;
+  // the list area is clipped between the column heads and the pink edge; scrolling only slides the strip
+  const top=f.oy+(Y0-30*z)*f.s,bot=f.oy+(E-10*z)*f.s;RB.style.clipPath=`inset(${top.toFixed(1)}px 0 ${(f.h-bot).toFixed(1)}px 0)`;RB.style.webkitClipPath=RB.style.clipPath;
+  ST.style.transform=`translateY(${(-S2.scroll*f.s).toFixed(2)}px)`;
+  const rs=list.length?rowsSprite(list):null;if(rs)lastRows=rs;pic(ST,'rows',list.length?lastRows:null,0,0);
+  const tq=q12(t);
+  for(let i=0;i<Math.max(list.length,S2._n||0);i++){const it=list[i];if(!it){hide('rb'+i);continue}
+    const L=it.L,sel=S2.sel===i,lifted=S2.drag&&S2.drag.L===L,[ek,mk]=faceKeys(L);if(lifted){hide('rb'+i);continue}
+    const sp=sel?C.budSpriteSp(L.c||0,46*z,'squeeze','O'):C.budSpriteSp(L.c||0,36*z,ek,mk),ph=i*1.7,rot=sel?0:4*Math.sin(tq*5+ph),sq=sel?0:.04*Math.sin(tq*7+ph);
+    pic(ST,'rb'+i,sp,L0+78*z,Y0+i*STEP,{px:0,py:18*z,rot,sx:1+sq,sy:1-sq})}
+  S2._n=list.length;
+  if(S2.sel>=0){const y=Y0+S2.sel*STEP;pic(ST,'sel',selSprite(),0,y);pic(ST,'arr',arrowSprite(),0,y,{op:Math.floor(t*3)%2===0?1:0})}else{hide('sel');hide('arr')}}
+// ---------- the tile, the ring and the jostle ----------
+function tileSp(glow){const T=Lay().tile;return C.sprite('libtile|'+glow+'|'+T.s+'|'+pxu().toFixed(2),C.tileSVG(glow,1,1,1,0,0,G),T.x-T.s*1.3,T.y-T.s*1.3,T.s*2.6,T.s*2.6,pxu())}
+function tileUnder(){const T=Lay().tile;return C.sprite('libtileU|'+T.s+'|'+pxu().toFixed(2),`<rect x="${T.x-T.s*.62}" y="${T.y-T.s*.62}" width="${T.s*1.24}" height="${T.s*1.24}" rx="${T.s*.36}" fill="#141316"/>`,T.x-T.s,T.y-T.s,T.s*2,T.s*2,pxu())}
+function tileFx(t,tap){const T=Lay().tile,v=t-tap;let sx=1,sy=1,glow=0;  // pressed squash, then spring (the tile in the base picture is covered while it acts)
+  if(v<.07){const k=ease(v/.07);sx=1+.2*k;sy=1-.24*k}else{const u=v-.07,w=Math.sin(Math.PI*Math.min(1,u/.35)*2.2)*(1-Math.min(1,u/.35));sx=1-.16*w;sy=1+.22*w;glow=Math.exp(-u*4)}
+  const bot=T.y+T.s/2,on=v<.9;pic(DR,'tu',on?tileUnder():null,0,0);pic(DR,'t1',on?tileSp(.18):null,0,0,{px:T.x,py:bot,sx,sy});pic(DR,'t2',on?tileSp(.43):null,0,0,{px:T.x,py:bot,sx,sy,op:+glow.toFixed(3)})}
+function ringDraw(r,clipBelow){const c=RC.getContext('2d'),f=F();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,RC.width,RC.height);if(r==null||r>950)return;
+  const T=Lay().tile,k=Math.min(1,(r-30)/900),al=Math.pow(1-k,1.2);c.setTransform(f.s*f.dpr,0,0,f.s*f.dpr,f.ox*f.dpr,f.oy*f.dpr);c.save();
+  if(clipBelow!=null){c.beginPath();c.rect(-50,clipBelow,Wd()+100,Hd());c.clip()}
+  for(const [w,col,o] of [[(26*(1-k)+6)*2.2,PK,.12*al],[26*(1-k)+6,PK,.3*al],[5*(1-k)+1.5,PKW,.9*al]]){c.globalAlpha=o;c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.arc(T.x,T.y,r,0,7);c.stroke()}c.globalAlpha=1;c.restore()}
+function shock(x0,y0,speed,amp,f,tag,dir){const T=Lay();
+  T.slots.forEach(([x,y],i)=>{if(i>=S.pads.length)return;const d=Math.hypot(x-x0,y-y0),a=Math.max(.3,amp*(1-d/1300));setTimeout(()=>C.react(i,x<x0?-1:1,a),d/speed*1000)});
+  {const d=Math.hypot(T.mic.x-x0,T.mic.y-y0),a=Math.max(.3,amp*(1-d/1300));setTimeout(()=>C.micHop(a),d/speed*1000)}
+  setTimeout(()=>C.BASEel.animate([{transform:'translateY(0)'},{transform:`translateY(${(dir==='up'?-5:5)*amp*F().s}px)`},{transform:`translateY(${(dir==='up'?2:-2)*amp*F().s}px)`},{transform:'translateY(0)'}],{duration:300,easing:'ease-out'}),Math.abs(Hd()*.5-y0)/speed*1000)}
+function jostleAt(r,f){if(r==null)return;const T=Lay().tile,hit=(id,x,y,fn)=>{if(!f['j'+id]&&Math.hypot(x-T.x,y-T.y)<r){f['j'+id]=1;fn()}};
+  Lay().slots.forEach(([x,y],i)=>{if(i<S.pads.length)hit('b'+i,x,y,()=>C.react(i,x<T.x?-1:1))});
+  hit('m',Lay().mic.x,Lay().mic.y,()=>{C.M.hop=q12(now());C.loop()});
+  hit('base',Wd()/2,Hd()*.45,()=>{C.BASEel.animate([{transform:'translateY(0)'},{transform:`translateY(${-4*F().s}px)`},{transform:`translateY(${2*F().s}px)`},{transform:'translateY(0)'}],{duration:260,easing:'ease-out'})})}
+// a quick CRT glitch: colour-split bands tear sideways, a bright roll band, flicker
+function glitch(k){if(k==null||k>=1){GL.style.display='none';GL.innerHTML='';return}GL.style.display='';const a=Math.pow(1-k,1.5),h=F().h;let o='';
+  for(let j=0;j<6;j++){const y=Math.random()*h,hh=6+Math.random()*22,dx=(Math.random()-.5)*40*a,col=j%2?'255,80,90':'80,150,255';o+=`<div style="position:absolute;left:0;right:0;top:${y.toFixed(0)}px;height:${hh.toFixed(0)}px;background:rgba(${col},${(.28*a).toFixed(2)});transform:translateX(${dx.toFixed(0)}px);mix-blend-mode:screen"></div>`}
+  o+=`<div style="position:absolute;left:0;right:0;top:${(-60+(h+60)*k).toFixed(0)}px;height:70px;background:linear-gradient(transparent,rgba(255,255,255,${(.22*a).toFixed(2)}),transparent)"></div><div style="position:absolute;inset:0;background:rgba(255,255,255,${(.12*a*(Math.floor(now()*60)%2?1:.4)).toFixed(3)})"></div>`;
+  GL.innerHTML=o}
+function sizeRC(){const f=F();RC.width=Math.round(f.w*f.dpr);RC.height=Math.round(f.h*f.dpr)}
 // ---------- timeline ----------
-function open(){if(S2.st!=='shut')return;setDefs();S2.st='opening';S2.tTap=now();S2.sel=-1;S2.scroll=0;S2.flags={};sfx.click();go()}
+function open(){if(S2.st!=='shut')return;geo();sizeRC();S2.st='opening';S2.tTap=now();S2.sel=-1;S2.scroll=0;S2.flags={};D.style.display='';setPanelY(-(EDGE()+80));layoutList(now());sfx.click();go()}
 function close(){if(S2.st!=='open')return;S2.st='closing';S2.tTap=now();S2.flags={};S2.sel=-1;sfx.click();go()}
 function go(){if(!raf)raf=requestAnimationFrame(frame)}
-function frame(){raf=0;const t=now(),E=EDGE(),T=Lay().tile,v=t-S2.tTap,rel=.07,f=S2.flags||{};let o='',keep=true;
+function setPanelY(py){const ps=panelSprite();if(ps)pic(PN,'pn',ps,0,0);PG.style.transform=`translateY(${(py*F().s).toFixed(2)}px)`}
+function frame(){raf=0;const t=now(),E=EDGE(),T=Lay().tile,v=t-S2.tTap,rel=.07,f=S2.flags||{};let keep=true;
   const ringR=v<rel?null:30+SPEED*(v-rel);
   if(S2.st==='opening'){
     const tStrike=rel+(T.y-30)/SPEED,tDrop=tStrike+.06,tLand=tDrop+.35;
     if(v>=rel&&!f.boop){f.boop=1;sfx.boop()}
-    jostle(ringR);o+=tileFx(t,S2.tTap)+ringSVG(ringR);
+    tileFx(t,S2.tTap);ringDraw(ringR);jostleAt(ringR,f);
     if(v>=tStrike&&!f.knock){f.knock=1;sfx.knock();C.shakeIt(3.5)}
-    if(v>=tDrop){let py;if(v<tLand){const u=(v-tDrop)/(tLand-tDrop);py=-(E+40)*(1-u*u)}else{const w=v-tLand;py=12*Math.exp(-w*9)*Math.sin(w*26)}
-      if(v>=tLand&&!f.land){f.land=1;sfx.thunk();sfx.jingle()}
-      o+=panelSVG(py,t,null)}
-    if(v>tLand+.6&&(ringR==null||ringR>1000)){S2.st='open';jostle(null)}}
-  else if(S2.st==='open'){o+=panelSVG(0,t,null)+dragSVG(t)}
+    let py=-(E+80);if(v>=tDrop){if(v<tLand){const u=(v-tDrop)/(tLand-tDrop);py=-(E+80)*(1-u*u)}else{const w=v-tLand;py=12*Math.exp(-w*9)*Math.sin(w*26)}
+      if(v>=tLand&&!f.land){f.land=1;sfx.thunk();sfx.jingle();C.shakeIt(2.2);shock(Wd()/2,E,1800,.75,f,'land')}}
+    setPanelY(py);layoutList(t);
+    if(v>tLand+.6&&(ringR==null||ringR>1000)){S2.st='open';ringDraw(null);setPanelY(0);tileFx(t,-9)}}
+  else if(S2.st==='open'){layoutList(t);dragFrame(t)}
   else if(S2.st==='closing'){
     const tLift=rel+(T.y-E-10)/SPEED,tShut=tLift+.26;
     if(v>=rel&&!f.boop){f.boop=1;sfx.boop()}
-    o+=tileFx(t,S2.tTap);
-    // the ring only shows below the edge once it has hit it
-    const rs=ringSVG(ringR);o+=v<tLift?rs:`<g clip-path="url(#below)">${rs}</g>`;
-    if(v<tShut){const py=v<tLift?0:-(E+60)*(1-Math.pow(1-(v-tLift)/(tShut-tLift),1.25));o+=panelSVG(py,t,null);
-      if(v>=tLift){if(!f.lift){f.lift=1;sfx.edge()}const k=(v-tLift)/.22;if(k<1)o+=`<rect x="-20" y="${(E+py-10).toFixed(1)}" width="${Wd()+40}" height="20" fill="${PK}" opacity="${(.8*(1-k)).toFixed(2)}" ${G}/><rect x="0" y="${(E+py-2.5).toFixed(1)}" width="${Wd()}" height="5" fill="#FFFFFF" opacity="${(.9*(1-k)).toFixed(2)}"/>`}}
-    else{if(!f.shut){f.shut=1;sfx.thunk();sfx.buzz()}
+    tileFx(t,S2.tTap);ringDraw(ringR,v<tLift?null:E+2);jostleAt(ringR,f);   // the ring only shows below the edge once it has hit it
+    if(v<tShut){const py=v<tLift?0:-(E+80)*(1-Math.pow(1-(v-tLift)/(tShut-tLift),1.25));setPanelY(py);layoutList(t);
+      if(v>=tLift&&!f.lift){f.lift=1;sfx.edge()}
+      const k=(v-tLift)/.22;if(v>=tLift&&k<1){const c=RC.getContext('2d'),fi=F();c.setTransform(fi.s*fi.dpr,0,0,fi.s*fi.dpr,fi.ox*fi.dpr,fi.oy*fi.dpr);c.globalAlpha=.8*(1-k);const g=c.createLinearGradient(0,E+py-12,0,E+py+12);g.addColorStop(0,'rgba(255,95,162,0)');g.addColorStop(.5,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,95,162,0)');c.fillStyle=g;c.fillRect(-20,E+py-12,Wd()+40,24);c.globalAlpha=1}}
+    else{if(!f.shut){f.shut=1;sfx.thunk();sfx.buzz();setPanelY(-(E+80));shock(Wd()/2,0,1500,1,f,'shut')}
       const w=v-tShut,k=w/.22;
-      // rigid bounce + shake: the whole picture moves as one solid piece
-      const a=7*Math.max(0,1-w/.3),b=-7*Math.sin(w*24)*Math.exp(-w*6.5),tr=w<1?`translate(${((Math.random()-.5)*2*a).toFixed(1)} ${((Math.random()-.5)*1.4*a+b).toFixed(1)})`:'';
-      C.W.setAttribute('transform',tr);g.setAttribute('transform',tr);
+      // rigid bounce + shake: the whole picture moves as one solid piece (no squash), plus the CRT glitch on the hit
+      const a=7*Math.max(0,1-w/.3),b=-7*Math.sin(w*24)*Math.exp(-w*6.5),s=F().s,jx=k<1?(Math.random()-.5)*10*(1-k):0;
+      C.W.style.transform=w<1?`translate(${(((Math.random()-.5)*2*a+jx)*s).toFixed(1)}px,${(((Math.random()-.5)*1.4*a+b)*s).toFixed(1)}px)`:'';
       glitch(k<1?k:null);
-      if(k<1){const y=-60+900*k,fl=.12*(1-k)*(Math.floor(t*60)%2?1:.4);o+=`<rect x="0" y="${y.toFixed(0)}" width="${Wd()}" height="70" fill="#FFFFFF" opacity="${(.18*(1-k)).toFixed(2)}" ${G}/><rect width="${Wd()}" height="${Hd()}" fill="#FFFFFF" opacity="${fl.toFixed(2)}"/>`}
-      if(w<.25){const kk=w/.25;o+=`<rect x="0" y="0" width="${Wd()}" height="${(40*(1-kk)).toFixed(1)}" fill="${PK}" opacity="${(.45*(1-kk)).toFixed(2)}" ${G}/>`}
-      if(w>1){S2.st='shut';glitch(null);g.removeAttribute('transform');keep=false}}}
+      if(w>1){shutNow();keep=false}}}
   else keep=false;
-  if(S2.st!=='closing')g.setAttribute('transform',C.W.getAttribute('transform')||'');
-  g.innerHTML=o;
-  if(keep||S2.drag)raf=requestAnimationFrame(frame)}
+  if(keep)raf=requestAnimationFrame(frame)}
 // ---------- drag a sound out ----------
 function freeSlot(){return S.pads.length<MAXPADS?S.pads.length:-1}
-function dragSVG(t){const d=S2.drag;if(!d)return '';const col=COLORS[(d.L.c||0)%8][0],[ek,mk]=faceKeys(d.L);let o='';
-  const fs=d.slot;if(fs>=0&&d.ph!=='land'){const [sx,sy]=Lay().slots[fs],bh=Lay().bud/2,a=Math.min(1,(t-d.t0)/.15)*(.75+.25*Math.sin(t*12));
-    o+=`<rect x="${sx-bh}" y="${sy-bh}" width="${2*bh}" height="${2*bh}" rx="15" fill="${col}" opacity="${(.15*a).toFixed(2)}" ${G}/><rect x="${sx-bh}" y="${sy-bh}" width="${2*bh}" height="${2*bh}" rx="15" fill="none" stroke="${col}" stroke-width="2.6" stroke-dasharray="6 6" opacity="${(.9*a).toFixed(2)}" ${G}/>`}
-  const E=EDGE(),s0=1.45*TS;
-  if(d.ph==='lift'){const k=outback((t-d.t0)/.15);o+=`<g transform="translate(${d.rx} ${(d.ry-8*k).toFixed(1)}) scale(${(1+.45*k).toFixed(3)})" ${G}>${C.budFace(d.L.c||0,36*TS,'big','laugh')}</g>`;if(t-d.t0>.15)d.ph='hold'}
-  else if(d.ph==='hold'){const vx=d.x-(d.px??d.x);d.px=d.x;o+=`<g transform="translate(${(d.x-10-vx*.4).toFixed(1)} ${(d.y-22).toFixed(1)}) rotate(${Math.max(-16,Math.min(16,vx*.9)).toFixed(1)}) scale(${s0})" ${G}>${C.budFace(d.L.c||0,36,'big','laugh')}</g>`}
-  else if(d.ph==='hit'){const u=(t-d.tHit)/.14,k=Math.sin(Math.PI*Math.min(1,u)*.5),dip=7*Math.sin(Math.PI*Math.min(1,u));
-    o+=`<ellipse cx="${d.hx}" cy="${E}" rx="${(50+40*u).toFixed(1)}" ry="${(10+6*u).toFixed(1)}" fill="${PK}" opacity="${(.55*(1-Math.min(1,u))).toFixed(2)}" ${G}/><path d="M${d.hx-60} ${E} Q${d.hx} ${(E+dip*2).toFixed(1)} ${d.hx+60} ${E}" fill="none" stroke="#FF8DBF" stroke-width="3"/>`+
-      `<g transform="translate(${d.hx} ${(E-18*s0*(1-.38*k)).toFixed(1)}) scale(${(s0*(1+.35*k)).toFixed(3)} ${(s0*(1-.38*k)).toFixed(3)})" ${G}>${C.budFace(d.L.c||0,36,'squeeze','O')}</g>`;
-    if(u>=1){d.ph='fly';d.tFly=t;C.SFX.hop()}}
-  else if(d.ph==='fly'){const u=Math.min(1,(t-d.tFly)/.54),[sx,sy]=Lay().slots[d.slot],x0=d.hx,y0=E-26*s0,x=x0+(sx-x0)*u,y=y0+(sy-y0)*u-190*Math.sin(Math.PI*u),s=(s0+(Lay().bud/36-s0)*u),st=u<.5?1+.35*(1-u)**2:1+.25*(u-.5)*2;
-    o+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(-14+28*u).toFixed(1)}) scale(${(s/Math.sqrt(st)).toFixed(3)} ${(s*st).toFixed(3)})" ${G}>${C.budFace(d.L.c||0,36,'stars','laugh')}</g>`;
-    if(u>=1){d.ph='land';land(d)}}
-  else if(d.ph==='back'){const u=Math.min(1,(t-d.tB)/.3),x=d.x+(d.rx-d.x)*eout(u),y=d.y+(d.ry-d.y)*eout(u),s=s0+(1-s0)*u;
-    o+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})" ${G}>${C.budFace(d.L.c||0,36,ek,mk)}</g>`;if(u>=1)S2.drag=null}
-  return o}
-function land(d){const i=d.slot,L=d.L;S2.drag=null;
+let spotFx=null;
+function dragFrame(t){const d=S2.drag;if(!d){if(spotFx){spotFx.dur=1e-4;spotFx=null}hide('drag');return}const col=COLORS[(d.L.c||0)%8][0],[ek,mk]=faceKeys(d.L),z=TS;
+  if(d.slot>=0&&!spotFx&&d.ph!=='land'){const [sx,sy]=Lay().slots[d.slot],bh=Lay().bud/2,t0=d.t0;   // the free spot glows while you drag
+    spotFx=C.addFx(99,(k,tt)=>{const a=Math.min(1,(tt-t0)/.15)*(.75+.25*Math.sin(tt*12));return `<rect x="${sx-bh}" y="${sy-bh}" width="${2*bh}" height="${2*bh}" rx="15" fill="${col}" opacity="${(.15*a).toFixed(2)}"/><rect x="${sx-bh}" y="${sy-bh}" width="${2*bh}" height="${2*bh}" rx="15" fill="none" stroke="${col}" stroke-width="2.6" stroke-dasharray="6 6" opacity="${(.9*a).toFixed(2)}"/>`})}
+  const E=EDGE(),s0=1.45,base=36*z,sp=(e,m)=>C.budSpriteSp(d.L.c||0,base,e,m);
+  if(d.ph==='lift'){const k=outback(Math.min(1,(t-d.t0)/.15));pic(DR,'drag',sp('big','laugh'),d.rx,d.ry-8*k-S2.scroll,{s:1+.45*k});if(t-d.t0>.15)d.ph='hold'}
+  else if(d.ph==='hold'){const vx=d.x-(d.px??d.x);d.px=d.x;pic(DR,'drag',sp('big','laugh'),d.x-10-vx*.4,d.y-22,{rot:Math.max(-16,Math.min(16,vx*.9)),s:s0})}
+  else if(d.ph==='hit'){const u=(t-d.tHit)/.14,k=Math.sin(Math.PI*Math.min(1,u)*.5);
+    const c=RC.getContext('2d'),f=F();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,RC.width,RC.height);c.setTransform(f.s*f.dpr,0,0,f.s*f.dpr,f.ox*f.dpr,f.oy*f.dpr);
+    if(u<1){c.save();c.translate(d.hx,E);c.scale(1,.25);const g=c.createRadialGradient(0,0,0,0,0,50+40*u);g.addColorStop(0,`rgba(255,95,162,${(.55*(1-u)).toFixed(2)})`);g.addColorStop(1,'rgba(255,95,162,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,50+40*u,0,7);c.fill();c.restore()}
+    pic(DR,'drag',sp('squeeze','O'),d.hx,E-18*s0*(1-.38*k)*z,{sx:s0*(1+.35*k),sy:s0*(1-.38*k)});
+    if(u>=1){d.ph='fly';d.tFly=t;C.SFX.hop();ringDraw(null)}}
+  else if(d.ph==='fly'){const u=Math.min(1,(t-d.tFly)/.54),[sx,sy]=Lay().slots[d.slot],x0=d.hx,y0=E-26*s0*z,x=x0+(sx-x0)*u,y=y0+(sy-y0)*u-190*Math.sin(Math.PI*u),s=(s0+(Lay().bud/base-s0)*u),st=u<.5?1+.35*(1-u)**2:1+.25*(u-.5)*2;
+    pic(DR,'drag',sp('stars','laugh'),x,y,{rot:-14+28*u,sx:s/Math.sqrt(st),sy:s*st});
+    if(u>=1){d.ph='land';hide('drag');land(d)}}
+  else if(d.ph==='back'){const u=Math.min(1,(t-d.tB)/.3),ry=d.ry-S2.scroll,x=d.x+(d.rx-d.x)*eout(u),y=d.y+(ry-d.y)*eout(u),s=s0+(1-s0)*u;
+    pic(DR,'drag',sp(ek,mk),x,y,{s});if(u>=1){S2.drag=null;hide('drag')}}}
+function land(d){const i=d.slot,L=d.L;S2.drag=null;if(spotFx){spotFx.dur=1e-4;spotFx=null}
   libUse(L,i);L.score=(L.score||0)+1;libSave();
-  C.SFX.land();C.sparks(...Lay().slots[i].map((v,j)=>j?v+20:v),COLORS[(L.c||0)%8][0]);C.arrivedSet(S.pads.map((_,j)=>j!==i));C.draw();C.landSquash(i,()=>{C.arrivedSet(null);C.draw()})}
+  C.SFX.land();C.sparks(...Lay().slots[i].map((v,j)=>j?v+20:v),COLORS[(L.c||0)%8][0]);C.shock(...Lay().slots[i],.5,1500,i);C.arrivedSet(S.pads.map((_,j)=>j!==i));C.draw();C.landSquash(i,()=>{C.arrivedSet(null);C.draw()})}
 // ---------- input while open ----------
 let P=null;
 function down(p,e){const T=Lay().tile,E=EDGE();
@@ -152,7 +164,7 @@ function down(p,e){const T=Lay().tile,E=EDGE();
   P={x0:p.x,y0:p.y,s0:S2.scroll,i:(i>=0&&i<list.length&&p.y>Y0-STEP/2)?i:-1,t0:now(),mode:'?'};
   if(P.i>=0)P.hold=setTimeout(()=>{if(P&&P.mode==='?')lift()},220)}
 function lift(){const list=loved(),it=list[P.i];if(!it)return;P.mode='drag';S2.sel=-1;
-  const y=Y0+P.i*STEP-S2.scroll;S2.drag={L:it.L,ph:'lift',t0:now(),rx:L0+78*TS,ry:y,x:P.x0,y:P.y0,slot:freeSlot()};sfx.lift();go()}
+  S2.drag={L:it.L,ph:'lift',t0:now(),rx:L0+78*TS,ry:Y0+P.i*STEP,x:P.x0,y:P.y0,slot:freeSlot()};sfx.lift();go()}
 C.root.addEventListener('pointermove',e=>{if(!P)return;const p=C.pt(e);
   if(P.mode==='?'&&Math.abs(p.y-P.y0)>8){P.mode='scroll';clearTimeout(P.hold)}
   if(P.mode==='scroll'){const n=loved().length,max=Math.max(0,(n-1)*STEP-(EDGE()-Y0-40));S2.scroll=Math.max(0,Math.min(max,P.s0-(p.y-P.y0)));go()}
@@ -165,9 +177,10 @@ const up=e=>{if(!P)return;clearTimeout(P.hold);const p=P;P=null;
   if(p.mode==='?'&&p.i>=0){const it=loved()[p.i];if(it){S2.sel=p.i;libHear(it.L);go()}}
   if(p.mode==='drag'&&S2.drag&&(S2.drag.ph==='hold'||S2.drag.ph==='lift')){S2.drag.ph='back';S2.drag.tB=now()}};
 C.root.addEventListener('pointerup',up);C.root.addEventListener('pointercancel',up);
-// idle wiggles on 2s while open
-setInterval(()=>{if(S2.st==='open'&&!C.root.classList.contains('hide'))go()},1000/12);
-window.CRTLIB={relayout:()=>{S2.st='shut';S2.drag=null;g.innerHTML='';setDefs()},open,close,isOpen:()=>S2.st!=='shut',busy:()=>S2.st==='opening'||S2.st==='closing',down,S:S2};
+function shutNow(){S2.st='shut';S2.drag=null;D.style.display='none';glitch(null);C.W.style.transform='';ringDraw(null);for(const k in IM)hide(k)}
+window.CRTLIB={relayout:()=>{shutNow();for(const k in IM){IM[k].remove();delete IM[k]}},open,close,isOpen:()=>S2.st!=='shut',busy:()=>S2.st==='opening'||S2.st==='closing',down,S:S2};
+// get the pictures ready ahead of time so the first open isn't waiting on them
+setInterval(()=>{if(S2.st==='shut'&&!C.root.classList.contains('hide')&&C.M.mode==='rest'){geo();panelSprite();const l=loved();if(l.length)rowsSprite(l);selSprite();arrowSprite();tileSp(.18);tileSp(.43);tileUnder()}},1500);
 // leaving Record shuts it quietly
-const sh=window.show;if(typeof sh==='function')window.show=function(){const r=sh.apply(this,arguments);if(cur!=='record'&&S2.st!=='shut'){S2.st='shut';S2.drag=null;g.innerHTML='';jostle(null);glitch(null)}return r};
+const sh=window.show;if(typeof sh==='function')window.show=function(){const r=sh.apply(this,arguments);if(cur!=='record'&&S2.st!=='shut')shutNow();return r};
 })();
