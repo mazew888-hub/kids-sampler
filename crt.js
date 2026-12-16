@@ -175,16 +175,30 @@ function streak(d0,d1,col,w=6,op=1){const lo=Math.max(0,Math.min(d0,d1)),hi=Math
 // (white-hot rounded square haloed in its colour), and sparkles shedding behind it. No dots.
 // light travelling through the rainbow: BLOOM, not a white dot. A hot white core that falls off smoothly through the buddy's own colour
 // (radial gradient), a long soft tail built from many glowing layers, all ADDED onto the rainbow (screen blend) so it brightens like real light.
-function energy(d,dir,col,w=6,len=110,op=1){w=(3*L.lane[0]+2*L.lane[1])*.2*(w/5);len*=1.4;const p=at(d),T=now(),gid='eg'+col.slice(1);
+// light travelling through the rainbow = a SHOOTING STAR crossed with an ELECTRIC CURRENT (16 Dec call):
+// a sharp white-hot head with a cross glint and bloom, a tail that tapers to a thread, sparkles shed behind,
+// and jagged bolts that crackle along the rainbow around it, re-struck every frame, with little forks snapping off.
+function energy(d,dir,col,w=6,len=110,op=1){w=(3*L.lane[0]+2*L.lane[1])*.2*(w/5);len*=1.4;const p=at(d),T=now(),gid='eg'+col.slice(1),fr=Math.floor(T*30);
+  const rnd=n=>{const x=Math.sin(n*12.9898+fr*78.233)*43758.5453;return x-Math.floor(x)};
   let o=`<defs><radialGradient id="${gid}"><stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/><stop offset=".14" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".3" stop-color="${col}" stop-opacity=".9"/><stop offset=".55" stop-color="${col}" stop-opacity=".38"/><stop offset=".8" stop-color="${col}" stop-opacity=".1"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient></defs>`;
-  const S_=(d0,ww,c,al)=>{const lo=Math.max(0,Math.min(d0,d)),hi=Math.min(CUM[CUM.length-1],Math.max(d0,d));if(hi-lo<2)return '';const a_=idx(lo),b_=idx(hi);let pth='';for(let i=a_;i<b_;i+=4)pth+=(pth?'L':'M')+L.pts[i][0].toFixed(1)+' '+L.pts[i][1].toFixed(1);pth+=(pth?'L':'M')+L.pts[b_][0].toFixed(1)+' '+L.pts[b_][1].toFixed(1);
-    return `<path d="${pth}" fill="none" stroke="${c}" stroke-width="${ww.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${(al*op).toFixed(3)}"/>`};
-  // tail: wide faint colour -> narrow bright colour -> white-hot centre line, each layer shorter than the one under it
-  for(const [lf,ww,c,al] of [[1,w*7,col,.12],[.85,w*5,col,.2],[.7,w*3.4,col,.32],[.55,w*2.2,col,.55],[.42,w*1.4,'#FFF3E0',.8],[.3,w*.8,'#FFFFFF',1]])o+=S_(d-dir*len*lf,ww,c,al);
-  const pul=1+.1*Math.sin(T*28);
-  o+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(w*9*pul).toFixed(1)}" fill="url(#${gid})" opacity="${op.toFixed(2)}"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(w*4.2*pul).toFixed(1)}" fill="url(#${gid})"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(w*1.6).toFixed(1)}" fill="#FFFFFF" opacity="${op.toFixed(2)}"/>`;
-  for(let k=1;k<=6;k++){const dd=d-dir*k*len*.17,q=at(dd),ph=Math.sin(T*9+k*2.1+d*.05),an=(angAt(dd)+90)*Math.PI/180,off=w*2.2*ph,x=q[0]+Math.cos(an)*off,y=q[1]+Math.sin(an)*off,r=w*(1.6-k*.2);
-    if(r>0)o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*2.2).toFixed(1)}" fill="url(#${gid})" opacity="${((1-k/7)*op).toFixed(2)}"/>`}
+  const path=(d0,d1)=>{const lo=Math.max(0,Math.min(d0,d1)),hi=Math.min(CUM[CUM.length-1],Math.max(d0,d1));if(hi-lo<2)return '';const a_=idx(lo),b_=idx(hi);let pth='';for(let i=a_;i<b_;i+=4)pth+=(pth?'L':'M')+L.pts[i][0].toFixed(1)+' '+L.pts[i][1].toFixed(1);return pth+(pth?'L':'M')+L.pts[b_][0].toFixed(1)+' '+L.pts[b_][1].toFixed(1)};
+  const ln=(pth,ww,c,al)=>pth?`<path d="${pth}" fill="none" stroke="${c}" stroke-width="${ww.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${(al*op).toFixed(3)}"/>`:'';
+  // shooting-star tail: thin and long at the back, thicker and hotter toward the head
+  for(const [lf,ww,c,al] of [[1,w*.45,col,.35],[.8,w*.9,col,.5],[.58,w*1.5,col,.45],[.4,w*.8,'#FFF6E8',.8],[.22,w*1.2,'#FFFFFF',.95]])o+=ln(path(d-dir*len*lf,d),ww,c,al);
+  // electric current: jagged bolts struck along the rainbow, a new shape every frame
+  const bolt=(sd,reach,amp,wid)=>{let pts=[],br='';const n=Math.max(4,Math.round(reach/9));for(let k=0;k<=n;k++){const dd=d-dir*reach*k/n,q=at(dd),an=(angAt(dd)+90)*Math.PI/180,fall=1-k/n,j=(rnd(sd*31+k)-.5)*2*amp*(k===0?.2:1);
+      pts.push([q[0]+Math.cos(an)*j,q[1]+Math.sin(an)*j]);
+      if(k>0&&k<n&&rnd(sd*7+k*3)>.8){let [x,y]=pts[k],bp=`M${x.toFixed(1)} ${y.toFixed(1)}`;const sg=rnd(sd+k)>.5?1:-1;for(let m=1;m<=3;m++){x+=Math.cos(an)*sg*amp*.7+(rnd(sd*5+k*m)-.5)*amp;y+=Math.sin(an)*sg*amp*.7+(rnd(sd*9+k*m)-.5)*amp;bp+=`L${x.toFixed(1)} ${y.toFixed(1)}`}
+        br+=ln(bp,wid*.9,col,.55*fall)+ln(bp,wid*.35,'#FFFFFF',.8*fall)}}
+    const pth='M'+pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L');return ln(pth,wid*3,col,.25)+ln(pth,wid*1.4,col,.7)+ln(pth,wid*.55,'#FFFFFF',.95)+br};
+  o+=bolt(1,len*.75,w*1.9,w*.55)+bolt(2,len*.5,w*2.4,w*.45)+(rnd(77)>.4?bolt(3,len*.35,w*3,w*.35):'');
+  // the head: bloom, a hot core and a four-point glint (the star)
+  const pul=1+.12*Math.sin(T*28),ga=angAt(d);
+  o+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(w*8*pul).toFixed(1)}" fill="url(#${gid})" opacity="${(.9*op).toFixed(2)}"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(w*3.4*pul).toFixed(1)}" fill="url(#${gid})" opacity="${op.toFixed(2)}"/>`+
+     `<g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${(ga+45+T*120%90).toFixed(1)})" opacity="${op.toFixed(2)}"><path d="M${-w*5*pul} 0 Q0 ${-w*.35} ${w*5*pul} 0 Q0 ${w*.35} ${-w*5*pul} 0Z" fill="#FFFFFF"/><path d="M0 ${-w*3.2*pul} Q${w*.3} 0 0 ${w*3.2*pul} Q${-w*.3} 0 0 ${-w*3.2*pul}Z" fill="#FFFFFF"/></g><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(w*1.1).toFixed(1)}" fill="#FFFFFF" opacity="${op.toFixed(2)}"/>`;
+  // sparkles shed behind
+  for(let k=1;k<=7;k++){const dd=d-dir*k*len*.15,q=at(dd),an=(angAt(dd)+90)*Math.PI/180,off=w*3*(rnd(k*13)-.5)*2,x=q[0]+Math.cos(an)*off,y=q[1]+Math.sin(an)*off,r=w*(1.3-k*.14);
+    if(r>0)o+=`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(rnd(k)*90).toFixed(0)})" d="M0 ${-r*1.8} L${r*.3} ${-r*.3} L${r*1.8} 0 L${r*.3} ${r*.3} L0 ${r*1.8} L${-r*.3} ${r*.3} L${-r*1.8} 0 L${-r*.3} ${-r*.3}Z" fill="${k%2?'#FFFFFF':col}" opacity="${((1-k/8)*op).toFixed(2)}"/>`}
   return o}
 function burst(x,y,r0=20,r1=60,n=9,dur=.45,a0=0){addFx(dur,q=>{let o='';const e=eout(q);for(let j=0;j<n;j++){const a=a0+Math.PI*2*j/n,ra=r0+(r1-r0)*e,rb=ra+(r1-r0)*.35*(1-q),c=Math.cos(a),sn=Math.sin(a);
   o+=`<path d="M${(x+c*ra).toFixed(1)} ${(y+sn*ra).toFixed(1)}L${(x+c*rb).toFixed(1)} ${(y+sn*rb).toFixed(1)}" stroke="${[BL,YE,OR][j%3]}" stroke-width="${(4*(1-q)+1).toFixed(1)}" stroke-linecap="round" opacity="${(1-q*q).toFixed(2)}"/>`}return o})}
