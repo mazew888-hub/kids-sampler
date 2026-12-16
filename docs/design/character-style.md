@@ -68,3 +68,9 @@ Review notes, 15 Dec call:
   RULE: the mic sits upper-left on Record, so looking low-left makes him look off screen; glances should go INTO the screen (right / down-right).
 - RULE (user, 15 Dec call): faces read far more appealing OFF dead centre. Default to the LOWER third; the rare face can go to the UPPER third (big surprise, looking up). Never park every face in the middle, or the set reads stale. Apply to every future pass, including revisiting the locked faces.
 - Nervous v3 APPROVED (looks down-right, longer squiggle). Added from kawaii round: Eee!, Speechless, Flustered, Cool, Laugh-cry, X_X ('dead'), Nervous; Adore = maybe.
+- PLACEMENT PASS decisions (15 Dec call):
+  CENTRED (they engage you directly; lower reads daydreamy): Rest, Rest ready, Tap me, Blink.
+  LOWER THIRD: Listening 1, 2, 3, Yay, Shy, Ready, Wink, Grumpy, Dizzy.
+  UPPER THIRD: Wow, Curious, Thinking.
+  Listening 2 tilt feels a bit broken; straighten it a little.
+  RULE refined: faces that engage the viewer stay centred; dreamy/inward/mood faces drop low; surprise/looking-up go high.
