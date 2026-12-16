@@ -163,3 +163,10 @@
 - THE HOP FORWARD: he seems to become a different character with different proportions: circular head before, OVAL head after. Doesn't look good. (Check: hop/leap stretch, and the hero-size mic drawing vs the logo-screen one.)
 - TAP ME STATE: proportions differ from the logo-screen mic. The DOTTED RING around him expresses nothing ("for no reason"). The SPARKLE from the T1 face reads as a shine on his head: again feels like a changed character.
 - TAP ME BUBBLE (the weirdest bit): its tail points LEFT while he is BELOW it, so it doesn't belong to him; its fill is pitch black, matching nothing, so it doesn't belong to this world either. Tail must point at him; fill must be the screen's own tone.
+- ONE CHARACTER: his idle shapes are interesting, but we keep making "a different character per screen": the approved face style hasn't been carried into the intro or this screen. Needs one cohesive character everywhere.
+- TAPS NOT REGISTERING on TAP ME: tapped several times, nothing happened; when it finally registered it "takes forever". (Investigate: tap target / permission wait.)
+- CHANNELS TAG fading in on the Tap me screen is confusing ("am I supposed to tap that?"). Remove it from this screen.
+- "TAP ALLOW!" bubble comes in SMALLER than "TAP ME!". Feels strange; same size.
+- GREY BAR across the bottom cutting the interface in half (bug; likely from the v32 under-the-home-bar change; the CHANNELS tag is clipped there too).
+- LIKES: the injection of colour when he jumps to the corner (the 3-2-1 rings). We lack colour; expressive lines could bring in more red / blue / yellow.
+- Count + REC bubbles: still pitch-black boxes (at least pointing at him now). Style inconsistent overall.
