@@ -31,15 +31,15 @@ C.H.down=(p,e)=>{
     for(const [x,k,real] of [[g.xa,'s',g.starts],[g.xb,'e',g.ends]]){if(!real)continue;const d=Math.abs(p.x-x);if(d<bd){bd=d;best={i,side:k,r:g.r}}}}});
   if(!best)S.pads.forEach((pd,i)=>{if(pd.lib||best)return;for(const g of C.segsOf(i)){if(Math.abs(p.y-g.cy)>56*L().k)continue;const lo=Math.min(g.xa,g.xb),hi=Math.max(g.xa,g.xb);
     if(p.x>=lo-4&&p.x<=hi+4){const ds=Math.abs(p.x-g.xa),de=Math.abs(p.x-g.xb);best={i,side:(ds<=de&&g.starts)||!g.ends?'s':'e',r:g.r};break}}});
-  if(best){snap();A={k:'edge',...best};liftPart(best.i,best.side);bow(p,true);return true}
+  if(best){snap();A={k:'edge',...best};liftPart(best.i,best.side);{const g=C.segsOf(best.i).find(q=>q.r===best.r)||C.segsOf(best.i)[0];A.cy=g?g.cy:p.y}C.bulge(true,p.x,A.cy);return true}
   const r=rowAt(p);if(r){const t=tOn(r,p.x);const inside=S.pads.findIndex(q=>!q.lib&&t>=q.s&&t<=q.e);if(inside<0){A={k:'tap',r,x0:p.x,t};return true}}
   return false};
 C.root.addEventListener('pointermove',e=>{if(!A)return;const p=C.pt(e);
-  if(A.k==='edge'){bow(p,true);const pd=S.pads[A.i],r=rowAt(p)||A.r,t=tOn(r,p.x),prev=S.pads[A.i-1],next=S.pads[A.i+1];
+  if(A.k==='edge'){C.bulge(true,p.x);const pd=S.pads[A.i],r=rowAt(p)||A.r,t=tOn(r,p.x),prev=S.pads[A.i-1],next=S.pads[A.i+1];
     if(A.side==='s')pd.s=Math.max(prev&&!prev.lib?prev.e:0,Math.min(t,pd.e-.04));else pd.e=Math.min(next&&!next.lib?next.s:dur(),Math.max(t,pd.s+.04));C.draw();return}
   if(A.k==='bud'){A.x=p.x;A.y=p.y;(A.hist=A.hist||[]).push([now(),p.x,p.y]);if(A.hist.length>8)A.hist.shift();if(!A.moved&&Math.hypot(p.x-A.x0,p.y-A.y0)>10){A.moved=true;clearTimeout(A.hold);startDrag()}if(A.moved)C.loop()}});
 const up=e=>{if(!A)return;const a=A;A=null;
-  if(a.k==='edge'){bow(null,false);rebuild();renderAll();save();C.draw();C.poke(a.i);return}
+  if(a.k==='edge'){C.bulge(false);rebuild();renderAll();save();C.draw();C.poke(a.i);return}
   if(a.k==='tap'){const sp=snapPart(a.t);if(sp){snap();const at=S.pads.filter(q=>q.e<=sp[0]+1e-6).length;S.pads.splice(at,0,newPad(sp[0],sp[1],S.pads.length));clampSel();rebuild();renderAll();save();const mv=[];for(let j=at+1;j<Math.min(8,S.pads.length);j++)mv.push([j,j-1]);C.draw();hit(at);C.react('laugh',900);C.sparks(a.x0,a.r.y,COLORS[colOf(at)][0]);if(at<8)C.rideNew(at,mv)}return}
   if(a.k==='bud'){clearTimeout(a.hold);if(!a.moved){C.poke(a.i);return}endDrag(a)}};
 C.dbg=()=>A;C.root.addEventListener('pointerup',up);C.root.addEventListener('pointercancel',up);
@@ -50,20 +50,20 @@ let LIFT=null;
 function bow(p,on){const W=C.W,f=C.FIT();if(!W)return;if(!on){W.style.transition='transform .28s cubic-bezier(.2,1.5,.4,1)';W.style.transform='';W._bow=0;return}
   const px=f.ox+p.x*f.s,py=f.oy+p.y*f.s,nx=(px/f.w-.5)*2,ny=(py/f.h-.5)*2;
   W.style.transition=W._bow?'transform .08s linear':'transform .22s cubic-bezier(.2,1.6,.4,1)';W._bow=1;W.style.transformOrigin=`${px.toFixed(0)}px ${py.toFixed(0)}px`;
-  W.style.transform=`perspective(900px) rotateY(${(nx*7).toFixed(2)}deg) rotateX(${(-ny*5).toFixed(2)}deg) scale(1.14)`}
+  W.style.transform=`perspective(700px) rotateY(${(nx*16).toFixed(2)}deg) rotateX(${(-ny*12).toFixed(2)}deg) scale(1.45)`}
 function liftPart(i,side){const col=COLORS[colOf(i)][0],t0=now();C.SFX.blip(1);C.tone(660,990,.06,.07,'square');C.tone(990,1320,.06,.05,'square',.07);C.react('looking',2000);
   if(LIFT&&LIFT.fx)LIFT.fx.dur=1e-4;LIFT={i,side,t0,col};
   LIFT.fx=C.addFx(99,(k,t)=>{const lf=LIFT;if(!lf||lf.i!==i)return '';const up=A&&A.k==='edge'&&A.i===i,v=t-lf.t0,u=up?Math.min(1,v/.12):1-Math.min(1,(t-(lf.tUp||t))/.14);
     if(!up&&!lf.tUp)lf.tUp=t;if(!up&&u<=0){LIFT=null;return ''}
     const z=1+.08*u,blink=Math.floor(t*8)%2===0,K=L().k;let o='';
-    for(const g of C.segsOf(i)){const lo=Math.min(g.xa,g.xb),hi=Math.max(g.xa,g.xb),cx=(lo+hi)/2,w=(hi-lo)*z,hh=58*K*z,cy=g.cy,x0=cx-w/2,x1=cx+w/2;
+    for(const g of C.segsOf(i)){const M_=x=>C.bulgeMap?C.bulgeMap(x):[x,1],lo0=Math.min(g.xa,g.xb),hi0=Math.max(g.xa,g.xb),bs=M_((lo0+hi0)/2)[1],lo=M_(lo0)[0],hi=M_(hi0)[0],cx=(lo+hi)/2,w=(hi-lo)*z,hh=58*K*z*bs,cy=g.cy,x0=cx-w/2,x1=cx+w/2;
       // lit up: the part's colour glows brighter on the glass
       o+=`<rect x="${x0.toFixed(1)}" y="${(cy-hh).toFixed(1)}" width="${w.toFixed(1)}" height="${(2*hh).toFixed(1)}" fill="${col}" opacity="${(.28*u).toFixed(2)}"/>`;
       // corner brackets snap in from wide to tight, then blink
       const sn=Math.max(0,1-v/.14)*18*K,a=10*K,bx0=x0-6*K-sn,bx1=x1+6*K+sn,by0=cy-hh-6*K-sn,by1=cy+hh+6*K+sn,bo=(blink||v<.3?1:.35)*u,bw=(3.2*K).toFixed(1);
       o+=`<path d="M${bx0} ${by0+a} V${by0} H${bx0+a} M${bx1-a} ${by0} H${bx1} V${by0+a} M${bx1} ${by1-a} V${by1} H${bx1-a} M${bx0+a} ${by1} H${bx0} V${by1-a}" fill="none" stroke="#FFFFFF" stroke-width="${bw}" stroke-linecap="square" opacity="${bo.toFixed(2)}"/>`;
       // the edge you're moving: a bright beam with chunky arrows
-      for(const [x,sd,real] of [[cx+(g.xa-cx)*z,'s',g.starts],[cx+(g.xb-cx)*z,'e',g.ends]]){if(!real||sd!==lf.side)continue;const hl=hh*1.15,ar=8*K,ao=(blink?1:.45)*u;
+      for(const [x,sd,real] of [[cx+(M_(g.xa)[0]-cx)*z,'s',g.starts],[cx+(M_(g.xb)[0]-cx)*z,'e',g.ends]]){if(!real||sd!==lf.side)continue;const hl=hh*1.15,ar=8*K,ao=(blink?1:.45)*u;
         o+=`<rect x="${(x-6*K).toFixed(1)}" y="${(cy-hl).toFixed(1)}" width="${(12*K).toFixed(1)}" height="${(2*hl).toFixed(1)}" fill="${col}" opacity="${(.5*u).toFixed(2)}"/><rect x="${(x-1.8*K).toFixed(1)}" y="${(cy-hl).toFixed(1)}" width="${(3.6*K).toFixed(1)}" height="${(2*hl).toFixed(1)}" fill="#FFFFFF" opacity="${u.toFixed(2)}"/>`+
           `<path d="M${(x-10*K).toFixed(1)} ${(cy-ar).toFixed(1)} l${(-ar).toFixed(1)} ${ar.toFixed(1)} l${ar.toFixed(1)} ${ar.toFixed(1)}Z M${(x+10*K).toFixed(1)} ${(cy-ar).toFixed(1)} l${ar.toFixed(1)} ${ar.toFixed(1)} l${(-ar).toFixed(1)} ${ar.toFixed(1)}Z" fill="#FFFFFF" opacity="${ao.toFixed(2)}"/>`}}
     return o})}
