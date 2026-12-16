@@ -126,17 +126,18 @@ function open(){if(S2.st!=='shut')return;geo();sizeRC();S2.st='opening';S2.tTap=
 function close(){if(S2.st!=='open')return;S2.st='closing';S2.tTap=now();S2.flags={};S2.sel=-1;sfx.click();go()}
 function go(){if(!raf)raf=requestAnimationFrame(frame)}
 function setPanelY(py){const ps=panelSprite();if(ps)pic(PN,'pn',ps,0,0);PG.style.transform=`translateY(${(py*F().s).toFixed(2)}px)`}
-function frame(){raf=0;const t=now(),E=EDGE(),T=Lay().tile,v=t-S2.tTap,rel=.07,f=S2.flags||{};let keep=true;
+function frame(){raf=0;const t=now(),E=EDGE(),T=Lay().tile,v=t-S2.tTap,rel=.07,f=S2.flags||{};let keep=true;const fdt=Math.min(.034,Math.max(0,t-(S2.lt||t)));S2.lt=t;
   const ringR=v<rel?null:30+SPEED*(v-rel);
   if(S2.st==='opening'){
     const tStrike=rel+(T.y-30)/SPEED,tDrop=tStrike+.06,tLand=tDrop+.35;
     if(v>=rel&&!f.boop){f.boop=1;sfx.boop()}
     tileFx(t,S2.tTap);ringDraw(ringR);jostleAt(ringR,f);
     if(v>=tStrike&&!f.knock){f.knock=1;sfx.knock();C.shakeIt(3.5)}
-    let py=-(E+80);if(v>=tDrop){if(v<tLand){const u=(v-tDrop)/(tLand-tDrop);py=-(E+80)*(1-u*u)}else{const w=v-tLand;py=12*Math.exp(-w*9)*Math.sin(w*26)}
-      if(v>=tLand&&!f.land){f.land=1;S2.revealT=now()+.05;S2._blip=0;sfx.thunk();sfx.jingle();C.react&&C.react('wow',900);C.shakeIt(2.2);shock(Wd()/2,E,1800,.75,f,'land')}}
+    // the drop runs on its own clock that never jumps more than a frame (so a busy phone frame can't skip the fall)
+    let py=-(E+80);if(v>=tDrop){f.dk=(f.dk==null?0:f.dk+fdt);const vd=tDrop+f.dk;if(vd<tLand){const u=(vd-tDrop)/(tLand-tDrop);py=-(E+80)*(1-u*u)}else{const w=vd-tLand;py=12*Math.exp(-w*9)*Math.sin(w*26)}
+      if(vd>=tLand&&!f.land){f.land=1;S2.revealT=now()+.05;S2._blip=0;sfx.thunk();sfx.jingle();C.react&&C.react('wow',900);C.shakeIt(2.2);shock(Wd()/2,E,1800,.75,f,'land')}}
     setPanelY(py);layoutList(t);
-    if(v>tLand+.6&&(ringR==null||ringR>1000)){S2.st='open';ringDraw(null);setPanelY(0);tileFx(t,-9)}}
+    if(f.dk!=null&&tDrop+f.dk>tLand+.6&&(ringR==null||ringR>1000)){S2.st='open';ringDraw(null);setPanelY(0);tileFx(t,-9)}}
   else if(S2.st==='open'){layoutList(t);dragFrame(t)}
   else if(S2.st==='closing'){
     const tLift=rel+(T.y-E-10)/SPEED,tShut=tLift+.26;
