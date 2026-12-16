@@ -263,7 +263,7 @@ function micReady(){return !!(micCrispSprite(face)&&micGlowSprite(face))}
 // react(id,ms) shows a face for a moment; otherwise the mode picks: Tap me on the start screen, the three listening faces in turn
 // while recording, Rest / Rest-ready (just after you did something) with blinks, Sleepy if left alone
 const FXF={id:null,until:0},MOOD={lastInt:0,blinkAt:0};
-function react(id,ms=800){if(!D.MICF[id])return;FXF.id=id;FXF.until=now()+ms/1000;MOOD.lastInt=now();loop()}
+function react(id,ms=800){if(!D.MICF[id])return;const t_=now();if(FXF.id&&FXF.id!==id&&t_-(FXF.since||0)<.26&&id!=='s_bop2')return;if(FXF.id!==id)FXF.since=t_;FXF.id=id;FXF.until=now()+ms/1000;MOOD.lastInt=now();loop()}
 function wake(){const t=now(),was=M.mode==='rest'&&t-MOOD.lastInt>25;MOOD.lastInt=t;if(was)react('curious',700)}
 function blinkOr(t,id){if(!MOOD.blinkAt)MOOD.blinkAt=t+3;if(t>MOOD.blinkAt){if(t<MOOD.blinkAt+.13)return 'blink';MOOD.blinkAt=t+2.5+Math.random()*3.5}return id}
 function moodFace(t,base){if(FXF.id&&t<FXF.until)return FXF.id;FXF.id=null;
@@ -286,9 +286,9 @@ function sylFace(buf,syl,k,final){if(final)return 's_finish';const st=syl.map(s=
 function sayFace(id,hold){if(id==='bop'){react('s_bop1',90);setTimeout(()=>react('s_bop2',Math.max(150,hold*1000-90)),90)}else react(id,hold*1000)}
 function micPose(t){const c=L.mic;let x=c.x,y=c.y,s=c.s,sx=1,sy=1,rot=0,f=face;
   if(M.mode==='intro'){const F0=M.from,H=L.hero,u=q12(t-M.t0);  // the small hop: squash, pop up growing, bouncy squash landing, settle
-    if(u<.17){const k=u/.17;return {x:F0.x,y:F0.y,s:F0.s,sx:1+.1*k,sy:1-.13*k,rot:0,f:'happy'}}
+    if(u<.17){const k=u/.17;return {x:F0.x,y:F0.y,s:F0.s,sx:1+.03*k,sy:1-.04*k,rot:0,f:'happy'}}
     if(u<.5){const k=(u-.17)/.33,e=eout(k);return {x:F0.x+(H.x-F0.x)*e,y:F0.y+(H.y-F0.y)*e-50*Math.sin(Math.PI*k),s:F0.s+(H.s-F0.s)*e,sx:.97,sy:1.03,rot:-3*Math.sin(Math.PI*k),f:'happy'}}
-    const k=(u-.5)/.5,w=Math.cos(Math.PI*Math.min(1,k)*2.5)*(1-Math.min(1,k));return {x:H.x,y:H.y,s:H.s,sx:1+.1*w,sy:1-.12*w,rot:0,f:'happy'}}
+    const k=(u-.5)/.5,w=Math.cos(Math.PI*Math.min(1,k)*2.5)*(1-Math.min(1,k));return {x:H.x,y:H.y,s:H.s,sx:1+.03*w,sy:1-.04*w,rot:0,f:'happy'}}
   if(M.mode==='hero'){const H=L.hero;x=H.x;y=H.y;s=H.s;const b=Math.sin(q12(t)*3.2);y+=-4*Math.max(0,b);sx=1+.02*b;sy=1-.02*b}
   if(M.mode==='leap'&&t-M.t0<1.05)return leapPose(t);
   if(M.mode==='rec'){const v=Math.min(1,LIVE.level),tq=q12(t);y-=v*6;rot=Math.sin(tq*37)*v*5;f='listen'}
@@ -296,9 +296,9 @@ function micPose(t){const c=L.mic;let x=c.x,y=c.y,s=c.s,sx=1,sy=1,rot=0,f=face;
   return {x,y,s,sx,sy,rot,f:moodFace(t,f)}}
 let safeProbe=null;function safeTop(){if(!safeProbe){safeProbe=document.createElement('div');safeProbe.style.cssText='position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';document.body.appendChild(safeProbe)}return ((safeProbe.offsetHeight||0)-FIT.oy)/FIT.s}
 function leapPose(t){const H=L.hero,C=L.mic,u=q12(t-M.t0);  // wind-up squash + shake, stretched launch, shrinking arc, squash landing + settle
-  if(u<.25){const k=u/.25;return {x:H.x+Math.sin(u*90)*3*k,y:H.y,s:H.s,sx:1+.14*k,sy:1-.18*k,rot:Math.sin(u*70)*3*k,f:'happy'}}
+  if(u<.25){const k=u/.25;return {x:H.x+Math.sin(u*90)*3*k,y:H.y,s:H.s,sx:1+.04*k,sy:1-.05*k,rot:Math.sin(u*70)*3*k,f:'happy'}}
   if(u<.7){const k=(u-.25)/.45,e=eout(k),ym=H.y+(C.y-H.y)*.75,sm=H.s+(C.s-H.s)*.75,arc=Math.max(30,Math.min(150,ym-105*sm-Math.max(0,safeTop())-8));return {x:H.x+(C.x-H.x)*e,y:H.y+(C.y-H.y)*e-arc*Math.sin(Math.PI*k),s:H.s+(C.s-H.s)*e,sx:.95+.05*k,sy:1.07-.07*k,rot:-12*Math.sin(Math.PI*k),f:'happy'}}
-  const k=(u-.7)/.35,w=Math.sin(Math.PI*Math.min(1,k)*2.2)*(1-Math.min(1,k));return {x:C.x,y:C.y,s:C.s,sx:1+.18*w,sy:1-.2*w,rot:0,f:'happy'}}
+  const k=(u-.7)/.35,w=Math.sin(Math.PI*Math.min(1,k)*2.2)*(1-Math.min(1,k));return {x:C.x,y:C.y,s:C.s,sx:1+.05*w,sy:1-.05*w,rot:0,f:'happy'}}
 let raf=0,crackN=-1,heroPulse=-1;const FLOW={busy:false};
 function frame(){raf=0;if(root.classList.contains('hide'))return;const t=now();
   const lvOn=M.mode==='rec'||M.mode==='stopped'||CV.LV._keep;if(CV.LV._on!==lvOn){CV.LV._on=lvOn;CV.LV.style.display=lvOn?'':'none'}
