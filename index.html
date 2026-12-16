@@ -803,7 +803,7 @@ function autoChop(take){
 function applyChop(keepEmoji){
   const segs=autoChop(S.take);
   const old=S.pads;
-  S.pads=segs.map(([s,e],i)=>{const p=newPad(s,e,i);if(old[i]){p.beats=old[i].beats;if(keepEmoji){p.emoji=old[i].emoji;p.face=old[i].face}}return p});
+  S.pads=segs.map(([s,e],i)=>{const p=newPad(s,e,i);if(old[i]){p.beats=old[i].beats;if(keepEmoji){p.emoji=old[i].emoji;p.face=old[i].face;if(old[i].c!=null)p.c=old[i].c}}return p});
   clampSel();rebuild();renderAll();save();
 }
 function clampSel(){const m=Math.max(0,S.pads.length-1);S.tunePad=Math.min(S.tunePad,m);S.pianoPad=Math.min(S.pianoPad,m)}
