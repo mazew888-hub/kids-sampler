@@ -191,3 +191,5 @@
   * BREAKDOWN poses between expressions: ease out of one then snap into the next, or snap out then ease in.
   * OVERSHOOT and SETTLE into an expression.
   * SQUASH and STRETCH on the face itself during the change.
+- AGAIN? bubble: black box again. Same fix as every bubble.
+- HEAD SHAPE: his head keeps shifting between OVAL and CIRCULAR over and over at rest; feels terrible, no consistency. (Investigate on device frames: hop squash vs face sprites drawn at different shapes.) His head must stay one shape.
