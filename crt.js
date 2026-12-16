@@ -406,6 +406,13 @@ function landSquash(i,after){const [x,y]=L.slots[i];
     return `<g transform="translate(${x} ${y}) translate(0 ${L.bud/2}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(0 ${-L.bud/2})">${budOf(i,L.bud,'arcs','laugh')}</g>`});
   setTimeout(()=>{if(arrived)arrived[i]=true;budsBuilt='';drawBuddies();after&&after()},550)}
 function sparks(x,y,col){addFx(.4,q=>{let o=ring(x,y,20+40*q,col,4*(1-q),1-q);for(let j=0;j<9;j++){const a=Math.PI+Math.PI*j/8,r=26+34*q;o+=`<circle cx="${(x+Math.cos(a)*r).toFixed(1)}" cy="${(y+Math.sin(a)*r*.6).toFixed(1)}" r="${(2.6*(1-q)+.6).toFixed(1)}" fill="${[col,'#FFF3DC',PKL][j%3]}" opacity="${(1-q).toFixed(2)}"/>`}return o})}
+// MAGIC SPLIT: a sparkle sweeps the whole recording, he cuts it into sounds again and sings each one back
+// (buddies pop out of their sounds and ride home, same as after recording)
+function magicSplit(){if(M.mode!=='rest')return;snap();face='cheer';bubble('MAGIC!');SFX.sing();M.hop=q12(now());M.hopA=1;shock(L.mic.x,L.mic.y,.5,1400);
+  const Lend=L.LEND||CUM[CUM.length-1];
+  addFx(.7,q=>{const Lq=Lend*eout(q);let o='';for(let j=0;j<6;j++){const d=Lq-j*26;if(d<0)continue;const pp=at(d),k=1-j/6,r=(5+4*Math.sin(q*30+j))*k;
+    o+=`<path transform="translate(${pp[0].toFixed(1)} ${(pp[1]+Math.sin(j*2.3)*14).toFixed(1)}) rotate(${(q*400+j*50).toFixed(0)}) scale(${(r/10).toFixed(3)})" d="M0 -10 Q1.5 -1.5 10 0 Q1.5 1.5 0 10 Q-1.5 1.5 -10 0 Q-1.5 -1.5 0 -10Z" fill="${j%2?'#FFF8EC':[BL,YE,OR][j%3]}" opacity="${k.toFixed(2)}"/>`}return o});
+  setTimeout(()=>{if(M.mode!=='rest')return;applyChop(true);drawStatic();crtSingBack()},700)}
 // ---------- taps ----------
 function pt(e){const r=root.getBoundingClientRect();return {x:(e.clientX-r.left-FIT.ox)/FIT.s,y:(e.clientY-r.top-FIT.oy)/FIT.s}}
 function near(p,x,y,r){return Math.hypot(p.x-x,p.y-y)<r}
@@ -418,7 +425,7 @@ root.addEventListener('pointerdown',e=>{ac();const p=pt(e);
   const m=M.mode==='hero'?L.hero:L.mic,onMic=near(p,m.x,m.y,104*m.s)||(Math.abs(p.x-m.x)<48*m.s&&p.y>m.y&&p.y<m.y+260*m.s);if(onMic){SFX.tap();startFlow();return}
   const b=hitButton(p);
   if(M.mode==='hero'){if(b==='chan'&&now()-heroT0>=3)$('dkMode').click();return}
-  if(b==='wand'){if(S.take){snap();applyChop(true);bubble('MAGIC!')}return}
+  if(b==='wand'){if(S.take)magicSplit();return}
   if(b==='undo'){$('undo').onclick();return}
   if(b==='fx'){$('dkFx').click();return}
   if(b==='chan'){$('dkMode').click();return}
