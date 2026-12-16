@@ -24,9 +24,12 @@ const LP=(x,y)=>[L.LX+(x-70)*L.LS,L.LY+(y-104)*L.LS];
 function micPose(t,idle){ // characters move on 2s: 12 drawings a second
   t=Math.floor(t*12)/12;let dy=0,sx=1,sy=1,rot=0,face='wait';
   if(idle||t<1){const ph=(t%.5)/.5;dy=-8*Math.sin(ph*Math.PI);rot=2*Math.sin(ph*2*Math.PI);if(idle){const ph2=(t%1.2)/1.2;dy=-10*Math.sin(ph2*Math.PI);rot=2.5*Math.sin(ph2*2*Math.PI)}}
+  else if(false){}
+  if(!idle&&t<.42){face='pop';const k=Math.max(0,t)/.42;dy=-46*Math.sin(k*Math.PI);rot=-5*Math.sin(k*Math.PI);sx=1-.03*Math.sin(k*Math.PI);sy=1+.03*Math.sin(k*Math.PI)}
+  else if(idle||t<1){}
   else if(t<2){face='listen';const n=pulse(t,EV.mel,.12);dy=4*n;rot=-4+3*n}
-  else if(t<3){face='sing';const hp=pulse(t,EV.answer,.11);dy=-22*hp;sx=1-.05*hp;sy=1+.07*hp}
-  else{face='cheer';const x=(t-3)/.42;if(x<1)dy=-60*Math.sin(x*Math.PI);const land=Math.max(0,1-Math.abs((t-3.42)/.08));sx=1+.08*land;sy=1-.08*land}
+  else if(t<3){face='sing';const hp=pulse(t,EV.answer,.11);dy=-22*hp;sx=1-.02*hp;sy=1+.03*hp}
+  else{face='cheer';const x=(t-3)/.42;if(x<1)dy=-60*Math.sin(x*Math.PI);const land=Math.max(0,1-Math.abs((t-3.42)/.08));sx=1+.03*land;sy=1-.03*land}
   return {dy:dy*L.MS/1.18,sx,sy,rot,face}}
 let NOMIC=false,lastT=0,lastIdle=true;
 function scene(t,layer,idle){
@@ -55,15 +58,18 @@ function scene(t,layer,idle){
       const x=L.MX+(hx-L.MX)*ke,y=L.MY+(hy-L.MY)*ke-60*(L.MS/1.18)*Math.sin(k*Math.PI),s=(.35+.65*ke)*L.LS,pl=pulse(t,EV.pop,.25),op=layer==='c'?clamp(k*3):.5*clamp(k*3)+.9*pl;
       tag=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})" opacity="${op.toFixed(3)}">${TAGIN}</g>`}}}
   const p=micPose(t,idle);
-  const face=FACES[p.face].split(INK).join(MLINE),mb=MIC+face,lineOnly=c=>mb.split('#1E1D20').join('none').split(MLINE).join(c);
+  const CF=window.CRTFACES,FM={wait:'tapme',listen:'listen1',sing:'singing',cheer:'yay',pop:'eee'},face=((CF&&CF[FM[p.face]])||FACES[p.face]||FACES.wait).split(INK).join(MLINE),mb=MIC+face,lineOnly=c=>mb.split('#1E1D20').join('none').split(MLINE).join(c);
   const fr=layer==='c'?`<g transform="translate(3.4 0)" opacity=".55">${lineOnly('#F6300F')}</g><g transform="translate(-3.4 0)" opacity=".35">${lineOnly('#3A4F8A')}</g>`:'';
   const micg=`<g transform="translate(${L.MX} ${(L.MY+p.dy).toFixed(1)}) scale(${L.MS}) translate(0 250) scale(${p.sx.toFixed(3)} ${p.sy.toFixed(3)}) rotate(${p.rot.toFixed(2)}) translate(0 -250)" opacity="${layer==='c'?1:.55}">${fr}${mb}</g>`;
   let rip='';
   if(!idle)EV.answer.forEach((e,i)=>{const a=t-e;if(a<0||a>.6)return;const K=L.MS/1.18,kk=a/.6;let r,w,o;
     if(A){r=(96+70*outc(kk))*K;w=(6*(1-kk)+2)*K;o=.45*Math.pow(1-kk,1.4)}else{r=(100+230*outc(kk))*K;w=(14*(1-kk)+3)*K;o=Math.pow(1-kk,1.4)}
     const col=A?INK:[BL,YE,OR,BL][i];rip+=`<circle cx="${L.MX}" cy="${(L.MY+p.dy).toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w.toFixed(1)}" opacity="${o.toFixed(2)}"/>`});
+  if(!NOMIC){const K=L.MS/1.18,cs=[BL,YE,OR],R=(r,w,o,c)=>`<circle cx="${L.MX}" cy="${(L.MY+p.dy).toFixed(1)}" r="${(r*K).toFixed(1)}" fill="none" stroke="${c}" stroke-width="${(w*K).toFixed(1)}" opacity="${Math.max(0,o).toFixed(2)}"/>`;
+    if(idle&&t>.9){const n=Math.floor(t/1.5),k=(t%1.5)/1.3;[0,1].forEach(j=>{const q=(k-j*.14)/(1-j*.14);if(q>0&&q<1)rip+=R(112+130*outc(q),5*(1-q)+1.2,.6*(1-q),cs[(n+j)%3])})}
+    if(!idle&&t<.6){const q=Math.max(0,t)/.6;cs.forEach((c,j)=>{rip+=R(110+(90+34*j)*outc(q),8*(1-q)+1.5,1-q,c)})}}
   // the "tap" cue while he waits
-  let cue='';if(idle){const pul=.55+.45*Math.sin(t*4);const [cx,cy]=A?LP(250,178):[L.MX,L.MY+(250+70)*L.MS];cue=`<text x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" text-anchor="middle" font-family="EPSpartan" font-size="${((A?62*L.LS:40*L.MS)).toFixed(1)}" fill="${INK}" opacity="${pul.toFixed(2)}" letter-spacing="${((A?6*L.LS:4*L.MS)).toFixed(1)}">TAP!</text>`}
+  let cue='';if(false){const pul=.55+.45*Math.sin(t*4);const [cx,cy]=A?LP(250,178):[L.MX,L.MY+(250+70)*L.MS];cue=`<text x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" text-anchor="middle" font-family="EPSpartan" font-size="${((A?62*L.LS:40*L.MS)).toFixed(1)}" fill="${INK}" opacity="${pul.toFixed(2)}" letter-spacing="${((A?6*L.LS:4*L.MS)).toFixed(1)}">TAP!</text>`}
   const body=NOMIC?logo:(A?logo+micg:micg+logo);if(NOMIC)rip='';
   return `<defs>${defs}</defs>${rip}${body}${tag}${cue}`}
 // ---------- page ----------
@@ -84,6 +90,8 @@ function start(){
   b.innerHTML='<svg class="L c"></svg><svg class="L g1"></svg><svg class="L g2"></svg><div class="fx mask"></div><div class="fx roll"></div><div class="fx scan"></div><div class="fx vig"></div>';
   document.body.appendChild(b);const line=document.createElement('div');line.id='bootline';document.body.appendChild(line);
   const [sc,s1,s2]=b.querySelectorAll('svg'),roll=b.querySelector('.roll');
+  try{b.animate([{filter:'brightness(0)'},{filter:'brightness(.25)',offset:.12},{filter:'brightness(0)',offset:.16},{filter:'brightness(2.1)',offset:.3},{filter:'brightness(.7)',offset:.42},{filter:'brightness(1.35)',offset:.58},{filter:'brightness(.92)',offset:.74},{filter:'brightness(1)'}],{duration:1100,easing:'linear'});
+    for(const e of [sc,s1,s2])e.animate([{opacity:0,transform:'scaleY(.02)'},{opacity:0,transform:'scaleY(.02)',offset:.28},{opacity:1,transform:'scaleY(1.06)',offset:.5},{opacity:.6,transform:'scaleY(.98)',offset:.62},{opacity:1,transform:'scaleY(1)',offset:.78},{opacity:1,transform:'none'}],{duration:1100,easing:'ease-out'})}catch(e){}
   let buf=null,src=null,t0=null,ended=false,idleStart=performance.now();
   // fetch and decode the loop early so the tap can start it instantly
   fetch('sounds/startup.mp3').then(r=>r.arrayBuffer()).then(a=>{try{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const oc=new OC(2,44100,44100);const p=oc.decodeAudioData(a,d=>{buf=d},()=>{});if(p&&p.then)p.then(d=>{buf=d}).catch(()=>{})}catch(e){}}).catch(()=>{});
@@ -113,7 +121,7 @@ function start(){
     if(window.CRT&&CRT.intro&&typeof cur!=='undefined'&&cur==='record'){
       NOMIC=true;const W=innerWidth,H=innerHeight;L=layout(W,H);sc.innerHTML=scene(lastT,'c',lastIdle);const gl=scene(lastT,'g',lastIdle);s1.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'a$1');s2.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'b$1');
       const p=micPose(lastT,lastIdle);b.style.background='transparent';b.querySelectorAll('.fx').forEach(e=>e.style.display='none');b.style.pointerEvents='none';
-      CRT.intro({x:L.MX,y:L.MY+p.dy,s:L.MS});
+      CRT.intro({x:L.MX,y:L.MY+p.dy,s:L.MS,go:t0!==null});
       const a=b.animate([{opacity:1,transform:'none'},{opacity:1,transform:'none',offset:.22},{opacity:.75,transform:'translateX(-7px) skewX(-5deg)',offset:.34},{opacity:.5,transform:'translateX(6px) skewX(4deg)',offset:.48},{opacity:.25,transform:'translateX(-3px) skewX(-2deg)',offset:.66},{opacity:0,transform:'none'}],{duration:760,easing:'linear',fill:'forwards'});
       a.onfinish=()=>{b.remove();line.remove();st.remove();window.dispatchEvent(new Event('echopop-boot-done'))};return}
     // anywhere else: CRT switch-off (squash to a line, then a dot, then gone)
