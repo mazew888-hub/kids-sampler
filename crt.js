@@ -527,7 +527,7 @@ function loop(){if(!raf)raf=requestAnimationFrame(frame)}
 const LIVE={level:0,lev:[],t0:0,stopAt:0,stretch0:0,pulses:[],last:0,drawnF:0,head0:0};
 let stopDone=null,stopDoneRes=null;
 async function startFlow(){if(FLOW.busy||['leap','count','rec','stopped','intro'].includes(M.mode))return;FLOW.busy=true;
-  const a=ac();try{stopTransport()}catch(e){}
+  const a=ac();try{window.primeSpareAudio&&primeSpareAudio()}catch(e){}try{stopTransport()}catch(e){}   // this tap also unlocks a spare audio for after the mic
   // you feel the tap straight away: he pops, lights up and rings burst off him
   {const m0=M.mode==='hero'?L.hero:L.mic;M.hop=q12(now());M.hopA=M.mode==='hero'?.9:1;react('eee',450);SFX.pop();shake={t:now(),a:1.2};
     [BL,YE,OR].forEach((c,j)=>addFx(.55,q=>ring(m0.x,m0.y,(92+(70+26*j)*eout(q))*m0.s/.95,c,6*(1-q)+1,1-q)));burst(m0.x,m0.y,110*m0.s/.95,230*m0.s/.95,12,.5);echo(1)}
