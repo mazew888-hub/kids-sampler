@@ -439,31 +439,28 @@ function frame(){raf=0;if(root.classList.contains('hide'))return;const t=now();
   const sk=t-shake.t,closing=window.CRTLIB&&CRTLIB.S.st==='closing';
   if(!closing){const tr=sk<.3?`translate(${((Math.random()-.5)*2*shake.a*(1-sk/.3)*FIT.s).toFixed(1)}px,${((Math.random()-.5)*1.4*shake.a*(1-sk/.3)*FIT.s).toFixed(1)}px)`:'';if(W.style.transform!==tr)W.style.transform=tr}
   raf=requestAnimationFrame(frame)}   // keeps ticking while Record is on screen (idle acting); each layer only redraws when it changes
-// the BOW: the whole rainbow is a ribbon you pull toward you at your finger. Each bit of it comes toward you by how close it is
-// to your finger ALONG the rainbow (so the pull carries along the full arc, round the bends), and in perspective it both grows and
-// spreads out from your finger. Drawn as thin slices along the rainbow, each scaled about your finger by its own depth.
-const BUL={on:false,k:0,v:0,fx:0,fy:0,s0:0,lt:0,A:.6};
-const bowK=sd=>{const f=Math.max(0,Math.min(1,(sd-L.LA)/(120*(L.k||1))));return 1+BUL.k*Math.exp(-(((sd-BUL.s0)/(230*(L.k||1)))**2))*f*f*(3-2*f)};
-function bulgePt(x,y){if(BUL.k<=.001)return [x,y,1];const k=bowK(Lnear(x,y));return [BUL.fx+(x-BUL.fx)*k,BUL.fy+(y-BUL.fy)*k,k]}
-function bulgeMap(x){const p=bulgePt(x,BUL.fy);return [p[0],p[2]]}
-function bulge(on,x,y){if(on){if(!BUL.on)BUL.v=0;BUL.on=true;BUL.fx=x;if(y!=null)BUL.fy=y;BUL.s0=Lnear(x,BUL.fy)}else BUL.on=false;loop()}
+// the BOW (16 Dec, picked from the line sketch: style C, mid strength, mid spread): only the straight row you grab bows.
+// Each point comes toward you by how close it is to your finger: in perspective (bigger, spread out from the middle of the screen)
+// AND the line curves out like a pulled bow string. Fades to nothing before the row's corners. Clips ride on the row.
+const BUL={on:false,k:0,v:0,fx:0,fy:0,x0:0,x1:0,lt:0,A:.7,S:150};
+function bowZ(px){const Lk=L.k||1,e=Math.max(0,Math.min(1,(px-BUL.x0-40*Lk)/(70*Lk),(BUL.x1-40*Lk-px)/(70*Lk))),ee=e*e*(3-2*e);return BUL.k*BUL.A*Math.exp(-(((px-BUL.fx)/(BUL.S*Lk))**2))*ee}
+function bulgePt(px,py){if(BUL.k<=.001||Math.abs(py-BUL.fy)>90*(L.k||1))return [px,py,1];const z=bowZ(px),cx=L.W/2,cy=L.H*.45,p=1/(1-.55*z);return [BUL.fx+(px-BUL.fx)*p,cy+(py-cy)*(1+(p-1)*.35)+z*50*(L.k||1),p*(1+.35*z)]}
+function bulgeMap(x){const q=bulgePt(x,BUL.fy);return [q[0],q[2]]}
+function bulge(on,x,y){if(on){if(!BUL.on)BUL.v=0;BUL.on=true;BUL.fx=x;if(y!=null){BUL.fy=y;const r=L.rows.reduce((b,q)=>Math.abs(q.y-y)<Math.abs(b.y-y)?q:b,L.rows[0]);BUL.fy=r.y;BUL.x0=Math.min(r.x0,r.x1);BUL.x1=Math.max(r.x0,r.x1)}BUL.fx=Math.max(BUL.x0,Math.min(BUL.x1,x))}else BUL.on=false;loop()}
 let bowBG=null;
-function renderBulge(t){const c=CV.BUL,dt=Math.min(.05,t-(BUL.lt||t));BUL.lt=t;const tgt=BUL.on?BUL.A:0;BUL.v+=(tgt-BUL.k)*320*dt;BUL.v*=Math.exp(-17*dt);BUL.k+=BUL.v*dt;
+function renderBulge(t){const c=CV.BUL,dt=Math.min(.05,t-(BUL.lt||t));BUL.lt=t;const tgt=BUL.on?1:0;BUL.v+=(tgt-BUL.k)*260*dt;BUL.v*=Math.exp(-15*dt);BUL.k+=BUL.v*dt;
   const x=c.getContext('2d');
   if(!BUL.on&&Math.abs(BUL.k)<.004&&Math.abs(BUL.v)<.05){if(c._used){BUL.k=0;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);c._used=0}return}
   c._used=1;if(!bowBG||bowBG.width!==c.width)bowBG=screenBG();
-  const d=FIT.dpr,S_=FIT.s*d,ox=FIT.ox*d,oy=FIT.oy*d,H=72*(L.k||1),ds=4,tot=CUM[CUM.length-1],srcs=[CV.BASE];if(CV.LV._on)srcs.push(CV.LV);
+  const d=FIT.dpr,S_=FIT.s*d,ox=FIT.ox*d,oy=FIT.oy*d,Lk=L.k||1,h=60*Lk,st=1.5,y0=BUL.fy,srcs=[CV.BASE];if(CV.LV._on)srcs.push(CV.LV);
   x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);
-  const slices=[];for(let sd=0;sd<tot;sd+=ds){const m=sd+ds/2,k=bowK(m);if(k<1.004)continue;const p=at(m),a=angAt(m)*Math.PI/180,a2=angAt(Math.min(tot,m+ds))*Math.PI/180;let da=Math.abs(a2-a);if(da>Math.PI)da=2*Math.PI-da;slices.push([p,a,k,ds+2.4*H*da+1.2])}
-  const clipSlice=(p,a,len)=>{const ca=Math.cos(a),sa=Math.sin(a),hx=ca*len/2,hy=sa*len/2,px=-sa*H,py=ca*H;x.beginPath();x.moveTo(p[0]-hx-px,p[1]-hy-py);x.lineTo(p[0]+hx-px,p[1]+hy-py);x.lineTo(p[0]+hx+px,p[1]+hy+py);x.lineTo(p[0]-hx+px,p[1]-hy+py);x.closePath();x.clip()};
-  const bb=(p)=>[Math.max(0,ox+(p[0]-2*H)*S_),Math.max(0,oy+(p[1]-2*H)*S_),4*H*S_,4*H*S_];
-  // 1) cover where the rainbow was with the plain screen, 2) draw each slice brought toward you
-  for(const [p,a,,ln] of slices){x.save();x.setTransform(S_,0,0,S_,ox,oy);clipSlice(p,a,ln);x.setTransform(1,0,0,1,0,0);const r=bb(p);x.drawImage(bowBG,r[0],r[1],r[2],r[3],r[0],r[1],r[2],r[3]);x.restore()}
-  {const pk=Math.max(0,BUL.k),R1=140*(L.k||1)*(1+pk),g=x.createRadialGradient(ox+BUL.fx*S_,oy+BUL.fy*S_,0,ox+BUL.fx*S_,oy+BUL.fy*S_,R1*S_*1.6);
-   g.addColorStop(0,'rgba(24,23,27,'+(.82*Math.min(1,pk/BUL.A))+')');g.addColorStop(.55,'rgba(24,23,27,'+(.6*Math.min(1,pk/BUL.A))+')');g.addColorStop(1,'rgba(24,23,27,0)');x.fillStyle=g;x.fillRect(0,0,c.width,c.height)}
-  slices.sort((q,w)=>q[2]-w[2]);   // nearer (bigger) slices drawn last, on top
-  for(const [p,a,k,ln] of slices){x.save();x.setTransform(S_*k,0,0,S_*k,ox+(BUL.fx*(1-k))*S_,oy+(BUL.fy*(1-k))*S_);clipSlice(p,a,ln);const r=bb(p);
-    for(const sc of srcs)x.drawImage(sc,r[0],r[1],r[2],r[3],(r[0]-ox)/S_,(r[1]-oy)/S_,r[2]/S_,r[3]/S_);x.restore()}}
+  // 1) hide the flat row where it sits (only the part that actually moves), 2) a soft fade under where it comes toward you
+  const X0=BUL.x0+40*Lk,X1=BUL.x1-40*Lk;x.drawImage(bowBG,ox+X0*S_,oy+(y0-h)*S_,(X1-X0)*S_,2*h*S_,ox+X0*S_,oy+(y0-h)*S_,(X1-X0)*S_,2*h*S_);
+  {const pk=Math.max(0,Math.min(1,BUL.k)),q=bulgePt(BUL.fx,y0),g=x.createRadialGradient(ox+q[0]*S_,oy+q[1]*S_,0,ox+q[0]*S_,oy+q[1]*S_,170*Lk*S_);
+   g.addColorStop(0,'rgba(24,23,27,'+(.75*pk)+')');g.addColorStop(.6,'rgba(24,23,27,'+(.45*pk)+')');g.addColorStop(1,'rgba(24,23,27,0)');x.fillStyle=g;x.fillRect(0,0,c.width,c.height)}
+  // 3) redraw the row column by column through the bow: each thin column moved, raised/lowered and scaled by its own depth
+  for(let px=X0-2;px<X1+2;px+=st){const a=bulgePt(px,y0),b=bulgePt(px+st,y0),s1=a[2],w=(b[0]-a[0]);
+    for(const sc of srcs)x.drawImage(sc,ox+px*S_,oy+(y0-h)*S_,st*S_,2*h*S_,ox+a[0]*S_,oy+(a[1]-h*s1)*S_,w*S_+.8,2*h*s1*S_)}}
 function loop(){if(!raf)raf=requestAnimationFrame(frame)}
 // ---------- recording: leap, 3-2-1, SING!, the rainbow pours out with your voice ----------
 const LIVE={level:0,lev:[],t0:0,stopAt:0,stretch0:0,pulses:[],last:0,drawnF:0,head0:0};
