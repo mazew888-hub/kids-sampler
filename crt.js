@@ -230,7 +230,7 @@ root.innerHTML=`<style>
 #crt .mask{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,60,60,.10) 0 1px,rgba(60,255,90,.10) 1px 2px,rgba(60,120,255,.10) 2px 3px);mix-blend-mode:screen;pointer-events:none}
 #crt .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.6) 100%);pointer-events:none}
 #crtmsg{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);font:16px SP;letter-spacing:1px;color:#F6D3A1;text-shadow:0 0 10px rgba(246,211,161,.7);pointer-events:none;opacity:0;transition:opacity .3s;z-index:61;white-space:nowrap}
-</style><div id="crtw"><canvas id="crtBASE"></canvas><canvas id="crtLV"></canvas><canvas id="crtMICC"></canvas><svg id="crtBKS" xmlns="${NS}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:screen"><g id="crtBK"></g></svg><div id="crtS"></div><canvas id="crtBUL"></canvas><svg id="crtFRS" xmlns="${NS}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:screen"><g id="crtFR"></g></svg><svg id="crtDYN" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs>${D.DEFS}</defs><g id="crtBD"></g><g id="crtMIC"></g><g id="crtBUB"></g><g id="crtFX"></g><g id="crtTOP"></g></svg><svg id="crtLIB" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs></defs></svg></div><svg id="crtTMP" xmlns="${NS}" style="position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden"><defs>${D.DEFS}</defs><g></g></svg><div class="mask"></div><div class="scan"></div><div class="vig"></div><div id="crtmsg"></div>`;
+</style><div id="crtw"><canvas id="crtBASE"></canvas><canvas id="crtLV"></canvas><canvas id="crtBUL"></canvas><canvas id="crtMICC"></canvas><svg id="crtBKS" xmlns="${NS}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:screen"><g id="crtBK"></g></svg><div id="crtS"></div><svg id="crtFRS" xmlns="${NS}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:screen"><g id="crtFR"></g></svg><svg id="crtDYN" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs>${D.DEFS}</defs><g id="crtBD"></g><g id="crtMIC"></g><g id="crtBUB"></g><g id="crtFX"></g><g id="crtTOP"></g></svg><svg id="crtLIB" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs></defs></svg></div><svg id="crtTMP" xmlns="${NS}" style="position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden"><defs>${D.DEFS}</defs><g></g></svg><div class="mask"></div><div class="scan"></div><div class="vig"></div><div id="crtmsg"></div>`;
 document.body.append(root);
 const W=root.querySelector('#crtw'),Lr={},CV={};
 CV.BASE=root.querySelector('#crtBASE');CV.LV=root.querySelector('#crtLV');CV.BUL=root.querySelector('#crtBUL');CV.MICC=root.querySelector('#crtMICC');const SL=root.querySelector('#crtS');['BD','MIC','BUB','FX','TOP','BK','FR'].forEach(k=>Lr[k]=root.querySelector('#crt'+k));
@@ -278,7 +278,9 @@ function composeBase(t){if(M.mode==='rec'||(M.mode==='stopped'&&!LIVE.zipped))re
   const rb=rbHead?rbSprite():null,pt=statSprite(BASE.pt),ui=statSprite(BASE.ui),tg=statSprite(BASE.tag);
   if((rbHead&&!rb)||(BASE.pt&&!pt)||(BASE.ui&&!ui)||(BASE.tag&&!tg))return;  // wait until the pictures are ready, keep showing the old frame
   BASE.dirty=false;clearCV('BASE');const c=ctxOf('BASE');
-  if(rbHead){if(rbHead>=L.LEND)c.drawImage(rb.cv,0,0,L.W,L.H);else{const pat=c.createPattern(rb.cv,'no-repeat');pat.setTransform(new DOMMatrix([1/rb.res,0,0,1/rb.res,0,0]));
+  if(rbHead&&BUL.noRB){const pat=c.createPattern(rb.cv,'no-repeat');pat.setTransform(new DOMMatrix([1/rb.res,0,0,1/rb.res,0,0]));const P=L.pts,R=BUL.R,cut=[[0,idx(Math.max(0,BUL.sa-R))],[idx(Math.min(CUM[CUM.length-1],BUL.sb+R)),idx(Math.min(rbHead,L.LEND))]];
+    c.strokeStyle=pat;c.lineWidth=150*Math.max(1,L.lane[0]/9);c.lineJoin='round';c.lineCap='butt';for(const [i0,i1] of cut){if(i1<=i0)continue;c.beginPath();c.moveTo(P[i0][0],P[i0][1]);for(let i=i0+1;i<=i1;i++)c.lineTo(P[i][0],P[i][1]);c.stroke()}}
+  if(rbHead&&!BUL.noRB){if(rbHead>=L.LEND)c.drawImage(rb.cv,0,0,L.W,L.H);else{const pat=c.createPattern(rb.cv,'no-repeat');pat.setTransform(new DOMMatrix([1/rb.res,0,0,1/rb.res,0,0]));
     const P=L.pts,n=idx(rbHead);c.strokeStyle=pat;c.lineWidth=150*Math.max(1,L.lane[0]/9);c.lineJoin='round';c.lineCap='butt';c.beginPath();c.moveTo(P[0][0],P[0][1]);for(let i=1;i<=n;i++)c.lineTo(P[i][0],P[i][1]);c.stroke()}}
   if(pt)c.drawImage(pt.cv,0,0,L.W,L.H);if(ui)c.drawImage(ui.cv,0,0,L.W,L.H);
   if(tg&&t>=BASE.tagT){const k=Math.min(1,(t-BASE.tagT)/1);c.globalAlpha=BASE.tagA*k;c.drawImage(tg.cv,0,0,L.W,L.H);c.globalAlpha=1}}
@@ -442,25 +444,43 @@ function frame(){raf=0;if(root.classList.contains('hide'))return;const t=now();
 // the BOW (16 Dec, picked from the line sketch: style C, mid strength, mid spread): only the straight row you grab bows.
 // Each point comes toward you by how close it is to your finger: in perspective (bigger, spread out from the middle of the screen)
 // AND the line curves out like a pulled bow string. Fades to nothing before the row's corners. Clips ride on the row.
-const BUL={on:false,k:0,v:0,fx:0,fy:0,x0:0,x1:0,lt:0,A:.7,S:150};
-function bowZ(px){const Lk=L.k||1,e=Math.max(0,Math.min(1,(px-BUL.x0-40*Lk)/(70*Lk),(BUL.x1-40*Lk-px)/(70*Lk))),ee=e*e*(3-2*e);return BUL.k*BUL.A*Math.exp(-(((px-BUL.fx)/(BUL.S*Lk))**2))*ee}
-function bulgePt(px,py){if(BUL.k<=.001||Math.abs(py-BUL.fy)>90*(L.k||1))return [px,py,1];const z=bowZ(px),cx=L.W/2,cy=L.H*.45,p=1/(1-.55*z);return [BUL.fx+(px-BUL.fx)*p,cy+(py-cy)*(1+(p-1)*.35)+z*50*(L.k||1),p*(1+.35*z)]}
-function bulgeMap(x){const q=bulgePt(x,BUL.fy);return [q[0],q[2]]}
-function bulge(on,x,y){if(on){if(!BUL.on)BUL.v=0;BUL.on=true;BUL.fx=x;if(y!=null){BUL.fy=y;const r=L.rows.reduce((b,q)=>Math.abs(q.y-y)<Math.abs(b.y-y)?q:b,L.rows[0]);BUL.fy=r.y;BUL.x0=Math.min(r.x0,r.x1);BUL.x1=Math.max(r.x0,r.x1)}BUL.fx=Math.max(BUL.x0,Math.min(BUL.x1,x))}else BUL.on=false;loop()}
+const BUL={on:false,k:0,v:0,fx:0,fy:0,x0:0,x1:0,lt:0,A:.7,S:150,R:300};
+// depth of every point of the rainbow: on the grabbed row it's the sketch's hump around your finger; past the row's ends it carries on
+// round the corners and fades away along the rainbow, so the bend flows out of the row instead of snapping at the tips
 let bowBG=null;
+function bowZrow(px){return BUL.k*BUL.A*Math.exp(-(((px-BUL.fx)/(BUL.S*(L.k||1)))**2))}
+function bowZs(sd,px){if(sd>=BUL.sa&&sd<=BUL.sb)return bowZrow(px);const e=sd<BUL.sa?BUL.sa:BUL.sb,ze=bowZrow(sd<BUL.sa?BUL.ra:BUL.rb);return ze*Math.exp(-Math.abs(sd-e)/(70*(L.k||1)))}
+function bowP(x,y,z){const cx=L.W/2,cy=L.H*.45,p=1/(1-.55*z);return [cx+(x-cx)*p,cy+(y-cy)*p+z*50*(L.k||1),p*(1+.35*z)]}
+function bulgePt(px,py){if(BUL.k<=.001||Math.abs(py-BUL.fy)>90*(L.k||1))return [px,py,1];return bowP(px,py,bowZrow(px))}
+function bulgeMap(x){const q=bulgePt(x,BUL.fy);return [q[0],q[2]]}
+function bulge(on,x,y){if(on){if(!BUL.on){BUL.v=0;BUL.noRB=true;BASE.dirty=true}BUL.on=true;
+    if(y!=null){const r=L.rows.reduce((b,q)=>Math.abs(q.y-y)<Math.abs(b.y-y)?q:b,L.rows[0]);BUL.fy=r.y;BUL.x0=Math.min(r.x0,r.x1);BUL.x1=Math.max(r.x0,r.x1);
+      BUL.ra=r.x0;BUL.rb=r.x1;BUL.sa=Lnear(r.x0,r.y);BUL.sb=Lnear(r.x1,r.y);if(BUL.sa>BUL.sb){[BUL.sa,BUL.sb]=[BUL.sb,BUL.sa];[BUL.ra,BUL.rb]=[BUL.rb,BUL.ra]}}
+    BUL.fx=Math.max(BUL.x0,Math.min(BUL.x1,x))}else BUL.on=false;loop()}
 function renderBulge(t){const c=CV.BUL,dt=Math.min(.05,t-(BUL.lt||t));BUL.lt=t;const tgt=BUL.on?1:0;BUL.v+=(tgt-BUL.k)*260*dt;BUL.v*=Math.exp(-15*dt);BUL.k+=BUL.v*dt;
   const x=c.getContext('2d');
-  if(!BUL.on&&Math.abs(BUL.k)<.004&&Math.abs(BUL.v)<.05){if(c._used){BUL.k=0;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);c._used=0}return}
-  c._used=1;if(!bowBG||bowBG.width!==c.width)bowBG=screenBG();
-  const d=FIT.dpr,S_=FIT.s*d,ox=FIT.ox*d,oy=FIT.oy*d,Lk=L.k||1,h=60*Lk,st=1.5,y0=BUL.fy,srcs=[CV.BASE];if(CV.LV._on)srcs.push(CV.LV);
+  if(!BUL.on&&Math.abs(BUL.k)<.004&&Math.abs(BUL.v)<.05){if(c._used){BUL.k=0;BUL.noRB=false;BASE.dirty=true;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);c._used=0}return}
+  c._used=1;const d=FIT.dpr,S_=FIT.s*d,ox=FIT.ox*d,oy=FIT.oy*d,Lk=L.k||1,h=60*Lk,st=1.5,y0=BUL.fy,srcs=[CV.BASE];if(CV.LV._on)srcs.push(CV.LV);
   x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);
-  // 1) hide the flat row where it sits (only the part that actually moves), 2) a soft fade under where it comes toward you
-  const X0=BUL.x0+40*Lk,X1=BUL.x1-40*Lk;x.drawImage(bowBG,ox+X0*S_,oy+(y0-h)*S_,(X1-X0)*S_,2*h*S_,ox+X0*S_,oy+(y0-h)*S_,(X1-X0)*S_,2*h*S_);
+  // hide the flat clips of the grabbed row (they're redrawn riding the bow)
+  if(!bowBG||bowBG.width!==c.width)bowBG=screenBG();{const X0=BUL.x0-6*Lk,X1=BUL.x1+6*Lk;x.drawImage(bowBG,ox+X0*S_,oy+(y0-h)*S_,(X1-X0)*S_,2*h*S_,ox+X0*S_,oy+(y0-h)*S_,(X1-X0)*S_,2*h*S_)}
+  // the soft fade under where it comes toward you
   {const pk=Math.max(0,Math.min(1,BUL.k)),q=bulgePt(BUL.fx,y0),g=x.createRadialGradient(ox+q[0]*S_,oy+q[1]*S_,0,ox+q[0]*S_,oy+q[1]*S_,170*Lk*S_);
    g.addColorStop(0,'rgba(24,23,27,'+(.75*pk)+')');g.addColorStop(.6,'rgba(24,23,27,'+(.45*pk)+')');g.addColorStop(1,'rgba(24,23,27,0)');x.fillStyle=g;x.fillRect(0,0,c.width,c.height)}
-  // 3) redraw the row column by column through the bow: each thin column moved, raised/lowered and scaled by its own depth
-  for(let px=X0-2;px<X1+2;px+=st){const a=bulgePt(px,y0),b=bulgePt(px+st,y0),s1=a[2],w=(b[0]-a[0]);
-    for(const sc of srcs)x.drawImage(sc,ox+px*S_,oy+(y0-h)*S_,st*S_,2*h*S_,ox+a[0]*S_,oy+(a[1]-h*s1)*S_,w*S_+.8,2*h*s1*S_)}}
+  // the whole rainbow redrawn as three smooth stripes, bent by the bow (round the corners too), with a glow
+  const P=L.pts,i0=idx(Math.max(0,BUL.sa-BUL.R)),n=idx(Math.min(CUM[CUM.length-1],BUL.sb+BUL.R)),w0=L.lane[0],gp=L.lane[1],cols=[BL,YE,OR],pts=[[],[],[]];
+  if(!renderBulge.tc||renderBulge.tc.width!==c.width){renderBulge.tc=document.createElement('canvas');renderBulge.tc.width=c.width;renderBulge.tc.height=c.height}
+  const tc=renderBulge.tc,tx=tc.getContext('2d');
+  for(let i=i0;i<=n;i+=2){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],nn=Math.hypot(dx,dy)||1,z=bowZs(CUM[i],P[i][0]);
+    for(let k=0;k<3;k++){const off=(1-k)*(w0+gp),q=bowP(P[i][0]+dy/nn*off,P[i][1]-dx/nn*off,z);pts[k].push(q)}}
+  for(const [wm,al] of [[3.4,.14],[2,.3],[1,1]]){tx.setTransform(1,0,0,1,0,0);tx.clearRect(0,0,tc.width,tc.height);tx.setTransform(S_,0,0,S_,ox,oy);tx.lineCap='round';tx.lineJoin='round';
+    for(let k=2;k>=0;k--){tx.strokeStyle=cols[k];const ps=pts[k];for(let j=1;j<ps.length;j++){tx.lineWidth=w0*wm*(ps[j-1][2]+ps[j][2])/2;tx.beginPath();tx.moveTo(ps[j-1][0],ps[j-1][1]);tx.lineTo(ps[j][0],ps[j][1]);tx.stroke()}}
+    x.globalAlpha=al;x.drawImage(tc,0,0);x.globalAlpha=1}
+  // the clips on the grabbed row ride the bow, column by column (the screen picture has no rainbow in it right now, just the clips)
+  for(let px=BUL.x0;px<BUL.x1;px+=st){const a=bulgePt(px,y0),b=bulgePt(px+st,y0),s1=a[2],w=(b[0]-a[0]);
+    for(const sc of srcs)x.drawImage(sc,ox+px*S_,oy+(y0-h)*S_,st*S_,2*h*S_,ox+a[0]*S_,oy+(a[1]-h*s1)*S_,w*S_+.8,2*h*s1*S_)}
+  // and the same row's clips are hidden from the flat picture underneath
+  }
 function loop(){if(!raf)raf=requestAnimationFrame(frame)}
 // ---------- recording: leap, 3-2-1, SING!, the rainbow pours out with your voice ----------
 const LIVE={level:0,lev:[],t0:0,stopAt:0,stretch0:0,pulses:[],last:0,drawnF:0,head0:0};
