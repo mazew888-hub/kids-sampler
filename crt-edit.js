@@ -38,12 +38,12 @@ C.root.addEventListener('pointermove',e=>{if(!A)return;const p=C.pt(e);
   if(A.k==='bud'){A.x=p.x;A.y=p.y;if(!A.moved&&Math.hypot(p.x-A.x0,p.y-A.y0)>10){A.moved=true;clearTimeout(A.hold);startDrag()}if(A.moved)C.loop()}});
 const up=e=>{if(!A)return;const a=A;A=null;
   if(a.k==='edge'){rebuild();renderAll();save();C.draw();C.poke(a.i);return}
-  if(a.k==='tap'){const sp=snapPart(a.t);if(sp){snap();const at=S.pads.filter(q=>q.e<=sp[0]+1e-6).length;S.pads.splice(at,0,newPad(sp[0],sp[1],S.pads.length));clampSel();rebuild();renderAll();save();const mv=[];for(let j=at+1;j<Math.min(8,S.pads.length);j++)mv.push([j,j-1]);C.draw();hit(at);C.sparks(a.x0,a.r.y,COLORS[colOf(at)][0]);if(at<8)C.rideNew(at,mv)}return}
+  if(a.k==='tap'){const sp=snapPart(a.t);if(sp){snap();const at=S.pads.filter(q=>q.e<=sp[0]+1e-6).length;S.pads.splice(at,0,newPad(sp[0],sp[1],S.pads.length));clampSel();rebuild();renderAll();save();const mv=[];for(let j=at+1;j<Math.min(8,S.pads.length);j++)mv.push([j,j-1]);C.draw();hit(at);C.react('laugh',900);C.sparks(a.x0,a.r.y,COLORS[colOf(at)][0]);if(at<8)C.rideNew(at,mv)}return}
   if(a.k==='bud'){clearTimeout(a.hold);if(!a.moved){C.poke(a.i);return}endDrag(a)}};
 C.dbg=()=>A;C.root.addEventListener('pointerup',up);C.root.addEventListener('pointercancel',up);
 // ---------- drag a buddy ----------
 let D=null;  // drag drawing state
-function startDrag(){const i=A.i;D={i,binT:now(),over:false};const arr=S.pads.map((_,j)=>j!==i);C.arrivedSet(arr);C.drawBuddies();C.SFX.pop();
+function startDrag(){const i=A.i;D={i,binT:now(),over:false};C.react('looking',60000);const arr=S.pads.map((_,j)=>j!==i);C.arrivedSet(arr);C.drawBuddies();C.SFX.pop();
   D.fx=C.addFx(99,(k,t)=>{if(!D||D.i!==i)return '';let o='';const bk=Math.min(1,(t-D.binT)/.25),[bx,by]=binXY(),over=A&&Math.hypot(A.x-bx,A.y-by)<60*L().bs;
     if(over!==D.over){D.over=over;if(over)C.SFX.tap()}
     o+=binSVG(bk,over?1:.35,over?1.12:1,over?1.12:1);
@@ -51,7 +51,7 @@ function startDrag(){const i=A.i;D={i,binT:now(),over:false};const arr=S.pads.ma
       const lean=Math.max(-14,Math.min(14,(A.x-(D.lx??A.x))*1.4));D.lx=A.x;
       const gk=Math.min(1,(t-D.binT)/.14),gs=1+.35*C.outback(gk);o+=`<ellipse cx="${A.x.toFixed(1)}" cy="${(A.y+L().bud*.55+8).toFixed(1)}" rx="${(L().bud*.42).toFixed(1)}" ry="${(L().bud*.1).toFixed(1)}" fill="#000" opacity=".45"/><g transform="translate(${A.x.toFixed(1)} ${(A.y-6-14*gk).toFixed(1)}) rotate(${lean.toFixed(1)}) scale(${gs.toFixed(3)})">${C.budOf(i,L().bud,'big','laugh')}</g>`}
     return o})}
-function clearDrag(){const f=D;if(f&&f.fx)f.fx.dur=1e-4;D=null;return f}
+function clearDrag(){if(D)C.react('rest_ready',1200);const f=D;if(f&&f.fx)f.fx.dur=1e-4;D=null;return f}
 function endDrag(a){const [bx,by]=binXY(),i=a.i;
   if(Math.hypot(a.x-bx,a.y-by)<60*L().bs){throwIn(i,a.x,a.y);return}
   // back to its spot: hop home, squash landing
@@ -70,7 +70,7 @@ function throwIn(i,x0,y0){clearDrag();const [bx,by]=binXY(),col=COLORS[colOf(i)]
       let o=binSVG(1,1,1.12,1.12);tr.forEach((p,n)=>{if(!n)return;const f=1-n/tr.length,q=tr[n-1];o+=`<line x1="${q[0].toFixed(1)}" y1="${q[1].toFixed(1)}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="${col}" stroke-width="${(L().bud*.5*f*s).toFixed(1)}" stroke-linecap="round" opacity="${(.4*f).toFixed(2)}"/>`});
       const sp=Math.abs(Math.cos(Math.PI*u));   // stretched along the path when fast, round at the top
       return o+`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(dir*u*400).toFixed(0)}) scale(${(s*(1-.15*sp)).toFixed(3)} ${(s*(1+.2*sp)).toFixed(3)})">${C.budOf(i,L().bud,'xx','O')}</g>`})},WU*1000);
-  setTimeout(()=>{starPuff(bx,by-18,col);C.SFX.land();C.shakeIt(4);C.sparks(bx,by-6,col);C.shock(bx,by,.6,1500,i);
+  setTimeout(()=>{starPuff(bx,by-18,col);C.react('shock',700);C.SFX.land();C.shakeIt(4);C.sparks(bx,by-6,col);C.shock(bx,by,.6,1500,i);
     C.addFx(.7,k=>{const v=q12(k*.7);let sx=1,sy=1,dy=0;
       if(v<.08){sx=1.32;sy=.66}else if(v<.25){const u=(v-.08)/.17;sx=1.32-.4*ease(u);sy=.66+.5*ease(u);dy=-22*Math.sin(Math.PI*u)}
       else if(v<.4){const u=(v-.25)/.15;sx=1.12;sy=.86;dy=-22*(1-u)*(1-u)+0}else{const u=(v-.4)/.3,w=Math.cos(Math.PI*u*2.5)*(1-u);sx=1+.08*w;sy=1-.1*w}
@@ -94,7 +94,7 @@ function favourite(i){if(libHas(i)){C.bubble('ALREADY LOVED');return}
         const kk=(k-CR)/(1-CR),u=kk<.5?eout(kk/.5)*.5:.5+Math.pow((kk-.5)/.5,2)*.5,hx=x+(T.x-x)*u,hy=y+(T.y-y)*u-150*Math.sin(Math.PI*Math.min(1,u)),sp=Math.abs(Math.cos(Math.PI*kk));
         tr.push([hx,hy,k]);let o='';tr.forEach((p,n)=>{const age=(k-p[2])/.35;if(age>1)return;o+=`<circle cx="${(p[0]+Math.sin(n*2.1)*6).toFixed(1)}" cy="${(p[1]+Math.cos(n*1.7)*6+18*age).toFixed(1)}" r="${(3.2*(1-age)+.4).toFixed(1)}" fill="${n%2?'#FFFFFF':PKL}" opacity="${(1-age).toFixed(2)}"/>`});
         return o+`<g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)}) scale(${(1-.22*sp).toFixed(3)} ${(1+.3*sp).toFixed(3)}) translate(${(-hx).toFixed(1)} ${(-hy).toFixed(1)})">${C.heartSVG(hx,hy,1.6,Math.sin(kk*9)*10,1)}</g>`});
-      setTimeout(()=>{C.SFX.land();C.shakeIt(3);keepSound(i);C.shock(T.x,T.y,.6,1500);setTimeout(()=>C.popBadge(i),250);
+      setTimeout(()=>{C.SFX.land();C.shakeIt(3);keepSound(i);C.react('love',1400);C.shock(T.x,T.y,.6,1500);setTimeout(()=>C.popBadge(i),250);
         C.addFx(.8,k=>{const v=Math.min(1,q12(k*.8)/.5);let sx=1,sy=1;if(v<.15){sx=1.25;sy=.75}else{const w=Math.cos(Math.PI*(v-.15)/.85*2.5)*(1-(v-.15)/.85);sx=1+.12*w;sy=1-.14*w}
           const fl=Math.max(0,1-k*3.5),sr=(70+40*k)*fl;let o=C.tileSVG(.18+.8*(1-k),1+.3*(1-k),sx,sy,0,0,'')+(fl>0?`<path transform="translate(${T.x} ${T.y}) rotate(${(k*90).toFixed(0)})" d="M0 ${-sr} Q${sr*.12} ${-sr*.12} ${sr} 0 Q${sr*.12} ${sr*.12} 0 ${sr} Q${-sr*.12} ${sr*.12} ${-sr} 0 Q${-sr*.12} ${-sr*.12} 0 ${-sr}Z" fill="#FFFFFF" opacity="${fl.toFixed(2)}"/>`:'')+C.ring(T.x,T.y,30+110*eout(Math.min(1,k*2.2)),PK,14*(1-Math.min(1,k*2.2))+1,1-Math.min(1,k*2.2));
           for(let j=0;j<10;j++){const a=-Math.PI*(j+.5)/10,v0=90+40*(j%3),px=T.x+Math.cos(a)*v0*k*1.3,py=T.y+Math.sin(a)*v0*k*1.6+170*k*k;o+=j%2?C.heartSVG(px,py,.45*(1-k)+.15,a*40,1-k):`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(3.4*(1-k)+.5).toFixed(1)}" fill="${j%4?'#FFFFFF':PKL}" opacity="${(1-k).toFixed(2)}"/>`}return o})},1050)},350)},500)}
