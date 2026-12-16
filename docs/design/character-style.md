@@ -36,3 +36,5 @@ Review notes, 15 Dec call:
 - THINKING reads bewildered; dots go nowhere -> proper thought trail.
 - PROUD: maybe. READY: good face, remove the lines on his head.
 - CUT: Flinch, Sad, Crying (as drawn), Wink + tongue (tongues keep landing badly).
+- Wink: plain wink (no tongue) instead of Wink + tongue.
+- GOAL (user, 15 Dec call): a library big enough for a REACTION SYSTEM. Many sounds and rhythms play, so he must not cycle the same two faces: engaged while things play, reacts when they stop, answers everything you do in the app.
