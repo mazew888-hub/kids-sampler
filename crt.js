@@ -134,6 +134,9 @@ function tileSVG(glow=.18,heart=1,sx=1,sy=1,dx=0,rot=0,f=G){const T=L.tile,x=T.x
 // moving effects never use the blur filter: soft glow = a wide faint stroke under a thin bright one
 function heartSVG(x,y,s,rot=0,al=1){return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${s.toFixed(3)})" opacity="${Math.max(0,al).toFixed(2)}"><path d="${HP}" fill="${PK}" opacity=".22" transform="scale(1.7)"/><path d="${HP}" fill="${BL}" opacity=".7" transform="translate(-2 .6)"/><path d="${HP}" fill="${YE}" opacity=".7" transform="translate(2 -.4)"/><path d="${HP}" fill="${PK}"/><path d="${HP}" fill="#FFB3D4" opacity=".7" transform="translate(0 -1.5) scale(.55)"/><path d="${HP}" fill="none" stroke="${INK}" stroke-width="1.4" opacity=".85"/></g>`}
 function ring(x,y,r,col,w,op){w=Math.max(.1,w);op=Math.max(0,op);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(w*3.2).toFixed(1)}" opacity="${(op*.22).toFixed(2)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w.toFixed(1)}" opacity="${op.toFixed(2)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="#FFFFFF" stroke-width="${(w*.35).toFixed(1)}" opacity="${(op*.6).toFixed(2)}"/>`}
+// a buddy travelling as light: white-hot core, buddy-colour halo, fading comet trail (no filters: stacked circles)
+const lightOrb=(x,y,col,r,tr)=>{let o='';tr.forEach((p,k)=>{if(!k)return;const f=1-k/tr.length;o+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(r*(.4+.6*f)).toFixed(1)}" fill="${col}" opacity="${(.35*f).toFixed(2)}"/>`});
+  return o+`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*2.6).toFixed(1)}" fill="${col}" opacity=".18"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*1.55).toFixed(1)}" fill="${col}" opacity=".5"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*.95).toFixed(1)}" fill="#FFF8EC"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*.5).toFixed(1)}" fill="#FFFFFF"/>`};
 const orb=(x,y,r,col,op=.85)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*1.9).toFixed(1)}" fill="${col}" opacity="${(op*.25).toFixed(2)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" opacity="${op}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*.7).toFixed(1)}" fill="url(#core)"/>`;
 // ---------- the screen: separate layers, so only what moves gets redrawn ----------
 const root=document.createElement('div');root.id='crt';root.className='hide';
@@ -358,8 +361,17 @@ async function crtSingBack(){const run=++singCancel;if(M.mode==='stopped'&&stopD
     S.pads.forEach((_,i)=>setTimeout(()=>{if(run===singCancel&&i<8){BUD.react[i]={t0:now(),side:i%2?1:-1}}},i*70));
     setTimeout(()=>{if(run!==singCancel)return;face='happy';M.mode='rest';arrived=null;revealUI();bubble('AGAIN?')},1400)})}
 function ride(i,run){const g=segsOf(i)[0];if(!g||run!==singCancel){if(arrived)arrived[i]=true;budsBuilt='';drawBuddies();return}
-  const col=COLORS[colOf(i)][0],La=Lnear((g.xa+g.xb)/2,g.cy),Lb=L.lslot[i],dd=Math.max(.35,Math.abs(Lb-La)/1500)+.1,[sx,sy]=L.slots[i];
-  SFX.pop();addFx(dd,q=>{const pp=at(La+(Lb-La)*eout(q));return orb(pp[0],pp[1],11,col)});
+  const col=COLORS[colOf(i)][0],La=Lnear((g.xa+g.xb)/2,g.cy),Lb=L.lslot[i];let dd=Math.max(.35,Math.abs(Lb-La)/1500)+.1,[sx,sy]=L.slots[i];
+  // pops out of ITS sound (squash-pop up, happy), then dives into the rainbow as a light
+  const sp=at(La),POP=.34;SFX.pop();shock(sp[0],sp[1],.25,1400,-1);
+  addFx(POP,q=>{const v=q12(q*POP)/POP;let sc,sx_=1,sy_=1,op=1;if(v<.45){const k=v/.45;sc=.2+.9*outback(k);sx_=1-.12*Math.sin(Math.PI*k);sy_=1+.16*Math.sin(Math.PI*k)}else{const k=(v-.45)/.55;sc=1.1*(1-k*k);sx_=1-.4*k;sy_=1+.5*k;op=1-k*.6}
+    const y=sp[1]-34*Math.sin(Math.PI*Math.min(1,v/.6));return `<g opacity="${op.toFixed(2)}" transform="translate(${sp[0].toFixed(1)} ${y.toFixed(1)}) scale(${(sc*sx_).toFixed(3)} ${(sc*sy_).toFixed(3)})">${budOf(i,L.bud,'big','laugh')}</g>`+(v>.45?lightOrb(sp[0],y,col,10*(v-.45)/.55+2,[]):'')});
+  // travels through the rainbow as white light with a buddy-colour halo; seated buddies hop over it as it passes (leapfrog)
+  const passed={},trail=[];
+  setTimeout(()=>{if(run!==singCancel)return;addFx(dd,q=>{const Lq=La+(Lb-La)*ease(q),pp=at(Lq);trail.unshift(pp);if(trail.length>7)trail.length=7;
+    if(arrived)arrived.forEach((ok,j)=>{if(ok&&j!==i&&!passed[j]&&Math.abs(Lq-L.lslot[j])<30){passed[j]=1;BUD.react[j]={t0:now(),side:Lb>La?1:-1,amp:1.1};SFX.blip(j%3)}});
+    return lightOrb(pp[0],pp[1],col,12,trail)})},POP*1000-40);
+  dd+=POP;
   const base=at(Lb);   // then it hops up off the rainbow onto its spot: stretched launch, squash landing with sparks, settle
   setTimeout(()=>{if(run!==singCancel)return;SFX.hop();addFx(.38,q=>{const k=q12(q*.38)/.38,x=base[0]+(sx-base[0])*k,y=base[1]+(sy-base[1])*k-60*Math.sin(Math.PI*k);return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(.85 1.2)">${budOf(i,L.bud,'big','laugh')}</g>`});
     setTimeout(()=>{if(run!==singCancel)return;SFX.land();sparks(sx,sy+22,col);landSquash(i);shock(sx,sy,.35,1400,i)},380)},dd*1000)}
