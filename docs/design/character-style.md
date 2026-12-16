@@ -59,3 +59,7 @@ Review notes, 15 Dec call:
   5 Worried: reads concerned; unsure it has a place. 6 Flustered: works.
   7 Kiss: too much going on, too many red things; hard to read. 8 Content: flatten mouth to eyes, lower in the head.
   9 Laugh-cry: mouth too small, tears too high.
+  10 X_X: interesting, not right yet; try bigger + higher. 11 O_O: cut. 12 Adore: kind of working.
+  13 Touched: cut (black dots in eyes again). 14 Determined: reads worried, cut. 15 Mischief: cut. 16 Pout: cut (cheek lines don't work on him). 17 Drool: cut.
+  18 Eee!: really cool, KEEP. 19 Sparkle: cut. 20 Speechless: great, KEEP.
+  RULE: never put black dots/pupils/shine cut-outs inside his eyes. RULE: no extra lines on his cheeks/head.
