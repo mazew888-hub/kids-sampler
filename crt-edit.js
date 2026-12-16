@@ -94,7 +94,16 @@ function throwIn(i,x0,y0){clearDrag();const [bx,by]=binXY(),col=COLORS[colOf(i)]
 function starPuff(x,y,col){C.addFx(.55,k=>{let o='';for(let j=0;j<7;j++){const a=-Math.PI*(j+.5)/7,r=18+46*eout(k),px=x+Math.cos(a)*r,py=y+Math.sin(a)*r+30*k*k,s=(1-k)*(j%2?5:7);
   o+=`<path transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${(k*200+j*40).toFixed(0)}) scale(${(s/10).toFixed(3)})" d="M0 -10 L2.6 -3.4 L9.5 -3.1 L4.1 1.3 L5.9 8.1 L0 4.2 L-5.9 8.1 L-4.1 1.3 L-9.5 -3.1 L-2.6 -3.4Z" fill="${j%3?col:'#FFF3DC'}" opacity="${(1-k).toFixed(2)}"/>`}return o})}
 // ---------- favourite: hold still ----------
-function favourite(i){if(libHas(i)){C.bubble('ALREADY LOVED');return}
+let LOVEN=0,loveT=0;
+function loveAgain(i){const [x,y]=L().slots[i],col=COLORS[colOf(i)][0],t=now();LOVEN=t-loveT<4?Math.min(LOVEN+1,8):0;loveT=t;const n=8+LOVEN*4,big=1+LOVEN*.12;
+  AWAY.add(i);syncAway();C.SFX.fizz();C.react('love',900);
+  C.addFx(.45,k=>{const v=q12(k*.45)/.45,s=1+.25*v,j=3*v;const R=L().bud*.85,cf=2*Math.PI*R;return `<circle cx="${x}" cy="${y}" r="${R.toFixed(1)}" fill="none" stroke="${PK}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(cf*v).toFixed(1)} ${cf.toFixed(1)}" transform="rotate(-90 ${x} ${y})" opacity=".9"/><g transform="translate(${(x+Math.sin(v*80)*j).toFixed(1)} ${y}) rotate(${(Math.sin(v*60)*6*v).toFixed(1)}) scale(${s.toFixed(3)})">${C.budOf(i,L().bud,'big','laugh')}</g>`});
+  setTimeout(()=>{C.shakeIt(4+LOVEN*.6);C.SFX.sing();C.tone(880+LOVEN*90,1760+LOVEN*180,.25,.06,'triangle');
+    C.addFx(.6,k=>{const e=eout(k);let o=`<circle cx="${x}" cy="${y}" r="${(L().bud*(1.2+1.6*e)*big).toFixed(1)}" fill="${PK}" opacity="${(.22*(1-k)).toFixed(2)}"/>`+C.ring(x,y,30+(80+LOVEN*12)*e,PK,6*(1-k)+1,1-k);
+      for(let j=0;j<n;j++){const a=j/n*Math.PI*2+LOVEN*.4,r=(20+(60+LOVEN*10)*e)*(j%2?1:.8);o+=C.heartSVG(x+Math.cos(a)*r,y+Math.sin(a)*r-20*k*k,(.5*(1-k)+.2)*big,a*57,1-k*k)}return o});
+    C.addFx(.35,k=>`<g transform="translate(${x} ${y}) scale(${(1.25-.25*ease(k)).toFixed(3)})">${C.budOf(i,L().bud,'big','laugh')}</g>`);
+    setTimeout(()=>C.landSquash(i,()=>{AWAY.delete(i);syncAway()}),350)},450)}
+function favourite(i){if(libHas(i)){loveAgain(i);return}
   const [x,y]=L().slots[i],T=L().tile,col=COLORS[colOf(i)][0],arr=S.pads.map((_,j)=>j!==i);C.arrivedSet(arr);C.drawBuddies();C.SFX.fizz();
   // shake, grow, ring
   C.addFx(.5,k=>{const v=q12(k*.5)/.5,s=1+.25*v,j=3*v;const R=L().bud*.85,cf=2*Math.PI*R;return `<circle cx="${x}" cy="${y}" r="${R.toFixed(1)}" fill="none" stroke="${PK}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(cf*v).toFixed(1)} ${cf.toFixed(1)}" transform="rotate(-90 ${x} ${y})" opacity=".9"/><circle cx="${x}" cy="${y}" r="${R.toFixed(1)}" fill="none" stroke="${PK}" stroke-width="2" opacity=".25"/><g transform="translate(${(x+Math.sin(v*80)*j).toFixed(1)} ${y}) rotate(${(Math.sin(v*60)*6*v).toFixed(1)}) scale(${s.toFixed(3)})">${C.budOf(i,L().bud,'big','laugh')}</g>`});
