@@ -62,8 +62,8 @@ function handle(x,cy,side,col,u){const lc=light(col,.35),h=54*L.k,w=3.5*Math.sqr
 function budFace(ci,size,ek,mk){const b=D.BUD[ci%8],col=COLORS[ci%8][0],face=D.EY[ek||b[1]]+D.MO[mk||b[2]],sil='<rect x="-80" y="-80" width="160" height="160" rx="44"/>';
   return `<svg x="${-size/2}" y="${-size/2}" width="${size}" height="${size}" viewBox="-100 -100 200 200" overflow="visible"><g fill="#1E1D20" stroke="${col}" stroke-width="13">${sil}</g><g fill="${col}" fill-opacity=".32">${sil}</g><g transform="translate(0 -6) scale(1.12)">${face}</g></svg>`}
 
-function screenGrad(id,inv){const W=L.W,H=L.H,k=Math.sqrt(1+(.58/.42)**2),cx=W/2,cy=.42*H,rx=k*W/2,ry=k*.42*H;
-  return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${rx.toFixed(2)}" gradientTransform="${inv} translate(${cx} ${cy}) scale(1 ${(ry/rx).toFixed(5)}) translate(${-cx} ${-cy})"><stop offset="0" stop-color="#2A282C"/><stop offset=".55" stop-color="#1B1A1D"/><stop offset="1" stop-color="#121114"/></radialGradient>`}
+function screenGrad(id,inv){const W=L.W,H=L.H,k=Math.SQRT2,cx=W/2,cy=.5*H,rx=k*W/2,ry=k*.5*H;
+  return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${rx.toFixed(2)}" gradientTransform="${inv} translate(${cx} ${cy}) scale(1 ${(ry/rx).toFixed(5)}) translate(${-cx} ${-cy})"><stop offset="0" stop-color="#2E2D31"/><stop offset=".55" stop-color="#232226"/><stop offset="1" stop-color="#151417"/></radialGradient>`}
 // ---------- sound bits ----------
 function tone(f0,f1,d,vol=.15,type='sine',t0=0){const a=ac();if(!a||!master)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05)}
@@ -118,8 +118,8 @@ let micBuilt='',micBG=null,micLast='',micPaths=null,micBox=null;
 function micCrispSprite(face){return sprite('micc3|'+face+MICT.line,micBody(face).split('#1E1D20').join('#000000').split(INK).join(MICT.line),...MICBOX,pxu*Math.max(.5,L.hero.s)*1.15)}
 function screenBG(){const c=document.createElement('canvas');c.width=CV.MICC.width;c.height=CV.MICC.height;const x=c.getContext('2d'),w=FIT.w,h=FIT.h,d=FIT.dpr;
   // same as the page background: radial-gradient(ellipse at 50% 42%, ...) farthest-corner
-  const cx=w/2,cy=.42*h,rx=Math.max(cx,w-cx)*Math.SQRT2,ry=Math.max(cy,h-cy)*Math.SQRT2;x.setTransform(d,0,0,d*ry/rx,0,0);
-  const g=x.createRadialGradient(cx,cy*rx/ry,0,cx,cy*rx/ry,rx);g.addColorStop(0,'#2A282C');g.addColorStop(.55,'#1B1A1D');g.addColorStop(1,'#121114');x.fillStyle=g;x.fillRect(0,0,w,h*rx/ry);return c}
+  const cx=w/2,cy=.5*h,rx=Math.max(cx,w-cx)*Math.SQRT2,ry=Math.max(cy,h-cy)*Math.SQRT2;x.setTransform(d,0,0,d*ry/rx,0,0);
+  const g=x.createRadialGradient(cx,cy*rx/ry,0,cx,cy*rx/ry,rx);g.addColorStop(0,'#2E2D31');g.addColorStop(.55,'#232226');g.addColorStop(1,'#151417');x.fillStyle=g;x.fillRect(0,0,w,h*rx/ry);return c}
 let micReadyFace='happy';
 function placeMic(x,y,s,face,sx=1,sy=1,rot=0){
   // a face drawn for the first time takes a moment to bake: keep showing the last face until it's ready (never blink out)
@@ -154,13 +154,14 @@ const root=document.createElement('div');root.id='crt';root.className='hide';
 const LAYERS=['BASE:c','LV:c'];
 root.innerHTML=`<style>
 @font-face{font-family:SP;src:url(fonts/league-spartan-900.woff2) format('woff2')}
-#crt{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 42%,#2A282C 0%,#1B1A1D 55%,#121114 100%);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
+#crt{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 50%,#2E2D31 0%,#232226 55%,#151417 100%);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
 #crt.hide{display:none}#crtw{position:absolute;inset:0;will-change:transform}
 #crtw>svg,#crtw>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#crtLV,#crtDYN,#crtMICC{will-change:transform}#crtS{position:absolute;inset:0;pointer-events:none}#crtS img{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none;-webkit-user-drag:none}
-#crt .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);pointer-events:none}
-#crt .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55));pointer-events:none}
+#crt .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 2px,transparent 2px 5px);mix-blend-mode:multiply;pointer-events:none}
+#crt .mask{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,60,60,.10) 0 1px,rgba(60,255,90,.10) 1px 2px,rgba(60,120,255,.10) 2px 3px);mix-blend-mode:screen;pointer-events:none}
+#crt .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.6) 100%);pointer-events:none}
 #crtmsg{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);font:16px SP;letter-spacing:1px;color:#F6D3A1;text-shadow:0 0 10px rgba(246,211,161,.7);pointer-events:none;opacity:0;transition:opacity .3s;z-index:61;white-space:nowrap}
-</style><div id="crtw"><canvas id="crtBASE"></canvas><canvas id="crtLV"></canvas><canvas id="crtMICC"></canvas><div id="crtS"></div><svg id="crtDYN" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs>${D.DEFS}</defs><g id="crtBD"></g><g id="crtMIC"></g><g id="crtBUB"></g><g id="crtFX"></g><g id="crtTOP"></g></svg><svg id="crtLIB" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs></defs></svg></div><svg id="crtTMP" xmlns="${NS}" style="position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden"><defs>${D.DEFS}</defs><g></g></svg><div class="scan"></div><div class="vig"></div><div id="crtmsg"></div>`;
+</style><div id="crtw"><canvas id="crtBASE"></canvas><canvas id="crtLV"></canvas><canvas id="crtMICC"></canvas><div id="crtS"></div><svg id="crtDYN" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs>${D.DEFS}</defs><g id="crtBD"></g><g id="crtMIC"></g><g id="crtBUB"></g><g id="crtFX"></g><g id="crtTOP"></g></svg><svg id="crtLIB" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs></defs></svg></div><svg id="crtTMP" xmlns="${NS}" style="position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden"><defs>${D.DEFS}</defs><g></g></svg><div class="mask"></div><div class="scan"></div><div class="vig"></div><div id="crtmsg"></div>`;
 document.body.append(root);
 const W=root.querySelector('#crtw'),Lr={},CV={};
 CV.BASE=root.querySelector('#crtBASE');CV.LV=root.querySelector('#crtLV');CV.MICC=root.querySelector('#crtMICC');const SL=root.querySelector('#crtS');['BD','MIC','BUB','FX','TOP'].forEach(k=>Lr[k]=root.querySelector('#crt'+k));
@@ -486,7 +487,7 @@ function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phone
   if(sig!==lastLay){lastLay=sig;L=nl;prep();fitLayers();Object.values(Lr).forEach(g=>{g.innerHTML='';g._h=null;g._k=null});micBuilt='';micLast='';micBG=null;micBox=null;budsBuilt='';imgClearAll();envFor=null;if(window.CRTLIB)CRTLIB.relayout&&CRTLIB.relayout()}}
 function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on);
   // the strip under the iPhone home bar shows the page colour, not our screen: keep it the tube's edge colour while the TV is on
-  {const bg=on?'#121114':'';document.documentElement.style.background=bg;document.body.style.background=bg}
+  {const bg=on?'#151417':'';document.documentElement.style.background=bg;document.body.style.background=bg}
   if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';heroT0=now();bubble('TAP ME!')}wasBoot=false;drawStatic()}}
 // bake every face in the quiet moments so the first time he pulls one it's already there
 {const q=Object.keys(window.CRTFACES||{});const warm=()=>{if(!q.length)return;if(!root.classList.contains('hide')&&!['rec','stopped','leap','intro'].includes(M.mode)){const f=q[0];const a=micCrispSprite(f),b=micGlowSprite(f);if(a&&b)q.shift()}setTimeout(warm,180)};setTimeout(warm,2500)}
