@@ -44,3 +44,4 @@ Review notes, 15 Dec call:
 - Mouth chart v2 (15 Dec) from user's 11 mouth refs: tiny stylized mouths between the eyes (u, ω, smooch 3, small D, o, ▽, line, ~, tongue drop). /tmp/cute/s12.html. Refs kept locally in docs/expression-refs/mic-2026-12-15 (never committed) for a deep expression library.
 - Mouth chart v2 APPROVED direction (15 Dec): 'way better'. Small stylized mouths between the eyes.
 - RESTING (15 Dec call, user + Tulip): torn between D (dots + tiny smile, soft default) and E (beans + tiny D, a little more excited but still core). Proposed: D = default rest, E = perked-up rest. Pending confirm.
+- RESTING LOCKED (15 Dec): D (dots + tiny smile) = default rest; E (beans + tiny D, lower) = 'resting but ready', perked up before something happens. He drifts between them.
