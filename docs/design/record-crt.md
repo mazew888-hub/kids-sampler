@@ -161,3 +161,5 @@
 - AFTER THE INTRO (~14s in): feels like a completely different mode. The intro reads as an old arcade machine; then you're "in an abyss" with a "glowing TV guy". Not cohesive (raised before, still not reconciled).
 - TWO TAPS: "TAP!" on the logo screen, the show plays, then "TAP ME!" again. Being asked to tap twice feels odd.
 - THE HOP FORWARD: he seems to become a different character with different proportions: circular head before, OVAL head after. Doesn't look good. (Check: hop/leap stretch, and the hero-size mic drawing vs the logo-screen one.)
+- TAP ME STATE: proportions differ from the logo-screen mic. The DOTTED RING around him expresses nothing ("for no reason"). The SPARKLE from the T1 face reads as a shine on his head: again feels like a changed character.
+- TAP ME BUBBLE (the weirdest bit): its tail points LEFT while he is BELOW it, so it doesn't belong to him; its fill is pitch black, matching nothing, so it doesn't belong to this world either. Tail must point at him; fill must be the screen's own tone.
