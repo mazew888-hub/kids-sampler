@@ -158,3 +158,6 @@
 - OPENING: the app just blinks on (black -> him in one frame); no cohesive feeling. Wants it to feel like an ARCADE MACHINE TURNING ON, and then you see the little guy. (Note: Startup v3 on 14 Dec dropped the TV power-on; this brings a power-on back, as an arcade boot.)
 - LOGO-SCREEN TAP CUE: "TAP!" text doesn't work for a child too young to read. Needs a visual pull toward him, e.g. lines/pulses blinking off him.
 - TAPPING HIM (logo screen): no tactile feeling that you tapped; his reaction is no bigger than his idle wiggle. The tap needs a clear, immediate response (squash/pop, flash, sound) distinct from idle.
+- AFTER THE INTRO (~14s in): feels like a completely different mode. The intro reads as an old arcade machine; then you're "in an abyss" with a "glowing TV guy". Not cohesive (raised before, still not reconciled).
+- TWO TAPS: "TAP!" on the logo screen, the show plays, then "TAP ME!" again. Being asked to tap twice feels odd.
+- THE HOP FORWARD: he seems to become a different character with different proportions: circular head before, OVAL head after. Doesn't look good. (Check: hop/leap stretch, and the hero-size mic drawing vs the logo-screen one.)
