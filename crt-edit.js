@@ -83,16 +83,19 @@ function starPuff(x,y,col){C.addFx(.55,k=>{let o='';for(let j=0;j<7;j++){const a
 function favourite(i){if(libHas(i)){C.bubble('ALREADY LOVED');return}
   const [x,y]=L().slots[i],T=L().tile,col=COLORS[colOf(i)][0],arr=S.pads.map((_,j)=>j!==i);C.arrivedSet(arr);C.drawBuddies();C.SFX.fizz();
   // shake, grow, ring
-  C.addFx(.5,k=>{const v=q12(k*.5)/.5,s=1+.25*v,j=3*v;return C.ring(x,y,30+20*v,PK,3,v*.8)+`<g transform="translate(${(x+Math.sin(v*80)*j).toFixed(1)} ${y}) rotate(${(Math.sin(v*60)*6*v).toFixed(1)}) scale(${s.toFixed(3)})">${C.budOf(i,L().bud,'big','laugh')}</g>`});
+  C.addFx(.5,k=>{const v=q12(k*.5)/.5,s=1+.25*v,j=3*v;const R=L().bud*.85,cf=2*Math.PI*R;return `<circle cx="${x}" cy="${y}" r="${R.toFixed(1)}" fill="none" stroke="${PK}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(cf*v).toFixed(1)} ${cf.toFixed(1)}" transform="rotate(-90 ${x} ${y})" opacity=".9"/><circle cx="${x}" cy="${y}" r="${R.toFixed(1)}" fill="none" stroke="${PK}" stroke-width="2" opacity=".25"/><g transform="translate(${(x+Math.sin(v*80)*j).toFixed(1)} ${y}) rotate(${(Math.sin(v*60)*6*v).toFixed(1)}) scale(${s.toFixed(3)})">${C.budOf(i,L().bud,'big','laugh')}</g>`});
   setTimeout(()=>{C.shakeIt(6);C.SFX.sing();
     C.addFx(.5,k=>{let o=C.ring(x,y,30+80*eout(k),PK,6*(1-k)+1,1-k);for(let j=0;j<10;j++){const a=j/10*Math.PI*2,r=20+60*eout(k);o+=C.heartSVG(x+Math.cos(a)*r,y+Math.sin(a)*r,.5*(1-k)+.2,a*57,1-k)}return o});
     C.addFx(.35,k=>`<g transform="translate(${x} ${y}) scale(${(1.25-.25*ease(k)).toFixed(3)})">${C.budOf(i,L().bud,'big','laugh')}</g>`);
     // the heart's long-hang jump into the tile
     setTimeout(()=>{C.arrivedSet(null);C.draw();C.SFX.hop();
-      C.addFx(.9,k=>{const u=k<.5?eout(k/.5)*.5:.5+Math.pow((k-.5)/.5,2)*.5,hx=x+(T.x-x)*u,hy=y+(T.y-y)*u-150*Math.sin(Math.PI*Math.min(1,u)),hang=Math.sin(Math.PI*k);
-        return C.heartSVG(hx,hy,1.5+.4*hang,Math.sin(k*9)*12,1)});
+      const tr=[];C.addFx(1.05,k=>{const CR=.14/1.05;
+        if(k<CR){const c=k/CR;return `<g transform="translate(${x} ${y+8*c}) scale(${(1+.25*c).toFixed(3)} ${(1-.3*c).toFixed(3)}) translate(${-x} ${-y})">${C.heartSVG(x,y,1.5,0,1)}</g>`}
+        const kk=(k-CR)/(1-CR),u=kk<.5?eout(kk/.5)*.5:.5+Math.pow((kk-.5)/.5,2)*.5,hx=x+(T.x-x)*u,hy=y+(T.y-y)*u-150*Math.sin(Math.PI*Math.min(1,u)),sp=Math.abs(Math.cos(Math.PI*kk));
+        tr.push([hx,hy,k]);let o='';tr.forEach((p,n)=>{const age=(k-p[2])/.35;if(age>1)return;o+=`<circle cx="${(p[0]+Math.sin(n*2.1)*6).toFixed(1)}" cy="${(p[1]+Math.cos(n*1.7)*6+18*age).toFixed(1)}" r="${(3.2*(1-age)+.4).toFixed(1)}" fill="${n%2?'#FFFFFF':PKL}" opacity="${(1-age).toFixed(2)}"/>`});
+        return o+`<g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)}) scale(${(1-.22*sp).toFixed(3)} ${(1+.3*sp).toFixed(3)}) translate(${(-hx).toFixed(1)} ${(-hy).toFixed(1)})">${C.heartSVG(hx,hy,1.6,Math.sin(kk*9)*10,1)}</g>`});
       setTimeout(()=>{C.SFX.land();C.shakeIt(3);keepSound(i);C.shock(T.x,T.y,.6,1500);setTimeout(()=>C.popBadge(i),250);
-        C.addFx(.5,k=>{const v=q12(k*.5)/.5;let sx=1,sy=1;if(v<.15){sx=1.25;sy=.75}else{const w=Math.cos(Math.PI*(v-.15)/.85*2.5)*(1-(v-.15)/.85);sx=1+.12*w;sy=1-.14*w}
-          let o=C.tileSVG(.18+.8*(1-k),1+.3*(1-k),sx,sy,0,0,'')+`<circle cx="${T.x}" cy="${T.y}" r="${30+40*k}" fill="#FFFFFF" opacity="${(.7*(1-k)).toFixed(2)}"/>`;
-          for(let j=0;j<8;j++){const a=-Math.PI*(j+.5)/8,r=30+50*eout(k);o+=`<circle cx="${(T.x+Math.cos(a)*r).toFixed(1)}" cy="${(T.y+Math.sin(a)*r).toFixed(1)}" r="${(3*(1-k)+.5).toFixed(1)}" fill="${[PK,'#FFFFFF',PKL][j%3]}" opacity="${(1-k).toFixed(2)}"/>`}return o})},900)},350)},500)}
+        C.addFx(.8,k=>{const v=Math.min(1,q12(k*.8)/.5);let sx=1,sy=1;if(v<.15){sx=1.25;sy=.75}else{const w=Math.cos(Math.PI*(v-.15)/.85*2.5)*(1-(v-.15)/.85);sx=1+.12*w;sy=1-.14*w}
+          const fl=Math.max(0,1-k*3.5),sr=(70+40*k)*fl;let o=C.tileSVG(.18+.8*(1-k),1+.3*(1-k),sx,sy,0,0,'')+(fl>0?`<path transform="translate(${T.x} ${T.y}) rotate(${(k*90).toFixed(0)})" d="M0 ${-sr} Q${sr*.12} ${-sr*.12} ${sr} 0 Q${sr*.12} ${sr*.12} 0 ${sr} Q${-sr*.12} ${sr*.12} ${-sr} 0 Q${-sr*.12} ${-sr*.12} 0 ${-sr}Z" fill="#FFFFFF" opacity="${fl.toFixed(2)}"/>`:'')+C.ring(T.x,T.y,30+110*eout(Math.min(1,k*2.2)),PK,14*(1-Math.min(1,k*2.2))+1,1-Math.min(1,k*2.2));
+          for(let j=0;j<10;j++){const a=-Math.PI*(j+.5)/10,v0=90+40*(j%3),px=T.x+Math.cos(a)*v0*k*1.3,py=T.y+Math.sin(a)*v0*k*1.6+170*k*k;o+=j%2?C.heartSVG(px,py,.45*(1-k)+.15,a*40,1-k):`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(3.4*(1-k)+.5).toFixed(1)}" fill="${j%4?'#FFFFFF':PKL}" opacity="${(1-k).toFixed(2)}"/>`}return o})},1050)},350)},500)}
 })();
