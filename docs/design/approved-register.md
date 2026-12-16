@@ -1,0 +1,73 @@
+# Echo Pop — approved decisions register (audit 16 Dec 2026, live = v35)
+
+How to use this: before changing any part of the app, read its entries here and repeat them in the read-back ("approved: X, staying"). Anything that would alter an approved item needs a sample shown first. Status is what the LIVE app does, checked against the code (v35 = live) and the iPhone recording of 16 Dec 14:49.
+
+Status key: ✅ matches · ❌ regressed (live differs from what was approved) · ⚠️ built but broken or performing badly · ⏳ decided, not built yet · ❔ not shown in the recording; code present, not verified on the phone
+
+---
+
+## A. Regressions — live differs from an approval (fix first)
+
+| # | Approved | Live (v35) | Evidence | How it happened |
+|---|---|---|---|---|
+| A1 | **Most Loved opening (15 Dec, library-open-drop-v3.mp4):** tile squash → one "boop" + one pink RING → ring jostles what it passes → strikes the top (~0.4s), knock + little shake → panel drops (~0.35s, accelerating) → thunk, settle bounce, jingle | The ring is replaced by a pink BEAM that shoots up from the tile and "carries" the panel down | Recording 122.5–123.3s; v35 commit changed `ringDraw` into a beam | Claude, v35 (07:27 today), answering "feels disconnected" without a sample |
+| A2 | **Big leap to the corner (14 Dec):** wind-up squash with a little shake, stretched launch, high arc shrinking into the distance, CRT crackle, small squash landing with sparks, stretch-settle | Wind-up only 4–5% (invisible), he shrinks in the first frames of the jump (reads as a one-frame snap), landing squash 2.5% (none); stray dash lines under him | Recording 17.05–17.65s (zoom_leap.jpg); `leapPose` in crt.js | Claude, v35: "lands too hard" note over-corrected; shrink front-loaded |
+| A3 | **Picking the channel you're already on just closes the guide (your note, fixed in v31)** | Still plays the tube switch-off (bright band collapsing) — the v31 fix only routed it through the close, which itself switches the tube off | Recording 148.5–148.8s; `closeG` → `coverClose` in crt-guide.js | Claude, v31: reported fixed, never was |
+| A4 | **Sing-back (approved storyboard):** he sings each sound back, each buddy makes its sound as it rides | First sing-back after recording is completely silent (35–60s); later sing-back has sound | Sound track of the recording | Bug: phone left in recording mode after the mic (audio session never reset) — to confirm on device |
+
+## B. Built, but broken or performing badly
+
+| # | Decision | Problem in live |
+|---|---|---|
+| B1 | Lifted row (16 Dec, approved sketch) | ~20 fps while held; let-go wave takes ~2.2s instead of 0.5s on the phone (zoom_rel.jpg) |
+| B2 | Switching rows while one is lifted | Row snaps flat in one frame; should do its let-go |
+| B3 | Lifted second row | Sits over the shelf buddies with their faces showing through |
+| B4 | Power-on (16 Dec): point of light → bloom → draws his outline → face boops open | All happens in ~1s, outline barely visible; whole power-on silent; grey launch screen flashes first |
+| B5 | Rainbow-end POOF (16 Dec) | Reads as a white smudge bottom-left; thin red line flashes under the rainbow (35.75s) |
+| B6 | Mic permission | iPhone asks every launch; "TAP ALLOW!" appears after the logo and he waits (ask during the logo instead) |
+| B7 | Flick buddies (16 Dec) | Can fly off the top under the status bar; few frames |
+| B8 | Recording / Most Loved / guide moments | No sound effects (pour, ticks, drop, guide) |
+| B9 | Second recording (172s) | Whole scene vanishes in one frame before the countdown |
+| B10 | Most Loved panel (approved size) | Drops in one or two frames on the phone (should be ~0.35s); very empty with 2 entries |
+
+## C. Decided, not built yet
+
+- ⏳ GAME SELECT screen (15 Dec arcade frame + 16 Dec sample): live still says CHANNELS, old guide.
+- ⏳ Chunky arcade words (READY / GO / CONTINUE) instead of speech bubbles (15 Dec).
+- ⏳ Attract mode (15 Dec).
+- ⏳ Eyes change far less often than the mouth (15 Dec) — partly.
+- ⏳ Beats: sound-length light trails (16 Dec); overlap rule still open.
+- ⏳ iPad parts in the locked iPhone part style (15 Dec).
+
+## D. Approved and matching in live
+
+- ✅ Arcade-machine frame; lighter textured screen tone everywhere (15 Dec, "do not reopen").
+- ✅ Mic: one drawing, warm vector-monitor look; body matches the screen; head stays one shape.
+- ✅ Silhouette draw-on uses only the visible lines; face arrives as closed lines then boops open.
+- ✅ One tap starts it all; no CHANNELS tag on the Tap-me screen.
+- ✅ 3·2·1 rings blue / yellow / orange with blips; SING! rings burst; REC bubble.
+- ✅ Rainbow pours out of a soft white light (spawns the rainbow); voice waves are light bands; bars drawn in light; 15 s clock, tap to stop.
+- ✅ Bracket moment on the rainbow's pulse; each sung sound sends light to its part.
+- ✅ Buddies burst up, dive in, ride as a comet behind seated buddies, catch the light (halo + tickle), pop out at their spot; heart tile arrives like the last buddy.
+- ✅ Bottom row (wand · channel tag · effects), Undo tag by the bubble, top of the screen free.
+- ✅ Library tile at the end of the rainbow; MOST LOVED high-score look (marquee, ranks in colour, scores, white-outlined hearts); tap a row = plays + cursor.
+- ✅ Remove a favourite = swipe (buddy hangs on at the trailing end, flick throws it) — replaced the hold-for-X decision.
+- ✅ Library close: ring kicks the panel up (Newton's cradle), rigid shake; CRT glitch removed at your request (v31).
+- ✅ Bin pops up over the Effects tag while a buddy is out (approved 14 Dec). *Claude wrongly flagged it as "modern UI" in today's review.*
+- ✅ Buddies keep their own colour when sounds are added or removed; favourited buddies wear the pink heart badge.
+- ✅ Lifted-row editing design (pinned corners, whole row forward, curls, stays up, downstream wave, buddy tap lets go) and the stepped-pixel look with sharp waveforms — see B1–B3 for how it runs.
+
+## E. Not seen in the recording (code present, check on the phone)
+
+- ❔ Favouriting (hold → shake, heart burst, jump into the Library).
+- ❔ Bin throw (fling arc, bin reacts on impact).
+- ❔ Drag a buddy out of MOST LOVED onto the next free spot (score +1).
+- ❔ Re-loving an already-loved buddy (more hearts each time, capped).
+- ❔ Tap-to-add while a row is lifted.
+- ❔ iPad layouts.
+
+## F. Corrections to the design notes made in this audit
+
+- The notes still said the Library close has a CRT glitch; you removed it (chat, before v31). Corrected.
+- The "remove a favourite = hold for X" line is superseded by the swipe. Marked.
+- The opening line now points back to this register.
