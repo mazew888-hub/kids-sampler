@@ -176,3 +176,6 @@
 - RAINBOW RENDERING while recording (0:39): first elbow has a BLACK LINE on its left and a BLUE SQUARE FADE on its right; the right-side elbow BUBBLES OUTWARD, loses its tight formation, looks hand-painted; not clean and uniform like the references. (Cause to confirm: the v32 "stripes swell with your voice" strokes. Remove/redo; corners must stay tight.)
 - GLOW: still deeply disappointed that the glow just isn't there.
 - VOICE PULSES: the white balls drop out of the MIDDLE OF HIS HEAD and roll out of his body ("like poop"). Terrible. WANTED: his whole SILHOUETTE (the outline, not the inside) glows and pulses with the voice; that pulse runs DOWN HIS OUTLINE and then into the rainbow.
+- VOICE PULSES should feel like WAVES, not glowing circles running down the line: waves and pulses, it needs to feel like AUDIO.
+- PACING: everything is RUSHED; things fly out of him too fast for no reason. Slow down.
+- END OF RECORDING: when the white light hits the end (the zip to the shelves) it just rushes off, "like it has an appointment"; no fun movement. Needs a playful, readable move.
