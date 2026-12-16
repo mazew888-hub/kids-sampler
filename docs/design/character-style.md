@@ -45,3 +45,8 @@ Review notes, 15 Dec call:
 - Mouth chart v2 APPROVED direction (15 Dec): 'way better'. Small stylized mouths between the eyes.
 - RESTING (15 Dec call, user + Tulip): torn between D (dots + tiny smile, soft default) and E (beans + tiny D, a little more excited but still core). Proposed: D = default rest, E = perked-up rest. Pending confirm.
 - RESTING LOCKED (15 Dec): D (dots + tiny smile) = default rest; E (beans + tiny D, lower) = 'resting but ready', perked up before something happens. He drifts between them.
+- Redraw sheet v1 notes (15 Dec call): KEEP Yay, Dizzy, Wink, Curious, Ready.
+  WOW: no black inside eyes; too close to Curious; should be a GASP (big open mouth).
+  SLEEPY: adorable; second z eaten by the head (put z's outside); face a bit lower, head at rest.
+  SHY: the tiny u mouth sits too low: closer to eye level (not fully), eyes further apart, cheeks closer to the bottom edges of the eyes.
+  THINKING: reads as a blank stare; another pass.
