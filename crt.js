@@ -277,7 +277,7 @@ function drawRB(head){if(head===rbHead&&!rbDirty)return;rbHead=head;rbDirty=fals
 function composeBase(t){if(M.mode==='rec'||(M.mode==='stopped'&&!LIVE.zipped))return;const tagMoving=BASE.tag&&t-BASE.tagT<1.05&&t>=BASE.tagT;if(!BASE.dirty&&!tagMoving)return;
   const rb=rbHead?rbSprite():null,pt=statSprite(BASE.pt),ui=statSprite(BASE.ui),tg=statSprite(BASE.tag);
   if((rbHead&&!rb)||(BASE.pt&&!pt)||(BASE.ui&&!ui)||(BASE.tag&&!tg))return;  // wait until the pictures are ready, keep showing the old frame
-  BASE.dirty=false;clearCV('BASE');const c=ctxOf('BASE');
+  BASE.dirty=false;BASE.ver=(BASE.ver||0)+1;clearCV('BASE');const c=ctxOf('BASE');
   if(rbHead&&BUL.noRB){const pat=c.createPattern(rb.cv,'no-repeat');pat.setTransform(new DOMMatrix([1/rb.res,0,0,1/rb.res,0,0]));const P=L.pts,R=BUL.R,cut=[[0,idx(Math.max(0,BUL.sa-R))],[idx(Math.min(CUM[CUM.length-1],BUL.sb+R)),idx(Math.min(rbHead,L.LEND))]];
     c.strokeStyle=pat;c.lineWidth=150*Math.max(1,L.lane[0]/9);c.lineJoin='round';c.lineCap='butt';for(const [i0,i1] of cut){if(i1<=i0)continue;c.beginPath();c.moveTo(P[i0][0],P[i0][1]);for(let i=i0+1;i<=i1;i++)c.lineTo(P[i][0],P[i][1]);c.stroke()}}
   if(rbHead&&!BUL.noRB){if(rbHead>=L.LEND)c.drawImage(rb.cv,0,0,L.W,L.H);else{const pat=c.createPattern(rb.cv,'no-repeat');pat.setTransform(new DOMMatrix([1/rb.res,0,0,1/rb.res,0,0]));
@@ -503,19 +503,25 @@ function renderBulge(t){const c=CV.BUL,dt=Math.min(.05,Math.max(0,t-(BUL.lt||t))
   // the row itself, lifted, in the approved retro look (16 Dec): rainbow + clip boxes STEPPED (chunky pixels), waveform bars SHARP on their own layer
   const rbS=rbHead?rbSprite():null,bxS=statSprite(BASE.ptBox),brS=statSprite(BASE.ptBars),split=rbS&&(!BASE.ptBox||bxS)&&(!BASE.ptBars||brS);
   const FBc=mk('fb',c.width,HH),fb=FBc.getContext('2d');fb.setTransform(1,0,0,1,0,0);fb.clearRect(0,0,FBc.width,FBc.height);fb.setTransform(S_,0,0,S_,ox,oy-Y0);
-  const copy=(ctx,img,ws,hs,sx,sw,X0,Ww,sc)=>{const kx=img.width/ws,ky=img.height/hs;ctx.drawImage(img,sx*kx,(y-h)*ky,sw*kx,2*h*ky,X0,y-h*sc,Ww,2*h*sc)};
-  const lay=(sx,sw,X0,Ww,sc)=>{if(split){copy(fx,rbS.cv,L.W,L.H,sx,sw,X0,Ww,sc);if(bxS)copy(fx,bxS.cv,L.W,L.H,sx,sw,X0,Ww,sc);if(brS)copy(fb,brS.cv,L.W,L.H,sx,sw,X0,Ww,sc)}
-    else for(const src of srcs)fx.drawImage(src,ox+sx*S_,oy+(y-h)*S_,sw*S_,2*h*S_,X0,y-h*sc,Ww,2*h*sc);
-    if(split&&CV.LV._on)fb.drawImage(CV.LV,ox+sx*S_,oy+(y-h)*S_,sw*S_,2*h*S_,X0,y-h*sc,Ww,2*h*sc)};
-  if(!BUL.rel){const a=liftS(0),b=liftS(LF.Lr),X0=Math.min(a[0],b[0]),Ww=Math.abs(b[0]-a[0]),sc=LF.w[LF.N>>1],sx=Math.min(r.x0,r.x1);lay(sx,LF.Lr,X0,Ww,sc)}
-  else{const st=3;for(let s=0;s<LF.Lr;s+=st){const i=Math.min(LF.N,Math.round(s/LF.Lr*LF.N));if(LF.w[i]-1<.004*BUL.A)continue;
+  // SPEED: the row's own picture (rainbow + boxes, and the bars) is cut out ONCE per grab into two small strips; every frame only moves/scales those
+  const xs=Math.min(r.x0,r.x1),SW=Math.max(1,Math.ceil(LF.Lr*S_)),SH=Math.max(1,Math.ceil(2*h*S_));
+  const key=[r.y,xs,LF.Lr,S_,BASE.ver,split?1:0,rbS&&rbS.cv.width,bxS?1:0,brS?1:0].join('|');
+  if(renderBulge._key!==key){renderBulge._key=key;const A=mk('sa',SW,SH),B=mk('sb',SW,SH),ax=A.getContext('2d'),bx=B.getContext('2d');ax.clearRect(0,0,SW,SH);bx.clearRect(0,0,SW,SH);
+    const cut=(ctx,img,ws,hs)=>{const kx=img.width/ws,ky=img.height/hs;ctx.drawImage(img,xs*kx,(y-h)*ky,LF.Lr*kx,2*h*ky,0,0,SW,SH)};
+    if(split){cut(ax,rbS.cv,L.W,L.H);if(bxS)cut(ax,bxS.cv,L.W,L.H);if(brS)cut(bx,brS.cv,L.W,L.H)}
+    else for(const src of srcs)ax.drawImage(src,ox+xs*S_,oy+(y-h)*S_,SW,SH,0,0,SW,SH)}
+  const SA=renderBulge.sa,SB=renderBulge.sb,live=split&&CV.LV._on;
+  const lay=(sx,sw,X0,Ww,sc)=>{const u=(sx-xs)*S_,uw=Math.max(1,sw*S_);fx.drawImage(SA,u,0,uw,SH,X0,y-h*sc,Ww,2*h*sc);if(split)fb.drawImage(SB,u,0,uw,SH,X0,y-h*sc,Ww,2*h*sc);
+    if(live)fb.drawImage(CV.LV,ox+sx*S_,oy+(y-h)*S_,sw*S_,2*h*S_,X0,y-h*sc,Ww,2*h*sc)};
+  if(!BUL.rel){const a=liftS(0),b=liftS(LF.Lr),X0=Math.min(a[0],b[0]),Ww=Math.abs(b[0]-a[0]),sc=LF.w[LF.N>>1];lay(xs,LF.Lr,X0,Ww,sc)}
+  else{const st=4;for(let s=0;s<LF.Lr;s+=st){const i=Math.min(LF.N,Math.round(s/LF.Lr*LF.N));if(LF.w[i]-1<.004*BUL.A)continue;
     const sx=Math.min(r.x0+sg*s,r.x0+sg*(s+st)),a=liftS(s),b=liftS(Math.min(LF.Lr,s+st)),X0=Math.min(a[0],b[0]),Ww=Math.abs(b[0]-a[0]);lay(sx,st,X0,Ww+.6/S_,a[1])}}
   // step the rainbow + boxes into chunky pixels (3 screen points each)
   {const px=3*FIT.s*d,Q=mk('q',Math.ceil(c.width/px),Math.ceil(HH/px)),qx=Q.getContext('2d');qx.setTransform(1,0,0,1,0,0);qx.clearRect(0,0,Q.width,Q.height);qx.imageSmoothingEnabled=true;qx.drawImage(FRc,0,0,Q.width,Q.height);
     fx.setTransform(1,0,0,1,0,0);fx.clearRect(0,0,FRc.width,FRc.height);fx.imageSmoothingEnabled=false;fx.drawImage(Q,0,0,FRc.width,FRc.height);fx.imageSmoothingEnabled=true}
   // dim what the lifted row covers (cut from its own shapes, nudged down a touch) by showing the screen's background through it
   const F=6,CLc=mk('cl',Math.ceil(c.width/F),Math.ceil(HH/F)),cx=CLc.getContext('2d');cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,CLc.width,CLc.height);
-  for(let i=0;i<3;i++){cx.drawImage(FRc,0,0,CLc.width,CLc.height);cx.drawImage(FBc,0,0,CLc.width,CLc.height)}
+  cx.globalCompositeOperation='lighter';cx.drawImage(FRc,0,0,CLc.width,CLc.height);cx.drawImage(FRc,0,0,CLc.width,CLc.height);cx.drawImage(FBc,0,0,CLc.width,CLc.height);cx.globalCompositeOperation='source-over';
   if(!bowBG||bowBG.width!==c.width)bowBG=screenBG();const PT=mk('pt',c.width,HH),px_=PT.getContext('2d');px_.globalCompositeOperation='source-over';px_.clearRect(0,0,PT.width,PT.height);
   px_.drawImage(bowBG,0,Y0,c.width,HH,0,0,c.width,HH);px_.globalCompositeOperation='destination-in';px_.drawImage(CLc,0,8*Lk*S_,c.width,HH);px_.globalCompositeOperation='source-over';
   x.setTransform(1,0,0,1,0,0);if(c._band)x.clearRect(0,c._band[0],c.width,c._band[1]);x.clearRect(0,Y0,c.width,HH);c._band=[Y0,HH];
