@@ -197,6 +197,10 @@
 - DECISION NEEDED: the opening screen is themed with a much LIGHTER screen than the interactive Record screen. Pick one screen tone and use it everywhere.
 - TAPPING SOUNDS: the mic sings along (good), but big mouths and tiny mouths flicker really fast: "a ball of noise". Decide how quickly he may change expression, then add the breakdowns / overshoots. (Interim: a face now holds at least ~0.26 s.)
 
+
+## RULE (16 Dec, user): no modern app design language
+When we need a function that modern apps have (drag handles, drop shadows, grip dots, X buttons, sheets, toggles...), we KEEP THE FUNCTION but RESTYLE IT in our own language: an 80s/90s arcade machine on a CRT, everything made of light. No phone-app UI elements as-is. Check every new interaction against this before showing it.
+
 ## ARCADE MACHINE frame (decided on the 15 Dec call)
 - The whole app is an ARCADE MACHINE, not a television (arcade = CRT + interactivity; fits the 80s/90s theme). This is the cohesion.
 - Follows from it: a boot-up; an attract mode that pulls a kid in without reading; MOST LOVED is already the high-score table; the channel guide becomes a GAME SELECT screen; he is the game's MASCOT with one sprite that never changes; text becomes chunky arcade words flashed on screen (READY, GO, CONTINUE) rather than speech bubbles; the flow is a game loop (3-2-1 SING = round start, sing-back = stage clear, AGAIN = continue).
@@ -246,3 +250,4 @@ Still open: arcade words instead of speech bubbles + game select (waiting on ref
 - Editing LIFT sample built: touching anywhere on a part grabs it (edge hit area wider too); the part lifts toward you (grows, rises, shadow, glowing outline), the edge nearer your finger gets a big bright handle with grip dots and follows your finger; drops back when you let go.
 - (08:05 call) Swipe: the row stopped but the buddy wasn't holding on. Now he scrambles back to the row's TRAILING end and hangs half out, tilted and nervous; the next flick THROWS him tumbling off-screen as the row slides out. List no longer blinks empty on removal.
 - (08:14 call) Lit buddies: the buddy's own colour should glow too and its face go bright white, like light from inside. Built: a light layer in front of the buddies (screen-added) - body tints with its colour, outline blooms, soft white from the middle.
+- (08:16 call) Editing restyled by the RULE: no drop shadow / grip dots. Grabbed part lights up, blinking corner brackets snap in (arcade target lock), moving edge = bright beam with chunky blinking arrows. Plus REACTIVITY: the whole screen BOWS toward your finger (zooms from the touch point and tilts toward it), follows your finger, eases back with a spring on release.
