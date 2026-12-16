@@ -157,3 +157,4 @@
 ## v32 walkthrough notes (15 Dec, user on a call, recording 21:46)
 - OPENING: the app just blinks on (black -> him in one frame); no cohesive feeling. Wants it to feel like an ARCADE MACHINE TURNING ON, and then you see the little guy. (Note: Startup v3 on 14 Dec dropped the TV power-on; this brings a power-on back, as an arcade boot.)
 - LOGO-SCREEN TAP CUE: "TAP!" text doesn't work for a child too young to read. Needs a visual pull toward him, e.g. lines/pulses blinking off him.
+- TAPPING HIM (logo screen): no tactile feeling that you tapped; his reaction is no bigger than his idle wiggle. The tap needs a clear, immediate response (squash/pop, flash, sound) distinct from idle.
