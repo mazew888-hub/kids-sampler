@@ -213,11 +213,11 @@ function drawBuddies(){if(budsHidden()){BUD.list=[];for(let i=0;i<8;i++){imgHide
 function animBuddies(t,force){if(!BUD.list)return;const tq=q12(t);if(!force&&BUD._t===tq&&!Object.keys(BUD.react).length)return;BUD._t=tq;const h=L.bud/2;
   for(const [i,sp] of BUD.list){const ph=i*1.7;let rot=3.5*Math.sin(tq*4.2+ph),sx=1+.035*Math.sin(tq*6.3+ph),sy=1-.035*Math.sin(tq*6.3+ph),dy=0;
     const r=BUD.react[i];
-    if(r){const v=t-r.t0,u=v<.06?v:q12(v);  // tap: squash, pop up, land squash, wobble settle (acting on 2s, but the pop starts the frame you tap)
-      if(u<.07){sx=1.28;sy=.72;rot=0}
-      else if(u<.24){const k=(u-.07)/.17;sx=.86;sy=1.2;dy=-16*Math.sin(Math.PI*k)*(L.bud/52);rot=(r.side||1)*6*Math.sin(Math.PI*k)}
-      else if(u<.32){sx=1.18;sy=.84;rot=0}
-      else if(u<.62){const k=(u-.32)/.3,w=Math.cos(Math.PI*k*2.5)*(1-k);sx=1+.08*w;sy=1-.09*w;rot=0}
+    if(r){const v=t-r.t0,u=v<.06?v:q12(v),A=r.amp??1;  // tap: squash, pop up, land squash, wobble settle (acting on 2s, but the pop starts the frame you tap)
+      if(u<.07){sx=1+.28*A;sy=1-.28*A;rot=0}
+      else if(u<.24){const k=(u-.07)/.17;sx=1-.14*A;sy=1+.2*A;dy=-16*A*Math.sin(Math.PI*k)*(L.bud/52);rot=(r.side||1)*6*A*Math.sin(Math.PI*k)}
+      else if(u<.32){sx=1+.18*A;sy=1-.16*A;rot=0}
+      else if(u<.62){const k=(u-.32)/.3,w=Math.cos(Math.PI*k*2.5)*(1-k)*A;sx=1+.08*w;sy=1-.09*w;rot=0}
       else delete BUD.react[i]}
     const [x,y]=L.slots[i];imgAt('b'+i,sp,x,y+dy,{px:0,py:h,rot,sx,sy})}}
 // tap a buddy: it plays, reacts and sings with an open mouth while its sound plays
@@ -237,7 +237,7 @@ function micPose(t){const c=L.mic;let x=c.x,y=c.y,s=c.s,sx=1,sy=1,rot=0,f=face;
   if(M.mode==='hero'){const H=L.hero;x=H.x;y=H.y;s=H.s;const b=Math.sin(q12(t)*3.2);y+=-4*Math.max(0,b);sx=1+.02*b;sy=1-.02*b}
   if(M.mode==='leap'&&t-M.t0<1.05)return leapPose(t);
   if(M.mode==='rec'){const v=Math.min(1,LIVE.level),tq=q12(t);y-=v*6;sx=1+v*.08;sy=1-v*.05;rot=Math.sin(tq*37)*v*6;f='listen'}
-  if(t-M.hop<.33){const k=(q12(t)-M.hop)/.33;y-=16*s/.36*Math.sin(Math.PI*k);sx*=1+.05*Math.sin(Math.PI*k*2);sy*=1-.05*Math.sin(Math.PI*k*2)}
+  if(t-M.hop<.33){const k=(q12(t)-M.hop)/.33,A=M.hopA??1;y-=16*A*s/.36*Math.sin(Math.PI*k);sx*=1+.05*Math.sin(Math.PI*k*2);sy*=1-.05*Math.sin(Math.PI*k*2)}
   return {x,y,s,sx,sy,rot,f}}
 function leapPose(t){const H=L.hero,C=L.mic,u=q12(t-M.t0);  // wind-up squash + shake, stretched launch, shrinking arc, squash landing + settle
   if(u<.25){const k=u/.25;return {x:H.x+Math.sin(u*90)*3*k,y:H.y,s:H.s,sx:1+.14*k,sy:1-.18*k,rot:Math.sin(u*70)*3*k,f:'happy'}}
@@ -328,12 +328,12 @@ async function crtSingBack(){const run=++singCancel;if(M.mode==='stopped'&&stopD
   let T=a.currentTime+.45;
   S.pads.forEach((p,i)=>{const b=bufs[i];if(!b||i>=8){if(arrived)arrived[i]=true;return}const col=COLORS[colOf(i)][0],syl=syllables(b),t0=T;hit(i,t0);
     atT(t0,()=>{face='sing';lit[i]=1;drawStatic()});
-    syl.forEach((s,k)=>atT(t0+s,()=>{M.hop=q12(now());addFx(.6,q=>ring(L.mic.x,L.mic.y,24+70*eout(q),col,5*(1-q)+1,1-q));
+    syl.forEach((s,k)=>atT(t0+s,()=>{M.hop=q12(now());M.hopA=1;addFx(.6,q=>ring(L.mic.x,L.mic.y,24+70*eout(q),col,5*(1-q)+1,1-q));
       const g=segsOf(i)[0];if(g){const Lp=Lnear((g.xa+g.xb)/2,g.cy);addFx(Math.max(.2,Lp/760),q=>{const pp=at(q*Lp);return orb(pp[0],pp[1],9,col)})}
       if(k===syl.length-1)setTimeout(()=>ride(i,run),180)}));
     atT(t0+b.duration,()=>{lit[i]=0;drawStatic()});
     T=t0+b.duration+.18});
-  atT(T+.6,()=>{face='cheer';bubble('YAY!');M.hop=q12(now());SFX.sing();
+  atT(T+.6,()=>{face='cheer';bubble('YAY!');M.hop=q12(now());M.hopA=1;SFX.sing();
     // buddies bounce in a wave
     S.pads.forEach((_,i)=>setTimeout(()=>{if(run===singCancel&&i<8){BUD.react[i]={t0:now(),side:i%2?1:-1}}},i*70));
     setTimeout(()=>{if(run!==singCancel)return;face='happy';M.mode='rest';arrived=null;revealUI();bubble('AGAIN?')},1400)})}
@@ -366,7 +366,7 @@ root.addEventListener('pointerdown',e=>{ac();const p=pt(e);
   if(b==='chan'){$('dkMode').click();return}
   if(b==='tile'){window.CRTLIB&&CRTLIB.open();return}
   if(H.down&&H.down(p,e))return;
-  for(let i=0;i<Math.min(8,S.pads.length);i++)if(near(p,L.slots[i][0],L.slots[i][1],L.bud*.6)){poke(i);M.hop=q12(now());return}
+  for(let i=0;i<Math.min(8,S.pads.length);i++)if(near(p,L.slots[i][0],L.slots[i][1],L.bud*.6)){poke(i);M.hop=q12(now());M.hopA=1;return}
   if(S.take&&M.mode!=='hero'){for(const r of L.rows)if(Math.abs(p.y-r.y)<56*L.k){const f=r.f0+(p.x-r.x0)/(r.x1-r.x0)*(r.f1-r.f0);if(f>=r.f0&&f<=r.f1){const i=partAt(f);if(i>=0){poke(i);lit[i]=1;drawStatic();setTimeout(()=>{lit[i]=0;drawStatic()},350);return}}}}
 });
 // ---------- follow the app ----------
@@ -375,7 +375,7 @@ let wasBoot=true,lastLay='';
 function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phonep',nl=n==='padp'?D.upright:(n==='pad'||n==='phonel')?D.sideways:D.phone,sig=(nl===D.phone?'p':nl===D.upright?'u':'s')+innerWidth+'x'+innerHeight;
   if(sig!==lastLay){lastLay=sig;L=nl;prep();fitLayers();Object.values(Lr).forEach(g=>{g.innerHTML='';g._h=null;g._k=null});micBuilt='';micLast='';micBG=null;micBox=null;budsBuilt='';imgClearAll();envFor=null;if(window.CRTLIB)CRTLIB.relayout&&CRTLIB.relayout()}}
 function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on);if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';heroT0=now();bubble('TAP ME!')}wasBoot=false;drawStatic()}}
-window.CRT={sprite,imgAt,imgHide,budSpriteSp,react:(i,side)=>{BUD.react[i]={t0:now(),side:side||1};loop()},BASEel:CV.BASE,setFace:f=>{face=f;loop()},popBadge,poke,tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies:()=>{budsBuilt='';drawBuddies()},M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,budSprite,heartSVG,tileSVG,ring,orb,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,FIT:()=>FIT,lit:()=>lit,arrivedSet:v=>{arrived=v;budsBuilt=''}};
+window.CRT={sprite,imgAt,imgHide,budSpriteSp,react:(i,side,amp)=>{BUD.react[i]={t0:now(),side:side||1,amp:amp??1};loop()},micHop:(amp)=>{M.hop=q12(now());M.hopA=1;M.hopA=amp??1;loop()},BASEel:CV.BASE,setFace:f=>{face=f;loop()},popBadge,poke,tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies:()=>{budsBuilt='';drawBuddies()},M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,budSprite,heartSVG,tileSVG,ring,orb,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,FIT:()=>FIT,lit:()=>lit,arrivedSet:v=>{arrived=v;budsBuilt=''}};
 const wrap=(n,after)=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const r=f.apply(this,arguments);try{after()}catch(e){console.warn(e)}return r}};
 wrap('show',sync);wrap('renderRecord',()=>{if(M.mode!=='rec'&&M.mode!=='stopped')drawStatic()});
 window.singBack=crtSingBack;

@@ -85,6 +85,10 @@ function ringDraw(r,clipBelow){const c=RC.getContext('2d'),f=F();c.setTransform(
   const T=Lay().tile,k=Math.min(1,(r-30)/900),al=Math.pow(1-k,1.2);c.setTransform(f.s*f.dpr,0,0,f.s*f.dpr,f.ox*f.dpr,f.oy*f.dpr);c.save();
   if(clipBelow!=null){c.beginPath();c.rect(-50,clipBelow,Wd()+100,Hd());c.clip()}
   for(const [w,col,o] of [[(26*(1-k)+6)*2.2,PK,.12*al],[26*(1-k)+6,PK,.3*al],[5*(1-k)+1.5,PKW,.9*al]]){c.globalAlpha=o;c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.arc(T.x,T.y,r,0,7);c.stroke()}c.globalAlpha=1;c.restore()}
+function shock(x0,y0,speed,amp,f,tag,dir){const T=Lay();
+  T.slots.forEach(([x,y],i)=>{if(i>=S.pads.length)return;const d=Math.hypot(x-x0,y-y0),a=Math.max(.3,amp*(1-d/1300));setTimeout(()=>C.react(i,x<x0?-1:1,a),d/speed*1000)});
+  {const d=Math.hypot(T.mic.x-x0,T.mic.y-y0),a=Math.max(.3,amp*(1-d/1300));setTimeout(()=>C.micHop(a),d/speed*1000)}
+  setTimeout(()=>C.BASEel.animate([{transform:'translateY(0)'},{transform:`translateY(${(dir==='up'?-5:5)*amp*F().s}px)`},{transform:`translateY(${(dir==='up'?2:-2)*amp*F().s}px)`},{transform:'translateY(0)'}],{duration:300,easing:'ease-out'}),Math.abs(Hd()*.5-y0)/speed*1000)}
 function jostleAt(r,f){if(r==null)return;const T=Lay().tile,hit=(id,x,y,fn)=>{if(!f['j'+id]&&Math.hypot(x-T.x,y-T.y)<r){f['j'+id]=1;fn()}};
   Lay().slots.forEach(([x,y],i)=>{if(i<S.pads.length)hit('b'+i,x,y,()=>C.react(i,x<T.x?-1:1))});
   hit('m',Lay().mic.x,Lay().mic.y,()=>{C.M.hop=q12(now());C.loop()});
@@ -108,18 +112,18 @@ function frame(){raf=0;const t=now(),E=EDGE(),T=Lay().tile,v=t-S2.tTap,rel=.07,f
     tileFx(t,S2.tTap);ringDraw(ringR);jostleAt(ringR,f);
     if(v>=tStrike&&!f.knock){f.knock=1;sfx.knock();C.shakeIt(3.5)}
     let py=-(E+80);if(v>=tDrop){if(v<tLand){const u=(v-tDrop)/(tLand-tDrop);py=-(E+80)*(1-u*u)}else{const w=v-tLand;py=12*Math.exp(-w*9)*Math.sin(w*26)}
-      if(v>=tLand&&!f.land){f.land=1;sfx.thunk();sfx.jingle()}}
+      if(v>=tLand&&!f.land){f.land=1;sfx.thunk();sfx.jingle();C.shakeIt(2.2);shock(Wd()/2,E,1800,.75,f,'land')}}
     setPanelY(py);layoutList(t);
     if(v>tLand+.6&&(ringR==null||ringR>1000)){S2.st='open';ringDraw(null);setPanelY(0);tileFx(t,-9)}}
   else if(S2.st==='open'){layoutList(t);dragFrame(t)}
   else if(S2.st==='closing'){
     const tLift=rel+(T.y-E-10)/SPEED,tShut=tLift+.26;
     if(v>=rel&&!f.boop){f.boop=1;sfx.boop()}
-    tileFx(t,S2.tTap);ringDraw(ringR,v<tLift?null:E+2);   // the ring only shows below the edge once it has hit it
+    tileFx(t,S2.tTap);ringDraw(ringR,v<tLift?null:E+2);jostleAt(ringR,f);   // the ring only shows below the edge once it has hit it
     if(v<tShut){const py=v<tLift?0:-(E+80)*(1-Math.pow(1-(v-tLift)/(tShut-tLift),1.25));setPanelY(py);layoutList(t);
       if(v>=tLift&&!f.lift){f.lift=1;sfx.edge()}
       const k=(v-tLift)/.22;if(v>=tLift&&k<1){const c=RC.getContext('2d'),fi=F();c.setTransform(fi.s*fi.dpr,0,0,fi.s*fi.dpr,fi.ox*fi.dpr,fi.oy*fi.dpr);c.globalAlpha=.8*(1-k);const g=c.createLinearGradient(0,E+py-12,0,E+py+12);g.addColorStop(0,'rgba(255,95,162,0)');g.addColorStop(.5,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,95,162,0)');c.fillStyle=g;c.fillRect(-20,E+py-12,Wd()+40,24);c.globalAlpha=1}}
-    else{if(!f.shut){f.shut=1;sfx.thunk();sfx.buzz();setPanelY(-(E+80))}
+    else{if(!f.shut){f.shut=1;sfx.thunk();sfx.buzz();setPanelY(-(E+80));shock(Wd()/2,0,1500,1,f,'shut')}
       const w=v-tShut,k=w/.22;
       // rigid bounce + shake: the whole picture moves as one solid piece (no squash), plus the CRT glitch on the hit
       const a=7*Math.max(0,1-w/.3),b=-7*Math.sin(w*24)*Math.exp(-w*6.5),s=F().s,jx=k<1?(Math.random()-.5)*10*(1-k):0;
