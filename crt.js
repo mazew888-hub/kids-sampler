@@ -102,12 +102,14 @@ function budOf(i,size,ek,mk){const [e0,m0]=budFaceKeys(i);return budSprite(colOf
 const MICBOX=[-150,-150,300,470];
 // his light as an old arcade vector monitor shows it (approved direction 1, 15 Dec): the beam smears sideways into a soft
 // horizontal bloom, and the red and blue guns sit slightly off (misconvergence), so colour splits off his left and right edges
-function micGlowSprite(face){const line=micBody(face).split('#1E1D20').join('#000000'),tint=c=>line.split(INK).join(c);
+// warmth of his light (15 Dec: "not just white, the tone can be warmer")
+const MICT=window.MICT||{line:'#F3C48A',bloom:'#F0A050',red:'#F6300F',blue:'#3A4F8A',bo:.35,red_o:.55,blue_o:.35};
+function micGlowSprite(face){const T=MICT,line=micBody(face).split('#1E1D20').join('#000000'),tint=c=>line.split(INK).join(c);
   const defs=`<filter id="mh1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4.5 1.4"/></filter><filter id="mh2" x="-60%" y="-50%" width="220%" height="200%"><feGaussianBlur stdDeviation="15 4.5"/></filter>`;
-  return sprite('mic4|'+face,`<g transform="translate(3.4 0)" opacity=".55">${tint('#F6220F')}</g><g transform="translate(-3.4 0)" opacity=".55">${tint('#194AA1')}</g><g filter="url(#mh1)" opacity=".55">${line}</g><g filter="url(#mh2)" opacity=".42">${line}</g>`,...MICBOX,pxu*Math.max(.5,L.hero.s)*.9,defs)}
+  return sprite('mic5|'+face+JSON.stringify(T),`<g transform="translate(3.4 0)" opacity="${T.red_o}">${tint(T.red)}</g><g transform="translate(-3.4 0)" opacity="${T.blue_o}">${tint(T.blue)}</g><g filter="url(#mh1)" opacity="${T.bo+.1}">${tint(T.bloom)}</g><g filter="url(#mh2)" opacity="${T.bo}">${tint(T.bloom)}</g>`,...MICBOX,pxu*Math.max(.5,L.hero.s)*.9,defs)}
 function micBody(face){return `<g fill="#1E1D20" stroke="${INK}" stroke-width="7" stroke-linejoin="round"><circle r="88"/><g transform="rotate(6)"><path d="${D.HANDLE}"/><rect x="-44" y="76" width="88" height="22" rx="11"/></g></g>${D.MICF[face]||D.MICF.happy}`}
 let micBuilt='',micBG=null,micLast='',micPaths=null,micBox=null;
-function micCrispSprite(face){return sprite('micc2|'+face,micBody(face).split('#1E1D20').join('#000000'),...MICBOX,pxu*Math.max(.5,L.hero.s)*1.15)}
+function micCrispSprite(face){return sprite('micc3|'+face+MICT.line,micBody(face).split('#1E1D20').join('#000000').split(INK).join(MICT.line),...MICBOX,pxu*Math.max(.5,L.hero.s)*1.15)}
 function screenBG(){const c=document.createElement('canvas');c.width=CV.MICC.width;c.height=CV.MICC.height;const x=c.getContext('2d'),w=FIT.w,h=FIT.h,d=FIT.dpr;
   // same as the page background: radial-gradient(ellipse at 50% 42%, ...) farthest-corner
   const cx=w/2,cy=.42*h,rx=Math.max(cx,w-cx)*Math.SQRT2,ry=Math.max(cy,h-cy)*Math.SQRT2;x.setTransform(d,0,0,d*ry/rx,0,0);
@@ -228,7 +230,7 @@ function popBadge(i){badgePop[i]=now();const [x,y]=L.slots[i],q=L.bud/52;addFx(.
 function placeBubble(txt,s){const B=M.mode==='hero'?L.heroBubble:L.bubble;if(!txt){imgHide('bub');return}
   const sp=sprite('bub|'+txt+'|'+pxu.toFixed(2),bubbleSVG(txt,1,0,0),-30,-30,210,106,pxu*L.bs);if(!sp){imgHide('bub');return}
   imgAt('bub',sp,B.x,B.y,{s:L.bs*s,px:75*L.bs,py:23*L.bs})}
-function micReady(){return !!(SPR['micc2|'+face]&&SPR['mic4|'+face])}
+function micReady(){return !!(micCrispSprite(face)&&micGlowSprite(face))}
 function micPose(t){const c=L.mic;let x=c.x,y=c.y,s=c.s,sx=1,sy=1,rot=0,f=face;
   if(M.mode==='hero'){const H=L.hero;x=H.x;y=H.y;s=H.s;const b=Math.sin(q12(t)*3.2);y+=-4*Math.max(0,b);sx=1+.02*b;sy=1-.02*b}
   if(M.mode==='leap'&&t-M.t0<1.05)return leapPose(t);
