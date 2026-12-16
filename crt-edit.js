@@ -16,7 +16,7 @@ function binSVG(k,lid=0,sx=1,sy=1,dy=0){if(k<=0)return '';const [x,y]=binXY(),s=
   return `<rect x="${x-32*q}" y="${y-28*q}" width="${64*q}" height="${64*q}" rx="12" fill="#161518" opacity="${Math.min(1,k*3).toFixed(2)}"/>`+
   `<g transform="translate(${x} ${y+(24+dy)*q}) scale(${(s*sx).toFixed(3)} ${(s*sy).toFixed(3)}) translate(0 -24)"><g fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">`+
   `<path d="M-15 -8 L-12 24 H12 L15 -8Z" fill="#1E1D20"/><path d="M-5 -1 V17 M5 -1 V17"/>`+
-  `<g transform="translate(-18 -13) rotate(${(-28*lid).toFixed(1)})"><path d="M0 0 H36"/><path d="M13 0 V-4 H23 V0"/></g></g></g>`}
+  `<g transform="translate(18 -13) rotate(${(34*lid).toFixed(1)})"><path d="M-36 0 H0"/><path d="M-23 0 V-4 H-13 V0"/></g></g></g>`}
 // ---------- gestures ----------
 C.H.down=(p,e)=>{
   if(!S.take&&!S.pads.length)return false;
@@ -46,10 +46,10 @@ let D=null;  // drag drawing state
 function startDrag(){const i=A.i;D={i,binT:now(),over:false};const arr=S.pads.map((_,j)=>j!==i);C.arrivedSet(arr);C.drawBuddies();C.SFX.pop();
   D.fx=C.addFx(99,(k,t)=>{if(!D||D.i!==i)return '';let o='';const bk=Math.min(1,(t-D.binT)/.25),[bx,by]=binXY(),over=A&&Math.hypot(A.x-bx,A.y-by)<60*L().bs;
     if(over!==D.over){D.over=over;if(over)C.SFX.tap()}
-    o+=binSVG(bk,over?1:0,over?1.08:1,over?1.08:1);
+    o+=binSVG(bk,over?1:.35,over?1.12:1,over?1.12:1);
     if(A&&A.k==='bud'){  // sticks to the finger every frame; a little lean the way it's going
       const lean=Math.max(-14,Math.min(14,(A.x-(D.lx??A.x))*1.4));D.lx=A.x;
-      o+=`<g transform="translate(${A.x.toFixed(1)} ${(A.y-6).toFixed(1)}) rotate(${lean.toFixed(1)}) scale(1.12)">${C.budOf(i,L().bud,'big','laugh')}</g>`}
+      const gk=Math.min(1,(t-D.binT)/.14),gs=1+.35*C.outback(gk);o+=`<ellipse cx="${A.x.toFixed(1)}" cy="${(A.y+L().bud*.55+8).toFixed(1)}" rx="${(L().bud*.42).toFixed(1)}" ry="${(L().bud*.1).toFixed(1)}" fill="#000" opacity=".45"/><g transform="translate(${A.x.toFixed(1)} ${(A.y-6-14*gk).toFixed(1)}) rotate(${lean.toFixed(1)}) scale(${gs.toFixed(3)})">${C.budOf(i,L().bud,'big','laugh')}</g>`}
     return o})}
 function clearDrag(){const f=D;if(f&&f.fx)f.fx.dur=1e-4;D=null;return f}
 function endDrag(a){const [bx,by]=binXY(),i=a.i;
@@ -60,15 +60,25 @@ function endDrag(a){const [bx,by]=binXY(),i=a.i;
   C.addFx(.36,k=>{const u=q12(k*.36)/.36;return `<g transform="translate(${(x0+(sx-x0)*u).toFixed(1)} ${(y0+(sy-y0)*u-50*Math.sin(Math.PI*u)).toFixed(1)}) scale(.9 1.12)">${C.budOf(i,L().bud,'big','laugh')}</g>`});
   setTimeout(()=>{C.SFX.land();C.shock(sx,sy,.3,1400,i);C.landSquash(i,()=>{C.arrivedSet(null);C.draw()})},360)}
 // the throw: a quick arc up and over into the bin, the lid snaps, the bin squashes, hops and settles
-function throwIn(i,x0,y0){clearDrag();const [bx,by]=binXY(),col=COLORS[colOf(i)][0];C.SFX.hop();
-  C.addFx(.32,k=>{const u=q12(k*.32)/.32,x=x0+(bx-x0)*u,y=y0+(by-8-y0)*u-70*Math.sin(Math.PI*u),s=1.1-.6*u;
-    return binSVG(1,1)+`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(u*300).toFixed(0)}) scale(${s.toFixed(2)})">${C.budOf(i,L().bud,'xx','O')}</g>`});
-  setTimeout(()=>{C.SFX.land();C.shakeIt(4);C.sparks(bx,by-6,col);C.shock(bx,by,.6,1500,i);
+function throwIn(i,x0,y0){clearDrag();const [bx,by]=binXY(),col=COLORS[colOf(i)][0],dir=bx>=x0?1:-1,WU=.14,FL=.42;
+  // wind-up: carried up and back, squashing into it
+  const wx=x0-dir*26,wy=y0-30;
+  C.addFx(WU,k=>{const e=ease(k);return binSVG(1,1,1.12,1.12)+`<g transform="translate(${(x0+(wx-x0)*e).toFixed(1)} ${(y0+(wy-y0)*e).toFixed(1)}) rotate(${(-dir*22*e).toFixed(1)}) scale(${(1.35+.1*e).toFixed(3)} ${(1.35-.18*e).toFixed(3)})">${C.budOf(i,L().bud,'big','laugh')}</g>`});
+  // flick: high arc, tumbling forward, shrinking into the bin, speed streaks behind
+  setTimeout(()=>{C.SFX.hop();const tr=[];
+    C.addFx(FL,k=>{const u=q12(k*FL)/FL,x=wx+(bx-wx)*u,y=wy+(by-10-wy)*u-120*Math.sin(Math.PI*u)*(1-.3*u),s=1.3-.75*u;tr.unshift([x,y]);if(tr.length>6)tr.length=6;
+      let o=binSVG(1,1,1.12,1.12);tr.forEach((p,n)=>{if(!n)return;const f=1-n/tr.length,q=tr[n-1];o+=`<line x1="${q[0].toFixed(1)}" y1="${q[1].toFixed(1)}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="${col}" stroke-width="${(L().bud*.5*f*s).toFixed(1)}" stroke-linecap="round" opacity="${(.4*f).toFixed(2)}"/>`});
+      const sp=Math.abs(Math.cos(Math.PI*u));   // stretched along the path when fast, round at the top
+      return o+`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(dir*u*400).toFixed(0)}) scale(${(s*(1-.15*sp)).toFixed(3)} ${(s*(1+.2*sp)).toFixed(3)})">${C.budOf(i,L().bud,'xx','O')}</g>`})},WU*1000);
+  setTimeout(()=>{starPuff(bx,by-18,col);C.SFX.land();C.shakeIt(4);C.sparks(bx,by-6,col);C.shock(bx,by,.6,1500,i);
     C.addFx(.7,k=>{const v=q12(k*.7);let sx=1,sy=1,dy=0;
       if(v<.08){sx=1.32;sy=.66}else if(v<.25){const u=(v-.08)/.17;sx=1.32-.4*ease(u);sy=.66+.5*ease(u);dy=-22*Math.sin(Math.PI*u)}
       else if(v<.4){const u=(v-.25)/.15;sx=1.12;sy=.86;dy=-22*(1-u)*(1-u)+0}else{const u=(v-.4)/.3,w=Math.cos(Math.PI*u*2.5)*(1-u);sx=1+.08*w;sy=1-.1*w}
       return binSVG(1-ease((k-.75)/.25),0,sx,sy,dy)});
-    snap();S.pads.splice(i,1);clampSel();rebuild();renderAll();save();const mv=[];for(let j=i;j<Math.min(8,S.pads.length);j++)mv.push([j,j+1]);C.arrivedSet(null);C.slide(mv);C.draw();C.bubble('BYE BYE!')},320)}
+    snap();S.pads.splice(i,1);clampSel();rebuild();renderAll();save();const mv=[];for(let j=i;j<Math.min(8,S.pads.length);j++)mv.push([j,j+1]);C.arrivedSet(null);C.slide(mv);C.draw();C.bubble('BYE BYE!')},(WU+FL)*1000)}
+// a puff of little stars in the buddy colour
+function starPuff(x,y,col){C.addFx(.55,k=>{let o='';for(let j=0;j<7;j++){const a=-Math.PI*(j+.5)/7,r=18+46*eout(k),px=x+Math.cos(a)*r,py=y+Math.sin(a)*r+30*k*k,s=(1-k)*(j%2?5:7);
+  o+=`<path transform="translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${(k*200+j*40).toFixed(0)}) scale(${(s/10).toFixed(3)})" d="M0 -10 L2.6 -3.4 L9.5 -3.1 L4.1 1.3 L5.9 8.1 L0 4.2 L-5.9 8.1 L-4.1 1.3 L-9.5 -3.1 L-2.6 -3.4Z" fill="${j%3?col:'#FFF3DC'}" opacity="${(1-k).toFixed(2)}"/>`}return o})}
 // ---------- favourite: hold still ----------
 function favourite(i){if(libHas(i)){C.bubble('ALREADY LOVED');return}
   const [x,y]=L().slots[i],T=L().tile,col=COLORS[colOf(i)][0],arr=S.pads.map((_,j)=>j!==i);C.arrivedSet(arr);C.drawBuddies();C.SFX.fizz();
