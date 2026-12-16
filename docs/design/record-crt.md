@@ -172,3 +172,4 @@
 - Count + REC bubbles: still pitch-black boxes (at least pointing at him now). Style inconsistent overall.
 - RECORDING HEAD LIGHT (0:29): we used to have a beautiful white glow that SPAWNED the rainbow ("gorgeous"). Now the light rides ABOVE the rainbow, disconnected, nothing magical. (Regression from the v32 head-light rework: restore the earlier big white glow sitting ON the rainbow's leading edge so the rainbow pours out of it.)
 - RAINBOW GLOW: should glow more; the colour bleed barely feels there.
+- SOUND BARS while recording: were supposed to glow a little too; now they read as an EQUALIZER and feel out of place in the layout. Need glow and to belong to the rainbow (approved storyboard 8: dense cream waveform drawn in light).
