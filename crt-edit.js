@@ -37,8 +37,8 @@ C.root.addEventListener('pointermove',e=>{if(!A)return;const p=C.pt(e);
     if(A.side==='s')pd.s=Math.max(prev&&!prev.lib?prev.e:0,Math.min(t,pd.e-.04));else pd.e=Math.min(next&&!next.lib?next.s:dur(),Math.max(t,pd.s+.04));C.draw();return}
   if(A.k==='bud'){A.x=p.x;A.y=p.y;if(!A.moved&&Math.hypot(p.x-A.x0,p.y-A.y0)>10){A.moved=true;clearTimeout(A.hold);startDrag()}if(A.moved)C.loop()}});
 const up=e=>{if(!A)return;const a=A;A=null;
-  if(a.k==='edge'){rebuild();renderAll();save();hit(a.i);C.draw();return}
-  if(a.k==='tap'){const sp=snapPart(a.t);if(sp){snap();const at=S.pads.filter(q=>q.e<=sp[0]+1e-6).length;S.pads.splice(at,0,newPad(sp[0],sp[1],S.pads.length));clampSel();rebuild();renderAll();save();C.draw();C.poke(at);C.sparks(a.x0,a.r.y,COLORS[colOf(at)][0])}return}
+  if(a.k==='edge'){rebuild();renderAll();save();C.draw();C.poke(a.i);return}
+  if(a.k==='tap'){const sp=snapPart(a.t);if(sp){snap();const at=S.pads.filter(q=>q.e<=sp[0]+1e-6).length;S.pads.splice(at,0,newPad(sp[0],sp[1],S.pads.length));clampSel();rebuild();renderAll();save();const mv=[];for(let j=at+1;j<Math.min(8,S.pads.length);j++)mv.push([j,j-1]);C.draw();hit(at);C.sparks(a.x0,a.r.y,COLORS[colOf(at)][0]);if(at<8)C.rideNew(at,mv)}return}
   if(a.k==='bud'){clearTimeout(a.hold);if(!a.moved){C.poke(a.i);return}endDrag(a)}};
 C.dbg=()=>A;C.root.addEventListener('pointerup',up);C.root.addEventListener('pointercancel',up);
 // ---------- drag a buddy ----------
@@ -68,7 +68,7 @@ function throwIn(i,x0,y0){clearDrag();const [bx,by]=binXY(),col=COLORS[colOf(i)]
       if(v<.08){sx=1.32;sy=.66}else if(v<.25){const u=(v-.08)/.17;sx=1.32-.4*ease(u);sy=.66+.5*ease(u);dy=-22*Math.sin(Math.PI*u)}
       else if(v<.4){const u=(v-.25)/.15;sx=1.12;sy=.86;dy=-22*(1-u)*(1-u)+0}else{const u=(v-.4)/.3,w=Math.cos(Math.PI*u*2.5)*(1-u);sx=1+.08*w;sy=1-.1*w}
       return binSVG(1-ease((k-.75)/.25),0,sx,sy,dy)});
-    snap();S.pads.splice(i,1);clampSel();rebuild();renderAll();save();C.arrivedSet(null);C.draw();C.bubble('BYE BYE!')},320)}
+    snap();S.pads.splice(i,1);clampSel();rebuild();renderAll();save();const mv=[];for(let j=i;j<Math.min(8,S.pads.length);j++)mv.push([j,j+1]);C.arrivedSet(null);C.slide(mv);C.draw();C.bubble('BYE BYE!')},320)}
 // ---------- favourite: hold still ----------
 function favourite(i){if(libHas(i)){C.bubble('ALREADY LOVED');return}
   const [x,y]=L().slots[i],T=L().tile,col=COLORS[colOf(i)][0],arr=S.pads.map((_,j)=>j!==i);C.arrivedSet(arr);C.drawBuddies();C.SFX.fizz();
