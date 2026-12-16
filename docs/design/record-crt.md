@@ -185,3 +185,5 @@
 - TRAVELLING LIGHT in sing-back: reads as white DOTS; should be GLOWS: energy / light-electricity flowing through the rainbow. It renders ON TOP of seated buddies as it passes; it must render BEHIND them (glow behind the buddy).
 - BAD BUG: buddies render in RANDOM PLACES and tapping them barely works. (Suspect: v32 under-the-home-bar change left the moving layers and the picture using different screen heights, so drawings and touch targets are offset from each other.)
 - HEART (Library) TILE spawn: just pops in "like no one cares". It should arrive like the LAST BUDDY: same sequence, same energy as the buddies.
+- HEART TILE also feels offset from everything else; couldn't tap it.
+- BOTTOM ROW (1:06): the entire lower bar (wand / CHANNELS / effects) is CUT IN HALF; can't read anything; looks broken. (Same v32 screen-height bug: fix first.)
