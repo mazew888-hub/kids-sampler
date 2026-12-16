@@ -196,3 +196,10 @@
 - LIKES / DIRECTION: the app feels really nice when you tap him and red, blue and yellow come out (waves, sparks). Juice the interactivity more with those colours, especially in the early sections.
 - DECISION NEEDED: the opening screen is themed with a much LIGHTER screen than the interactive Record screen. Pick one screen tone and use it everywhere.
 - TAPPING SOUNDS: the mic sings along (good), but big mouths and tiny mouths flicker really fast: "a ball of noise". Decide how quickly he may change expression, then add the breakdowns / overshoots. (Interim: a face now holds at least ~0.26 s.)
+
+## ARCADE MACHINE frame (decided on the 15 Dec call)
+- The whole app is an ARCADE MACHINE, not a television (arcade = CRT + interactivity; fits the 80s/90s theme). This is the cohesion.
+- Follows from it: a boot-up; an attract mode that pulls a kid in without reading; MOST LOVED is already the high-score table; the channel guide becomes a GAME SELECT screen; he is the game's MASCOT with one sprite that never changes; text becomes chunky arcade words flashed on screen (READY, GO, CONTINUE) rather than speech bubbles; the flow is a game loop (3-2-1 SING = round start, sing-back = stage clear, AGAIN = continue).
+- Face pacing rules (liked): every mouth holds a minimum beat; eyes change far less often than the mouth (mood steady, mouth does the beatboxing).
+- Refs to gather: attract-mode screens, vector games (Tempest, Asteroids) for light, cabinet art (marquee, bezel), high-score entry screens.
+- SCREEN TONE (user, looking at screen-tone-options): the LIGHTER opening look wins. It has texture and depth that pull the eye in (the vignetting); the dark one has almost none. Slightly washed out is the whole idea; Echo Pop and the character read against it, and it all feels nice and layered. => carry the opening screen's full treatment (tone, texture, vignette) into Record and everywhere.
