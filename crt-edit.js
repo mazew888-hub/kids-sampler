@@ -26,10 +26,12 @@ C.H.down=(p,e)=>{
       C.M.hop=q12(now());return true}}
   if(!S.take)return false;
   // part edges
-  let best=null,bd=18*L().k;
+  let best=null,bd=28*L().k;
   S.pads.forEach((pd,i)=>{if(pd.lib)return;for(const g of C.segsOf(i)){if(Math.abs(p.y-g.cy)>56*L().k)continue;
     for(const [x,k,real] of [[g.xa,'s',g.starts],[g.xb,'e',g.ends]]){if(!real)continue;const d=Math.abs(p.x-x);if(d<bd){bd=d;best={i,side:k,r:g.r}}}}});
-  if(best){snap();A={k:'edge',...best};return true}
+  if(!best)S.pads.forEach((pd,i)=>{if(pd.lib||best)return;for(const g of C.segsOf(i)){if(Math.abs(p.y-g.cy)>56*L().k)continue;const lo=Math.min(g.xa,g.xb),hi=Math.max(g.xa,g.xb);
+    if(p.x>=lo-4&&p.x<=hi+4){const ds=Math.abs(p.x-g.xa),de=Math.abs(p.x-g.xb);best={i,side:(ds<=de&&g.starts)||!g.ends?'s':'e',r:g.r};break}}});
+  if(best){snap();A={k:'edge',...best};liftPart(best.i,best.side);return true}
   const r=rowAt(p);if(r){const t=tOn(r,p.x);const inside=S.pads.findIndex(q=>!q.lib&&t>=q.s&&t<=q.e);if(inside<0){A={k:'tap',r,x0:p.x,t};return true}}
   return false};
 C.root.addEventListener('pointermove',e=>{if(!A)return;const p=C.pt(e);
@@ -41,6 +43,24 @@ const up=e=>{if(!A)return;const a=A;A=null;
   if(a.k==='tap'){const sp=snapPart(a.t);if(sp){snap();const at=S.pads.filter(q=>q.e<=sp[0]+1e-6).length;S.pads.splice(at,0,newPad(sp[0],sp[1],S.pads.length));clampSel();rebuild();renderAll();save();const mv=[];for(let j=at+1;j<Math.min(8,S.pads.length);j++)mv.push([j,j-1]);C.draw();hit(at);C.react('laugh',900);C.sparks(a.x0,a.r.y,COLORS[colOf(at)][0]);if(at<8)C.rideNew(at,mv)}return}
   if(a.k==='bud'){clearTimeout(a.hold);if(!a.moved){C.poke(a.i);return}endDrag(a)}};
 C.dbg=()=>A;C.root.addEventListener('pointerup',up);C.root.addEventListener('pointercancel',up);
+// ---------- the part you're editing lifts toward you ----------
+// it grows and rises off the rainbow with a soft shadow and glow, so it's clear what your finger has; the edge you're moving gets a big bright handle
+let LIFT=null;
+function liftPart(i,side){const col=COLORS[colOf(i)][0],t0=now();C.SFX.pop();C.tone(520,780,.08,.06,'triangle');C.react('looking',2000);
+  if(LIFT&&LIFT.fx)LIFT.fx.dur=1e-4;LIFT={i,side,t0,col};
+  LIFT.fx=C.addFx(99,(k,t)=>{const lf=LIFT;if(!lf||lf.i!==i)return '';const up=A&&A.k==='edge'&&A.i===i,u=up?C.outback(Math.min(1,(t-lf.t0)/.18),1.8):1-Math.min(1,(t-(lf.tUp||t))/.16);
+    if(!up&&!lf.tUp)lf.tUp=t;if(!up&&u<=0){LIFT=null;return ''}
+    const z=1+.14*u,rise=8*u*L().k;let o='';
+    for(const g of C.segsOf(i)){const lo=Math.min(g.xa,g.xb),hi=Math.max(g.xa,g.xb),cx=(lo+hi)/2,w=(hi-lo)*z+10*u,hh=58*L().k*z,cy=g.cy-rise;
+      o+=`<ellipse cx="${cx.toFixed(1)}" cy="${(g.cy+hh*.55).toFixed(1)}" rx="${(w*.55).toFixed(1)}" ry="${(10*L().k*u).toFixed(1)}" fill="#000" opacity="${(.45*u).toFixed(2)}"/>`+
+        `<rect x="${(cx-w/2).toFixed(1)}" y="${(cy-hh).toFixed(1)}" width="${w.toFixed(1)}" height="${(2*hh).toFixed(1)}" rx="${(10*L().k).toFixed(1)}" fill="${col}" opacity="${(.22*u).toFixed(2)}"/>`+
+        `<rect x="${(cx-w/2).toFixed(1)}" y="${(cy-hh).toFixed(1)}" width="${w.toFixed(1)}" height="${(2*hh).toFixed(1)}" rx="${(10*L().k).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(9*u).toFixed(1)}" opacity="${(.3*u).toFixed(2)}"/>`+
+        `<rect x="${(cx-w/2).toFixed(1)}" y="${(cy-hh).toFixed(1)}" width="${w.toFixed(1)}" height="${(2*hh).toFixed(1)}" rx="${(10*L().k).toFixed(1)}" fill="none" stroke="#FFFFFF" stroke-width="${(2.4*u).toFixed(1)}" opacity="${(.9*u).toFixed(2)}"/>`;
+      // the handles: the one you're moving is big and bright, the other small
+      for(const [x,sd,real] of [[cx+(g.xa-cx)*z,'s',g.starts],[cx+(g.xb-cx)*z,'e',g.ends]]){if(!real)continue;const on=sd===lf.side,hw=(on?9:5)*L().k*u,hl=hh*(on?1.12:.8);
+        o+=`<rect x="${(x-hw*2).toFixed(1)}" y="${(cy-hl).toFixed(1)}" width="${(hw*4).toFixed(1)}" height="${(2*hl).toFixed(1)}" rx="${(hw*2).toFixed(1)}" fill="${col}" opacity="${((on?.35:.15)*u).toFixed(2)}"/><rect x="${(x-hw/2).toFixed(1)}" y="${(cy-hl).toFixed(1)}" width="${hw.toFixed(1)}" height="${(2*hl).toFixed(1)}" rx="${(hw/2).toFixed(1)}" fill="#FFFFFF" opacity="${((on?1:.55)*u).toFixed(2)}"/>`+
+          (on?[-1,0,1].map(m=>`<circle cx="${x.toFixed(1)}" cy="${(cy+m*hl*.22).toFixed(1)}" r="${(hw*.32).toFixed(1)}" fill="${col}"/>`).join(''):'')}}
+    return o})}
 // ---------- drag a buddy ----------
 let D=null;  // drag drawing state
 const AWAY=new Set();function syncAway(){C.arrivedSet(AWAY.size?S.pads.map((_,j)=>!AWAY.has(j)):null);C.drawBuddies()}
