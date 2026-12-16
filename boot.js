@@ -9,6 +9,29 @@ const WORD=`<g transform="translate(226 ${y0+60}) skewX(-12)"><text font-family=
 const TAGIN=`<g transform="skewX(-12)"><rect x="-96" y="-20" width="192" height="40" rx="3" fill="${INK}"/><text x="0" y="11" text-anchor="middle" font-family="EPSpartan" font-size="32" fill="#2B2A2D" letter-spacing="1">POP!</text></g>`;
 const MLINE='#F3C48A';
 const MIC=`<g fill="#1E1D20" stroke="${MLINE}" stroke-width="7" stroke-linejoin="round"><circle r="88"/><g transform="rotate(6)"><path d="${HANDLE}"/><rect x="-44" y="76" width="88" height="22" rx="11"/></g></g>`;
+// power-on timeline for him (seconds from load): a point of light at .45, blooms, draws his head from the top round, then the handle, fills, face appears
+const DRAW={pt:.45,bloom:.62,head:.78,handle:1.2,fill:1.45,face:1.55,end:1.75};
+function drawIn(t){if(t>=DRAW.end)return null;const k=(a,b)=>clamp((t-a)/(b-a));return {pt:k(DRAW.pt,DRAW.bloom),bloom:t<DRAW.head?k(DRAW.bloom,DRAW.head):1-k(DRAW.head,DRAW.fill),head:outc(k(DRAW.head,DRAW.handle+.05)),handle:outc(k(DRAW.handle,DRAW.fill)),fill:k(DRAW.fill,DRAW.end),face:k(DRAW.face,DRAW.end)}}
+function drawMIC(d){const dash=v=>`pathLength="1" stroke-dasharray="${v.toFixed(3)} 2"`,h=d.head,hd=d.handle,f=d.fill;
+  // the bright tip that is doing the drawing
+  const tipA=(-90+360*h)*Math.PI/180,tip=h>0&&h<1?`<circle cx="${(88*Math.cos(tipA)).toFixed(1)}" cy="${(88*Math.sin(tipA)).toFixed(1)}" r="34" fill="url(#bootbl)" style="mix-blend-mode:screen"/>`:'';
+  const core=`<defs><radialGradient id="bootbl"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".16" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".34" stop-color="#FFD7A0" stop-opacity=".75"/><stop offset=".6" stop-color="#F0A050" stop-opacity=".28"/><stop offset="1" stop-color="#F0A050" stop-opacity="0"/></radialGradient></defs><circle r="${(10+60*d.pt+150*d.bloom).toFixed(1)}" fill="url(#bootbl)" opacity="${Math.min(1,(d.pt*(1-h)+d.bloom)*(1-f)).toFixed(2)}" style="mix-blend-mode:screen"/><circle r="${(6+22*d.pt+30*d.bloom).toFixed(1)}" fill="url(#bootbl)" opacity="${(d.pt*Math.max(0,1-h*1.1)).toFixed(2)}" style="mix-blend-mode:screen"/>`;
+  // draw exactly the lines that show on the finished character, nothing more: in his finished drawing the handle covers the bottom of
+  // his head, and the collar covers the top of the handle. So each line is hidden where a part drawn after it covers it (painter's order).
+  const H6=`<g transform="rotate(6)">`,hdl=c=>`${H6}<path d="${HANDLE}" fill="${c}"/></g>`,col=c=>`${H6}<rect x="-44" y="76" width="88" height="22" rx="11" fill="${c}"/></g>`,
+    mk=(id,cover)=>`<mask id="${id}" maskUnits="userSpaceOnUse" x="-400" y="-400" width="800" height="1000"><rect x="-400" y="-400" width="800" height="1000" fill="#fff"/>${cover}</mask>`;
+  const sil=`<defs>${mk('bootmh',hdl('#000')+col('#000'))}${mk('bootmc',col('#000'))}</defs><g opacity="${(1-f).toFixed(2)}" stroke="${MLINE}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none">`+
+    `<g mask="url(#bootmh)"><circle r="88" transform="rotate(-90)" ${dash(h)}/></g><g mask="url(#bootmc)">${H6}<path d="${HANDLE}" ${dash(hd)}/></g></g>${H6}<rect x="-44" y="76" width="88" height="22" rx="11" ${dash(hd)}/></g></g>`;
+  // when he fills in, his full drawing fades up over the lines (identical lines, so nothing jumps)
+  const full=f>0?`<g opacity="${f.toFixed(2)}" fill="#1E1D20" stroke="${MLINE}" stroke-width="7" stroke-linejoin="round"><circle r="88"/><g transform="rotate(6)"><path d="${HANDLE}"/><rect x="-44" y="76" width="88" height="22" rx="11"/></g></g>`:'';
+  return sil+full+core+tip}
+// his face arrives after his body is drawn: closed lines stretch on from the middle, a beat, then it blinks open with an overshoot
+function faceArrive(t){const a=1.5,k=(t-a);if(k>=.75)return null;if(k<0)return {hide:true};
+  if(k<.16){const u=k/.16;return {closed:true,sx:.15+.85*outc(u),sy:1}}
+  if(k<.3)return {closed:true,sx:1,sy:1};
+  const u=(k-.3)/.45,sy=u<.35?.15+1.1*outc(u/.35):1.25-.25*outc((u-.35)/.65)+.06*Math.sin((u-.35)*20)*(1-u),sx=u<.35?1.12-.06*(u/.35):1.06-.06*outc((u-.35)/.65);return {sx,sy}}
+// while he waits he's alive: his eyes glance about now and then (toward you, to the side), and drift back
+function glance(t){const c=(t-2)%5.2;let x=0,y=0;if(c>1.6&&c<2.5){const k=c<1.75?(c-1.6)/.15:c>2.35?(2.5-c)/.15:1;x=-7*k;y=3*k}else if(c>3.6&&c<4.3){const k=c<3.72?(c-3.6)/.12:c>4.18?(4.3-c)/.12:1;x=8*k;y=-2*k}return [x,y]}
 const clamp=x=>Math.max(0,Math.min(1,x)),outc=x=>{x=clamp(x);return 1-Math.pow(1-x,3)};
 const outBack=(x,o=1.7)=>{x=clamp(x);const c=o+1;return 1+c*Math.pow(x-1,3)+o*Math.pow(x-1,2)};
 const pulse=(t,arr,d)=>{let s=0;for(const e of arr)if(t>=e)s+=Math.exp(-(t-e)/d);return Math.min(1.3,s)};
@@ -23,12 +46,14 @@ function layout(W,H){ // A: he's the source (sideways + iPad); B: logo over mic 
 const LP=(x,y)=>[L.LX+(x-70)*L.LS,L.LY+(y-104)*L.LS];
 function micPose(t,idle){ // characters move on 2s: 12 drawings a second
   t=Math.floor(t*12)/12;let dy=0,sx=1,sy=1,rot=0,face='wait';
-  if(idle||t<1){const ph=(t%.5)/.5;dy=-8*Math.sin(ph*Math.PI);rot=2*Math.sin(ph*2*Math.PI);if(idle){const ph2=(t%1.2)/1.2;dy=-10*Math.sin(ph2*Math.PI);rot=2.5*Math.sin(ph2*2*Math.PI)}}
+  if(idle){const c=t-2.2,n=Math.floor(Math.max(0,c)/2.6),u=c-n*2.6;if(c>0){if(u>2.2&&u<2.36)face='@blink';else if(n%3===2&&u<1.6)face='@rest_ready';else if(n%5===4&&u<1.4)face='@ready'}}
+  if(idle||t<1){const ph=(t%.5)/.5;dy=-8*Math.sin(ph*Math.PI);rot=2*Math.sin(ph*2*Math.PI);if(idle){const ph2=(t%1.2)/1.2;dy=-10*Math.sin(ph2*Math.PI);rot=2.5*Math.sin(ph2*2*Math.PI);
+    if(t<2.2){const k=clamp((t-1.55)/.6),w=Math.sin(k*Math.PI*2.2)*(1-k);sx=1+.05*w;sy=1-.04*w;dy=t<1.55?0:dy*k;rot=t<1.55?0:rot*k}}}
   else if(false){}
   if(!idle&&t<.42){face='pop';const k=Math.max(0,t)/.42;dy=-46*Math.sin(k*Math.PI);rot=-5*Math.sin(k*Math.PI);sx=1-.03*Math.sin(k*Math.PI);sy=1+.03*Math.sin(k*Math.PI)}
-  else if(idle||t<1){}
-  else if(t<2){face='listen';const n=pulse(t,EV.mel,.12);dy=4*n;rot=-4+3*n}
-  else if(t<3){face='sing';const hp=pulse(t,EV.answer,.11);dy=-22*hp;sx=1-.02*hp;sy=1+.03*hp}
+  else if(idle||t<1){if(!idle){const ph=(t%.5)/.5;dy=-12*Math.sin(ph*Math.PI);rot=4*Math.sin(ph*2*Math.PI)}}
+  else if(t<2){face='listen';const n=pulse(t,EV.mel,.12),sw=Math.sin(t*Math.PI*2.2);dy=10*n-4;rot=5*sw;sx=1+.02*n;sy=1-.02*n}
+  else if(t<3){const hp=pulse(t,EV.answer,.11);face=hp>.4?'sing':'sing2';dy=-22*hp;sx=1-.02*hp;sy=1+.03*hp}
   else{face='cheer';const x=(t-3)/.42;if(x<1)dy=-60*Math.sin(x*Math.PI);const land=Math.max(0,1-Math.abs((t-3.42)/.08));sx=1+.03*land;sy=1-.03*land}
   return {dy:dy*L.MS/1.18,sx,sy,rot,face}}
 let NOMIC=false,lastT=0,lastIdle=true;
@@ -58,7 +83,8 @@ function scene(t,layer,idle){
       const x=L.MX+(hx-L.MX)*ke,y=L.MY+(hy-L.MY)*ke-60*(L.MS/1.18)*Math.sin(k*Math.PI),s=(.35+.65*ke)*L.LS,pl=pulse(t,EV.pop,.25),op=layer==='c'?clamp(k*3):.5*clamp(k*3)+.9*pl;
       tag=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})" opacity="${op.toFixed(3)}">${TAGIN}</g>`}}}
   const p=micPose(t,idle);
-  const CF=window.CRTFACES,FM={wait:'tapme',listen:'listen1',sing:'singing',cheer:'yay',pop:'eee'},face=((CF&&CF[FM[p.face]])||FACES[p.face]||FACES.wait).split(INK).join(MLINE),mb=MIC+face,lineOnly=c=>mb.split('#1E1D20').join('none').split(MLINE).join(c);
+  const DR=idle?drawIn(t):null;
+  const CF=window.CRTFACES,FM={wait:'tapme',listen:'listen1',sing:'s_singalong',sing2:'s_hum',cheer:'s_finish',pop:'ready'},fid=p.face[0]==='@'?p.face.slice(1):FM[p.face],face=((CF&&CF[fid])||FACES[p.face]||FACES.wait).split(INK).join(MLINE),GL=idle&&t>2?glance(t):[0,0],FA=idle?faceArrive(t):null,fstr=FA&&FA.closed?`<g stroke="${MLINE}" stroke-width="6" stroke-linecap="round" fill="none"><path d="M-44 0 H-24 M24 0 H44"/><path d="M-7 22 q7 5 14 0"/></g>`:face,mb=(DR?drawMIC(DR):MIC)+(FA&&FA.hide?"":`<g transform="translate(${GL[0].toFixed(1)} ${GL[1].toFixed(1)})${FA?` translate(0 8) scale(${FA.sx.toFixed(3)} ${FA.sy.toFixed(3)}) translate(0 -8)`:""}">${fstr}</g>`),lineOnly=c=>mb.split('#1E1D20').join('none').split(MLINE).join(c);
   const fr=layer==='c'?`<g transform="translate(3.4 0)" opacity=".55">${lineOnly('#F6300F')}</g><g transform="translate(-3.4 0)" opacity=".35">${lineOnly('#3A4F8A')}</g>`:'';
   const micg=`<g transform="translate(${L.MX} ${(L.MY+p.dy).toFixed(1)}) scale(${L.MS}) translate(0 250) scale(${p.sx.toFixed(3)} ${p.sy.toFixed(3)}) rotate(${p.rot.toFixed(2)}) translate(0 -250)" opacity="${layer==='c'?1:.55}">${fr}${mb}</g>`;
   let rip='';
@@ -66,7 +92,8 @@ function scene(t,layer,idle){
     if(A){r=(96+70*outc(kk))*K;w=(6*(1-kk)+2)*K;o=.45*Math.pow(1-kk,1.4)}else{r=(100+230*outc(kk))*K;w=(14*(1-kk)+3)*K;o=Math.pow(1-kk,1.4)}
     const col=A?INK:[BL,YE,OR,BL][i];rip+=`<circle cx="${L.MX}" cy="${(L.MY+p.dy).toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w.toFixed(1)}" opacity="${o.toFixed(2)}"/>`});
   if(!NOMIC){const K=L.MS/1.18,cs=[BL,YE,OR],R=(r,w,o,c)=>`<circle cx="${L.MX}" cy="${(L.MY+p.dy).toFixed(1)}" r="${(r*K).toFixed(1)}" fill="none" stroke="${c}" stroke-width="${(w*K).toFixed(1)}" opacity="${Math.max(0,o).toFixed(2)}"/>`;
-    if(idle&&t>.9){const n=Math.floor(t/1.5),k=(t%1.5)/1.3;[0,1].forEach(j=>{const q=(k-j*.14)/(1-j*.14);if(q>0&&q<1)rip+=R(112+130*outc(q),5*(1-q)+1.2,.6*(1-q),cs[(n+j)%3])})}
+    if(idle&&t>1.55&&t<2.5){const q=(t-1.55)/.95;cs.forEach((c,j)=>{const qq=Math.min(1,q*(1+j*.12));rip+=R(100+(160+50*j)*outc(qq),10*(1-qq)+1.5,1-qq,c)})}
+    if(idle&&t>2.6){const n=Math.floor(t/1.5),k=(t%1.5)/1.3;[0,1].forEach(j=>{const q=(k-j*.14)/(1-j*.14);if(q>0&&q<1)rip+=R(112+130*outc(q),5*(1-q)+1.2,.6*(1-q),cs[(n+j)%3])})}
     if(!idle&&t<.6){const q=Math.max(0,t)/.6;cs.forEach((c,j)=>{rip+=R(110+(90+34*j)*outc(q),8*(1-q)+1.5,1-q,c)})}}
   // the "tap" cue while he waits
   let cue='';if(false){const pul=.55+.45*Math.sin(t*4);const [cx,cy]=A?LP(250,178):[L.MX,L.MY+(250+70)*L.MS];cue=`<text x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" text-anchor="middle" font-family="EPSpartan" font-size="${((A?62*L.LS:40*L.MS)).toFixed(1)}" fill="${INK}" opacity="${pul.toFixed(2)}" letter-spacing="${((A?6*L.LS:4*L.MS)).toFixed(1)}">TAP!</text>`}
@@ -90,8 +117,8 @@ function start(){
   b.innerHTML='<svg class="L c"></svg><svg class="L g1"></svg><svg class="L g2"></svg><div class="fx mask"></div><div class="fx roll"></div><div class="fx scan"></div><div class="fx vig"></div>';
   document.body.appendChild(b);const line=document.createElement('div');line.id='bootline';document.body.appendChild(line);
   const [sc,s1,s2]=b.querySelectorAll('svg'),roll=b.querySelector('.roll');
-  try{b.animate([{filter:'brightness(0)'},{filter:'brightness(.25)',offset:.12},{filter:'brightness(0)',offset:.16},{filter:'brightness(2.1)',offset:.3},{filter:'brightness(.7)',offset:.42},{filter:'brightness(1.35)',offset:.58},{filter:'brightness(.92)',offset:.74},{filter:'brightness(1)'}],{duration:1100,easing:'linear'});
-    for(const e of [sc,s1,s2])e.animate([{opacity:0,transform:'scaleY(.02)'},{opacity:0,transform:'scaleY(.02)',offset:.28},{opacity:1,transform:'scaleY(1.06)',offset:.5},{opacity:.6,transform:'scaleY(.98)',offset:.62},{opacity:1,transform:'scaleY(1)',offset:.78},{opacity:1,transform:'none'}],{duration:1100,easing:'ease-out'})}catch(e){}
+  try{b.animate([{filter:'brightness(0)'},{filter:'brightness(0)',offset:.3},{filter:'brightness(1.6) saturate(1.2)',offset:.42},{filter:'brightness(1.1)',offset:.62},{filter:'brightness(1)'}],{duration:1150,easing:'linear'});
+    line.style.opacity=0;line.animate([{opacity:0,width:'0vw',height:'3px'},{opacity:0,width:'0vw',height:'3px',offset:.1},{opacity:1,width:'100vw',height:'3px',offset:.22},{opacity:1,width:'100vw',height:'3px',offset:.27},{opacity:.5,width:'100vw',height:'110vh',offset:.36,borderRadius:'0px'},{opacity:0,width:'100vw',height:'110vh',offset:.5},{opacity:0,width:'100vw',height:'110vh'}],{duration:1150,easing:'ease-out'})}catch(e){}
   let buf=null,src=null,t0=null,ended=false,idleStart=performance.now();
   // fetch and decode the loop early so the tap can start it instantly
   fetch('sounds/startup.mp3').then(r=>r.arrayBuffer()).then(a=>{try{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const oc=new OC(2,44100,44100);const p=oc.decodeAudioData(a,d=>{buf=d},()=>{});if(p&&p.then)p.then(d=>{buf=d}).catch(()=>{})}catch(e){}}).catch(()=>{});
@@ -101,7 +128,7 @@ function start(){
     const k=W<H?W/720:H/1280*1.6;
     s1.style.filter=`blur(${(8*k).toFixed(1)}px) saturate(2) hue-rotate(-20deg)`;s2.style.filter=`blur(${(34*k).toFixed(1)}px) saturate(2.2) hue-rotate(-20deg) brightness(1.2)`;
     let t,idle=t0===null;
-    if(idle)t=(performance.now()-idleStart)/1000;else{const c=(typeof ctx!=='undefined')?ctx:null;t=(c&&src)?c.currentTime-t0:(performance.now()-t0)/1000}
+    if(idle)t=(performance.now()-idleStart)/1000;else t=(performance.now()-t0)/1000;   // the picture runs on its own clock; the sound joins it (an iPhone's audio clock can sit still for a second after the tap)
     for(const s of [sc,s1,s2])s.setAttribute('viewBox',`0 0 ${W} ${H}`);
     lastT=t;lastIdle=idle;sc.innerHTML=scene(t,'c',idle);const gl=scene(t,'g',idle);s1.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'a$1');s2.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'b$1');
     roll.style.top=((t*240)%(H+240)-120)+'px';
@@ -109,9 +136,11 @@ function start(){
     requestAnimationFrame(draw)}
   function go(){
     if(t0!==null)return off();          // a tap during the show skips ahead
-    let c=null;try{c=ac();if(window.wakeAudio)wakeAudio();if(c.state!=='running')c.resume()}catch(e){}
-    if(c&&buf){try{src=c.createBufferSource();src.buffer=buf;const gn=c.createGain();gn.gain.value=1;src.connect(gn);gn.connect((typeof master!=='undefined'&&master)||c.destination);t0=c.currentTime+.05;src.start(t0);return}catch(e){}}
-    t0=performance.now();src=null        // no sound available: still play the picture
+    t0=performance.now();src=null;
+    let c=null;try{c=ac();if(window.wakeAudio)wakeAudio()}catch(e){}
+    const join=()=>{if(ended||src||!c||!buf||c.state!=='running')return;const el=(performance.now()-t0)/1000;if(el>buf.duration-.2)return;
+      try{src=c.createBufferSource();src.buffer=buf;const gn=c.createGain();gn.gain.value=1;src.connect(gn);gn.connect((typeof master!=='undefined'&&master)||c.destination);src.start(0,Math.max(0,el))}catch(e){src=null}};
+    if(c){if(c.state==='running')join();else{try{const p=c.resume();if(p&&p.then)p.then(join)}catch(e){}c.onstatechange=join;setTimeout(join,250);setTimeout(join,700)}}
   }
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();go()});
   function off(){
