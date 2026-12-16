@@ -236,7 +236,7 @@ function micReady(){return !!(micCrispSprite(face)&&micGlowSprite(face))}
 function micPose(t){const c=L.mic;let x=c.x,y=c.y,s=c.s,sx=1,sy=1,rot=0,f=face;
   if(M.mode==='hero'){const H=L.hero;x=H.x;y=H.y;s=H.s;const b=Math.sin(q12(t)*3.2);y+=-4*Math.max(0,b);sx=1+.02*b;sy=1-.02*b}
   if(M.mode==='leap'&&t-M.t0<1.05)return leapPose(t);
-  if(M.mode==='rec'){const v=Math.min(1,LIVE.level*1.8),tq=q12(t);y-=v*6;sx=1+v*.08;sy=1-v*.05;rot=Math.sin(tq*37)*v*6;f='listen'}
+  if(M.mode==='rec'){const v=Math.min(1,LIVE.level),tq=q12(t);y-=v*6;sx=1+v*.08;sy=1-v*.05;rot=Math.sin(tq*37)*v*6;f='listen'}
   if(t-M.hop<.33){const k=(q12(t)-M.hop)/.33;y-=16*s/.36*Math.sin(Math.PI*k);sx*=1+.05*Math.sin(Math.PI*k*2);sy*=1-.05*Math.sin(Math.PI*k*2)}
   return {x,y,s,sx,sy,rot,f}}
 function leapPose(t){const H=L.hero,C=L.mic,u=q12(t-M.t0);  // wind-up squash + shake, stretched launch, shrinking arc, squash landing + settle
@@ -277,16 +277,16 @@ function beginRec(stream){recStream=stream;recChunks=[];rec=new MediaRecorder(re
   // Safari only runs audio nodes that lead to the speakers: the level meter goes through a silent gain so it actually gets data on iPhone/iPad
   const a=ac(),an=a.createAnalyser(),mute=a.createGain();an.fftSize=1024;mute.gain.value=0;a.createMediaStreamSource(recStream).connect(an);an.connect(mute);mute.connect(a.destination);
   const buf=new Float32Array(an.fftSize);
-  M.mode='rec';LIVE.rb=null;LIVE.zipped=0;LIVE.lastK=0;LIVE.t0=now();LIVE.lev=[];LIVE.pulses=[];LIVE.last=0;LIVE.drawnF=0;face='listen';envFor=null;set('PT','');set('BD','');budsBuilt='';clearCV('LV');CV.LV.style.opacity=1;
+  M.mode='rec';LIVE.peak=0;LIVE.rb=null;LIVE.zipped=0;LIVE.lastK=0;LIVE.t0=now();LIVE.lev=[];LIVE.pulses=[];LIVE.last=0;LIVE.drawnF=0;face='listen';envFor=null;set('PT','');set('BD','');budsBuilt='';clearCV('LV');CV.LV.style.opacity=1;
   stopDone=new Promise(r=>stopDoneRes=r);setTimeout(()=>{if(M.mode==='rec')bubble(' REC')},600);
-  const tick=()=>{if(M.mode!=='rec'){try{an.disconnect();mute.disconnect()}catch(e){}return}an.getFloatTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v));LIVE.level=m;const el=now()-LIVE.t0;LIVE.lev.push([el,m]);
-    if(m>.12&&el-LIVE.last>.14){LIVE.last=el;LIVE.pulses.push({t:now(),v:Math.min(1,m*1.8)})}
+  const tick=()=>{if(M.mode!=='rec'){try{an.disconnect();mute.disconnect()}catch(e){}return}an.getFloatTimeDomainData(buf);let raw=0;for(const v of buf)raw=Math.max(raw,Math.abs(v));LIVE.peak=Math.max(LIVE.peak*.997,raw);const m=Math.min(1,raw/Math.max(.02,LIVE.peak));LIVE.level=m;const el=now()-LIVE.t0;LIVE.lev.push([el,m]);
+    if(m>.45&&el-LIVE.last>.14){LIVE.last=el;LIVE.pulses.push({t:now(),v:Math.min(1,m*1.8)})}
     if(el>=REC_MAX){stopRec();return}requestAnimationFrame(tick)};tick();loop()}
 function stopRec(){if(M.mode!=='rec'||!rec)return;M.mode='stopped';const t=now();LIVE.stopAt=t-LIVE.t0;LIVE.stretch0=t;LIVE.head0=LIVE.rb||L.LA;face='happy';bubble('');SFX.pop();try{rec.stop()}catch(e){}
   // the light zips on to the end of the shelves, then the sound stretches to fill both rows (approved storyboard 9)
   const zip=Math.min(.75,.25+(L.LEND-LIVE.head0)/2400);LIVE.zip=zip;LIVE.stretch=.55;
   setTimeout(()=>{stopDoneRes&&stopDoneRes()},(zip+LIVE.stretch+.1)*1000)}
-function liveLevel(T){const a=LIVE.lev;if(!a.length)return 0;let lo=0,hi=a.length-1;while(lo<hi){const m=(lo+hi)>>1;if(a[m][0]<T)lo=m+1;else hi=m}let v=0;for(let j=Math.max(0,lo-2);j<=Math.min(a.length-1,lo+2);j++)v=Math.max(v,a[j][1]);return Math.min(1,v*2.4)}
+function liveLevel(T){const a=LIVE.lev;if(!a.length)return 0;let lo=0,hi=a.length-1;while(lo<hi){const m=(lo+hi)>>1;if(a[m][0]<T)lo=m+1;else hi=m}let v=0;for(let j=Math.max(0,lo-2);j<=Math.min(a.length-1,lo+2);j++)v=Math.max(v,a[j][1]);return Math.min(1,Math.pow(v,.8))}
 function rowXY(f){for(const r of L.rows)if(f>=r.f0&&f<=r.f1+1e-9)return [r.x0+(f-r.f0)/(r.f1-r.f0)*(r.x1-r.x0),r.y];return null}
 function liveBars(c,f0,f1,span,glow){const n=L.rows.reduce((a,r)=>a+Math.abs(r.x1-r.x0),0),step=3/n;  // cream sound bars, a fresh bar every 3 units
   c.lineCap='round';c.strokeStyle=INK;c.lineWidth=1.6;if(glow){c.shadowColor='rgba(246,211,161,.85)';c.shadowBlur=7*FIT.s*FIT.dpr}else c.shadowBlur=0;
@@ -309,7 +309,7 @@ function drawLive(t){
     if(LIVE.rb==null){clearCV('BASE');BASE.dirty=false;LIVE.rb=0;const ui=statSprite(BASE.ui);if(ui)ctxOf('BASE').drawImage(ui.cv,0,0,L.W,L.H)}
     if(head>LIVE.rb&&revealRB(LIVE.rb,head))LIVE.rb=head;rbHead=head;rbDirty=false;BASE.dirty=false;
     if(f>LIVE.drawnF){liveBars(ctxOf('LV'),LIVE.drawnF,f,REC_MAX,true);LIVE.drawnF=f}   // bars are added as they come in
-    Lr.TOP.innerHTML=pulseSVG(t,head);headAt(at(head),Math.min(1,LIVE.level*2.2),1);return}
+    Lr.TOP.innerHTML=pulseSVG(t,head);headAt(at(head),Math.min(1,LIVE.level),1);return}
   // stopped: zip the light on to the end, then stretch the sound to fill both rows
   const v=t-LIVE.stretch0;
   if(v<LIVE.zip){const k=ease(v/LIVE.zip),head=LIVE.head0+(L.LEND-LIVE.head0)*k;if(head>LIVE.rb&&revealRB(LIVE.rb,head))LIVE.rb=head;BASE.dirty=false;
