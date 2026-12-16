@@ -471,15 +471,18 @@ function unmapX(X){if(!LF.on)return X;let lo=0,hi=LF.Lr;for(let k=0;k<30;k++){co
 function liftExtent(){if(!LF.on)return null;const a=liftS(0)[0],b=liftS(LF.Lr)[0],h=(70*(L.k||1))*Math.max(LF.w[0],LF.w[LF.N>>1],LF.w[LF.N]);return {x0:Math.min(a,b),x1:Math.max(a,b),y0:LF.y-h,y1:LF.y+h}}
 function atL(d){const p=at(d);if(!LF.on||BUL.k<.01)return p;const q=bulgePt(p[0],p[1]);return [q[0],q[1]]}
 function bulge(on,x,y){
-  if(on){if(y!=null){const r=L.rows.reduce((b,q)=>Math.abs(q.y-y)<Math.abs(b.y-y)?q:b,L.rows[0]);if(r!==BUL.row){BUL.k=0;BUL.v=0}BUL.row=r}
-    BUL.on=true;BUL.held=true;BUL.rel=false;BUL.ant=0}
+  if(on){if(y!=null){const r=L.rows.reduce((b,q)=>Math.abs(q.y-y)<Math.abs(b.y-y)?q:b,L.rows[0]);
+      // another row is up (or still landing): it finishes its let-go wave first, then this one rises (never snaps flat)
+      if(r!==BUL.row&&BUL.row&&(BUL.ant>0||BUL.rel||(BUL.held&&BUL.k>.3))){if(BUL.held){BUL.ant=.11;BUL.landed=false}BUL.held=false;BUL.on=false;BUL.next={r};loop();return}
+      if(r!==BUL.row){BUL.k=0;BUL.v=0}BUL.row=r}
+    BUL.next=null;BUL.on=true;BUL.held=true;BUL.rel=false;BUL.ant=0}
   else{if(BUL.held&&BUL.k>.3&&!BUL.rel){BUL.ant=.11;BUL.landed=false}BUL.held=false;BUL.on=false}
   loop()}
-function letGo(){bulge(false)}
+function letGo(){BUL.next=null;bulge(false)}
 function renderBulge(t){const c=CV.BUL,dt=Math.min(.05,Math.max(0,t-(BUL.lt||t)));BUL.lt=t;const x=c.getContext('2d');
   if(BUL.held){BUL.v+=(1-BUL.k)*200*dt;BUL.v*=Math.exp(-7*dt);BUL.k+=BUL.v*dt}
   else if(BUL.ant>0){BUL.ant-=dt;BUL.k+=(1.14-BUL.k)*Math.min(1,dt*28);BUL.v=0;if(BUL.ant<=0){BUL.rel=true;BUL.relT=0}}
-  else if(BUL.rel){BUL.relT+=dt;BUL.k=1;if(BUL.relT>=.44&&!BUL.landed&&BUL.row){BUL.landed=true;landPulse(BUL.row)}if(BUL.relT>=.5){BUL.rel=false;BUL.k=0}}
+  else if(BUL.rel){BUL.relT+=dt;BUL.k=1;if(BUL.relT>=.44&&!BUL.landed&&BUL.row){BUL.landed=true;landPulse(BUL.row)}if(BUL.relT>=.5){BUL.rel=false;BUL.k=0;if(BUL.next){BUL.row=BUL.next.r;BUL.next=null;BUL.v=0;BUL.on=BUL.held=true}}}
   else{BUL.v+=(0-BUL.k)*200*dt;BUL.v*=Math.exp(-20*dt);BUL.k=Math.max(0,BUL.k+BUL.v*dt)}
   const active=BUL.held||BUL.rel||BUL.ant>0||BUL.k>.004;
   if(!active){LF.on=false;if(c._used){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);c._used=0;c._band=null}return}
