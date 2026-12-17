@@ -54,7 +54,7 @@ function faceArrive(t){const a=DRAW.face-.05,k=(t-a);if(k>=.75)return null;if(k<
   if(k<.3)return {closed:true,sx:1,sy:1};
   const u=(k-.3)/.45,sy=u<.35?.15+1.1*outc(u/.35):1.25-.25*outc((u-.35)/.65)+.06*Math.sin((u-.35)*20)*(1-u),sx=u<.35?1.12-.06*(u/.35):1.06-.06*outc((u-.35)/.65);return {sx,sy}}
 // while he waits he's alive: his eyes glance about now and then (toward you, to the side), and drift back
-function glance(t){const c=(t-2)%5.2;let x=0,y=0;if(c>1.6&&c<2.5){const k=c<1.75?(c-1.6)/.15:c>2.35?(2.5-c)/.15:1;x=-7*k;y=3*k}else if(c>3.6&&c<4.3){const k=c<3.72?(c-3.6)/.12:c>4.18?(4.3-c)/.12:1;x=8*k;y=-2*k}return [x,y]}
+function glance(t){const c=(t-2)%9,side=Math.floor((t-2)/9)%2?1:-1;let x=0,y=0;if(c>4.5&&c<5.6){const k=c<4.72?(c-4.5)/.22:c>5.38?(5.6-c)/.22:1;x=7*side*k;y=(side<0?3:-2)*k}return [x,y]}   /* 17 Dec: one slow glance every 9 s, alternating sides */
 const clamp=x=>Math.max(0,Math.min(1,x)),outc=x=>{x=clamp(x);return 1-Math.pow(1-x,3)};
 const outBack=(x,o=1.7)=>{x=clamp(x);const c=o+1;return 1+c*Math.pow(x-1,3)+o*Math.pow(x-1,2)};
 const pulse=(t,arr,d)=>{let s=0;for(const e of arr)if(t>=e)s+=Math.exp(-(t-e)/d);return Math.min(1.3,s)};
@@ -69,7 +69,7 @@ function layout(W,H){ // A: he's the source (sideways + iPad); B: logo over mic 
 const LP=(x,y)=>[L.LX+(x-70)*L.LS,L.LY+(y-104)*L.LS];
 function micPose(t,idle){ // characters move on 2s: 12 drawings a second
   t=Math.floor(t*12)/12;let dy=0,sx=1,sy=1,rot=0,face='wait';
-  if(idle){const c=t-2.2,n=Math.floor(Math.max(0,c)/2.6),u=c-n*2.6;if(c>0){if(u>2.2&&u<2.36)face='@blink';else if(n%3===2&&u<1.6)face='@rest_ready';else if(n%5===4&&u<1.4)face='@ready'}}
+  if(idle){const c=t-2.2,n=Math.floor(Math.max(0,c)/3.9),u=c-n*3.9;if(c>0&&u>3.7&&u<3.86)face='@blink'}   /* 17 Dec, your note 'talks and looks around too much': just a blink about every 4 s, no face swaps */
   if(idle||t<1){const ph=(t%.5)/.5;dy=-8*Math.sin(ph*Math.PI);rot=2*Math.sin(ph*2*Math.PI);if(idle){const ph2=(t%1.2)/1.2;dy=-10*Math.sin(ph2*Math.PI);rot=2.5*Math.sin(ph2*2*Math.PI);
     if(t<2.2+SH){const k=clamp((t-1.55-SH)/.6),w=Math.sin(k*Math.PI*2.2)*(1-k);sx=1+.05*w;sy=1-.04*w;dy=t<1.55+SH?0:dy*k;rot=t<1.55+SH?0:rot*k}}}
   else if(false){}
