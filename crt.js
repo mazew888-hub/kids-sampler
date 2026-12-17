@@ -207,14 +207,14 @@ function poof(x,y,nx,ny){const R=L.k||1;
   const bx=x,by=y;
   {let t=1e9;if(nx>.01)t=Math.min(t,x/nx);if(nx<-.01)t=Math.min(t,(x-L.W)/nx);if(ny>.01)t=Math.min(t,y/ny);if(ny<-.01)t=Math.min(t,(y-L.H)/ny);if(t<1e8&&t>0){x-=nx*t;y-=ny*t}}
   const tx=-ny,ty=nx,cols=['#3BA7D3','#F6B41C','#E5571F'],B=[];
-  for(const sd of [-1,1])for(let c=0;c<3;c++)for(let i=0;i<12;i++)B.push({sd,c,i,d:i*.004,wall:(62+20*c+Math.random()*12)*R*(.55+i/12*.6),rc:(18+3.4*i+5*c)*R,r0:(11+1.3*i)*R,sp:.9+Math.random()*.25});
+  for(const sd of [-1,1])for(let c=0;c<3;c++)for(let i=0;i<12;i++)B.push({sd,c,i,d:i*.004,wall:(150+40*c+Math.random()*30)*R*(.35+i/12*.75),rc:(18+3.4*i+5*c)*R,r0:(11+1.3*i)*R,sp:.9+Math.random()*.25});
   shake={t:now(),a:4};noise(1.3,.07,380);tone(150,50,.45,.2,'sine');tone(380,120,1,.05,'triangle');
   addFxB(1.5,q=>{let o='<defs>'+cols.map((cl,k)=>`<radialGradient id="pf${k}"><stop offset="0" stop-color="${cl}" stop-opacity="1"/><stop offset=".6" stop-color="${cl}" stop-opacity=".5"/><stop offset="1" stop-color="${cl}" stop-opacity="0"/></radialGradient>`).join('')+'<radialGradient id="pfs"><stop offset="0" stop-color="#FFF3DC" stop-opacity="1"/><stop offset=".55" stop-color="#FFD9A0" stop-opacity=".9"/><stop offset="1" stop-color="#FFE6BE" stop-opacity="0"/></radialGradient></defs>';const T_=q*1.5;
     // the squash: his ball (still full size + brightness) flattens onto the glass over ~0.08s, then the flat hot band shrinks as the smoke takes over
     {const k=Math.min(1,T_/.08),f=Math.max(0,1-(T_-.08)/.3),cx=bx+(x-bx)*k,cy=by+(y-by)*k,len=(45+105*eout(k))*R,th=(45-27*eout(k))*R*(.5+.5*f);
       if(f>0)o+=`<ellipse cx="${(cx+nx*th*.4).toFixed(1)}" cy="${(cy+ny*th*.4).toFixed(1)}" rx="${(Math.abs(tx)*len+Math.abs(nx)*th).toFixed(1)}" ry="${(Math.abs(ty)*len+Math.abs(ny)*th).toFixed(1)}" fill="url(#pfs)" opacity="${f.toFixed(2)}"/>`}
-    for(const b of B){const u=Math.max(0,T_-b.d)*b.sp;if(u<=0)continue;const along=b.sd*b.wall*(1-Math.exp(-u*7)),th=2.4*(1-Math.exp(-u*2.6))*(.45+b.i/12),
-        ox=along+b.sd*b.rc*Math.sin(th)*.7,oi=b.rc*(1-Math.cos(th))+16*R,px=x+tx*ox+nx*oi,py=y+ty*ox+ny*oi-6*R*u*u,r=b.r0*(1+1.6*(1-Math.exp(-u*3))),al=Math.min(1,u*40)*Math.max(0,1-u/1.1)**1.6;
+    for(const b of B){const u=Math.max(0,T_-b.d)*b.sp;if(u<=0)continue;const along=b.sd*b.wall*(1-Math.exp(-u*5)),cu=Math.max(0,u-.18),th=2.2*(1-Math.exp(-cu*2.4))*(.35+b.i/12),
+        ox=along+b.sd*b.rc*Math.sin(th)*.7,oi=b.rc*(1-Math.cos(th))+(10+3*b.c)*R,px=x+tx*ox+nx*oi,py=y+ty*ox+ny*oi-6*R*u*u,r=b.r0*(1+1.6*(1-Math.exp(-u*3))),al=Math.min(1,u*40)*Math.max(0,1-u/1.1)**1.6;
       o+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r.toFixed(1)}" fill="url(#pf${b.c})" opacity="${al.toFixed(2)}"/>`}
     return o})}
 function poofOld(x,y,nx,ny){const cols=['#3BA7D3','#F6B41C','#E5571F','#FFF3DC'],P_=[],R=L.k||1;
