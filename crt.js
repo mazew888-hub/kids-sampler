@@ -398,20 +398,23 @@ if(typeof window.toast==='function'){const tf=window.toast;window.toast=function
 let rbDirty=true,rbHead=null,rbWant=null;
 // the rainbow's glow is built on a canvas (shrink-and-grow blur), not an SVG filter: iPhone draws big SVG filters in tiles, which left hard dark blocks at the elbows
 const RBG={};
-function rbSprite(){const key='rbc|'+L.W+'|'+pxu.toFixed(2);if(RBG[key])return RBG[key];const cr=sprite(key,bundle(0,idx(L.LEND)),0,0,L.W,L.H,pxu);if(!cr)return null;
+// EDGES (17 Dec, your note: rainbow + glow stopped short of the screen edge): when the screen is wider or taller than the
+// drawing area, the rainbow picture now also covers the strips beside it, so the rainbow and its glow run off the real edge.
+function rbBox(){const mx=FIT.ox>.5?Math.ceil(FIT.ox/FIT.s)+60:0,my=FIT.oy>.5?Math.ceil(FIT.oy/FIT.s)+60:0;return {x:-mx,y:-my,w:L.W+2*mx,h:L.H+2*my}}
+function rbSprite(){const B=rbBox(),key='rbc|'+L.W+'|'+pxu.toFixed(2)+'|'+B.x+'|'+B.y;if(RBG[key])return RBG[key];const cr=sprite(key,bundle(0,idx(L.LEND)),B.x,B.y,B.w,B.h,pxu);if(!cr)return null;
   const W=cr.cv.width,H=cr.cv.height,mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(2,w);c.height=Math.max(2,h);const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';return [c,x]};
   const blur=f=>{let [a,ax]=mk(W/2,H/2);ax.drawImage(cr.cv,0,0,a.width,a.height);let cur=a;for(let d=4;d<=f;d*=2){const [n,nx]=mk(W/d,H/d);nx.drawImage(cur,0,0,n.width,n.height);cur=n}return cur};
   const near=blur(Math.max(4,Math.round(pxu*3))),far=blur(Math.max(8,Math.round(pxu*8)));
   const [o,ox]=mk(W,H);ox.globalCompositeOperation='lighter';ox.globalAlpha=.75;ox.drawImage(far,0,0,W,H);ox.globalAlpha=.7;ox.drawImage(near,0,0,W,H);ox.globalAlpha=.55;ox.drawImage(cr.cv,0,0);ox.globalAlpha=1;ox.globalCompositeOperation='source-over';ox.drawImage(cr.cv,0,0);
-  return RBG[key]={cv:o,url:'',x:0,y:0,w:L.W,h:L.H,res:cr.res}}
+  return RBG[key]={cv:o,url:'',x:B.x,y:B.y,w:B.w,h:B.h,res:cr.res}}
 function drawRB(head){if(head===rbHead&&!rbDirty)return;rbHead=head;rbDirty=false;BASE.dirty=true}
 function composeBase(t){if(M.mode==='rec'||(M.mode==='stopped'&&!LIVE.zipped))return;const tagMoving=BASE.tag&&t-BASE.tagT<1.05&&t>=BASE.tagT;if(!BASE.dirty&&!tagMoving)return;
   const rb=rbHead?rbSprite():null,pt=BASE.pt?partsPic('all'):null,ui=statSprite(BASE.ui),tg=statSprite(BASE.tag);
   if((rbHead&&!rb)||(BASE.pt&&!pt)||(BASE.ui&&!ui)||(BASE.tag&&!tg))return;  // wait until the pictures are ready, keep showing the old frame
   BASE.dirty=false;BASE.ver=(BASE.ver||0)+1;clearCV('BASE');const c=ctxOf('BASE');
-  if(rbHead&&BUL.noRB){const pat=c.createPattern(rb.cv,'no-repeat');pat.setTransform(new DOMMatrix([1/rb.res,0,0,1/rb.res,0,0]));const P=L.pts,R=BUL.R,cut=[[0,idx(Math.max(0,BUL.sa-R))],[idx(Math.min(CUM[CUM.length-1],BUL.sb+R)),idx(Math.min(rbHead,L.LEND))]];
+  if(rbHead&&BUL.noRB){const pat=c.createPattern(rb.cv,'no-repeat');pat.setTransform(new DOMMatrix([1/rb.res,0,0,1/rb.res,rb.x,rb.y]));const P=L.pts,R=BUL.R,cut=[[0,idx(Math.max(0,BUL.sa-R))],[idx(Math.min(CUM[CUM.length-1],BUL.sb+R)),idx(Math.min(rbHead,L.LEND))]];
     c.strokeStyle=pat;c.lineWidth=118*(L.lane[0]/9);c.lineJoin='round';c.lineCap='butt';for(const [i0,i1] of cut){if(i1<=i0)continue;c.beginPath();c.moveTo(P[i0][0],P[i0][1]);for(let i=i0+1;i<=i1;i++)c.lineTo(P[i][0],P[i][1]);c.stroke()}}
-  if(rbHead&&!BUL.noRB){if(rbHead>=L.LEND)c.drawImage(rb.cv,0,0,L.W,L.H);else{const pat=c.createPattern(rb.cv,'no-repeat');pat.setTransform(new DOMMatrix([1/rb.res,0,0,1/rb.res,0,0]));
+  if(rbHead&&!BUL.noRB){if(rbHead>=L.LEND)c.drawImage(rb.cv,rb.x,rb.y,rb.w,rb.h);else{const pat=c.createPattern(rb.cv,'no-repeat');pat.setTransform(new DOMMatrix([1/rb.res,0,0,1/rb.res,rb.x,rb.y]));
     const P=L.pts,n=idx(rbHead);c.strokeStyle=pat;c.lineWidth=118*(L.lane[0]/9);c.lineJoin='round';c.lineCap='butt';c.beginPath();c.moveTo(P[0][0],P[0][1]);for(let i=1;i<=n;i++)c.lineTo(P[i][0],P[i][1]);c.stroke()}}
   if(pt){if(BASE.ptClip&&rbHead<L.LEND){const pp=c.createPattern(pt.cv,'no-repeat');pp.setTransform(new DOMMatrix([L.W/pt.cv.width,0,0,L.H/pt.cv.height,0,0]));const P=L.pts,n=idx(rbHead);c.strokeStyle=pp;c.lineWidth=150*(L.k||1);c.lineJoin='round';c.lineCap='butt';c.beginPath();c.moveTo(P[0][0],P[0][1]);for(let i=1;i<=n;i++)c.lineTo(P[i][0],P[i][1]);c.stroke()}else c.drawImage(pt.cv,0,0,L.W,L.H)}
   if(ui){c.globalAlpha=BASE.uiA==null?1:Math.max(0,BASE.uiA);c.drawImage(ui.cv,0,0,L.W,L.H);c.globalAlpha=1}
@@ -723,8 +726,8 @@ function renderBulge(t){const c=CV.BUL,dt=Math.min(.05,Math.max(0,t-(BUL.lt||t))
   const xs=Math.min(r.x0,r.x1),SW=Math.max(1,Math.ceil(LF.Lr*S_)),SH=Math.max(1,Math.ceil(2*h*S_));
   const key=[r.y,xs,LF.Lr,S_,BASE.ver,split?1:0,rbS&&rbS.cv.width,bxS?1:0,brS?1:0].join('|');
   if(renderBulge._key!==key){renderBulge._key=key;const A=mk('sa',SW,SH,1),B=mk('sb',SW,SH,1),ax=A.getContext('2d'),bx=B.getContext('2d');ax.clearRect(0,0,SW,SH);bx.clearRect(0,0,SW,SH);
-    const cut=(ctx,img,ws,hs)=>{const kx=img.width/ws,ky=img.height/hs;ctx.drawImage(img,xs*kx,(y-h)*ky,LF.Lr*kx,2*h*ky,0,0,SW,SH)};
-    if(split){cut(ax,rbS.cv,L.W,L.H);if(bxS)cut(ax,bxS.cv,L.W,L.H);if(brS)cut(bx,brS.cv,L.W,L.H)}
+    const cut=(ctx,img,ws,hs,ox0=0,oy0=0)=>{const kx=img.width/ws,ky=img.height/hs;ctx.drawImage(img,(xs-ox0)*kx,(y-h-oy0)*ky,LF.Lr*kx,2*h*ky,0,0,SW,SH)};
+    if(split){cut(ax,rbS.cv,rbS.w,rbS.h,rbS.x,rbS.y);if(bxS)cut(ax,bxS.cv,L.W,L.H);if(brS)cut(bx,brS.cv,L.W,L.H)}
     else for(const src of srcs)ax.drawImage(src,ox+xs*S_,oy+(y-h)*S_,SW,SH,0,0,SW,SH)}
   const SA=renderBulge.sa,SB=renderBulge.sb,live=split&&CV.LV._on;
   const lay=(sx,sw,X0,Ww,sc)=>{const u=(sx-xs)*S_,uw=Math.max(1,sw*S_);fx.drawImage(SA,u,0,uw,SH,X0,y-h*sc,Ww,2*h*sc);if(split)fb.drawImage(SB,u,0,uw,SH,X0,y-h*sc,Ww,2*h*sc);
@@ -814,7 +817,7 @@ function swell(from,to,v){if(v<.12)return;from=Math.max(from,(L.LA||0)+20);if(to
     c.save();c.lineJoin='round';c.lineCap='round';c.strokeStyle=col;c.globalAlpha=.35*v;c.lineWidth=e*2.2;c.stroke(pth);c.globalAlpha=.85;c.lineWidth=e;c.stroke(pth);c.restore()}}
 // the rainbow is painted on, only the newly revealed stretch each frame
 function visEnd(){let d=L.LEND;while(d>L.LA&&(at(d)[0]<18||at(d)[0]>L.W-18))d-=6;return d}
-function revealRB(from,to){const sp=rbSprite();if(!sp)return false;clearCV('BASE');const c=ctxOf('BASE'),pat=c.createPattern(sp.cv,'no-repeat');pat.setTransform(new DOMMatrix([1/sp.res,0,0,1/sp.res,0,0]));
+function revealRB(from,to){const sp=rbSprite();if(!sp)return false;clearCV('BASE');const c=ctxOf('BASE'),pat=c.createPattern(sp.cv,'no-repeat');pat.setTransform(new DOMMatrix([1/sp.res,0,0,1/sp.res,sp.x,sp.y]));
   const ui=statSprite(BASE.ui);if(ui)c.drawImage(ui.cv,0,0,L.W,L.H);
   const P=L.pts,a=0,n=idx(to);if(n<=a)return true;c.strokeStyle=pat;c.lineWidth=118*(L.lane[0]/9);c.lineJoin='round';c.lineCap='butt';
   c.beginPath();c.moveTo(P[a][0],P[a][1]);for(let i=a+1;i<=n;i++)c.lineTo(P[i][0],P[i][1]);c.stroke();return true}
