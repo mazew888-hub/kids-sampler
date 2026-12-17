@@ -155,7 +155,7 @@ const css=`@font-face{font-family:EPSpartan;src:url(fonts/league-spartan-900.wof
 #boot .roll{height:120px;bottom:auto;background:linear-gradient(180deg,transparent,rgba(255,255,255,.05),transparent)}
 #boot .vig{background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.6) 100%)}
 #pressStart{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-family:EPSpartan,system-ui,sans-serif;font-weight:900;font-size:min(10vw,52px);letter-spacing:.1em;color:#FFE7C2;pointer-events:none;
-  text-shadow:0 0 4px rgba(255,214,140,.95),0 0 18px rgba(246,180,28,.75),0 0 40px rgba(229,87,31,.5);animation:psWarm 2s cubic-bezier(.3,.6,.3,1) both,psBlink 1.2s steps(1,end) 2s infinite}
+  text-shadow:0 0 4px rgba(255,214,140,.95),0 0 18px rgba(246,180,28,.75),0 0 40px rgba(229,87,31,.5);animation:psWarm 4s cubic-bezier(.33,.4,.25,1) both,psBlink 1.6s steps(1,end) 4s infinite}   /* 17 Dec: fade at 0.5x, blink at 0.75x */
 @keyframes psWarm{0%{opacity:0;filter:blur(7px) brightness(.25) sepia(1)}40%{opacity:.55;filter:blur(3px) brightness(.6) sepia(.8)}100%{opacity:1;filter:blur(0) brightness(1) sepia(0)}}
 @keyframes psBlink{0%{opacity:1}62%{opacity:.18}}
 #pressStart.go{animation:psFlash .45s steps(1,end) both}
@@ -169,7 +169,8 @@ function start(){
   document.body.appendChild(b);const line=document.createElement('div');line.id='bootline';document.body.appendChild(line);
   const [sc,s1,s2]=b.querySelectorAll('svg'),roll=b.querySelector('.roll');
   // 17 Dec (beat 1): the machine warms up softly (dark -> dim, warm, soft -> crisp) and PRESS START comes up; silent until it's pressed
-  try{b.animate([{filter:'brightness(0)'},{filter:'brightness(.45) sepia(.6) blur(1px)',offset:.45},{filter:'brightness(1)'}],{duration:1800,easing:'cubic-bezier(.3,.6,.3,1)'});
+  // 17 Dec 14:28: half speed (3.6 s), and it starts from the launch screen's own dark grey, not black (the dip to black read as a flicker)
+  try{b.animate([{filter:'brightness(.55) blur(3px)'},{filter:'brightness(.7) sepia(.45) blur(1.6px)',offset:.45},{filter:'brightness(1) blur(0)'}],{duration:3600,easing:'cubic-bezier(.33,.4,.25,1)'});
     /* 20:55: the old flat white line/rectangle is replaced by tvOn() below */}catch(e){}
   let buf=null,src=null,t0=null,ended=false,idleStart=performance.now(),pressed=false,BX=0,BY=0;const ps=b.querySelector('#pressStart');
   // fetch and decode the loop early so the tap can start it instantly
