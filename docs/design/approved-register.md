@@ -85,3 +85,10 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - B8 NO CHANGE: no sounds while recording on purpose (the mic would record them); Most Loved/guide already have sounds — they were silent in the recording because of A4.
 - B9 APPROVED (18:52 "Yes", buddies staggered 0.07s apart in the order the light meets them): second recording rewinds the old scene into his mic (~0.6s), buddies pop into sparks, buttons fade, then 3-2-1.
 - B10 FIXED the skipped drop (frame-capped clock). Empty panel with 2 entries: still open, needs a design.
+
+## Status 17 Dec (v43, not pushed yet)
+
+- A1 Most Loved ring, A2 big leap, A3 channel close: FIXED 16 Dec (dd8bd69, 599d35a, 1eec999), live since v36. This register was never updated, so they looked open. Check on phone.
+- APPROVED 15 Dec, now in this register: **Startup → Record small hop** — quick squash (x+10%, y-13%), pops up/forward growing with a slight stretch (x-7%, y+9%), bouncy squash landing (x+10%, y-12%) + settle; ripple ring; logo wavers and dissolves; no particles. Was cut to 3-4% on 15 Dec 22:13 by the at-rest head-shape fix; restored in v43. Its pose is now checked automatically (tools/prebuild_check.py, docs/refs/hop-into-tap-me).
+- Head stays one shape AT REST (15 Dec note): the TAP ME bob no longer squashes his head (v43). One-time moves (hop, leap) keep their squash.
+- Every build now runs tools/prebuild_check.py first. Each approved moment added here should get a reference in docs/refs/ when you approve it.

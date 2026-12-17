@@ -154,7 +154,7 @@ function start(){
   // snaps open top and bottom as a bright raster full of scanlines with glowing edges, then the glass glows and cools,
   // leaving a soft bloom in the middle that becomes his point of light.
   const tv=document.createElement('canvas');tv.id='bootTV';tv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483001;pointer-events:none';document.body.appendChild(tv);
-  function tvOn(t){const W=innerWidth,H=innerHeight,d=Math.min(3,devicePixelRatio||1);if(tv.width!==Math.round(W*d)){tv.width=Math.round(W*d);tv.height=Math.round(H*d)}
+  function tvOn(t){const W=innerWidth,H=(window.fullH?fullH():innerHeight),d=Math.min(3,devicePixelRatio||1);if(tv.width!==Math.round(W*d)){tv.width=Math.round(W*d);tv.height=Math.round(H*d)}
     const c=tv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);if(t>DRAW.d0){tv.style.display='none';return}tv.style.display='';
     const cx=W/2,cy=H/2,eo=u=>1-Math.pow(1-u,3),cl=u=>Math.max(0,Math.min(1,u));
     const glow=(x,y,r,a)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,248,232,${a})`);g.addColorStop(.35,`rgba(255,226,180,${a*.45})`);g.addColorStop(1,'rgba(255,220,170,0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)};
@@ -180,7 +180,7 @@ function start(){
   function draw(){
     tvOn(t0===null?(performance.now()-idleStart)/1000:(performance.now()-t0)/1000);
     if(ended)return;
-    const W=innerWidth,H=innerHeight;L=layout(W,H);
+    const W=innerWidth,H=(window.fullH?fullH():innerHeight);L=layout(W,H);
     const k=W<H?W/720:H/1280*1.6;
     s1.style.filter=`blur(${(8*k).toFixed(1)}px) saturate(2) hue-rotate(-20deg)`;s2.style.filter=`blur(${(34*k).toFixed(1)}px) saturate(2.2) hue-rotate(-20deg) brightness(1.2)`;
     let t,idle=t0===null;
@@ -207,11 +207,11 @@ function start(){
     catch(e){}finally{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}}
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();go()});
   function off(){
-    if(ended)return;ended=true;try{tv.remove()}catch(e){}try{if(src)src.stop(src.context.currentTime+.25)}catch(e){}
+    if(ended)return;ended=true;try{tv.width=tv.height=0;tv.remove()}catch(e){}   /* 17 Dec: free its 11 MB */try{if(src)src.stop(src.context.currentTime+.25)}catch(e){}
     // the small hop into Record (locked 14 Dec): he leaves the logo and hops up into his TAP ME! spot on the TV underneath;
     // his spring sends a soft ripple that makes the logo waver and dissolve
     if(window.CRT&&CRT.intro&&typeof cur!=='undefined'&&cur==='record'){
-      NOMIC=true;const W=innerWidth,H=innerHeight;L=layout(W,H);sc.innerHTML=scene(lastT,'c',lastIdle);const gl=scene(lastT,'g',lastIdle);s1.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'a$1');s2.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'b$1');
+      NOMIC=true;const W=innerWidth,H=(window.fullH?fullH():innerHeight);L=layout(W,H);sc.innerHTML=scene(lastT,'c',lastIdle);const gl=scene(lastT,'g',lastIdle);s1.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'a$1');s2.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'b$1');
       const p=micPose(lastT,lastIdle);b.style.background='transparent';b.querySelectorAll('.fx').forEach(e=>e.style.display='none');b.style.pointerEvents='none';
       CRT.intro({x:L.MX,y:L.MY+p.dy,s:L.MS,go:t0!==null});
       const a=b.animate([{opacity:1,transform:'none'},{opacity:1,transform:'none',offset:.22},{opacity:.75,transform:'translateX(-7px) skewX(-5deg)',offset:.34},{opacity:.5,transform:'translateX(6px) skewX(4deg)',offset:.48},{opacity:.25,transform:'translateX(-3px) skewX(-2deg)',offset:.66},{opacity:0,transform:'none'}],{duration:760,easing:'linear',fill:'forwards'});
