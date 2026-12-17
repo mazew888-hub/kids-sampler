@@ -813,8 +813,9 @@ async function startFlow(o={}){if(FLOW.busy||['leap','count','rec','stopped','in
   let poofT=0;
   if(fromHero||fresh){}
   else if(o.landed){   /* 17 Dec 14:40: no rewind: everything stays where it is and POOFS into smoke, buddy by buddy */
-    const n=Math.min(8,S.pads.length),pts=[];for(let j=0;j<n;j++){pts.push(L.slots[j]);if(j+1<n)pts.push([(L.slots[j][0]+L.slots[j+1][0])/2,(L.slots[j][1]+L.slots[j+1][1])/2])}
-    pts.forEach((pt,i)=>setTimeout(()=>{poof(pt[0],pt[1],0,-1);tone(520-i*18,180,.22,.045,'sine')},i*55));
+    const n=Math.min(8,S.pads.length),pts=[],N=12;for(let i=0;i<=N;i++){const p=at(L.LA+(L.LEND-L.LA)*i/N);pts.push([p[0],p[1]])}   // along the rainbow, start to end
+    for(let j=0;j<n;j++)pts.push(L.slots[j]);   // then each buddy
+    pts.forEach((pt,i)=>setTimeout(()=>{smokePuff(pt[0],pt[1],i);tone(520-i*18,180,.22,.045,'sine')},i*55));
     poofT=pts.length*55+120;setTimeout(()=>{M.mode='count';BASE.uiA=1;imgHide('head');drawStatic()},poofT);poofT+=380}
   else{M.mode='rewind';M.t0=now();arrived=S.pads.map(()=>true);REW.lastSlot=-1;REW.firstT=null;tone(1200,260,REW.T*.95,.07,'triangle')}
   UIS.early=false;   // a new recording: the heart box goes away until the next poof brings it back
@@ -824,6 +825,13 @@ async function startFlow(o={}){if(FLOW.busy||['leap','count','rec','stopped','in
   /* 17 Dec beat 6: 3, 2, 1, GO! like a racing game: big chunky numbers in the logo's stripes slam in on each beat, he bounces on each, the pops rise in pitch, GO bursts into recording */
   [0,1,2].forEach(k=>setTimeout(()=>{if(k===0&&M.mode==='rewind')endRewind();M.mode='count';bubble('');bigCount(String(3-k),.72);SFX.blip(k);M.hop=q12(now());M.hopA=1;const c=[BL,YE,OR][k];addFx(.75,q=>ring(L.mic.x,L.mic.y,30+110*eout(q),c,7*(1-q)+1,1-q))},T0+k*CK));
   setTimeout(()=>{bubble('');bigCount('GO!',.875,true);SFX.go();M.hop=q12(now());M.hopA=1.2;shake={t:now(),a:1.4};[BL,YE,OR].forEach((c,j)=>addFx(.75,q=>ring(L.mic.x,L.mic.y,30+(150+40*j)*eout(q),c,9*(1-q)+1,1-q)));beginRec(stream)},T0+3*CK)}
+// 17 Dec: a soft round puff of smoke in place (for clearing the old take); not the wall poof
+function smokePuff(x,y,seed){const R=(L.k||1)*.8,B=[];for(let i=0;i<7;i++){const a=i/7*Math.PI*2+seed*.7;B.push({dx:Math.cos(a),dy:Math.sin(a)*.8,r:(.7+.5*((i*37+seed*13)%10)/10)})}
+  addFx(.7,q=>{const e=eout(q),f=Math.pow(1-q,1.4);let o='';
+    B.forEach((b,i)=>{const rr=(10+26*e)*b.r*R,cx=x+b.dx*(8+26*e)*R,cy=y+b.dy*(8+22*e)*R-14*e*R;
+      o+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rr.toFixed(1)}" fill="${i%3?'#E9DCCB':'#B9AEA3'}" opacity="${(.75*f).toFixed(2)}"/>`});
+    if(q<.25)o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${((14+30*q*4)*R).toFixed(1)}" fill="#FFF6E6" opacity="${(.8*(1-q*4)).toFixed(2)}"/>`;
+    return o})}
 function bigCount(txt,dur,go){const cx=L.W/2,cy=L.H*.44,fs=go?170:230;
   addFx(dur,q=>{const s=q<.26?1.35-.35*outback(q/.26,1.2):1,a=q<.7?1:1-(q-.7)/.3,s2=s*(q>.7?1+.25*(q-.7)/.3:1);
     let o=`<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${s2.toFixed(3)})" opacity="${a.toFixed(2)}"><g transform="skewX(-12)">`;
