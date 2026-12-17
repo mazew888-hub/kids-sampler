@@ -201,15 +201,18 @@ function energy(d,dir,col,w=6,len=110,op=1){w=(3*L.lane[0]+2*L.lane[1])*.2*(w/5)
   return o}
 function poof(x,y,nx,ny){const R=L.k||1;
   if(window.__poofOld)return poofOld(x,y,nx,ny);
-  // rainbow light puffs: each lane's colour billows off the edge as its own soft cloud (blue, yellow, orange), curls, grows, drifts in and fades.
-  // no white cores (those read as a smudge); the only white is a small quick spark where the light meets the edge
+  // 16 Dec (19:08 'it needs to be a bigger action'): the end of the rainbow BLOWS OUT. A thump + shake, a shockwave ring in the
+  // three lane colours, and big blue/yellow/orange clouds that billow a third of the way across the screen, curl, and fade.
+  // No white wash; only a small hot spark where the light hits the edge.
   const cols=['#3BA7D3','#F6B41C','#E5571F'],P_=[];
-  for(let j=0;j<12;j++){const a=Math.atan2(ny,nx)+(j-5.5)*.2+(Math.random()-.5)*.2,sp=(170+Math.random()*90)*R;P_.push({a,sp,cu:(j%2?1:-1)*(.5+Math.random()*.7),r0:(14+Math.random()*7)*R,c:j%3,d:j*.02})}
-  noise(.9,.05,700);tone(420,180,.8,.05,'sine');
-  addFxB(1.3,q=>{let o='<defs>'+cols.map((c,k)=>`<radialGradient id="pf${k}"><stop offset="0" stop-color="${c}" stop-opacity="1"/><stop offset=".55" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')+'<radialGradient id="pfs"><stop offset="0" stop-color="#FFF3DC" stop-opacity="1"/><stop offset="1" stop-color="#FFF3DC" stop-opacity="0"/></radialGradient></defs>';const T_=q*1.3;
-    P_.forEach(p=>{const u=Math.max(0,T_-p.d);if(u<=0)return;const dist=p.sp*(1-Math.exp(-u*2.4))/2.4,a=p.a+p.cu*(1-Math.exp(-u*2)),px=x+Math.cos(a)*dist,py=y+Math.sin(a)*dist-10*R*u*u,r=p.r0*(1+2.2*(1-Math.exp(-u*2.2))),al=Math.min(1,u*10)*Math.max(0,1-u/1.15)**1.4;
+  for(let j=0;j<16;j++){const a=Math.atan2(ny,nx)+(j-7.5)*.17+(Math.random()-.5)*.2,sp=(330+Math.random()*190)*R;P_.push({a,sp,cu:(j%2?1:-1)*(.4+Math.random()*.6),r0:(22+Math.random()*12)*R,c:j%3,d:j*.012})}
+  shake={t:now(),a:7};noise(1.2,.09,500);tone(160,45,.5,.22,'sine');tone(520,140,.9,.06,'triangle');
+  addFxB(1.6,q=>{let o='<defs>'+cols.map((c,k)=>`<radialGradient id="pf${k}"><stop offset="0" stop-color="${c}" stop-opacity="1"/><stop offset=".55" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')+'<radialGradient id="pfs"><stop offset="0" stop-color="#FFF3DC" stop-opacity="1"/><stop offset="1" stop-color="#FFF3DC" stop-opacity="0"/></radialGradient></defs>';const T_=q*1.6;
+    // shockwave: three thin rings, one per lane colour, racing out
+    cols.forEach((c,k)=>{const u=Math.max(0,T_-k*.05);if(u>0&&u<.55){const e=1-Math.pow(1-u/.55,3);o+=ring(x,y,(20+300*e)*R,c,(6*(1-u/.55)+1)*R,.85*(1-u/.55))}});
+    P_.forEach(p=>{const u=Math.max(0,T_-p.d);if(u<=0)return;const dist=p.sp*(1-Math.exp(-u*3))/3,a=p.a+p.cu*(1-Math.exp(-u*2)),px=x+Math.cos(a)*dist,py=y+Math.sin(a)*dist-14*R*u*u,r=p.r0*(1+2.6*(1-Math.exp(-u*2.4))),al=Math.min(1,u*12)*Math.max(0,1-u/1.45)**1.3;
       o+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r.toFixed(1)}" fill="url(#pf${p.c})" opacity="${al.toFixed(2)}"/>`});
-    const fl=Math.max(0,1-q*7);return o+`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(16*R*(1+q*2)).toFixed(1)}" fill="url(#pfs)" opacity="${fl.toFixed(2)}"/>`})}
+    const fl=Math.max(0,1-q*8);return o+`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(22*R*(1+q*3)).toFixed(1)}" fill="url(#pfs)" opacity="${fl.toFixed(2)}"/>`})}
 function poofOld(x,y,nx,ny){const cols=['#3BA7D3','#F6B41C','#E5571F','#FFF3DC'],P_=[],R=L.k||1;
   for(let j=0;j<16;j++){const a=Math.atan2(ny,nx)+(Math.random()-.5)*2.6,sp=(90+Math.random()*120)*R;P_.push({a,sp:sp*1.3,cu:(Math.random()-.5)*2.4,r0:(16+Math.random()*14)*R,c:cols[j%4],d:Math.random()*.12})}
   noise(.9,.05,700);tone(420,180,.8,.05,'sine');
