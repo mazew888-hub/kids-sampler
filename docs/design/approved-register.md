@@ -125,3 +125,8 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 17 Dec 11:03 BEAT 3: KEEP the warm light building inside his head while he's drawn; it keeps building until it BURSTS (his face appears with the burst). Don't call it 'muddy'.
 - 17 Dec 11:03 BEAT 3 light colour: should get BRIGHT as it charges, but plain white has felt odd before; work it out in samples (e.g. warm -> hot cream/gold core, compare options).
 - 17 Dec 11:04 BEAT 4 LOGO: emphasis on POP! -- 'POP!' comes on with a musical HIT, and he bursts with joy on it.
+- 17 Dec ~11:05 (voice) BEAT 5: he JUMPS on POP! (the 90s-commercial jump, but NO freeze frame), a little hang time (not much), then a SMALL compression (not massive) into a BIG jump out to his spot. Energy carries straight through: pop -> small compression -> big jump. Head stays round.
+- BEAT 6: 3, 2, 1, GO! like a racing game. Chunky numbers in the logo's stripes slam in on each beat, he bounces on each, a pop sound rising in pitch; GO bursts straight into recording.
+- BEAT 7 RECORDING: on GO the rainbow shoots out of him like a launch; it pulses brighter/wider with the voice; he mouths along; louder bits throw little sparks along the track. The rainbow's motion round the ELBOWS must flow smoothly (no jostle / start-stop changing direction at corners): appealing speed and ease. Elbow shapes stay.
+- END OF RECORDING: the rainbow EASES INTO its speed-up (accelerating smoothly), not stop-then-fast-forward.
+- Voice note: be more proactive about multitasking (keep building while we talk).
