@@ -96,8 +96,9 @@ function endDrag(a){const [bx,by]=binXY(),i=a.i;
   C.addFx(.25,k=>binSVG(1-k));
   C.addFx(.36,k=>{const u=q12(k*.36)/.36;return `<g transform="translate(${(x0+(sx-x0)*u).toFixed(1)} ${(y0+(sy-y0)*u-50*Math.sin(Math.PI*u)).toFixed(1)}) scale(.9 1.12)">${C.budOf(i,L().bud,'big','laugh')}</g>`});
   setTimeout(()=>{C.SFX.land();C.shock(sx,sy,.3,1400,i);C.landSquash(i,()=>{AWAY.delete(i);syncAway();C.draw()})},360)}
-function toss(i,x0,y0,vx,vy){const [sx,sy]=L().slots[i],col=COLORS[colOf(i)][0],G=2800,top=36;clearDrag();C.addFx(.25,k=>binSVG(1-k));
-  const hgt=Math.max(140,Math.min(y0-top,-vy*.5)),ya=y0-hgt,tU=Math.sqrt(2*hgt/G),xa=Math.max(30,Math.min(L().W-30,x0+vx*tU*.7)),tD=Math.sqrt(2*Math.max(20,sy-ya)/G),T=tU+tD,spin=Math.max(-540,Math.min(540,vx*.45))+(Math.random()<.5?-360:360);
+function toss(i,x0,y0,vx,vy){const [sx,sy]=L().slots[i],col=COLORS[colOf(i)][0],G=2800,top=Math.max(36,(C.safeTop?C.safeTop():0)+L().bud*.8+12);clearDrag();   // never up under the phone's status bar
+  C.addFx(.25,k=>binSVG(1-k));
+  const hgt=Math.max(20,Math.min(140,y0-top),Math.min(y0-top,-vy*.5)),ya=y0-hgt,tU=Math.sqrt(2*hgt/G),xa=Math.max(30,Math.min(L().W-30,x0+vx*tU*.7)),tD=Math.sqrt(2*Math.max(20,sy-ya)/G),T=tU+tD,spin=Math.max(-540,Math.min(540,vx*.45))+(Math.random()<.5?-360:360);
   hit(i);C.lipSync&&C.lipSync(i);C.SFX.hop();C.sparks(x0,y0,col);
   C.addFx(T,k=>{const t=k*T;let x,y,sxq=1,syq=1;
     if(t<tU){const u=t/tU;x=x0+(xa-x0)*u;y=y0-hgt*(1-(1-u)*(1-u));sxq=.9;syq=1.12-.12*u}           // rising, slowing at the top

@@ -664,7 +664,9 @@ addEventListener('error',e=>alog('error: '+(e.message||'')));addEventListener('u
 let ctx=null, master=null, analyser=null, eqFreq=null, eqWave=null;
 function ac(){
   // tell iPhone this is a music player, so the silent switch doesn't mute it (it does by default for web audio)
-  if(!ctx){try{if(navigator.audioSession&&navigator.audioSession.type!=='play-and-record')navigator.audioSession.type='playback'}catch(e){}try{const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:'interactive'})}catch(e){ctx=new AC()};{const n=++ctxN,c=ctx;alog('new audio #'+n+' '+c.sampleRate+'Hz '+c.state);c.onstatechange=()=>alog('audio #'+n+' → '+c.state)};master=ctx.createDynamicsCompressor();revIn=null;buildOut();
+  if(!ctx){try{if(navigator.audioSession&&navigator.audioSession.type!=='play-and-record')navigator.audioSession.type='playback'}catch(e){}try{const AC=window.AudioContext||window.webkitAudioContext;try{ctx=new AC({latencyHint:'interactive'})}catch(e){ctx=new AC()};{const n=++ctxN,c=ctx;alog('new audio #'+n+' '+c.sampleRate+'Hz '+c.state);c.onstatechange=()=>alog('audio #'+n+' → '+c.state)}}catch(e){return null}}
+  // (re)build the output chain whenever there's a context without one (also after swapping in the spare)
+  if(ctx&&!master){try{master=ctx.createDynamicsCompressor();revIn=null;buildOut();
     analyser=ctx.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.55;master.connect(analyser);eqFreq=new Uint8Array(analyser.frequencyBinCount);eqWave=new Uint8Array(analyser.fftSize)}catch(e){return null}}
   if(ctx.state==='closed'){ctx=null;master=null;return ac()}
   if(ctx.state!=='running')ctx.resume().catch(()=>{});
@@ -846,9 +848,18 @@ async function finishRec(){singRun++;
 }
 // ask for the microphone in one place (the phone remembers a 'yes' for the rest of this visit)
 async function getMic(opts){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('no mic');return navigator.mediaDevices.getUserMedia({audio:opts})}
-async function freshAudio(why){alog('rebuild audio: '+(why||'new recording'));
+// After the mic: switch the phone back to playback. An iPhone only lets NEW audio start right after a tap, and a recording
+// can end on its own (15 s clock), so: keep the audio that's already running if it's alive; if it died (iPad), swap in the
+// spare that the record tap unlocked; only build a brand-new one as a last resort (it will wait for the next touch).
+let spareCtx=null;
+function primeSpareAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(spareCtx&&spareCtx.state!=='closed')return;try{spareCtx=new AC({latencyHint:'interactive'})}catch(e){spareCtx=new AC()}spareCtx.resume().catch(()=>{})}catch(e){}}
+async function freshAudio(why){alog('refresh audio: '+(why||'new recording'));
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  const old=ctx;ctx=null;master=null;ac();rebuild();if(old)try{await old.close()}catch(e){}
+  const tryRun=async c=>{if(!c||c.state==='closed')return false;if(c.state==='running')return true;try{await Promise.race([c.resume(),new Promise(r=>setTimeout(r,350))])}catch(e){}return c.state==='running'};
+  if(await tryRun(ctx)){alog('audio kept running');return}
+  const old=ctx;
+  if(await tryRun(spareCtx)){ctx=spareCtx;spareCtx=null;master=null;alog('audio: switched to the spare');}else{ctx=null;master=null;alog('audio: rebuilt (waits for a touch)')}
+  ac();rebuild();if(old&&old!==ctx)try{await old.close()}catch(e){}
 }
 $('mysounds').onclick=()=>{ac();recHero=false;renderRecord();say('Again?')};
 // the mic buddy squashes with your voice, stepped at 12 fps (animating "on 2s") so it feels hand-made
