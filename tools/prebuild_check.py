@@ -91,7 +91,9 @@ async def hop_setup(pg):
       el=await pg.evaluate("()=>(CRT._pp.now()-CRT._pp.t0())*1000");print('   (hop detected',round(el),'ms after it started)')
       await pg.clock.run_for(max(1,int(round(1000/24-el))));return   # first frame in the middle of the hop's first 1/12 s step
 
-MOMENTS={'hop-into-tap-me':(hop_setup,20,{'x':40,'y':100,'width':310,'height':460},('leap','count','rec'),1000/12)}   # his moves step at 12 per second
+# 17 Dec: the TAP ME hop is gone from the core flow (approved board); a new reference gets recorded once the jump to his spot is approved
+MOMENTS={}
+_OLD_MOMENTS={'hop-into-tap-me':(hop_setup,20,{'x':40,'y':100,'width':310,'height':460},('leap','count','rec'),1000/12)}   # his moves step at 12 per second
 
 def compare(name,shots,poses):
   """His pose each frame (position, size, squash, tilt) comes from the frozen clock, so it is identical on every run:

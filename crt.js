@@ -85,7 +85,7 @@ const PIANO={RUN:[55,57,59,62,64,67,69,71,74,76,79,81,83,86],CHORD:[43,55,62,67,
   run(start,end){const n=this.RUN.length;this.RUN.forEach((m,j)=>{const k=j/(n-1),tt=start+(end-start)*(1-Math.pow(1-k,2.2));piano(MIDI(m),tt,.25+.55*Math.pow(k,1.5),1.2)})},
   chord(){this.CHORD.forEach((m,j)=>piano(MIDI(m),j*.006,m<60?1.15:1,2.6))},
   ding(){piano(MIDI(91),0,.75,2);piano(MIDI(98),.004,.4,1.6);const a=ac();if(!a||!master)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.value=MIDI(103);g.gain.setValueAtTime(.02,t);g.gain.setTargetAtTime(0,t,.2);o.connect(g);g.connect(master);o.start(t);o.stop(t+1.4)}};
-const SFX={tap:()=>tone(900,700,.05,.12),blip:k=>{const f=[523,659,784][k]||880;tone(f,f*1.01,.18,.14,'triangle')},sing:()=>{[784,988,1175,1568].forEach((f,j)=>tone(f,f,.4,.06,'triangle',j*.035))},
+const SFX={tap:()=>tone(900,700,.05,.12),blip:k=>{const f=[392,440,493.88][k]||523.25;tone(f,f*1.01,.2,.13,'triangle')},go:()=>{[523.25,659.25,783.99,1046.5].forEach((f,j)=>tone(f,f,.6,.07,'triangle',j*.02))},sing:()=>{[784,988,1175,1568].forEach((f,j)=>tone(f,f,.4,.06,'triangle',j*.035))},
   hop:()=>tone(300,900,.18,.12),land:()=>{tone(160,80,.18,.25);noise(.12,.05,3000)},pop:()=>tone(523,1046,.09,.12,'triangle'),crackle:()=>noise(.25,.08,5000),fizz:()=>noise(.3,.09,7000)};
 // ---------- sprites: glows baked once into pictures, so nothing has to blur while it moves (iPhone/iPad Safari) ----------
 const SPR={},sprWait={};
@@ -817,7 +817,7 @@ async function startFlow(o={}){if(FLOW.busy||['leap','count','rec','stopped','in
   const T0=fresh?120:fromHero?Math.max(0,1050-(now()-M.t0)*1000):M.mode==='rewind'?REW.T*1000+120:150;
   /* 17 Dec beat 6: 3, 2, 1, GO! like a racing game: big chunky numbers in the logo's stripes slam in on each beat, he bounces on each, the pops rise in pitch, GO bursts into recording */
   [0,1,2].forEach(k=>setTimeout(()=>{if(k===0&&M.mode==='rewind')endRewind();M.mode='count';bubble('');bigCount(String(3-k),.58);SFX.blip(k);M.hop=q12(now());M.hopA=1;const c=[BL,YE,OR][k];addFx(.6,q=>ring(L.mic.x,L.mic.y,30+110*eout(q),c,7*(1-q)+1,1-q))},T0+k*600));
-  setTimeout(()=>{bubble('');bigCount('GO!',.7,true);SFX.sing();M.hop=q12(now());M.hopA=1.2;shake={t:now(),a:1.4};[BL,YE,OR].forEach((c,j)=>addFx(.75,q=>ring(L.mic.x,L.mic.y,30+(150+40*j)*eout(q),c,9*(1-q)+1,1-q)));beginRec(stream)},T0+1800)}
+  setTimeout(()=>{bubble('');bigCount('GO!',.7,true);SFX.go();M.hop=q12(now());M.hopA=1.2;shake={t:now(),a:1.4};[BL,YE,OR].forEach((c,j)=>addFx(.75,q=>ring(L.mic.x,L.mic.y,30+(150+40*j)*eout(q),c,9*(1-q)+1,1-q)));beginRec(stream)},T0+1800)}
 function bigCount(txt,dur,go){const cx=L.W/2,cy=L.H*.44,fs=go?170:230;
   addFx(dur,q=>{const s=q<.26?1.35-.35*outback(q/.26,1.2):1,a=q<.7?1:1-(q-.7)/.3,s2=s*(q>.7?1+.25*(q-.7)/.3:1);
     let o=`<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${s2.toFixed(3)})" opacity="${a.toFixed(2)}"><g transform="skewX(-12)">`;
@@ -1002,8 +1002,9 @@ function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on
 // bake every face in the quiet moments so the first time he pulls one it's already there
 {const q=[...Object.keys(D.MICF).filter(k=>k.startsWith('p_bean')),...Object.keys(window.CRTFACES||{}),...Object.keys(D.MICF).filter(k=>/^p_(happy|dreamy)/.test(k))].slice(0,20);   /* 17 Dec: bake at most 20 ahead (memory) */addEventListener('pointerdown',()=>{window.__lastTouch=now()},true);const warm=()=>{if(!q.length)return;if(!root.classList.contains('hide')&&['rest','hero'].includes(M.mode)&&now()-(window.__lastTouch||0)>1.5&&!BUL.held&&!BUL.rel&&!fx.length&&!PFX.length){const f=q[0];const a=micCrispSprite(f),b=micGlowSprite(f);if(a&&b)q.shift()}setTimeout(warm,350)};setTimeout(warm,2500)}
 window.CRT={_perf:()=>PERF,_pp:{partsPic,statSprite,BASE,SPR,RBG,STAT,pending:()=>Object.keys(sprWait).length,t0:()=>M.t0,now:()=>now(),pose:()=>{const p=micPose(now());return [p.x,p.y,p.s,p.sx,p.sy,p.rot].map(v=>+(+v).toFixed(3))}},faceId:()=>FXF.id,bulge,bulgeMap,bulgePt,BUL,unmapX,letGo,liftOn:()=>BUL.held&&LF.on,liftExtent,liftScale:()=>LF.on?LF.w[LF.N>>1]:1,safeTop,dbgPoof:()=>{const dv=visEnd(),e=at(dv),e2=at(dv-20),nl=Math.hypot(e[0]-e2[0],e[1]-e2[1])||1;poof(e[0],e[1],(e2[0]-e[0])/nl,(e2[1]-e[1])/nl)},dbgArrived:()=>arrived,PIANO,dbgHideUI:()=>{UIS.early=false;set('UI','');BASE.dirty=true},dbgRewind:()=>{M.mode='rewind';M.t0=now();arrived=S.pads.map(()=>true);REW.lastSlot=-1;REW.firstT=null;drawStatic();loop()},lipSync,dbgEnergy:(q,c)=>addFxB(3,k=>{const Lq=L.LA+(L.LEND-L.LA)*q;return energy(Lq,1,c||BL,5,130,1)+litBuddies(Lq,c||BL,-1)}),dbgLq:j=>(L.lslot[j]-L.LA)/(L.LEND-L.LA),faceSvg:id=>D.MICF[id],intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.dest=p.toMic?'mic':'hero';M.mode='intro';
-    if(p.toMic){M.t0=now();CV.MICC.style.visibility='hidden';micLast='';bubble('');drawStatic();SFX.hop();
-      setTimeout(()=>{SFX.land();shake={t:now(),a:1.2};sparks(L.mic.x,L.mic.y+40,INK)},JMP.f*1000);
+    if(p.toMic){M.t0=now();CV.MICC.style.visibility='hidden';micLast='';bubble('');drawStatic();
+      [523.25,587.33,659.25,698.46].forEach((f,j)=>tone(f,f,.22,.07,'triangle',.14+j*.09));   // 17 Dec sound flow: a run up C D E F as he takes off
+      setTimeout(()=>{tone(392,392,.5,.08,'triangle');tone(784,784,.35,.03,'sine');shake={t:now(),a:1.2};sparks(L.mic.x,L.mic.y+40,INK)},JMP.f*1000);   // lands on G
       setTimeout(()=>{M.dest='';M.mode='rest';drawStatic();startFlow({landed:true})},JMP.e*1000);return}M.t0=now();CV.MICC.style.visibility='hidden';micLast='';bubble('');drawStatic();SFX.hop();
     setTimeout(()=>{addFx(.7,k=>ring(M.from.x,M.from.y,(60+260*eout(k))*L.hero.s/.95,INK,5*(1-k)+1,.7*(1-k)))},170);
     setTimeout(()=>{SFX.land();shake={t:now(),a:1.5}},500);

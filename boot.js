@@ -130,7 +130,7 @@ function scene(t,layer,idle){
   if(!NOMIC){const K=L.MS/1.18,cs=[BL,YE,OR],R=(r,w,o,c)=>`<circle cx="${L.MX}" cy="${(L.MY+p.dy).toFixed(1)}" r="${(r*K).toFixed(1)}" fill="none" stroke="${c}" stroke-width="${(w*K).toFixed(1)}" opacity="${Math.max(0,o).toFixed(2)}"/>`;
     if(idle&&t>1.55+SH&&t<2.5+SH){const q=(t-1.55-SH)/.95;cs.forEach((c,j)=>{const qq=Math.min(1,q*(1+j*.12));rip+=R(100+(160+50*j)*outc(qq),10*(1-qq)+1.5,1-qq,c)})}
     // 21:08: the burst carries LIGHT: a flash of white-hot light blows out from him with the rings (a bright disc that expands and thins, and a white shock ring ahead of the colours)
-    if(idle&&t>1.52+SH&&t<2.1+SH){const q=(t-1.52-SH)/.58,cx_=L.MX,cy_=(L.MY+p.dy);
+    if(idle?t>1.52+SH&&t<2.1+SH:t<.58){const q=idle?(t-1.52-SH)/.58:Math.max(0,t)/.58,cx_=L.MX,cy_=(L.MY+p.dy);
       rip+=`<radialGradient id="bootburst${layer}"><stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/><stop offset=".45" stop-color="#FFF1DC" stop-opacity=".8"/><stop offset="1" stop-color="#FFD7A0" stop-opacity="0"/></radialGradient>`+
         `<circle cx="${cx_}" cy="${cy_.toFixed(1)}" r="${((120+260*outc(q))*K).toFixed(1)}" fill="url(#bootburst${layer})" opacity="${(.9*Math.pow(1-q,1.6)).toFixed(2)}" style="mix-blend-mode:screen"/>`+R(110+300*outc(Math.min(1,q*1.15)),14*(1-q)+2,Math.pow(1-q,1.2),'#FFFFFF')}
     if(idle&&t>2.6+SH){const n=Math.floor(t/1.5),k=(t%1.5)/1.3;[0,1].forEach(j=>{const q=(k-j*.14)/(1-j*.14);if(q>0&&q<1)rip+=R(112+130*outc(q),5*(1-q)+1.2,.6*(1-q),cs[(n+j)%3])})}
@@ -217,24 +217,28 @@ function start(){
     if(idle)t=(performance.now()-idleStart)/1000;else t=(performance.now()-t0)/1000;
     if(!pressed){for(const s of [sc,s1,s2])s.innerHTML='';roll.style.top=((performance.now()/1000*240)%(H+240)-120)+'px';requestAnimationFrame(draw);return}
     if(idle&&t>=SHOWAT){startShow();t=0;idle=false}   // 17 Dec: no waiting for a tap: he's drawn, his face arrives, the logo show goes
-    if(idle){if(DR_last<.6&&dspd(t)>=.6)sfx('zip',dspd(t));DR_last=dspd(t);if(t>=1.52+SH&&!burstSnd){burstSnd=1;sfx('burst')}}   // the picture runs on its own clock; the sound joins it (an iPhone's audio clock can sit still for a second after the tap)
+    if(idle){if(DR_last<.6&&dspd(t)>=.6)sfx('zip',dspd(t));DR_last=dspd(t);}   // the picture runs on its own clock; the sound joins it (an iPhone's audio clock can sit still for a second after the tap)
     for(const s of [sc,s1,s2])s.setAttribute('viewBox',`0 0 ${W} ${H}`);
     lastT=t;lastIdle=idle;sc.innerHTML=scene(t,'c',idle);const gl=scene(t,'g',idle);s1.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'a$1');s2.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'b$1');
     roll.style.top=((t*240)%(H+240)-120)+'px';
     if(!idle&&t>=DUR+.32)return off();
     requestAnimationFrame(draw)}
-  const SHOWAT=DRAW.face+.85;let DR_last=0,burstSnd=0;const dspd=t=>{const d=drawIn(t);return d&&t>DRAW.d0&&t<DRAW.d1?d.spd:0};
+  const SHOWAT=1.52+SH;   /* 17 Dec sound flow: his burst lands on the first note of the title jingle */let DR_last=0,burstSnd=0;const dspd=t=>{const d=drawIn(t);return d&&t>DRAW.d0&&t<DRAW.d1?d.spd:0};
   // 17 Dec: little synth sounds for each moment (the phone only plays sound after the first tap, so these start at PRESS START)
   function sfx(k,v){try{const c=window.ac&&ac();if(!c||c.state!=='running'&&k!=='start')return;const o=(typeof master!=='undefined'&&master)||c.destination,T=c.currentTime+.01;
       const env=(g,a,peak,dec)=>{g.gain.setValueAtTime(0,T+a);g.gain.linearRampToValueAtTime(peak,T+a+.008);g.gain.exponentialRampToValueAtTime(.0005,T+a+dec)};
       if(k==='start'){[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{const os=c.createOscillator(),g=c.createGain();os.type='square';os.frequency.value=f;env(g,i*.055,.12,.22+(i===4?.35:0));os.connect(g);g.connect(o);os.start(T+i*.055);os.stop(T+i*.055+.7)})}
-      else if(k==='zip'){const os=c.createOscillator(),g=c.createGain();os.type='triangle';os.frequency.setValueAtTime(420,T);os.frequency.exponentialRampToValueAtTime(1300+600*(v||0),T+.14);env(g,0,.07,.16);os.connect(g);g.connect(o);os.start(T);os.stop(T+.2)}
+      else if(k==='zip'){const os=c.createOscillator(),g=c.createGain();os.type='triangle';os.frequency.setValueAtTime(392,T);os.frequency.exponentialRampToValueAtTime(v>.8?1567.98:1046.5,T+.14);env(g,0,.07,.16);os.connect(g);g.connect(o);os.start(T);os.stop(T+.2)}
+      else if(k==='hum'){const a=.35+DRAW.d0,b=.35+1.52+SH,os=c.createOscillator(),g=c.createGain(),os2=c.createOscillator(),g2=c.createGain();os.type='triangle';os2.type='sine';
+        os.frequency.setValueAtTime(130.81,T+a);os.frequency.exponentialRampToValueAtTime(392,T+b);os2.frequency.setValueAtTime(261.63,T+a);os2.frequency.exponentialRampToValueAtTime(784,T+b);
+        g.gain.setValueAtTime(0,T+a);g.gain.linearRampToValueAtTime(.05,T+a+.3);g.gain.linearRampToValueAtTime(.09,T+b-.05);g.gain.linearRampToValueAtTime(0,T+b);g2.gain.setValueAtTime(0,T+a);g2.gain.linearRampToValueAtTime(.03,T+b-.05);g2.gain.linearRampToValueAtTime(0,T+b);
+        os.connect(g);g.connect(o);os2.connect(g2);g2.connect(o);os.start(T+a);os2.start(T+a);os.stop(T+b+.05);os2.stop(T+b+.05)}
       else if(k==='burst'){const n=c.createBuffer(1,c.sampleRate*.5|0,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
         const ns=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();ns.buffer=n;f.type='lowpass';f.frequency.setValueAtTime(5000,T);f.frequency.exponentialRampToValueAtTime(300,T+.45);env(g,0,.22,.5);ns.connect(f);f.connect(g);g.connect(o);ns.start(T);
         const os=c.createOscillator(),g2=c.createGain();os.frequency.setValueAtTime(160,T);os.frequency.exponentialRampToValueAtTime(48,T+.35);env(g2,0,.3,.4);os.connect(g2);g2.connect(o);os.start(T);os.stop(T+.45)}}catch(e){}}
   function press(){if(pressed)return;pressed=true;
     let c=null;try{c=ac();if(window.wakeAudio)wakeAudio()}catch(e){}
-    const go_=()=>sfx('start');if(c&&c.state==='running')go_();else if(c){try{const p=c.resume();p&&p.then&&p.then(go_)}catch(e){}}
+    const go_=()=>{sfx('start');sfx('hum')};if(c&&c.state==='running')go_();else if(c){try{const p=c.resume();p&&p.then&&p.then(go_)}catch(e){}}
     const r=ps.getBoundingClientRect();BX=r.left+r.width/2;BY=r.top+r.height/2;ps.classList.add('go');
     idleStart=performance.now()+450-100;   // the words flash for .45 s, then the burst (tvOn t=.1) goes
     setTimeout(()=>{ps.style.display='none'},460);setTimeout(primeMic,350)}
