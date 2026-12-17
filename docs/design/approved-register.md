@@ -139,3 +139,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - After the hang-time fix: render a clip of beats 1-6.
 - 17 Dec 14:28 (voice, speed dial) START SCREEN: PRESS START blinking at 0.75x of the sample (blink cycle 1.2 s -> 1.6 s). The fade-up is too fast: make it MUCH softer and slower; keep that it starts almost out of focus and gains focus. Fix the FLICKER right at the start (around when it goes black). PRESS START text feels dull: make it more like a video-game screen.
 - 1x in the speed dial = today's speed; the user is setting a speed per part (Start, Press, Drawing, Burst+logo, POP!, Jump).
+- 17 Dec 14:29 (voice) PRESS part is 'insanely fast'; the flash/flicker when you press start feels really odd. (Speed for Press still to come from the dial.)
