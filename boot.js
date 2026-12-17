@@ -12,16 +12,28 @@ const MIC=`<g fill="#1E1D20" stroke="${MLINE}" stroke-width="7" stroke-linejoin=
 // power-on timeline for him (seconds from load): a point of light at .45, blooms, draws his head from the top round, then the handle, fills, face appears
 const DRAW={pt:.55,bloom:.8,head:1.0,handle:1.85,fill:2.2,face:2.3,end:2.5},SH=DRAW.face-1.55;   // 16 Dec review: slower, so you actually watch his outline being drawn
 function drawIn(t){if(t>=DRAW.end)return null;const k=(a,b)=>clamp((t-a)/(b-a));return {pt:k(DRAW.pt,DRAW.bloom),bloom:t<DRAW.head?k(DRAW.bloom,DRAW.head):1-k(DRAW.head,DRAW.fill),head:outc(k(DRAW.head,DRAW.handle+.05)),handle:outc(k(DRAW.handle,DRAW.fill)),fill:k(DRAW.fill,DRAW.end),face:k(DRAW.face,DRAW.end)}}
+// 20:55 step 2: the outline is drawn by his light, and the line it lays down is HOT (white, thick, glowing) right behind the tip,
+// cooling to his normal outline colour as it goes; the tip travels the handle and collar too, shedding a few embers.
+let HMEAS=null;function handleAt(u){try{if(!HMEAS){const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',HANDLE);sv.appendChild(p);document.body.appendChild(sv);HMEAS={p,len:p.getTotalLength()}}
+  const q=HMEAS.p.getPointAtLength(Math.max(0,Math.min(1,u))*HMEAS.len),a=6*Math.PI/180;return [q.x*Math.cos(a)-q.y*Math.sin(a),q.x*Math.sin(a)+q.y*Math.cos(a)]}catch(e){return [0,120]}}
 function drawMIC(d){const dash=v=>`pathLength="1" stroke-dasharray="${v.toFixed(3)} 2"`,h=d.head,hd=d.handle,f=d.fill;
+  // the hot stretch: the last ~14% of line just laid down, wide glow + white core, fading out once that part is fully drawn
+  const hot=(v,shape,after)=>{if(v<=0)return '';const a0=Math.max(0,v-.14),seg=`pathLength="1" stroke-dasharray="0 ${a0.toFixed(3)} ${(v-a0).toFixed(3)} 2"`,fade=v>=1?Math.max(0,1-after*4):1;if(fade<=0)return '';
+    return `<g opacity="${fade.toFixed(2)}" fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#FFD9A0" stroke-width="22" opacity=".35" style="mix-blend-mode:screen">${shape(seg)}</g><g stroke="#FFFFFF" stroke-width="9">${shape(seg)}</g></g>`};
   // the bright tip that is doing the drawing
-  const tipA=(-90+360*h)*Math.PI/180,tip=h>0&&h<1?`<circle cx="${(88*Math.cos(tipA)).toFixed(1)}" cy="${(88*Math.sin(tipA)).toFixed(1)}" r="34" fill="url(#bootbl)" style="mix-blend-mode:screen"/>`:'';
+  const tipA=(-90+360*h)*Math.PI/180,tp=h>0&&h<1?[88*Math.cos(tipA),88*Math.sin(tipA)]:hd>0&&hd<1?handleAt(hd):null;
+  let tip='';if(tp){tip=`<circle cx="${tp[0].toFixed(1)}" cy="${tp[1].toFixed(1)}" r="40" fill="url(#bootbl)" style="mix-blend-mode:screen"/>`;
+    // embers shed behind the tip (fixed pattern per position so they don't flicker randomly)
+    const prog=h<1?h:1+hd;for(let e=1;e<=5;e++){const pe=prog-e*.035;if(pe<0)continue;const p=pe<1?[88*Math.cos((-90+360*pe)*Math.PI/180),88*Math.sin((-90+360*pe)*Math.PI/180)]:handleAt(pe-1),dr=e*5,ang=e*2.3+prog*9;
+      tip+=`<circle cx="${(p[0]+Math.cos(ang)*dr).toFixed(1)}" cy="${(p[1]+Math.sin(ang)*dr+e*3).toFixed(1)}" r="${(3.2-e*.45).toFixed(1)}" fill="#FFF3DC" opacity="${(1-e/6).toFixed(2)}"/>`}}
   const core=`<defs><radialGradient id="bootbl"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".16" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".34" stop-color="#FFD7A0" stop-opacity=".75"/><stop offset=".6" stop-color="#F0A050" stop-opacity=".28"/><stop offset="1" stop-color="#F0A050" stop-opacity="0"/></radialGradient></defs><circle r="${(10+60*d.pt+150*d.bloom).toFixed(1)}" fill="url(#bootbl)" opacity="${Math.min(1,(d.pt*(1-h)+d.bloom)*(1-f)).toFixed(2)}" style="mix-blend-mode:screen"/><circle r="${(6+22*d.pt+30*d.bloom).toFixed(1)}" fill="url(#bootbl)" opacity="${(d.pt*Math.max(0,1-h*1.1)).toFixed(2)}" style="mix-blend-mode:screen"/>`;
   // draw exactly the lines that show on the finished character, nothing more: in his finished drawing the handle covers the bottom of
   // his head, and the collar covers the top of the handle. So each line is hidden where a part drawn after it covers it (painter's order).
   const H6=`<g transform="rotate(6)">`,hdl=c=>`${H6}<path d="${HANDLE}" fill="${c}"/></g>`,col=c=>`${H6}<rect x="-44" y="76" width="88" height="22" rx="11" fill="${c}"/></g>`,
     mk=(id,cover)=>`<mask id="${id}" maskUnits="userSpaceOnUse" x="-400" y="-400" width="800" height="1000"><rect x="-400" y="-400" width="800" height="1000" fill="#fff"/>${cover}</mask>`;
   const sil=`<defs>${mk('bootmh',hdl('#000')+col('#000'))}${mk('bootmc',col('#000'))}</defs><g opacity="${(1-f).toFixed(2)}" stroke="${MLINE}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none">`+
-    `<g mask="url(#bootmh)"><circle r="88" transform="rotate(-90)" ${dash(h)}/></g><g mask="url(#bootmc)">${H6}<path d="${HANDLE}" ${dash(hd)}/></g></g>${H6}<rect x="-44" y="76" width="88" height="22" rx="11" ${dash(hd)}/></g></g>`;
+    `<g mask="url(#bootmh)"><circle r="88" transform="rotate(-90)" ${dash(h)}/></g><g mask="url(#bootmc)">${H6}<path d="${HANDLE}" ${dash(hd)}/></g></g>${H6}<rect x="-44" y="76" width="88" height="22" rx="11" ${dash(hd)}/></g></g>`+
+    hot(h,a=>`<g mask="url(#bootmh)"><circle r="88" transform="rotate(-90)" ${a}/></g>`,hd)+hot(hd,a=>`<g mask="url(#bootmc)">${H6}<path d="${HANDLE}" ${a}/></g></g>${H6}<rect x="-44" y="76" width="88" height="22" rx="11" ${a}/></g>`,f);
   // when he fills in, his full drawing fades up over the lines (identical lines, so nothing jumps)
   const full=f>0?`<g opacity="${f.toFixed(2)}" fill="#1E1D20" stroke="${MLINE}" stroke-width="7" stroke-linejoin="round"><circle r="88"/><g transform="rotate(6)"><path d="${HANDLE}"/><rect x="-44" y="76" width="88" height="22" rx="11"/></g></g>`:'';
   return sil+full+core+tip}
