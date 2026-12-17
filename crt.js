@@ -210,24 +210,44 @@ function poof(x,y,nx,ny){const R=L.k||1;
   const B=[];
   for(const sd of [-1,1])for(let c=0;c<3;c++)for(let i=0;i<12;i++)B.push({sd,c,i,d:i*.004,wall:(150+40*c+Math.random()*30)*R*(.35+i/12*.75),rc:(18+3.4*i+5*c)*R,r0:(11+1.3*i)*R,sp:.9+Math.random()*.25});
   shake={t:now(),a:4};noise(1.3,.07,380);tone(150,50,.45,.2,'sine');tone(380,120,1,.05,'triangle');
-  PFX.push({t0:now(),dur:1.5,x,y,bx,by,nx,ny,B,R})}
+  PFX.push({t0:now(),dur:11/12,x,y,bx,by,nx,ny,B,R})}
 function renderPoof(t){const c=CV.PF;if(!PFX.length){if(c._used){clearCV('PF');c._used=0}return}
   for(let k=PFX.length-1;k>=0;k--)if(t-PFX[k].t0>PFX[k].dur)PFX.splice(k,1);
   clearCV('PF');c._used=1;if(!PFX.length)return;
+  // 19:51 reference (pixel-art ground-impact cloud) + 19:54 choice 3: a CREAM cloud in two flat tones (light cream, beige shadow),
+  // hard edges, no see-through, billowing up off a flat base = the screen edge; speed spikes in the RAINBOW lane colours shoot
+  // along the wall first, then curl into hooks; the cloud breaks up by holes eating through it into lumps and wisps (never fades).
+  // ~11 drawings, each held (12fps), like the buddies.
   const d=FIT.dpr,px=Math.max(2,Math.round(3*FIT.s*d)),Q=renderPoof.q||(renderPoof.q=document.createElement('canvas')),QW=Math.ceil(c.width/px),QH=Math.ceil(c.height/px);
   if(Q.width!==QW||Q.height!==QH){Q.width=QW;Q.height=QH}const q=Q.getContext('2d',{willReadFrequently:true});q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,QW,QH);
-  const k_=FIT.s*d/px;q.setTransform(k_,0,0,k_,FIT.ox*d/px,FIT.oy*d/px);
-  const COL=[[59,167,211],[246,180,28],[229,87,31]],blob=(x,y,r,cl,a,core)=>{if(a<=.01||r<=.5)return;const g=q.createRadialGradient(x,y,0,x,y,r);const [R_,G_,B_]=cl;
-      g.addColorStop(0,`rgba(${R_},${G_},${B_},${a})`);g.addColorStop(core||.6,`rgba(${R_},${G_},${B_},${a*.5})`);g.addColorStop(1,`rgba(${R_},${G_},${B_},0)`);q.fillStyle=g;q.beginPath();q.arc(x,y,r,0,7);q.fill()};
-  for(const P of PFX){const T_=t-P.t0,{x,y,bx,by,nx,ny,R}=P,tx=-ny,ty=nx;
-    // the squash: his ball (full size + brightness) flattens onto the glass, then the hot band shrinks as the smoke takes over
-    {const k=Math.min(1,T_/.08),f=Math.max(0,1-(T_-.08)/.3),cx=bx+(x-bx)*k,cy=by+(y-by)*k,len=(45+105*eout(k))*R,th=(45-27*eout(k))*R*(.5+.5*f);
-      if(f>0){q.save();q.translate(cx+nx*th*.4,cy+ny*th*.4);q.rotate(Math.atan2(ty,tx));q.scale(len,th);blob(0,0,1,[255,226,180],f,.55);q.restore()}}
-    for(const b of P.B){const u=Math.max(0,T_-b.d)*b.sp;if(u<=0)continue;const along=b.sd*b.wall*(1-Math.exp(-u*5)),cu=Math.max(0,u-.18),th=2.2*(1-Math.exp(-cu*2.4))*(.35+b.i/12),
-        ox=along+b.sd*b.rc*Math.sin(th)*.7,oi=b.rc*(1-Math.cos(th))+(10+3*b.c)*R,pxx=x+tx*ox+nx*oi,pyy=y+ty*ox+ny*oi-6*R*u*u,r=b.r0*(1+1.6*(1-Math.exp(-u*3))),al=Math.min(1,u*40)*Math.max(0,1-u/1.1)**1.6;
-      blob(pxx,pyy,r,COL[b.c],al)}}
-  // chunky: a few hard alpha steps (like the stepped rainbow) then blown up with no smoothing
-  {q.setTransform(1,0,0,1,0,0);const im=q.getImageData(0,0,QW,QH),D_=im.data;for(let i=3;i<D_.length;i+=4){const a=D_[i];if(a){const st=a<24?0:a<90?72:a<170?150:235;if(st===0){D_[i]=0}else{const m=st/a;D_[i-3]=Math.min(255,D_[i-3]*Math.min(1.6,m));D_[i-2]=Math.min(255,D_[i-2]*Math.min(1.6,m));D_[i-1]=Math.min(255,D_[i-1]*Math.min(1.6,m));D_[i]=st}}}q.putImageData(im,0,0)}
+  const k_=FIT.s*d/px;
+  const G=[.3,.5,.68,.82,.92,1,1.03,1.05,1.06,1.07,1.08],DS=[0,0,0,0,0,.12,.28,.46,.64,.82,.97],SL=[.45,.85,1,1,.92,.75,.55,.38,.22,.1,0],CU=[0,0,0,.25,.55,.85,1.1,1.3,1.5,1.6,1.7];
+  const CR='#F6EEDA',SH='#CDBE9E',LANE=[['#3BA7D3','#8FD3EE'],['#F6B41C','#FFE08A'],['#E5571F','#FF9A6A']];
+  for(const P of PFX){const f=Math.min(10,Math.floor((t-P.t0)*12)),{x,y,nx,ny,R}=P,tx=-ny,ty=nx,rnd=P.rnd||(P.rnd=(()=>{let s_=Math.floor(Math.random()*1e6)+7;return()=>{s_=(s_*16807)%2147483647;return s_/2147483647}})());
+    if(!P.L){P.L=[];for(const sd of [-1,1])for(let j=0;j<9;j++){const a=rnd()*2-1,b=Math.pow(rnd(),1.6);P.L.push({sd,a,b,r:(9+11*rnd())*(1-.3*Math.abs(a)),hx:rnd(),hy:rnd()})}
+      P.S=[];for(const sd of [-1,1])for(let j=0;j<3;j++)P.S.push({sd,th:(.55+.35*rnd()+j*.12),len:(70+45*rnd()),w:(6+3*rnd()),c:(j+(sd>0?1:0))%3,cd:sd,o:(j-1)*10});
+      P.H=[];for(let j=0;j<9;j++)P.H.push({a:(rnd()*2-1)*.9,b:.15+.75*rnd(),r:.5+.6*rnd()})}
+    q.setTransform(k_,0,0,k_,FIT.ox*d/px,FIT.oy*d/px);q.translate(x,y);q.transform(tx,ty,nx,ny,0,0);  // local: x = along the wall, y = into the screen
+    const g=G[f],ds=DS[f],Hh=(14+34*g*g)*R,cen=(10+62*g)*R,spr=(12+26*g)*R;
+    // frame 0: the ball lands as one small flat squash against the wall; from frame 1 it has split into two clouds running apart
+    if(f===0){q.fillStyle=SH;q.beginPath();q.ellipse(0,7*R,34*R,10*R,0,0,7);q.fill();q.fillStyle=CR;q.beginPath();q.ellipse(-4*R,9*R,26*R,7*R,0,0,7);q.fill()}
+    // the cloud: beige lumps, then cream lumps shifted toward the light (into the screen, a little 'up' the wall)
+    if(f>0){for(const pass of [0,1]){q.fillStyle=pass?CR:SH;for(const l of P.L){const rr=l.r*R*g*(1-.45*ds)*(pass?.78:1);if(rr<1)continue;const lx=l.sd*cen+l.a*spr*(1+.25*ds),ly=4*R+l.r*R*g*.55+l.b*Hh+ds*18*R;
+        q.beginPath();q.arc(lx+(pass?-.12*rr:0),ly+(pass?.22*rr:0),rr,0,7);q.fill()}}
+      // break-up: holes eat through, more each drawing
+      if(ds>0){q.globalCompositeOperation='destination-out';for(const h of P.H){const rr=h.r*ds*22*R,sd=h.a<0?-1:1;q.beginPath();q.arc(sd*cen+(h.a*2-sd)*spr,6*R+h.b*Hh+ds*18*R,rr,0,7);q.fill()}q.globalCompositeOperation='source-over'}}
+    // speed spikes in the lane colours: shoot along the wall, then curl into hooks and thin into wisps
+    const sl=SL[f],cu=CU[f];if(sl>0)for(const sp of P.S){const L_=sp.len*R*sl,N=10;let ang=sp.th,px_=sp.sd*(cen*.7+sp.o*R),py_=6*R;const pts=[];
+      for(let n=0;n<=N;n++){pts.push([px_,py_,ang]);const st=L_/N;px_+=Math.cos(ang)*st*sp.sd;py_+=Math.sin(ang)*st;ang+=cu*sp.cd*(n/N)*.55}
+      const w0=sp.w*R*(1-.6*ds);const [base,light]=LANE[sp.c];
+      for(const [col,ws] of [[base,1],[light,.45]]){q.fillStyle=col;q.beginPath();
+        for(let n=0;n<=N;n++){const [a,b,an]=pts[n],ww=w0*ws*(1-n/N),ox=-Math.sin(an)*sp.sd,oy=Math.cos(an);q.lineTo(a+ox*ww,b+oy*ww)}
+        for(let n=N;n>=0;n--){const [a,b,an]=pts[n],ww=w0*ws*(1-n/N),ox=-Math.sin(an)*sp.sd,oy=Math.cos(an);q.lineTo(a-ox*ww*.3,b-oy*ww*.3)}
+        q.closePath();q.fill()}
+      // late drawings: the spike breaks into pieces
+      if(ds>.3){q.globalCompositeOperation='destination-out';for(let n=2;n<N;n+=3){const [a,b]=pts[n];q.beginPath();q.arc(a,b,w0*(ds*1.6),0,7);q.fill()}q.globalCompositeOperation='source-over'}}}
+  // hard edges: every pixel is either fully there or not (no see-through)
+  {q.setTransform(1,0,0,1,0,0);const im=q.getImageData(0,0,QW,QH),D_=im.data;for(let i=3;i<D_.length;i+=4){if(D_[i]<110)D_[i]=0;else if(D_[i]<255){const m=255/D_[i];D_[i-3]=Math.min(255,D_[i-3]*m);D_[i-2]=Math.min(255,D_[i-2]*m);D_[i-1]=Math.min(255,D_[i-1]*m);D_[i]=255}}q.putImageData(im,0,0)}
   const x_=c.getContext('2d');x_.setTransform(1,0,0,1,0,0);x_.imageSmoothingEnabled=false;x_.drawImage(Q,0,0,QW*px,QH*px)}
 function poofOld(x,y,nx,ny){const cols=['#3BA7D3','#F6B41C','#E5571F','#FFF3DC'],P_=[],R=L.k||1;
   for(let j=0;j<16;j++){const a=Math.atan2(ny,nx)+(Math.random()-.5)*2.6,sp=(90+Math.random()*120)*R;P_.push({a,sp:sp*1.3,cu:(Math.random()-.5)*2.4,r0:(16+Math.random()*14)*R,c:cols[j%4],d:Math.random()*.12})}
@@ -255,7 +275,7 @@ root.innerHTML=`<style>
 @font-face{font-family:SP;src:url(fonts/league-spartan-900.woff2) format('woff2')}
 #crt{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 50%,#2E2D31 0%,#232226 55%,#151417 100%);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
 #crt.hide{display:none}#crtw{position:absolute;inset:0;will-change:transform}
-#crtw>svg,#crtw>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#crtLV,#crtDYN,#crtMICC,#crtBUL{will-change:transform}#crtPF{mix-blend-mode:screen;image-rendering:pixelated}#crtS{position:absolute;inset:0;pointer-events:none}#crtS img{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none;-webkit-user-drag:none}
+#crtw>svg,#crtw>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#crtLV,#crtDYN,#crtMICC,#crtBUL{will-change:transform}#crtPF{image-rendering:pixelated}#crtS{position:absolute;inset:0;pointer-events:none}#crtS img{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none;-webkit-user-drag:none}
 #crt .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 2px,transparent 2px 5px);mix-blend-mode:multiply;pointer-events:none}
 #crt .mask{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,60,60,.10) 0 1px,rgba(60,255,90,.10) 1px 2px,rgba(60,120,255,.10) 2px 3px);mix-blend-mode:screen;pointer-events:none}
 #crt .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.6) 100%);pointer-events:none}
