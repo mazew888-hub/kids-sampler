@@ -146,6 +146,7 @@ function scene(t,layer,idle){
   return `<defs>${defs}</defs>${rip}${body}${tag}${cue}`}
 // ---------- page ----------
 const css=`@font-face{font-family:EPSpartan;src:url(fonts/league-spartan-900.woff2) format('woff2');font-display:block}
+@font-face{font-family:EPPixel;src:url(fonts/press-start-2p-400.woff2) format('woff2');font-display:block}
 #boot{position:fixed;inset:0;z-index:2147483000;background:radial-gradient(ellipse at 50% 50%,#2E2D31 0%,#232226 55%,#151417 100%);overflow:hidden;touch-action:none;transform-origin:50% 50%}
 #boot svg.L{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 #boot .g1{mix-blend-mode:screen;opacity:.55}#boot .g2{mix-blend-mode:screen;opacity:.75}
@@ -154,8 +155,10 @@ const css=`@font-face{font-family:EPSpartan;src:url(fonts/league-spartan-900.wof
 #boot .scan{background:repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 2px,transparent 2px 5px);mix-blend-mode:multiply}
 #boot .roll{height:120px;bottom:auto;background:linear-gradient(180deg,transparent,rgba(255,255,255,.05),transparent)}
 #boot .vig{background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.6) 100%)}
-#pressStart{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-family:EPSpartan,system-ui,sans-serif;font-weight:900;font-size:min(10vw,52px);letter-spacing:.1em;color:#FFE7C2;pointer-events:none;
-  text-shadow:0 0 4px rgba(255,214,140,.95),0 0 18px rgba(246,180,28,.75),0 0 40px rgba(229,87,31,.5);animation:psWarm 2s cubic-bezier(.33,.4,.25,1) both,psBlink 1.2s steps(1,end) 2s infinite}   /* speeds to be re-dialed against the true-speed clip */
+#pressStart{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-family:EPSpartan,system-ui,sans-serif;font-weight:900;font-size:min(10vw,52px);letter-spacing:.1em;color:#FFFBF2;pointer-events:none;
+  text-shadow:0 0 2px #fff,0 0 8px #FFE7C2,0 0 18px #F6B41C,0 0 34px #E5571F,0 0 60px rgba(229,87,31,.7);animation:psWarm 2s cubic-bezier(.33,.4,.25,1) both}
+#pressStart b{font-weight:900;display:block;animation:psBlink 1.2s steps(1,end) 2s infinite}
+#pressStart small{display:block;margin-top:min(7vw,34px);font:min(3vw,15px) EPPixel,monospace;letter-spacing:.14em;color:#BFE6F7;text-shadow:0 0 6px #3BA7D3,0 0 14px rgba(59,167,211,.8)}   /* 17 Dec: A's hot neon words + the quiet '1 PLAYER' (no rainbow) */   /* speeds to be re-dialed against the true-speed clip */
 @keyframes psWarm{0%{opacity:0;filter:blur(7px) brightness(.25) sepia(1)}40%{opacity:.55;filter:blur(3px) brightness(.6) sepia(.8)}100%{opacity:1;filter:blur(0) brightness(1) sepia(0)}}
 @keyframes psBlink{0%{opacity:1}62%{opacity:.18}}
 /* 17 Dec 14:37: no flicker on press: the words press IN (a small compression, like a button), then EXPAND into the light burst */
@@ -169,7 +172,7 @@ function start(){
   if(document.getElementById('boot'))return;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   const b=document.createElement('div');b.id='boot';b.setAttribute('aria-label','Echo Pop. Tap to start');
-  b.innerHTML='<svg class="L c"></svg><svg class="L g1"></svg><svg class="L g2"></svg><div id="pressStart">PRESS START</div><div class="fx mask"></div><div class="fx roll"></div><div class="fx scan"></div><div class="fx vig"></div>';
+  b.innerHTML='<svg class="L c"></svg><svg class="L g1"></svg><svg class="L g2"></svg><div id="pressStart"><b>PRESS START</b><small>1 PLAYER</small></div><div class="fx mask"></div><div class="fx roll"></div><div class="fx scan"></div><div class="fx vig"></div>';
   document.body.appendChild(b);const line=document.createElement('div');line.id='bootline';document.body.appendChild(line);
   const [sc,s1,s2]=b.querySelectorAll('svg'),roll=b.querySelector('.roll');
   // 17 Dec (beat 1): the machine warms up softly (dark -> dim, warm, soft -> crisp) and PRESS START comes up; silent until it's pressed
