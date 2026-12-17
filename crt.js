@@ -201,23 +201,22 @@ function energy(d,dir,col,w=6,len=110,op=1){w=(3*L.lane[0]+2*L.lane[1])*.2*(w/5)
   return o}
 function poof(x,y,nx,ny){const R=L.k||1;
   if(window.__poofOld)return poofOld(x,y,nx,ny);
-  // 16 Dec 19:12: 'it needs to feel like the liquid smoke hitting the wall'. The rainbow is a stream of liquid light; at the
-  // screen edge it SLAMS into the glass like smoke into a wall: it flattens against it, spreads both ways ALONG the wall in its
-  // three colour layers, and each side rolls back into the screen as a curling plume, then thins and fades.
-  // 19:20: the screen's own edge IS the wall. Slide the hit point on along the stream until it touches the edge of the screen.
+  // liquid smoke hitting the wall (19:12) on the screen's own edge (19:20), and ONE continuous action (19:26 'the hit to the disperse is
+  // disconnected'): his bright ball arrives, squashes flat against the glass at full brightness, and the smoke bursts out of that
+  // squash in the SAME frame: fast along the wall, then slowing, curling back into the screen, thinning and fading.
+  const bx=x,by=y;
   {let t=1e9;if(nx>.01)t=Math.min(t,x/nx);if(nx<-.01)t=Math.min(t,(x-L.W)/nx);if(ny>.01)t=Math.min(t,y/ny);if(ny<-.01)t=Math.min(t,(y-L.H)/ny);if(t<1e8&&t>0){x-=nx*t;y-=ny*t}}
   const tx=-ny,ty=nx,cols=['#3BA7D3','#F6B41C','#E5571F'],B=[];
-  for(const sd of [-1,1])for(let c=0;c<3;c++)for(let i=0;i<12;i++)B.push({sd,c,i,d:i*.028+c*.012,wall:(62+20*c+Math.random()*12)*R,rc:(18+3.4*i+5*c)*R,r0:(7+1.2*i)*R,sp:.9+Math.random()*.3});
+  for(const sd of [-1,1])for(let c=0;c<3;c++)for(let i=0;i<12;i++)B.push({sd,c,i,d:i*.004,wall:(62+20*c+Math.random()*12)*R*(.55+i/12*.6),rc:(18+3.4*i+5*c)*R,r0:(11+1.3*i)*R,sp:.9+Math.random()*.25});
   shake={t:now(),a:4};noise(1.3,.07,380);tone(150,50,.45,.2,'sine');tone(380,120,1,.05,'triangle');
-  addFxB(1.9,q=>{let o='<defs>'+cols.map((cl,k)=>`<radialGradient id="pf${k}"><stop offset="0" stop-color="${cl}" stop-opacity=".95"/><stop offset=".6" stop-color="${cl}" stop-opacity=".45"/><stop offset="1" stop-color="${cl}" stop-opacity="0"/></radialGradient>`).join('')+'<radialGradient id="pfs"><stop offset="0" stop-color="#FFF3DC" stop-opacity="1"/><stop offset="1" stop-color="#FFF3DC" stop-opacity="0"/></radialGradient></defs>';const T_=q*1.9;
-    // the splat: the stream flattens against the glass for a moment
-    // the splat: the stream piles up flat against the glass in its three layers (orange against the glass, then yellow, then blue)
-    {const u=T_/.55;if(u<1)for(let pass=0;pass<2;pass++){const w=(40+170*eout(Math.min(1,u*1.6)))*R,h=(16*(1-u)+6)*R,al=Math.min(1,(1-u)*1.6);for(let c=0;c<3;c++){const off=(2-c)*9*R+h*.5;o+=`<ellipse cx="${(x+nx*off).toFixed(1)}" cy="${(y+ny*off).toFixed(1)}" rx="${(Math.abs(tx)*w+Math.abs(nx)*h).toFixed(1)}" ry="${(Math.abs(ty)*w+Math.abs(ny)*h).toFixed(1)}" fill="url(#pf${c})" opacity="${al.toFixed(2)}"/>`;o+=`<ellipse cx="${(x+nx*off).toFixed(1)}" cy="${(y+ny*off).toFixed(1)}" rx="${(Math.abs(tx)*w*.8+Math.abs(nx)*h*.35).toFixed(1)}" ry="${(Math.abs(ty)*w*.8+Math.abs(ny)*h*.35).toFixed(1)}" fill="url(#pf${c})" opacity="${al.toFixed(2)}"/>`}}}
-    // the rolls: outer blobs (later i) are the plume curling back in
-    for(const b of B){const u=Math.max(0,T_-b.d)*b.sp;if(u<=0)continue;const along=b.sd*b.wall*(1-Math.exp(-u*4)),th=2.6*(1-Math.exp(-u*1.8))*(.5+b.i/12),
-        ox=along+b.sd*b.rc*Math.sin(th)*.7,oi=b.rc*(1-Math.cos(th)),px=x+tx*ox+nx*oi,py=y+ty*ox+ny*oi-6*R*u*u,r=b.r0*(1+1.8*(1-Math.exp(-u*2))),al=Math.min(1,u*14)*Math.max(0,1-u/1.1)**1.6;
+  addFxB(1.5,q=>{let o='<defs>'+cols.map((cl,k)=>`<radialGradient id="pf${k}"><stop offset="0" stop-color="${cl}" stop-opacity="1"/><stop offset=".6" stop-color="${cl}" stop-opacity=".5"/><stop offset="1" stop-color="${cl}" stop-opacity="0"/></radialGradient>`).join('')+'<radialGradient id="pfs"><stop offset="0" stop-color="#FFF3DC" stop-opacity="1"/><stop offset=".55" stop-color="#FFD9A0" stop-opacity=".9"/><stop offset="1" stop-color="#FFE6BE" stop-opacity="0"/></radialGradient></defs>';const T_=q*1.5;
+    // the squash: his ball (still full size + brightness) flattens onto the glass over ~0.08s, then the flat hot band shrinks as the smoke takes over
+    {const k=Math.min(1,T_/.08),f=Math.max(0,1-(T_-.08)/.3),cx=bx+(x-bx)*k,cy=by+(y-by)*k,len=(45+105*eout(k))*R,th=(45-27*eout(k))*R*(.5+.5*f);
+      if(f>0)o+=`<ellipse cx="${(cx+nx*th*.4).toFixed(1)}" cy="${(cy+ny*th*.4).toFixed(1)}" rx="${(Math.abs(tx)*len+Math.abs(nx)*th).toFixed(1)}" ry="${(Math.abs(ty)*len+Math.abs(ny)*th).toFixed(1)}" fill="url(#pfs)" opacity="${f.toFixed(2)}"/>`}
+    for(const b of B){const u=Math.max(0,T_-b.d)*b.sp;if(u<=0)continue;const along=b.sd*b.wall*(1-Math.exp(-u*7)),th=2.4*(1-Math.exp(-u*2.6))*(.45+b.i/12),
+        ox=along+b.sd*b.rc*Math.sin(th)*.7,oi=b.rc*(1-Math.cos(th))+16*R,px=x+tx*ox+nx*oi,py=y+ty*ox+ny*oi-6*R*u*u,r=b.r0*(1+1.6*(1-Math.exp(-u*3))),al=Math.min(1,u*40)*Math.max(0,1-u/1.1)**1.6;
       o+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r.toFixed(1)}" fill="url(#pf${b.c})" opacity="${al.toFixed(2)}"/>`}
-    const fl=Math.max(0,1-q*10);return o+`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(18*R*(1+q*3)).toFixed(1)}" fill="url(#pfs)" opacity="${fl.toFixed(2)}"/>`})}
+    return o})}
 function poofOld(x,y,nx,ny){const cols=['#3BA7D3','#F6B41C','#E5571F','#FFF3DC'],P_=[],R=L.k||1;
   for(let j=0;j<16;j++){const a=Math.atan2(ny,nx)+(Math.random()-.5)*2.6,sp=(90+Math.random()*120)*R;P_.push({a,sp:sp*1.3,cu:(Math.random()-.5)*2.4,r0:(16+Math.random()*14)*R,c:cols[j%4],d:Math.random()*.12})}
   noise(.9,.05,700);tone(420,180,.8,.05,'sine');
@@ -658,7 +657,7 @@ function drawLive(t){
       head=Math.max(L.LA,head);if(head>LIVE.rb&&revealRB(LIVE.rb,head))LIVE.rb=head;BASE.dirty=false;
     headAt(at(head),.6,big);return}
   if(!LIVE.zipped){LIVE.zipped=1;for(let j=0;j<8;j++)imgHide('pu'+j);{const dv=visEnd(),e=at(dv),e2=at(dv-20),nl=Math.hypot(e[0]-e2[0],e[1]-e2[1])||1;poof(e[0],e[1],(e2[0]-e[0])/nl,(e2[1]-e[1])/nl);
-      addFxB(LIVE.stretch+.5,q=>{const d=dv+(L.LA-dv)*ease(q);return energy(d,-1,'#FFE6BE',6,160,1-q*q)});tone(900,500,LIVE.stretch,.05,'sine');
+      addFxB(LIVE.stretch+.5,q=>{const d=dv+(L.LA-dv)*ease(q);return energy(d,-1,'#FFE6BE',6,160,1-q*q)},now()+.3);   // starts once the smoke has burst (it was washing over the hit)tone(900,500,LIVE.stretch,.05,'sine');
       try{CV.LV.animate([{opacity:1},{opacity:.55},{opacity:1}],{duration:520,iterations:4,easing:'ease-in-out'})}catch(err){}}Lr.TOP.innerHTML='';imgHide('head');rbHead=Infinity;rbDirty=false;BASE.dirty=true}
   const k=eout((v-LIVE.zip)/LIVE.stretch);if(LIVE.lastK===1)return;LIVE.lastK=k>=1?1:k;
   const span=REC_MAX+(Math.max(.5,LIVE.stopAt)-REC_MAX)*k,fEnd=Math.min(1,LIVE.stopAt/span),c=ctxOf('LV');
