@@ -144,3 +144,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 17 Dec ~14:32 (voice) BEAT 11 READY: don't push a redo. Keep a SUBTLE "AGAIN?" (with its question mark): there, softly lit, off to the side, not dominant. Tapping him still records again. Re-recording is more "come back to mix new sounds with saved ones" than "do it all over".
 - SING-BACK pacing: a quarter second of quiet after each sound FINISHES before the next bracket appears.
 - MOST LOVED panel -> rename the menu title to "FAVORITES" (heart = favorites). "High score" can stay at the top, meaning the most-used count.
+- 17 Dec 14:35 PROCESS: every clip is made with tools/film_clip.py (page clock frozen between frames) and is only made if every frame gap is exactly real time (within 1 ms); otherwise no clip.
