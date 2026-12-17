@@ -97,7 +97,7 @@ function sprite(key,inner,x,y,w,h,res,defs=''){const c=SPR[key];if(c)return c;if
   img.onload=()=>{const cv=document.createElement('canvas');cv.width=pw;cv.height=ph;cv.getContext('2d').drawImage(img,0,0,pw,ph);
     // SPEED (21:41): each picture is encoded once here (a small hitch), so the face warm-up below only runs in quiet moments
     const done=url=>{SPR[key]={cv,url,x,y,w,h,res};delete sprWait[key];spriteReady()};
-    let url='';if(!/^(st|rb|pa|pb|mfc|mfg|mbc|mbg)\|/.test(key))try{url=cv.toDataURL('image/png')}catch(e){}PERF.built=(PERF.built||0)+1;done(url)};
+    let url='';if(!/^(st|rb|pa|pb|mfc|mfg|mbc|mbg|mhc|mdc|mhg|mdg)\|/.test(key))try{url=cv.toDataURL('image/png')}catch(e){}PERF.built=(PERF.built||0)+1;done(url)};
   img.onerror=()=>{delete sprWait[key]};
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);return null}
 let readyT=0;function spriteReady(){clearTimeout(readyT);readyT=setTimeout(()=>{drawBuddies();micLast='';BASE.dirty=true;loop()},16)}
@@ -136,8 +136,13 @@ function micFaceOnly(face){return (D.MICF[face]||D.MICF.happy).split('#1E1D20').
 function glowOf(line){const T=MICT,tint=c=>line.split(T.line).join(c);
   return `<g transform="translate(3.4 0)" opacity="${T.red_o}">${tint(T.red)}</g><g transform="translate(-3.4 0)" opacity="${T.blue_o}">${tint(T.blue)}</g><g filter="url(#mh1)" opacity="${T.bo+.1}">${tint(T.bloom)}</g><g filter="url(#mh2)" opacity="${T.bo}">${tint(T.bloom)}</g>`}
 const micTK=()=>JSON.stringify(MICT);
-function micBodyCrisp(){return sprite('mbc|'+micTK(),micBodyOnly(),...MICBOX,micRes()*1.15)}
-function micBodyGlow(){return sprite('mbg|'+micTK(),glowOf(micBodyOnly()),...MICBOX,micRes()*.9,MICDEFS)}
+// 17 Dec: his head and his handle are two pictures, so the handle can squash and stretch while the head stays a circle
+const HEADBOX=[-135,-135,270,270],HANDBOX=[-105,40,200,250];
+// the collar rides with his head; the handle below it is what squashes (its top is cut off where the collar covers it, so no glow shows through)
+const micHeadOnly=()=>`<g fill="#000000" stroke="${MICT.line}" stroke-width="7" stroke-linejoin="round"><circle r="88"/><g transform="rotate(6)"><rect x="-44" y="76" width="88" height="22" rx="11"/></g></g>`;
+const micHandOnly=()=>`<g fill="#000000" stroke="${MICT.line}" stroke-width="7" stroke-linejoin="round"><g transform="rotate(6)"><g clip-path="url(#hcut)"><path d="${D.HANDLE}"/></g></g></g>`,HCUT='<clipPath id="hcut"><rect x="-80" y="96" width="160" height="200"/></clipPath>';
+function micBodyCrisp(){const h=sprite('mhc|'+micTK(),micHeadOnly(),...HEADBOX,micRes()*1.15),b=sprite('mdc|'+micTK(),micHandOnly(),...HANDBOX,micRes()*1.15,HCUT);return h&&b?[h,b]:null}
+function micBodyGlow(){const h=sprite('mhg|'+micTK(),glowOf(micHeadOnly()),...HEADBOX,micRes()*.9,MICDEFS),b=sprite('mdg|'+micTK(),glowOf(micHandOnly()),...HANDBOX,micRes()*.9,MICDEFS+HCUT);return h&&b?[h,b]:null}
 // MEMORY (17 Dec check: 343 MB, faces were 9 MB each because every face picture was the size of his whole body):
 // each face picture now covers only that face's own outline (plus room for its glow), and at most 24 faces are kept.
 const FBOX={},FACEUSE=[];
@@ -155,27 +160,30 @@ function screenBG(){const c=document.createElement('canvas');c.width=CV.MICC.wid
   const g=x.createRadialGradient(cx,cy*rx/ry,0,cx,cy*rx/ry,rx);g.addColorStop(0,'#2E2D31');g.addColorStop(.55,'#232226');g.addColorStop(1,'#151417');x.fillStyle=g;x.fillRect(0,0,w,h*rx/ry);return c}
 let micReadyFace='happy';
 // F = how the face alone is drawn this frame {sx,sy}; X = his light this frame {gk: extra glow 0..1, echo:[[k,v],...] waves leaving his outline}
-function placeMic(x,y,s,face,sx=1,sy=1,rot=0,F,X){
+function placeMic(x,y,s,face,sx=1,sy=1,rot=0,F,X,bx=1,by=1){
   const bc=micBodyCrisp(),bg=micBodyGlow();if(!bc||!bg)return;
   // a face drawn for the first time takes a moment to bake: keep showing the last face until it's ready (never blink out)
   let cr=micCrispSprite(face),gl=micGlowSprite(face);if(!cr||!gl){face=micReadyFace;cr=micCrispSprite(face);gl=micGlowSprite(face);if(!cr||!gl)return}else micReadyFace=face;
   const fsx=F?F.sx:1,fsy=F?F.sy:1,gk=X?X.gk:0,ec=X?X.echo:[];
-  const key=[x,y,s,sx,sy,rot,fsx,fsy,gk].map(v=>v.toFixed(2)).join()+ec.map(e=>e[0].toFixed(2)).join()+face+(cr?1:0)+FIT.w;if(key===micLast)return;micLast=key;
+  const key=[x,y,s,sx,sy,rot,fsx,fsy,gk,bx,by].map(v=>v.toFixed(2)).join()+ec.map(e=>e[0].toFixed(2)).join()+face+(cr?1:0)+FIT.w;if(key===micLast)return;micLast=key;
   if(!micBG||micBG.width!==CV.MICC.width)micBG=screenBG();
-  if(!micPaths){micPaths=new Path2D();micPaths.arc(0,0,88+3.5,0,7);const h=new Path2D();h.addPath(new Path2D(D.HANDLE),new DOMMatrix().rotate(6));micPaths.addPath(h);const r=new Path2D();r.roundRect?r.roundRect(-44,76,88,22,11):r.rect(-44,76,88,22);micPaths.addPath(r,new DOMMatrix().rotate(6))}
+  if(!micPaths){micPaths={head:new Path2D(),hand:new Path2D()};micPaths.head.arc(0,0,88+3.5,0,7);const h=new Path2D();h.addPath(new Path2D(D.HANDLE),new DOMMatrix().rotate(6));micPaths.hand.addPath(h);const r=new Path2D();r.roundRect?r.roundRect(-44,76,88,22,11):r.rect(-44,76,88,22);micPaths.head.addPath(r,new DOMMatrix().rotate(6))}
   const c=CV.MICC.getContext('2d'),d=FIT.dpr,R=(v)=>Math.round(v);c.setTransform(1,0,0,1,0,0);
   // only touch the patch of screen he was in and is in now
-  const ext=(ec.length?400:320)*s*Math.max(sx,sy,1)*FIT.s*d,cx=(FIT.ox+x*FIT.s)*d,cy=(FIT.oy+(y+120*s)*FIT.s)*d,box=[R(cx-ext),R(cy-ext),R(2*ext),R(2*ext)],pb=micBox||box;
+  const ext=(ec.length?400:320)*s*Math.max(sx,sy,by,1)*FIT.s*d,cx=(FIT.ox+x*FIT.s)*d,cy=(FIT.oy+(y+120*s)*FIT.s)*d,box=[R(cx-ext),R(cy-ext),R(2*ext),R(2*ext)],pb=micBox||box;
   c.clearRect(pb[0],pb[1],pb[2],pb[3]);c.clearRect(box[0],box[1],box[2],box[3]);micBox=box;
   const m=new DOMMatrix().translate(FIT.ox*FIT.dpr,FIT.oy*FIT.dpr).scale(FIT.s*FIT.dpr).translate(x,y).scale(s).translate(0,80).rotate(rot).scale(sx,sy).translate(0,-80);
   const D_=(sp)=>c.drawImage(sp.cv,sp.x,sp.y,sp.w,sp.h);
+  // body squash: the handle scales from its tip (bottom), the head rides on top of it without changing shape
+  const hd=152*(1-by),mH=m.translate(-Math.sin(Math.PI/30)*hd,Math.cos(Math.PI/30)*hd),mB=m.rotate(6).translate(0,250).scale(bx,by).translate(0,-250).rotate(-6);   // (handle tip is y 250, collar bottom 98: 152 apart)
+  const D2=(pair)=>{c.setTransform(mB);D_(pair[1]);c.setTransform(mH);D_(pair[0])};
   // waves of his own outline leaving him (his voice): drawn first, so his body sits on top of them
-  if(ec.length){c.globalCompositeOperation='screen';for(const [k,v] of ec){const z=1+.34*eout(k);c.setTransform(m.translate(0,70).scale(z,z).translate(0,-70));c.globalAlpha=Math.max(0,(1-k)*(1-k)*v);D_(bg)}c.globalAlpha=1;c.globalCompositeOperation='source-over'}
-  c.setTransform(m);D_(bc);
-  const mf=m.scale(fsx,fsy);
+  if(ec.length){c.globalCompositeOperation='screen';for(const [k,v] of ec){const z=1+.34*eout(k);c.setTransform(m.translate(0,70).scale(z,z).translate(0,-70));c.globalAlpha=Math.max(0,(1-k)*(1-k)*v);D_(bg[0]);D_(bg[1])}c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+  D2(bc);
+  const mf=mH.scale(fsx,fsy);
   if(cr){c.setTransform(mf);D_(cr)}
-  c.save();c.setTransform(m);c.clip(micPaths);c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='lighten';{const b=[Math.max(0,box[0]),Math.max(0,box[1])];const w=Math.min(micBG.width-b[0],box[2]),h=Math.min(micBG.height-b[1],box[3]);if(w>0&&h>0)c.drawImage(micBG,b[0],b[1],w,h,b[0],b[1],w,h)}c.restore();
-  c.globalCompositeOperation='screen';c.setTransform(m);D_(bg);if(gk>.02){c.globalAlpha=Math.min(1,gk);D_(bg);c.globalAlpha=1}
+  c.save();c.setTransform(1,0,0,1,0,0);{const cp=new Path2D();cp.addPath(micPaths.head,mH);cp.addPath(micPaths.hand,mB);c.clip(cp)}c.globalCompositeOperation='lighten';{const b=[Math.max(0,box[0]),Math.max(0,box[1])];const w=Math.min(micBG.width-b[0],box[2]),h=Math.min(micBG.height-b[1],box[3]);if(w>0&&h>0)c.drawImage(micBG,b[0],b[1],w,h,b[0],b[1],w,h)}c.restore();
+  c.globalCompositeOperation='screen';D2(bg);if(gk>.02){c.globalAlpha=Math.min(1,gk);D2(bg);c.globalAlpha=1}
   if(gl){c.setTransform(mf);D_(gl)}c.globalCompositeOperation='source-over'}
 function heroB(){const q=L.bs;return {x:L.hero.x-89*q,y:L.hero.y-88*L.hero.s-70*q}}
 function bubbleSVG(txt,s=1,bx,by,hero){if(!txt||s<=0)return '';const w=150;
@@ -316,6 +324,8 @@ function litBuddies(Lq,col,skip){if(!arrived&&M.mode!=='rest')return '';let o=''
       `<rect x="${(x-h).toFixed(1)}" y="${(y-h).toFixed(1)}" width="${bs.toFixed(1)}" height="${bs.toFixed(1)}" rx="${rx.toFixed(1)}" fill="none" stroke="#FFFFFF" stroke-width="${(bs*.06).toFixed(1)}" opacity="${(.7*e).toFixed(2)}"/>`+
       `<circle cx="${x.toFixed(1)}" cy="${(y+bs*.04).toFixed(1)}" r="${(bs*.42).toFixed(1)}" fill="url(#egw)" opacity="${(.28*e).toFixed(2)}"/>`}
   return fr?o+'\u0001'+`<defs><radialGradient id="egw"><stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/><stop offset=".42" stop-color="#FFFFFF" stop-opacity="1"/><stop offset=".62" stop-color="#FFFFFF" stop-opacity=".55"/><stop offset=".82" stop-color="#FFFFFF" stop-opacity=".15"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient></defs>`+fr:o}
+let flashN=0;function flash(x,y,r0,r1,dur){const id='tfl'+(flashN++%4);addFx(dur,q=>{const e=eout(q),r=r0+(r1-r0)*e,a=(1-q)*(1-q);
+  return `<radialGradient id="${id}"><stop offset="0" stop-color="#FFFFFF" stop-opacity="${a.toFixed(2)}"/><stop offset=".3" stop-color="#FFE7C2" stop-opacity="${(.8*a).toFixed(2)}"/><stop offset="1" stop-color="#F0A050" stop-opacity="0"/></radialGradient><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="url(#${id})"/>`})}
 function burst(x,y,r0=20,r1=60,n=9,dur=.45,a0=0){addFx(dur,q=>{let o='';const e=eout(q);for(let j=0;j<n;j++){const a=a0+Math.PI*2*j/n,ra=r0+(r1-r0)*e,rb=ra+(r1-r0)*.35*(1-q),c=Math.cos(a),sn=Math.sin(a);
   o+=`<path d="M${(x+c*ra).toFixed(1)} ${(y+sn*ra).toFixed(1)}L${(x+c*rb).toFixed(1)} ${(y+sn*rb).toFixed(1)}" stroke="${[BL,YE,OR][j%3]}" stroke-width="${(4*(1-q)+1).toFixed(1)}" stroke-linecap="round" opacity="${(1-q*q).toFixed(2)}"/>`}return o})}
 const orb=(x,y,r,col,op=.85)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*1.9).toFixed(1)}" fill="${col}" opacity="${(op*.25).toFixed(2)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${col}" opacity="${op}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*.7).toFixed(1)}" fill="url(#core)"/>`;
@@ -563,12 +573,13 @@ function micPose(t){const c=L.mic;let x=c.x,y=c.y,s=c.s,sx=1,sy=1,rot=0,f=face;
   return {x,y,s,sx,sy,rot,f:moodFace(t,f)}}
 let safeProbe=null;function safeTop(){if(!safeProbe){safeProbe=document.createElement('div');safeProbe.style.cssText='position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';document.body.appendChild(safeProbe)}return ((safeProbe.offsetHeight||0)-FIT.oy)/FIT.s}
 function leapPose(t){const H=L.hero,C=L.mic,u=q12(t-M.t0);  // APPROVED 14 Dec: wind-up squash + shake, stretched launch, shrinking arc, squash landing + settle
-  if(u<.25){const k=u/.25;return {x:H.x+Math.sin(u*90)*3*k,y:H.y,s:H.s,sx:1+.14*k,sy:1-.18*k,rot:Math.sin(u*70)*3*k,f:'happy'}}
+  /* 17 Dec push: your tap squashes him on the very first frame (handle only, head stays round), he shakes, then springs */
+  if(u<.25){const k=Math.min(1,.55+u/.25*.45);return {x:H.x+Math.sin(u*90)*4*k,y:H.y,s:H.s,sx:1,sy:1,bx:1+.26*k,by:1-.34*k,rot:Math.sin(u*70)*3*k,f:'happy'}}
   // launch: stretched, then rounds out; he shrinks evenly along the whole arc (no snap in the first frames)
   if(u<.7){const k=(u-.25)/.45,e=eout(k),es=ease(k),ym=H.y+(C.y-H.y)*.75,sm=H.s+(C.s-H.s)*.75,arc=Math.max(30,Math.min(150,ym-105*sm-Math.max(0,safeTop())-8));
-    return {x:H.x+(C.x-H.x)*e,y:H.y+(C.y-H.y)*ease(k)-arc*Math.sin(Math.PI*Math.pow(k,.8))*(1-.25*k),s:H.s+(C.s-H.s)*es,sx:.88+.12*k,sy:1.22-.22*k,rot:-12*Math.sin(Math.PI*k),f:'happy'}}
+    return {x:H.x+(C.x-H.x)*e,y:H.y+(C.y-H.y)*ease(k)-arc*Math.sin(Math.PI*Math.pow(k,.8))*(1-.25*k),s:H.s+(C.s-H.s)*es,sx:1,sy:1,bx:.8+.2*eout(k),by:1.45-.45*eout(k),rot:-12*Math.sin(Math.PI*k),f:'happy'}}
   // landing: a softer squash than the first version (note: 'lands too hard'), then a stretch-settle
-  const k=(u-.7)/.35,w=Math.sin(Math.PI*Math.min(1,k)*2.2)*(1-Math.min(1,k));return {x:C.x,y:C.y,s:C.s,sx:1+.1*w,sy:1-.11*w,rot:0,f:'happy'}}
+  const k=(u-.7)/.35,w=Math.sin(Math.PI*Math.min(1,k)*2.2)*(1-Math.min(1,k));return {x:C.x,y:C.y,s:C.s,sx:1,sy:1,bx:1+.22*w,by:1-.28*w,rot:0,f:'happy'}}
 let raf=0,crackN=-1,heroPulse=-1;const FLOW={busy:false};
 const FT={cur:null,prev:null,t:-9,out:0,F:{sx:1,sy:1}},ECHO=[];
 function faceNow(t,f){if(FT.cur==null)FT.cur=f;
@@ -644,7 +655,7 @@ function frameInner(){raf=0;if(root.classList.contains('hide'))return;const t=no
   PERF.mark('start');composeBase(t);PERF.mark('base');renderBulge(t);PERF.mark('liftedRow');renderPoof(t);PERF.mark('poof');
   if(M.mode==='hero'&&!FLOW.busy){const n=Math.floor((t-heroT0)/1.5);if(n!==heroPulse&&t-heroT0>.6){heroPulse=n;const H=L.hero,cs=[BL,YE,OR];
       [0,1].forEach(j=>addFx(1.3,k=>k<j*.14?'':ring(H.x,H.y,(96+110*eout((k-j*.14)/(1-j*.14)))*H.s/.95,cs[(n+j)%3],4*(1-k)+1,.6*(1-k))));M.hop=q12(t);M.hopA=.25}}
-  const p=micPose(t);placeMic(p.x,p.y,p.s,faceNow(t,p.f),p.sx,p.sy,p.rot,FT.F,micFX(t));if(CV.MICC.style.visibility==='hidden'&&micLast)CV.MICC.style.visibility='';
+  const p=micPose(t);placeMic(p.x,p.y,p.s,faceNow(t,p.f),p.sx,p.sy,p.rot,FT.F,micFX(t),p.bx??1,p.by??1);if(CV.MICC.style.visibility==='hidden'&&micLast)CV.MICC.style.visibility='';
   {const u=M.mode==='leap'?q12(t-M.t0):-1,on=u>.2&&u<.78;let tr='',op='';
     if(on){const n=Math.floor(u*12);const r=k=>{const v=Math.sin(n*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)};
       tr=`translate(${((r(1)-.5)*7*FIT.s).toFixed(1)}px,${((r(2)-.5)*2*FIT.s).toFixed(1)}px)`;op=(.72+.28*r(3)).toFixed(2);
@@ -760,24 +771,28 @@ let stopDone=null,stopDoneRes=null;
 async function startFlow(){if(FLOW.busy||['leap','count','rec','stopped','intro','rewind'].includes(M.mode))return;FLOW.busy=true;
   const a=ac();try{window.primeSpareAudio&&primeSpareAudio()}catch(e){}try{stopTransport()}catch(e){}   // this tap also unlocks a spare audio for after the mic
   // you feel the tap straight away: he pops, lights up and rings burst off him
-  {const m0=M.mode==='hero'?L.hero:L.mic;M.hop=q12(now());M.hopA=M.mode==='hero'?.9:1;react('eee',450);SFX.pop();shake={t:now(),a:1.2};
-    [BL,YE,OR].forEach((c,j)=>addFx(.55,q=>ring(m0.x,m0.y,(92+(70+26*j)*eout(q))*m0.s/.95,c,6*(1-q)+1,1-q)));burst(m0.x,m0.y,110*m0.s/.95,230*m0.s/.95,12,.5);echo(1)}
+  const fromHero0=M.mode==='hero';
+  {const m0=fromHero0?L.hero:L.mic,q_=m0.s/.95;if(!fromHero0){M.hop=q12(now());M.hopA=1}react('eee',450);SFX.pop();shake={t:now(),a:fromHero0?1.8:1.2};
+    /* 17 Dec push ('no juice on tap'): a flash of light, thicker rings that travel further, twice the sparks, faster */
+    flash(m0.x,m0.y,70*q_,300*q_,.32);
+    [BL,YE,OR].forEach((c,j)=>addFx(.45,q=>ring(m0.x,m0.y,(92+(110+40*j)*eout(q))*q_,c,10*(1-q)+1,1-q)));burst(m0.x,m0.y,105*q_,360*q_,20,.4);burst(m0.x,m0.y,95*q_,230*q_,10,.34,Math.PI/10);echo(1)}
+  if(fromHero0){M.mode='leap';M.t0=now();SFX.crackle();setTimeout(()=>{SFX.land();shake={t:now(),a:1};sparks(L.mic.x,L.mic.y+40,INK)},720);drawStatic();bubble('')}   // he leaves on your tap; the mic is asked for while he flies
   if(!navigator.mediaDevices||!window.MediaRecorder){bubble("CAN'T HERE");FLOW.busy=false;return}
   // the phone only asks for the mic sometimes: he says TAP ALLOW! only if we're actually left waiting
   if(window.__micOK)MICOK=true;   // already said yes during the logo
   const t0=now(),askT=setTimeout(()=>{if(!MICOK){react('listen2',15000);bubble('TAP ALLOW!')}},650);
   let stream;try{try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}stream=await getMic({echoCancellation:false,noiseSuppression:false,autoGainControl:false})}
-  catch(e){clearTimeout(askT);FLOW.busy=false;react('grumpy',2600);bubble('I NEED EARS!');M.hop=q12(now());M.hopA=.8;setTimeout(()=>{if(M.mode==='hero'||M.mode==='rest')bubble(M.mode==='hero'?'TAP ME!':'AGAIN?')},2600);return}
+  catch(e){clearTimeout(askT);FLOW.busy=false;if(M.mode==='leap'){M.mode='rest';drawStatic()}react('grumpy',2600);bubble('I NEED EARS!');M.hop=q12(now());M.hopA=.8;setTimeout(()=>{if(M.mode==='hero'||M.mode==='rest')bubble(M.mode==='hero'?'TAP ME!':'AGAIN?')},2600);return}
   clearTimeout(askT);const asked=!MICOK&&now()-t0>.9;MICOK=true;
   if(asked){react('ready',900);bubble('YAY! I HEAR YOU!');SFX.sing();M.hop=q12(now());M.hopA=1;await new Promise(r=>setTimeout(r,900));face='happy'}
   FLOW.busy=false;
   try{a&&a.state!=='running'&&a.resume()}catch(e){}
-  const fromHero=M.mode==='hero';singCancel++;arrived=null;lit={};
-  if(fromHero){M.mode='leap';M.t0=now();SFX.crackle();setTimeout(()=>{SFX.land();shake={t:now(),a:1};sparks(L.mic.x,L.mic.y+40,INK)},720)}
+  const fromHero=fromHero0;singCancel++;arrived=null;lit={};
+  if(fromHero){}
   else{M.mode='rewind';M.t0=now();arrived=S.pads.map(()=>true);REW.lastSlot=-1;REW.firstT=null;tone(1200,260,REW.T*.95,.07,'triangle')}
   UIS.early=false;   // a new recording: the heart box goes away until the next poof brings it back
   drawStatic();bubble('');
-  const T0=fromHero?1050:M.mode==='rewind'?REW.T*1000+120:150;
+  const T0=fromHero?Math.max(0,1050-(now()-M.t0)*1000):M.mode==='rewind'?REW.T*1000+120:150;
   [0,1,2].forEach(k=>setTimeout(()=>{if(k===0&&M.mode==='rewind')endRewind();M.mode='count';bubble(String(3-k));SFX.blip(k);M.hop=q12(now());M.hopA=.55;const c=[BL,YE,OR][k];addFx(.6,q=>ring(L.mic.x,L.mic.y,30+90*eout(q),c,6*(1-q)+1,1-q))},T0+k*600));
   setTimeout(()=>{bubble('SING!');SFX.sing();[BL,YE,OR].forEach((c,j)=>addFx(.7,q=>ring(L.mic.x,L.mic.y,30+(120+30*j)*eout(q),c,7*(1-q)+1,1-q)));beginRec(stream)},T0+1800)}
 function beginRec(stream){recStream=stream;recChunks=[];rec=new MediaRecorder(recStream);rec.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};rec.onstop=finishRec;rec.start();
