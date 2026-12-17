@@ -10,21 +10,44 @@ const TAGIN=`<g transform="skewX(-12)"><rect x="-96" y="-20" width="192" height=
 const MLINE='#F3C48A';
 const MIC=`<g fill="#1E1D20" stroke="${MLINE}" stroke-width="7" stroke-linejoin="round"><circle r="88"/><g transform="rotate(6)"><path d="${HANDLE}"/><rect x="-44" y="76" width="88" height="22" rx="11"/></g></g>`;
 // power-on timeline for him (seconds from load): a point of light at .45, blooms, draws his head from the top round, then the handle, fills, face appears
-const DRAW={pt:.55,bloom:.8,head:1.0,handle:1.85,fill:2.2,face:2.3,end:2.5},SH=DRAW.face-1.55;   // 16 Dec review: slower, so you actually watch his outline being drawn
-function drawIn(t){if(t>=DRAW.end)return null;const k=(a,b)=>clamp((t-a)/(b-a));return {pt:k(DRAW.pt,DRAW.bloom),bloom:t<DRAW.head?k(DRAW.bloom,DRAW.head):1-k(DRAW.head,DRAW.fill),head:outc(k(DRAW.head,DRAW.handle+.05)),handle:outc(k(DRAW.handle,DRAW.fill)),fill:k(DRAW.fill,DRAW.end),face:k(DRAW.face,DRAW.end)}}
-function drawMIC(d){const dash=v=>`pathLength="1" stroke-dasharray="${v.toFixed(3)} 2"`,h=d.head,hd=d.handle,f=d.fill;
-  // the bright tip that is doing the drawing
-  const tipA=(-90+360*h)*Math.PI/180,tip=h>0&&h<1?`<circle cx="${(88*Math.cos(tipA)).toFixed(1)}" cy="${(88*Math.sin(tipA)).toFixed(1)}" r="34" fill="url(#bootbl)" style="mix-blend-mode:screen"/>`:'';
-  const core=`<defs><radialGradient id="bootbl"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".16" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".34" stop-color="#FFD7A0" stop-opacity=".75"/><stop offset=".6" stop-color="#F0A050" stop-opacity=".28"/><stop offset="1" stop-color="#F0A050" stop-opacity="0"/></radialGradient></defs><circle r="${(10+60*d.pt+150*d.bloom).toFixed(1)}" fill="url(#bootbl)" opacity="${Math.min(1,(d.pt*(1-h)+d.bloom)*(1-f)).toFixed(2)}" style="mix-blend-mode:screen"/><circle r="${(6+22*d.pt+30*d.bloom).toFixed(1)}" fill="url(#bootbl)" opacity="${(d.pt*Math.max(0,1-h*1.1)).toFixed(2)}" style="mix-blend-mode:screen"/>`;
-  // draw exactly the lines that show on the finished character, nothing more: in his finished drawing the handle covers the bottom of
-  // his head, and the collar covers the top of the handle. So each line is hidden where a part drawn after it covers it (painter's order).
-  const H6=`<g transform="rotate(6)">`,hdl=c=>`${H6}<path d="${HANDLE}" fill="${c}"/></g>`,col=c=>`${H6}<rect x="-44" y="76" width="88" height="22" rx="11" fill="${c}"/></g>`,
+const DRAW={pt:.55,bloom:.8,head:1.0,handle:1.85,fill:2.27,face:2.3,end:2.5,d0:.62,d1:2.27}   /* 21:22: the line finishes exactly as the burst goes off */,SH=DRAW.face-1.55;   // 16 Dec review: slower, so you actually watch his outline being drawn
+function drawIn(t){if(t>=DRAW.end)return null;const k=(a,b)=>clamp((t-a)/(b-a)),u=k(DRAW.d0,DRAW.d1);return {P:1-Math.pow(1-u,1.35)   /* starts moving straight away (carries the squeeze's momentum), eases into the last of the collar */,fill:k(DRAW.fill,DRAW.end),face:k(DRAW.face,DRAW.end),t}}
+// 21:08 (voice notes): ONE light does it all. The screen's glow squeezes down into a single dot (tvOn), and that same dot draws
+// him in ONE continuous line: round his head from where the handle joins, straight on down the handle, then round the collar.
+// The line gets hotter and brighter as it goes (he charges up instead of dimming); he fills in at his brightest, then bursts.
+const A0=114,COLLAR="M-33 76 H33 A11 11 0 0 1 33 98 H-33 A11 11 0 0 1 -33 76";
+const DLEN={head:2*Math.PI*88,handle:410,collar:200};DLEN.all=DLEN.head+DLEN.handle+DLEN.collar;
+let MEAS={};function pathAt(key,d,u){try{if(!MEAS[key]){const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('style','position:absolute;width:0;height:0;overflow:hidden');const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);sv.appendChild(p);document.body.appendChild(sv);MEAS[key]={p,len:p.getTotalLength()}}
+  const q=MEAS[key].p.getPointAtLength(Math.max(0,Math.min(1,u))*MEAS[key].len),a=6*Math.PI/180;return [q.x*Math.cos(a)-q.y*Math.sin(a),q.x*Math.sin(a)+q.y*Math.cos(a)]}catch(e){return [0,120]}}
+function startPt(){const a=A0*Math.PI/180;return [88*Math.cos(a),88*Math.sin(a)]}
+function drawMIC(d,layer){const G=layer==='g',P=d.P,f=d.fill,dl=P*DLEN.all,h=clamp(dl/DLEN.head),cl=clamp((dl-DLEN.head)/DLEN.collar),hd=clamp((dl-DLEN.head-DLEN.collar)/DLEN.handle);   /* 21:22: top to bottom: head, then collar, then down the handle */
+  const dash=v=>`pathLength="1" stroke-dasharray="${v.toFixed(4)} 2"`,H6=`<g transform="rotate(6)">`,hdl=c=>`${H6}<path d="${HANDLE}" fill="${c}"/></g>`,col=c=>`${H6}<path d="${COLLAR}" fill="${c}"/></g>`,
     mk=(id,cover)=>`<mask id="${id}" maskUnits="userSpaceOnUse" x="-400" y="-400" width="800" height="1000"><rect x="-400" y="-400" width="800" height="1000" fill="#fff"/>${cover}</mask>`;
-  const sil=`<defs>${mk('bootmh',hdl('#000')+col('#000'))}${mk('bootmc',col('#000'))}</defs><g opacity="${(1-f).toFixed(2)}" stroke="${MLINE}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none">`+
-    `<g mask="url(#bootmh)"><circle r="88" transform="rotate(-90)" ${dash(h)}/></g><g mask="url(#bootmc)">${H6}<path d="${HANDLE}" ${dash(hd)}/></g></g>${H6}<rect x="-44" y="76" width="88" height="22" rx="11" ${dash(hd)}/></g></g>`;
-  // when he fills in, his full drawing fades up over the lines (identical lines, so nothing jumps)
-  const full=f>0?`<g opacity="${f.toFixed(2)}" fill="#1E1D20" stroke="${MLINE}" stroke-width="7" stroke-linejoin="round"><circle r="88"/><g transform="rotate(6)"><path d="${HANDLE}"/><rect x="-44" y="76" width="88" height="22" rx="11"/></g></g>`:'';
-  return sil+full+core+tip}
+  // the three parts, each as a function of its own dash so the same shapes make the line, its glow and its hot stretch
+  const head=a=>`<g mask="url(#bootmh)"><circle r="88" transform="rotate(${A0})" ${a}/></g>`,hand=a=>`<g mask="url(#bootmc)">${H6}<path d="${HANDLE}" ${a}/></g></g>`,coll=a=>`${H6}<path d="${COLLAR}" ${a}/></g>`;
+  const all=(hv,dv,cv)=>(hv>0?head(dash(hv)):'')+(dv>0?hand(dash(dv)):'')+(cv>0?coll(dash(cv)):'');
+  const seg=(v,len)=>{const a0=Math.max(0,v-90/len);return `pathLength="1" stroke-dasharray="0 ${a0.toFixed(4)} ${(v-a0).toFixed(4)} 2"`};
+  const hotA=(h>0&&h<1?head(seg(h,DLEN.head)):'')+(hd>0&&hd<1?hand(seg(hd,DLEN.handle)):'')+(cl>0&&cl<1?coll(seg(cl,DLEN.collar)):'');
+  // charge: the drawn line warms from his outline colour toward white-hot and its glow grows as more of him exists
+  const ch=P,lineCol=mixC(MLINE,'#FFFAF0',ch*.85);
+  let o=`<defs>${mk('bootmh',hdl('#000')+col('#000'))}${mk('bootmc',col('#000'))}<radialGradient id="bootbl"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".16" stop-color="#FFFFFF" stop-opacity=".95"/><stop offset=".34" stop-color="#FFD7A0" stop-opacity=".75"/><stop offset=".6" stop-color="#F0A050" stop-opacity=".28"/><stop offset="1" stop-color="#F0A050" stop-opacity="0"/></radialGradient></defs>`;
+  // 21:16: NOT a thick cable. The line itself stays his normal weight and goes white-hot; the glow is light spreading off it
+  // (only in the page's blurred glow copies), growing with the charge until it fills inside and around him.
+  if(!G)o+=`<g opacity="${(1-f).toFixed(2)}" fill="none" stroke-linejoin="round" stroke-linecap="round"><g stroke="${lineCol}" stroke-width="7">${all(h,hd,cl)}</g><g stroke="#FFFFFF" stroke-width="7">${hotA}</g></g>`;
+  else o+=`<g opacity="${(1-f).toFixed(2)}" fill="none" stroke-linejoin="round" stroke-linecap="round"><g stroke="#FFE2B8" stroke-width="${(10+8*ch).toFixed(1)}" opacity="${(.35+.6*ch).toFixed(2)}">${all(h,hd,cl)}</g><g stroke="#FFFFFF" stroke-width="16">${hotA}</g></g>`+
+     (h>.1?`<circle r="${(88+30*ch*ch).toFixed(1)}" fill="url(#bootbl)" opacity="${(.1+.85*Math.pow(ch,1.6)).toFixed(2)}"/>`:'');
+  // fill in: his full drawing fades up over the lines, glowing hot, then settles
+  if(f>0)o+=`<g opacity="${f.toFixed(2)}" fill="#1E1D20" stroke="${mixC(MLINE,'#FFF1DC',.7*(1-f))}" stroke-width="7" stroke-linejoin="round"><circle r="88"/><g transform="rotate(6)"><path d="${HANDLE}"/><rect x="-44" y="76" width="88" height="22" rx="11"/></g></g>`;
+  // the drawing dot (the same light that came off the screen), with embers behind it
+  if(P>0&&P<1){const tp=h<1?[88*Math.cos((A0+360*h)*Math.PI/180),88*Math.sin((A0+360*h)*Math.PI/180)]:cl<1?pathAt('c',COLLAR,cl):pathAt('h',HANDLE,hd);
+    o+=`<circle cx="${tp[0].toFixed(1)}" cy="${tp[1].toFixed(1)}" r="${(38+14*ch).toFixed(1)}" fill="url(#bootbl)" style="mix-blend-mode:screen"/>`;
+    for(let e=1;e<=5;e++){const pe=P-e*.018;if(pe<0)continue;const de=pe*DLEN.all,eh=clamp(de/DLEN.head),ec=clamp((de-DLEN.head)/DLEN.collar),ed=clamp((de-DLEN.head-DLEN.collar)/DLEN.handle),
+      p=eh<1?[88*Math.cos((A0+360*eh)*Math.PI/180),88*Math.sin((A0+360*eh)*Math.PI/180)]:ec<1?pathAt('c',COLLAR,ec):pathAt('h',HANDLE,ed),ang=e*2.3+P*40,dr=e*6;
+      o+=`<circle cx="${(p[0]+Math.cos(ang)*dr).toFixed(1)}" cy="${(p[1]+Math.sin(ang)*dr+e*3).toFixed(1)}" r="${(3.6-e*.5).toFixed(1)}" fill="#FFF3DC" opacity="${(1-e/6).toFixed(2)}"/>`}}
+  // at full charge (drawn + filling): a halo swells round him just before the burst
+  if(false){const q=0;o=`<circle r="${(100+60*q).toFixed(1)}" fill="url(#bootbl)" opacity="${(.25+.55*q).toFixed(2)}" style="mix-blend-mode:screen"/>`+o}
+  return o}
+function mixC(a,b,k){k=Math.max(0,Math.min(1,k));const p=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')}
 // his face arrives after his body is drawn: closed lines stretch on from the middle, a beat, then it blinks open with an overshoot
 function faceArrive(t){const a=DRAW.face-.05,k=(t-a);if(k>=.75)return null;if(k<0)return {hide:true};
   if(k<.16){const u=k/.16;return {closed:true,sx:.15+.85*outc(u),sy:1}}
@@ -84,7 +107,7 @@ function scene(t,layer,idle){
       tag=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})" opacity="${op.toFixed(3)}">${TAGIN}</g>`}}}
   const p=micPose(t,idle);
   const DR=idle?drawIn(t):null;
-  const CF=window.CRTFACES,FM={wait:'tapme',listen:'listen1',sing:'s_singalong',sing2:'s_hum',cheer:'s_finish',pop:'ready'},fid=p.face[0]==='@'?p.face.slice(1):FM[p.face],face=((CF&&CF[fid])||FACES[p.face]||FACES.wait).split(INK).join(MLINE),GL=idle&&t>2+SH?glance(t-SH):[0,0],FA=idle?faceArrive(t):null,fstr=FA&&FA.closed?`<g stroke="${MLINE}" stroke-width="6" stroke-linecap="round" fill="none"><path d="M-44 0 H-24 M24 0 H44"/><path d="M-7 22 q7 5 14 0"/></g>`:face,mb=(DR?drawMIC(DR):MIC)+(FA&&FA.hide?"":`<g transform="translate(${GL[0].toFixed(1)} ${GL[1].toFixed(1)})${FA?` translate(0 8) scale(${FA.sx.toFixed(3)} ${FA.sy.toFixed(3)}) translate(0 -8)`:""}">${fstr}</g>`),lineOnly=c=>mb.split('#1E1D20').join('none').split(MLINE).join(c);
+  const CF=window.CRTFACES,FM={wait:'tapme',listen:'listen1',sing:'s_singalong',sing2:'s_hum',cheer:'s_finish',pop:'ready'},fid=p.face[0]==='@'?p.face.slice(1):FM[p.face],face=((CF&&CF[fid])||FACES[p.face]||FACES.wait).split(INK).join(MLINE),GL=idle&&t>2+SH?glance(t-SH):[0,0],FA=idle?faceArrive(t):null,fstr=FA&&FA.closed?`<g stroke="${MLINE}" stroke-width="6" stroke-linecap="round" fill="none"><path d="M-44 0 H-24 M24 0 H44"/><path d="M-7 22 q7 5 14 0"/></g>`:face,mb=(DR?drawMIC(DR,layer):MIC)+(FA&&FA.hide?"":`<g transform="translate(${GL[0].toFixed(1)} ${GL[1].toFixed(1)})${FA?` translate(0 8) scale(${FA.sx.toFixed(3)} ${FA.sy.toFixed(3)}) translate(0 -8)`:""}">${fstr}</g>`),lineOnly=c=>mb.split('#1E1D20').join('none').split(MLINE).join(c);
   const fr=layer==='c'?`<g transform="translate(3.4 0)" opacity=".55">${lineOnly('#F6300F')}</g><g transform="translate(-3.4 0)" opacity=".35">${lineOnly('#3A4F8A')}</g>`:'';
   const micg=`<g transform="translate(${L.MX} ${(L.MY+p.dy).toFixed(1)}) scale(${L.MS}) translate(0 250) scale(${p.sx.toFixed(3)} ${p.sy.toFixed(3)}) rotate(${p.rot.toFixed(2)}) translate(0 -250)" opacity="${layer==='c'?1:.55}">${fr}${mb}</g>`;
   let rip='';
@@ -93,6 +116,10 @@ function scene(t,layer,idle){
     const col=A?INK:[BL,YE,OR,BL][i];rip+=`<circle cx="${L.MX}" cy="${(L.MY+p.dy).toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w.toFixed(1)}" opacity="${o.toFixed(2)}"/>`});
   if(!NOMIC){const K=L.MS/1.18,cs=[BL,YE,OR],R=(r,w,o,c)=>`<circle cx="${L.MX}" cy="${(L.MY+p.dy).toFixed(1)}" r="${(r*K).toFixed(1)}" fill="none" stroke="${c}" stroke-width="${(w*K).toFixed(1)}" opacity="${Math.max(0,o).toFixed(2)}"/>`;
     if(idle&&t>1.55+SH&&t<2.5+SH){const q=(t-1.55-SH)/.95;cs.forEach((c,j)=>{const qq=Math.min(1,q*(1+j*.12));rip+=R(100+(160+50*j)*outc(qq),10*(1-qq)+1.5,1-qq,c)})}
+    // 21:08: the burst carries LIGHT: a flash of white-hot light blows out from him with the rings (a bright disc that expands and thins, and a white shock ring ahead of the colours)
+    if(idle&&t>1.52+SH&&t<2.1+SH){const q=(t-1.52-SH)/.58,cx_=L.MX,cy_=(L.MY+p.dy);
+      rip+=`<radialGradient id="bootburst${layer}"><stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/><stop offset=".45" stop-color="#FFF1DC" stop-opacity=".8"/><stop offset="1" stop-color="#FFD7A0" stop-opacity="0"/></radialGradient>`+
+        `<circle cx="${cx_}" cy="${cy_.toFixed(1)}" r="${((120+260*outc(q))*K).toFixed(1)}" fill="url(#bootburst${layer})" opacity="${(.9*Math.pow(1-q,1.6)).toFixed(2)}" style="mix-blend-mode:screen"/>`+R(110+300*outc(Math.min(1,q*1.15)),14*(1-q)+2,Math.pow(1-q,1.2),'#FFFFFF')}
     if(idle&&t>2.6+SH){const n=Math.floor(t/1.5),k=(t%1.5)/1.3;[0,1].forEach(j=>{const q=(k-j*.14)/(1-j*.14);if(q>0&&q<1)rip+=R(112+130*outc(q),5*(1-q)+1.2,.6*(1-q),cs[(n+j)%3])})}
     if(!idle&&t<.6){const q=Math.max(0,t)/.6;cs.forEach((c,j)=>{rip+=R(110+(90+34*j)*outc(q),8*(1-q)+1.5,1-q,c)})}}
   // the "tap" cue while he waits
@@ -118,11 +145,40 @@ function start(){
   document.body.appendChild(b);const line=document.createElement('div');line.id='bootline';document.body.appendChild(line);
   const [sc,s1,s2]=b.querySelectorAll('svg'),roll=b.querySelector('.roll');
   try{b.animate([{filter:'brightness(0)'},{filter:'brightness(0)',offset:.3},{filter:'brightness(1.6) saturate(1.2)',offset:.42},{filter:'brightness(1.1)',offset:.62},{filter:'brightness(1)'}],{duration:1150,easing:'linear'});
-    line.style.opacity=0;line.animate([{opacity:0,width:'0vw',height:'3px'},{opacity:0,width:'0vw',height:'3px',offset:.1},{opacity:1,width:'100vw',height:'3px',offset:.22},{opacity:1,width:'100vw',height:'3px',offset:.27},{opacity:1,width:'100vw',height:'110vh',offset:.34,borderRadius:'0px'},{opacity:0,width:'100vw',height:'110vh',offset:.46},{opacity:0,width:'100vw',height:'110vh'}],{duration:1150,easing:'ease-out'})}catch(e){}
+    /* 20:55: the old flat white line/rectangle is replaced by tvOn() below */}catch(e){}
   let buf=null,src=null,t0=null,ended=false,idleStart=performance.now();
   // fetch and decode the loop early so the tap can start it instantly
   fetch('sounds/startup.mp3').then(r=>r.arrayBuffer()).then(a=>{try{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const oc=new OC(2,44100,44100);const p=oc.decodeAudioData(a,d=>{buf=d},()=>{});if(p&&p.then)p.then(d=>{buf=d}).catch(()=>{})}catch(e){}}).catch(()=>{});
+  // TV TURN-ON (20:55, first of the power-on fixes): an old tube warming up, not a flat rectangle.
+  // a dot of light flickers on, stretches into a hot line edge to edge (blue + orange fringes = the rainbow), the line
+  // snaps open top and bottom as a bright raster full of scanlines with glowing edges, then the glass glows and cools,
+  // leaving a soft bloom in the middle that becomes his point of light.
+  const tv=document.createElement('canvas');tv.id='bootTV';tv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483001;pointer-events:none';document.body.appendChild(tv);
+  function tvOn(t){const W=innerWidth,H=innerHeight,d=Math.min(3,devicePixelRatio||1);if(tv.width!==Math.round(W*d)){tv.width=Math.round(W*d);tv.height=Math.round(H*d)}
+    const c=tv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);if(t>DRAW.d0){tv.style.display='none';return}tv.style.display='';
+    const cx=W/2,cy=H/2,eo=u=>1-Math.pow(1-u,3),cl=u=>Math.max(0,Math.min(1,u));
+    const glow=(x,y,r,a)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,248,232,${a})`);g.addColorStop(.35,`rgba(255,226,180,${a*.45})`);g.addColorStop(1,'rgba(255,220,170,0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)};
+    const scan=(y0,h,a)=>{c.fillStyle=`rgba(0,0,0,${a})`;for(let y=Math.floor(y0);y<y0+h;y+=3)c.fillRect(0,y,W,1.4)};
+    const tube=a=>{const g=c.createRadialGradient(cx,cy,0,cx,cy,Math.hypot(W,H)*.55);g.addColorStop(0,`rgba(255,252,242,${a})`);g.addColorStop(.45,`rgba(255,236,205,${a*.8})`);g.addColorStop(1,`rgba(255,214,170,${a*.4})`);return g};
+    if(t<.1)return;
+    if(t<.2){const u=(t-.1)/.1,on=!(u>.3&&u<.45)&&!(u>.6&&u<.68);if(on){glow(cx,cy,34,.9);c.fillStyle='#fff';c.fillRect(cx-2,cy-2,4,4)}return}
+    if(t<.3){const u=eo((t-.2)/.1),w=W*1.15*u;glow(cx,cy,60+80*u,.5);
+      const g=c.createLinearGradient(0,cy-16,0,cy+16);g.addColorStop(0,'rgba(255,226,180,0)');g.addColorStop(.5,'rgba(255,240,215,.75)');g.addColorStop(1,'rgba(255,226,180,0)');c.fillStyle=g;c.fillRect(cx-w/2,cy-16,w,32);
+      c.fillStyle='#3BA7D3';c.fillRect(cx-w/2*.96,cy-4,w*.96,1.5);c.fillStyle='#E5571F';c.fillRect(cx-w/2*.96,cy+2.5,w*.96,1.5);c.fillStyle='#fff';c.fillRect(cx-w/2,cy-1.5,w,3);return}
+    if(t<.4){const u=eo((t-.3)/.1),h=H*1.06*u,y0=cy-h/2,jx=((t*97)%1-.5)*3,bow=26*u;
+      // the raster opens as a curved tube of light: brightest in the middle, darker toward the glass edges, heavy scanlines, bowed edges
+      c.save();c.beginPath();c.moveTo(jx,y0+bow);c.quadraticCurveTo(cx+jx,y0-bow,W+jx,y0+bow);c.lineTo(W+jx,y0+h-bow);c.quadraticCurveTo(cx+jx,y0+h+bow,jx,y0+h-bow);c.closePath();c.clip();
+      c.fillStyle=tube(.95);c.fillRect(0,0,W,H);scan(0,H,.22);c.restore();
+      for(const [yE,dir] of [[y0,-1],[y0+h,1]]){c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.95)';c.beginPath();c.moveTo(jx,yE-dir*bow);c.quadraticCurveTo(cx+jx,yE+dir*bow,W+jx,yE-dir*bow);c.stroke();
+        c.lineWidth=2;c.strokeStyle=dir<0?'#3BA7D3':'#E5571F';c.beginPath();c.moveTo(jx,yE-dir*bow+dir*4);c.quadraticCurveTo(cx+jx,yE+dir*bow+dir*4,W+jx,yE-dir*bow+dir*4);c.stroke()}return}
+    // 21:08: the glow doesn't fade out and get replaced by a new spark: the whole lit screen pulls IN and squeezes down into the
+    // one dot that will draw him (where his handle meets his head), getting brighter as it shrinks
+    {const u=cl((t-.4)/(DRAW.d0-.4)),e=u*u*(3-2*u),sp=startPt(),tx=L&&L.MS?L.MX+sp[0]*L.MS:cx,ty=L&&L.MS?L.MY+sp[1]*L.MS:cy,px_=cx+(tx-cx)*e,py_=cy+(ty-cy)*e,
+      R0=Math.hypot(W,H)*.75,R1=38*(L&&L.MS?L.MS:1),r=R0+(R1-R0)*Math.pow(e,.7),fl=(t>.45&&t<.48)?.6:1;
+      const g=c.createRadialGradient(px_,py_,0,px_,py_,r);g.addColorStop(0,`rgba(255,255,255,${fl})`);g.addColorStop(.16,`rgba(255,250,238,${.95*fl})`);g.addColorStop(.34,`rgba(255,215,160,${(.6+.15*e)*fl})`);g.addColorStop(.6,`rgba(240,160,80,${(.18+.1*e)*fl})`);g.addColorStop(1,'rgba(240,160,80,0)');
+      c.fillStyle=g;c.fillRect(0,0,W,H);scan(0,H,.2*(1-e))}}
   function draw(){
+    tvOn(t0===null?(performance.now()-idleStart)/1000:(performance.now()-t0)/1000);
     if(ended)return;
     const W=innerWidth,H=innerHeight;L=layout(W,H);
     const k=W<H?W/720:H/1280*1.6;
@@ -151,7 +207,7 @@ function start(){
     catch(e){}finally{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}}
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();go()});
   function off(){
-    if(ended)return;ended=true;try{if(src)src.stop(src.context.currentTime+.25)}catch(e){}
+    if(ended)return;ended=true;try{tv.remove()}catch(e){}try{if(src)src.stop(src.context.currentTime+.25)}catch(e){}
     // the small hop into Record (locked 14 Dec): he leaves the logo and hops up into his TAP ME! spot on the TV underneath;
     // his spring sends a soft ripple that makes the logo waver and dissolve
     if(window.CRT&&CRT.intro&&typeof cur!=='undefined'&&cur==='record'){
