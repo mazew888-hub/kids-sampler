@@ -16,7 +16,7 @@ import asyncio,sys,os,json,glob
 from playwright.async_api import async_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));REFS=os.path.join(ROOT,'docs','refs');URL='http://localhost:8765/index.html'
 UPDATE='--update-refs' in sys.argv
-BUDGET_MB=320; BLEND_LAYERS_MAX=2; DRAG_PICS_MAX=4; IDLE_REDRAW_MAX=.2; FRAME_DIFF_MAX=6.0
+BUDGET_MB=260; BLEND_LAYERS_MAX=2; DRAG_PICS_MAX=4; IDLE_REDRAW_MAX=.2; FRAME_DIFF_MAX=6.0
 results=[]
 def report(name,ok,detail):results.append((name,ok,detail));print(('PASS ' if ok else 'FAIL ')+name+': '+detail,flush=True)
 

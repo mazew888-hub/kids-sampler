@@ -207,7 +207,7 @@ function start(){
     catch(e){}finally{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}}
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();go()});
   function off(){
-    if(ended)return;ended=true;try{tv.remove()}catch(e){}try{if(src)src.stop(src.context.currentTime+.25)}catch(e){}
+    if(ended)return;ended=true;try{tv.width=tv.height=0;tv.remove()}catch(e){}   /* 17 Dec: free its 11 MB */try{if(src)src.stop(src.context.currentTime+.25)}catch(e){}
     // the small hop into Record (locked 14 Dec): he leaves the logo and hops up into his TAP ME! spot on the TV underneath;
     // his spring sends a soft ripple that makes the logo waver and dissolve
     if(window.CRT&&CRT.intro&&typeof cur!=='undefined'&&cur==='record'){

@@ -386,7 +386,7 @@ function partsPic(kind){if(!BASE.pt&&kind!=='bars')return null;const C=partsPic.
   const CVS=partsPic.cvs||(partsPic.cvs={}),cv=CVS[kind]||(CVS[kind]=document.createElement('canvas')),W_=Math.max(2,Math.round(L.W*pxu)),H_=Math.max(2,Math.round(L.H*pxu));if(cv.width!==W_||cv.height!==H_){cv.width=W_;cv.height=H_}const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W_,H_);c.setTransform(pxu,0,0,pxu,0,0);
   drawBars(c,kind==='all'?'off':kind==='bars'?'both':'none');if(kind!=='bars')PIECES.forEach(p=>drawPiece(c,p,kind==='all'));
   return C.ready[kind]={cv,res:pxu}}
-const STAT={};let statN=0;function statSprite(h){if(!h)return null;let c=STAT[h];if(!c){c=STAT[h]={src:centred(h),id:++statN};const ks=Object.keys(STAT);if(ks.length>14)for(const k of ks.slice(0,ks.length-14)){delete SPR['st|'+STAT[k].id];delete STAT[k]}}
+const STAT={};let statN=0;function statSprite(h){if(!h)return null;let c=STAT[h];if(!c){c=STAT[h]={src:centred(h),id:++statN};const ks=Object.keys(STAT);if(ks.length>4)for(const k of ks.slice(0,ks.length-4)){delete SPR['st|'+STAT[k].id];delete STAT[k]}}
   return sprite('st|'+c.id,c.src,0,0,L.W,L.H,pxu)}
 // layout units -> screen (same "meet" fit for svg and canvas layers)
 let FIT={s:1,ox:0,oy:0,dpr:1};
@@ -702,7 +702,7 @@ function renderBulge(t){const c=CV.BUL,dt=Math.min(.05,Math.max(0,t-(BUL.lt||t))
   else if(BUL.rel){BUL.relT+=dt;BUL.k=1;if(BUL.relT>=.44&&!BUL.landed&&BUL.row){BUL.landed=true;landPulse(BUL.row)}if(BUL.relT>=.5){BUL.rel=false;BUL.k=0;if(BUL.next){BUL.row=BUL.next.r;BUL.next=null;BUL.v=0;BUL.on=BUL.held=true}}}
   else{BUL.v+=(0-BUL.k)*200*dt;BUL.v*=Math.exp(-20*dt);BUL.k=Math.max(0,BUL.k+BUL.v*dt)}
   const active=BUL.held||BUL.rel||BUL.ant>0||BUL.k>.004;
-  if(!active){LF.on=false;if(c._used){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);c._used=0;c._band=null}return}
+  if(!active){LF.on=false;if(c._used){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);c._used=0;c._band=null;/* 17 Dec memory: the lifted row's work pictures are only needed while a row is up */const C_=partsPic.cvs;if(C_){for(const k of ['box','bars'])if(C_[k]){C_[k].width=C_[k].height=0;delete C_[k]}if(partsPic.c){delete partsPic.c.ready.box;delete partsPic.c.ready.bars}}for(const n of ['fr','fb','sa','sb','q','cl','pt']){const o=renderBulge[n];if(o){o.width=o.height=0;delete renderBulge[n]}}renderBulge._key=null}return}
   c._used=1;liftSet();   // (frame() already ticks every frame on Record; never schedule a second chain here)
   // SPEED (21:41): once the row has settled while held, nothing in it changes; don't redraw the same picture every frame
   {const sig=[BUL.held,BUL.rel,BUL.k.toFixed(4),BUL.relT.toFixed(3),BUL.ant.toFixed(3),BUL.row&&BUL.row.y,BASE.ver,FIT.s,CV.LV._on].join('|');if(sig===c._sig&&!CV.LV._on)return;c._sig=sig}
