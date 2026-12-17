@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="tv" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Echo Pop">
 <meta name="theme-color" content="#151417">
 <link rel="manifest" href="manifest.json">
+<style>/* while the TV is on, the old screens underneath are hidden and their animations paused (they were still drawing every frame under the TV, and showed through at startup) */html.tv #fit{visibility:hidden}html.tv #fit *{animation-play-state:paused!important}</style>
 <script src="fluid.js"></script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
