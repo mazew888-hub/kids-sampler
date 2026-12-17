@@ -204,15 +204,18 @@ function poof(x,y,nx,ny){const R=L.k||1;
   // 16 Dec 19:12: 'it needs to feel like the liquid smoke hitting the wall'. The rainbow is a stream of liquid light; at the
   // screen edge it SLAMS into the glass like smoke into a wall: it flattens against it, spreads both ways ALONG the wall in its
   // three colour layers, and each side rolls back into the screen as a curling plume, then thins and fades.
+  // 19:20: the screen's own edge IS the wall. Slide the hit point on along the stream until it touches the edge of the screen.
+  {let t=1e9;if(nx>.01)t=Math.min(t,x/nx);if(nx<-.01)t=Math.min(t,(x-L.W)/nx);if(ny>.01)t=Math.min(t,y/ny);if(ny<-.01)t=Math.min(t,(y-L.H)/ny);if(t<1e8&&t>0){x-=nx*t;y-=ny*t}}
   const tx=-ny,ty=nx,cols=['#3BA7D3','#F6B41C','#E5571F'],B=[];
-  for(const sd of [-1,1])for(let c=0;c<3;c++)for(let i=0;i<12;i++)B.push({sd,c,i,d:i*.028+c*.012,wall:(44+16*c+Math.random()*12)*R,rc:(18+3.6*i+5*c)*R,r0:(6+1.25*i)*R,sp:.9+Math.random()*.3});
+  for(const sd of [-1,1])for(let c=0;c<3;c++)for(let i=0;i<12;i++)B.push({sd,c,i,d:i*.028+c*.012,wall:(62+20*c+Math.random()*12)*R,rc:(18+3.4*i+5*c)*R,r0:(7+1.2*i)*R,sp:.9+Math.random()*.3});
   shake={t:now(),a:4};noise(1.3,.07,380);tone(150,50,.45,.2,'sine');tone(380,120,1,.05,'triangle');
   addFxB(1.9,q=>{let o='<defs>'+cols.map((cl,k)=>`<radialGradient id="pf${k}"><stop offset="0" stop-color="${cl}" stop-opacity=".95"/><stop offset=".6" stop-color="${cl}" stop-opacity=".45"/><stop offset="1" stop-color="${cl}" stop-opacity="0"/></radialGradient>`).join('')+'<radialGradient id="pfs"><stop offset="0" stop-color="#FFF3DC" stop-opacity="1"/><stop offset="1" stop-color="#FFF3DC" stop-opacity="0"/></radialGradient></defs>';const T_=q*1.9;
     // the splat: the stream flattens against the glass for a moment
-    {const u=T_/.3;if(u<1){const w=(30+90*eout(u))*R,h=(10*(1-u)+4)*R;for(let c=2;c>=0;c--)o+=`<ellipse cx="${(x+nx*(c*4*R)).toFixed(1)}" cy="${(y+ny*(c*4*R)).toFixed(1)}" rx="${(Math.abs(tx)*w+Math.abs(nx)*h).toFixed(1)}" ry="${(Math.abs(ty)*w+Math.abs(ny)*h).toFixed(1)}" fill="url(#pf${c})" opacity="${(1-u).toFixed(2)}"/>`}}
+    // the splat: the stream piles up flat against the glass in its three layers (orange against the glass, then yellow, then blue)
+    {const u=T_/.55;if(u<1)for(let pass=0;pass<2;pass++){const w=(40+170*eout(Math.min(1,u*1.6)))*R,h=(16*(1-u)+6)*R,al=Math.min(1,(1-u)*1.6);for(let c=0;c<3;c++){const off=(2-c)*9*R+h*.5;o+=`<ellipse cx="${(x+nx*off).toFixed(1)}" cy="${(y+ny*off).toFixed(1)}" rx="${(Math.abs(tx)*w+Math.abs(nx)*h).toFixed(1)}" ry="${(Math.abs(ty)*w+Math.abs(ny)*h).toFixed(1)}" fill="url(#pf${c})" opacity="${al.toFixed(2)}"/>`;o+=`<ellipse cx="${(x+nx*off).toFixed(1)}" cy="${(y+ny*off).toFixed(1)}" rx="${(Math.abs(tx)*w*.8+Math.abs(nx)*h*.35).toFixed(1)}" ry="${(Math.abs(ty)*w*.8+Math.abs(ny)*h*.35).toFixed(1)}" fill="url(#pf${c})" opacity="${al.toFixed(2)}"/>`}}}
     // the rolls: outer blobs (later i) are the plume curling back in
     for(const b of B){const u=Math.max(0,T_-b.d)*b.sp;if(u<=0)continue;const along=b.sd*b.wall*(1-Math.exp(-u*4)),th=2.6*(1-Math.exp(-u*1.8))*(.5+b.i/12),
-        ox=along+b.sd*b.rc*Math.sin(th)*.7,oi=b.rc*(1-Math.cos(th)),px=x+tx*ox+nx*oi,py=y+ty*ox+ny*oi-6*R*u*u,r=b.r0*(1+1.8*(1-Math.exp(-u*2))),al=Math.min(1,u*14)*Math.max(0,1-u/1.55)**1.5;
+        ox=along+b.sd*b.rc*Math.sin(th)*.7,oi=b.rc*(1-Math.cos(th)),px=x+tx*ox+nx*oi,py=y+ty*ox+ny*oi-6*R*u*u,r=b.r0*(1+1.8*(1-Math.exp(-u*2))),al=Math.min(1,u*14)*Math.max(0,1-u/1.1)**1.6;
       o+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r.toFixed(1)}" fill="url(#pf${b.c})" opacity="${al.toFixed(2)}"/>`}
     const fl=Math.max(0,1-q*10);return o+`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(18*R*(1+q*3)).toFixed(1)}" fill="url(#pfs)" opacity="${fl.toFixed(2)}"/>`})}
 function poofOld(x,y,nx,ny){const cols=['#3BA7D3','#F6B41C','#E5571F','#FFF3DC'],P_=[],R=L.k||1;
