@@ -145,3 +145,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - SING-BACK pacing: a quarter second of quiet after each sound FINISHES before the next bracket appears.
 - MOST LOVED panel -> rename the menu title to "FAVORITES" (heart = favorites). "High score" can stay at the top, meaning the most-used count.
 - 17 Dec 14:35 PROCESS: every clip is made with tools/film_clip.py (page clock frozen between frames) and is only made if every frame gap is exactly real time (within 1 ms); otherwise no clip.
+- 17 Dec 14:37 (voice, true-speed dial) START SCREEN and PRESS both feel right at 1x. But the rapid FLICKER on press feels broken: replace it. On press the text does a small COMPRESSION (presses in / insets) then EXPANDS into the light burst. No flicker.

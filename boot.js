@@ -158,8 +158,12 @@ const css=`@font-face{font-family:EPSpartan;src:url(fonts/league-spartan-900.wof
   text-shadow:0 0 4px rgba(255,214,140,.95),0 0 18px rgba(246,180,28,.75),0 0 40px rgba(229,87,31,.5);animation:psWarm 2s cubic-bezier(.33,.4,.25,1) both,psBlink 1.2s steps(1,end) 2s infinite}   /* speeds to be re-dialed against the true-speed clip */
 @keyframes psWarm{0%{opacity:0;filter:blur(7px) brightness(.25) sepia(1)}40%{opacity:.55;filter:blur(3px) brightness(.6) sepia(.8)}100%{opacity:1;filter:blur(0) brightness(1) sepia(0)}}
 @keyframes psBlink{0%{opacity:1}62%{opacity:.18}}
-#pressStart.go{animation:psFlash .45s steps(1,end) both}
-@keyframes psFlash{0%{opacity:1;filter:brightness(1.9)}12%{opacity:.1}24%{opacity:1;filter:brightness(2.2)}36%{opacity:.1}48%{opacity:1;filter:brightness(2.5)}60%{opacity:.1}72%{opacity:1;filter:brightness(3)}100%{opacity:0}}
+/* 17 Dec 14:37: no flicker on press: the words press IN (a small compression, like a button), then EXPAND into the light burst */
+#pressStart.go{animation:psPress .45s both}
+@keyframes psPress{0%{opacity:1;transform:translateY(-50%) scale(1);filter:brightness(1)}
+  30%{opacity:1;transform:translateY(-50%) scale(.86,.8);filter:brightness(.85);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+  70%{opacity:1;transform:translateY(-50%) scale(1.35);filter:brightness(2.4) blur(.5px)}
+  100%{opacity:0;transform:translateY(-50%) scale(1.9);filter:brightness(3.2) blur(3px)}}
 #bootline{position:fixed;left:50%;top:50%;width:0;height:4px;transform:translate(-50%,-50%);background:radial-gradient(ellipse 60% 50% at 50% 50%,#fff 0%,#FFF3DC 55%,rgba(255,236,205,.85) 100%);box-shadow:0 0 18px 6px rgba(255,255,255,.8);border-radius:2px;z-index:2147483001;pointer-events:none;opacity:0}`;
 function start(){
   if(document.getElementById('boot'))return;
