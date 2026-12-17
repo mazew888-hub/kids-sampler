@@ -161,8 +161,10 @@ function bubbleSVG(txt,s=1,bx,by,hero){if(!txt||s<=0)return '';const w=150;
 function tileSVG(glow=.18,heart=1,sx=1,sy=1,dx=0,rot=0,f=G){const T=L.tile,x=T.x,y=T.y,r=T.s/2,bot=y+r,q=T.s/52;
   return `<circle cx="${x}" cy="${y}" r="${((44+16*glow)*q).toFixed(1)}" fill="${PK}" opacity="${glow.toFixed(2)}" ${f}/><g transform="translate(${(x+dx).toFixed(1)} ${bot}) rotate(${rot.toFixed(1)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-x} ${-bot})"><g ${f}><rect x="${x-r}" y="${y-r}" width="${T.s}" height="${T.s}" rx="${15*q}" fill="${PK}" opacity=".45"/><rect x="${x-r}" y="${y-r}" width="${T.s}" height="${T.s}" rx="${15*q}" fill="none" stroke="${PKW}" stroke-width="${3.4*q}"/><path d="${HP}" transform="translate(${x} ${y+q}) scale(${(.9*heart*q).toFixed(3)})" fill="#FFFFFF"/></g></g>`}
 // 20:30: the box in motion must look exactly like the box at rest: no see-through. Same drawing, with a solid back.
-function tileSolid(...a){const sv=tileSVG(...a),i=sv.indexOf('<rect ');const m=sv.slice(i).match(/^<rect x="([^"]*)" y="([^"]*)" width="([^"]*)" height="([^"]*)" rx="([^"]*)"/);
-  return m?sv.slice(0,i)+`<rect x="${m[1]}" y="${m[2]}" width="${m[3]}" height="${m[4]}" rx="${m[5]}" fill="#BC6E92"/>`+sv.slice(i)   /* tuned so the moving box matches the resting box (measured 164,77,114 vs 101,54,74 with a dark back) */:sv}
+// 20:32: and it comes out of the hit BRIGHT, with a glow that settles down to its resting look as it sits on the rainbow (hot 1 -> 0)
+function tileSolid(hot,...a){hot=Math.max(0,Math.min(1,hot||0));a[0]=(a[0]??.18)+.16*hot;const sv=tileSVG(...a),i=sv.indexOf('<rect ');const m=sv.slice(i).match(/^<rect x="([^"]*)" y="([^"]*)" width="([^"]*)" height="([^"]*)" rx="([^"]*)"/);
+  const mix=(c0,c1)=>'#'+[0,2,4].map(k=>Math.round(parseInt(c0.substr(k,2),16)*(1-hot)+parseInt(c1.substr(k,2),16)*hot).toString(16).padStart(2,'0')).join('');
+  return m?sv.slice(0,i)+`<rect x="${m[1]}" y="${m[2]}" width="${m[3]}" height="${m[4]}" rx="${m[5]}" fill="${mix('BC6E92','FFC9E0')}"/>`+sv.slice(i):sv}  /* resting back tuned so the moving box matches the resting box */
 // moving effects never use the blur filter: soft glow = a wide faint stroke under a thin bright one
 function heartSVG(x,y,s,rot=0,al=1){return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${s.toFixed(3)})" opacity="${Math.max(0,al).toFixed(2)}"><path d="${HP}" fill="${PK}" opacity=".22" transform="scale(1.7)"/><path d="${HP}" fill="${BL}" opacity=".7" transform="translate(-2 .6)"/><path d="${HP}" fill="${YE}" opacity=".7" transform="translate(2 -.4)"/><path d="${HP}" fill="${PK}"/><path d="${HP}" fill="#FFB3D4" opacity=".7" transform="translate(0 -1.5) scale(.55)"/><path d="${HP}" fill="none" stroke="${INK}" stroke-width="1.4" opacity=".85"/></g>`}
 function ring(x,y,r,col,w,op){w=Math.max(.1,w);op=Math.max(0,op);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(w*3.2).toFixed(1)}" opacity="${(op*.22).toFixed(2)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w.toFixed(1)}" opacity="${op.toFixed(2)}"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="#FFFFFF" stroke-width="${(w*.35).toFixed(1)}" opacity="${(op*.6).toFixed(2)}"/>`}
@@ -226,12 +228,12 @@ function poof(x,y,nx,ny){const R=L.k||1;
         // light trail: a streak of the impact's light following its path (cream core, wide faint pink around it), no pink disc
         {const pts=[];for(let n=0;n<=10;n++){const kk=Math.max(0,k-.32*(1-n/10));pts.push(pos(kk))}const dd='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
           o+=`<path d="${dd}" fill="none" stroke="${PK}" stroke-width="${(T.s*.55*heat).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${(.22*heat).toFixed(2)}"/><path d="${dd}" fill="none" stroke="#FFF3DC" stroke-width="${(T.s*.16*heat).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${(.85*heat).toFixed(2)}"/>`}
-        return o+`<g transform="translate(${(px_-T.x).toFixed(1)} ${(py_-T.y).toFixed(1)})">${tileSolid(.18,1,z/str,z*str,0,rot,'')}</g>`}
+        return o+`<g transform="translate(${(px_-T.x).toFixed(1)} ${(py_-T.y).toFixed(1)})">${tileSolid(1-.35*k,.18,1,z/str,z*str,0,rot,'')}</g>`}
       if(!landed){landed=true;SFX.land();sparks(T.x,T.y+T.s/2,PK);sparks(T.x,T.y,'#FFE6BE');shake={t:now(),a:2.2};
         addFx(.45,qq=>ring(T.x,T.y,T.s*(.6+2.2*eout(qq)),PK,6*(1-qq)+1,.85*(1-qq))+ring(T.x,T.y,T.s*(.5+1.5*eout(qq)),'#FFE6BE',3*(1-qq)+.5,.7*(1-qq)))}
       const w_=v-FL;let sx,sy;if(w_<.09){sx=1.32;sy=.66}else if(w_<.27){const u=(w_-.09)/.18;sx=1.32-.44*ease(u);sy=.66+.52*ease(u)}else{const u=Math.min(1,(w_-.27)/.23),w=Math.cos(Math.PI*u*2.5)*(1-u);sx=1+.12*w;sy=1-.14*w}
       if(q>.97&&!done){done=true;set('UI',tileSVG());BASE.dirty=true}
-      return q>.97?'':tileSolid(.18,1+.25*Math.sin(Math.PI*Math.min(1,w_/.5)),sx,sy,0,0,'')},now()+.06)}}
+      return q>.97?'':tileSolid(.65*Math.pow(Math.max(0,1-w_/.55),1.4),.18,1+.25*Math.sin(Math.PI*Math.min(1,w_/.5)),sx,sy,0,0,'')},now()+.06)}}
 function renderPoof(t){const c=CV.PF;if(!PFX.length){if(c._used){clearCV('PF');c._used=0}return}
   for(let k=PFX.length-1;k>=0;k--)if(t-PFX[k].t0>PFX[k].dur)PFX.splice(k,1);
   clearCV('PF');c._used=1;if(!PFX.length)return;
