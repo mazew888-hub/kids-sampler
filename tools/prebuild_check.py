@@ -100,6 +100,7 @@ def compare(name,shots,poses):
   for i,s_ in enumerate(shots):open(f'{last}/{i:03d}.png','wb').write(s_)
   pf=os.path.join(d,'poses.json')
   if UPDATE or not os.path.exists(pf):
+    for old in glob.glob(d+'/*.png'):os.remove(old)
     for i,s_ in enumerate(shots):open(f'{d}/{i:03d}.png','wb').write(s_)
     json.dump(poses,open(pf,'w'));report(f'approved moment: {name}',True,f'reference recorded ({len(poses)} frames) - needs your approval');return
   ref=json.load(open(pf));n=min(len(ref),len(poses));worst=(0,0,'')
