@@ -564,15 +564,47 @@ const PERF={on:false,last:0,ph:{},log:[],n:0,sum:0,frames:0,t0:0,lastTouch:0,las
       this.log.push(e);if(this.log.length>400)this.log.shift()}
     if(this.on&&this.frames%15===0)this.show()},
   show(){if(!this.el){const d=document.createElement('div');d.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top) + 4px);z-index:2147483646;font:600 11px/1.3 -apple-system,monospace;color:#FFF3DC;background:rgba(0,0,0,.72);padding:5px 7px;border-radius:7px;pointer-events:auto';
-      d.innerHTML='<span id="pfT"></span><br><button id="pfC" style="font:inherit;margin-top:3px;background:#3a3036;color:#FFF3DC;border:0;border-radius:5px;padding:3px 7px">Send log</button> <button id="pfX" style="font:inherit;background:#3a3036;color:#FFF3DC;border:0;border-radius:5px;padding:3px 7px">Clear</button> <button id="pfH" style="font:inherit;background:#3a3036;color:#FFF3DC;border:0;border-radius:5px;padding:3px 7px">Hide</button> <button id="pfD" style="font:inherit;background:#3a3036;color:#FFF3DC;border:0;border-radius:5px;padding:3px 7px"></button>';document.body.appendChild(d);this.el=d;
+      d.innerHTML='<span id="pfT"></span><br><button id="pfC" style="font:inherit;margin-top:3px;background:#3a3036;color:#FFF3DC;border:0;border-radius:5px;padding:3px 7px">Send log</button> <button id="pfX" style="font:inherit;background:#3a3036;color:#FFF3DC;border:0;border-radius:5px;padding:3px 7px">Clear</button> <button id="pfH" style="font:inherit;background:#3a3036;color:#FFF3DC;border:0;border-radius:5px;padding:3px 7px">Hide</button> <button id="pfD" style="font:inherit;background:#3a3036;color:#FFF3DC;border:0;border-radius:5px;padding:3px 7px"></button><br><button id="pfT2" style="font:inherit;margin-top:3px;background:#7a3a52;color:#FFF3DC;border:0;border-radius:5px;padding:3px 7px">Run test</button> <span id="pfS"></span>';document.body.appendChild(d);this.el=d;
       d.addEventListener('pointerdown',e=>e.stopPropagation(),true);
       d.querySelector('#pfC').onclick=()=>this.send();d.querySelector('#pfX').onclick=()=>{this.log=[];this.n=0};d.querySelector('#pfH').onclick=()=>this.toggle(false);
-      const pd=d.querySelector('#pfD'),lab=()=>{pd.textContent=dprCap()===2?'Layers: 2x':'Layers: 3x'};lab();pd.onclick=()=>{try{localStorage.setItem('ep_dpr2',dprCap()===2?'':'1')}catch(e){}lab();this.log=[];this.n=0;this.frames=0;this.sum=0;fitLayers();micLast="";micBG=null;micBox=null;bowBG=null;renderBulge._key=null;if(partsPic.c)partsPic.c.key=null;loop()}}
+      const pd=d.querySelector('#pfD'),lab=()=>{pd.textContent=dprCap()===2?'Layers: 2x':'Layers: 3x'};lab();pd.onclick=()=>{this.setLayers(dprCap()===2?3:2);lab();this.log=[];this.n=0;this.frames=0;this.sum=0};
+      d.querySelector('#pfT2').onclick=()=>{if(!this.testing)this.runTest()}}
     this.el.style.display='';const avg=this.sum/Math.max(1,this.frames);this.el.querySelector('#pfT').textContent=`HITCH METER · ${this.n} slow frames · avg work ${avg.toFixed(1)}ms`;},
+  setLayers(n){try{localStorage.setItem('ep_dpr2',n===2?'1':'')}catch(e){}fitLayers();micLast='';micBG=null;micBox=null;bowBG=null;renderBulge._key=null;if(partsPic.c)partsPic.c.key=null;BASE.dirty=true;drawStatic();loop()},
+  // ONE-TAP SELF-TEST (17 Dec): plays the same short routine under each setting and reports how smooth each one was.
+  // Your recording is never changed: saving is switched off during the test and every part is put back exactly as it was.
+  async runTest(){const st=t=>{const e=this.el&&this.el.querySelector('#pfS');if(e)e.textContent=t};
+    if(M.mode!=='rest'||!S.take||!S.pads.some(p=>!p.lib)||(window.CRTLIB&&CRTLIB.isOpen&&CRTLIB.isOpen())){st('Open Record with a recording on the rainbow first');return}
+    this.testing=true;const keepPads=JSON.stringify(S.pads),keepUndo=(typeof undoStack!=='undefined')?undoStack.length:0,realSave=window.save,keepLayers=dprCap();
+    window.save=()=>{};const ov=[...root.querySelectorAll('.mask,.scan,.vig')];
+    const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    let rec=null;const tick=t=>{if(rec){if(rec.last)rec.gaps.push([rec.step,t-rec.last]);rec.last=t}if(this.testing)requestAnimationFrame(tick)};requestAnimationFrame(tick);
+    const scr=(x,y)=>{const r=root.getBoundingClientRect();return [r.left+FIT.ox+x*FIT.s,r.top+FIT.oy+y*FIT.s]};
+    const ev=(type,x,y)=>{const [cx,cy]=scr(x,y);root.dispatchEvent(new PointerEvent(type,{clientX:cx,clientY:cy,bubbles:true,cancelable:true,pointerId:77,pointerType:'touch',isPrimary:true}))};
+    const parts=S.pads.map((p,i)=>i).filter(i=>!S.pads[i].lib&&segsOf(i).length);
+    const routine=async()=>{
+      rec.step='idle';await sleep(2000);
+      rec.step='tap buddies';for(let k=0;k<4;k++){const i=k%Math.min(4,S.pads.length),s=L.slots[i];if(s){ev('pointerdown',s[0],s[1]);await sleep(60);ev('pointerup',s[0],s[1])}await sleep(450)}await sleep(600);
+      rec.step='lift + drag a part';{const i=parts[0],g=segsOf(i)[0],x=Math.max(g.xa,g.xb),y=g.cy;ev('pointerdown',x,y);await sleep(500);for(let k=0;k<24;k++){ev('pointermove',x+Math.sin(k/3)*18,y);await sleep(50)}ev('pointerup',x,y);await sleep(700);letGo();await sleep(900)}
+      rec.step='cloud burst';try{window.CRT.dbgPoof()}catch(e){}await sleep(2200);
+      rec.step='idle';await sleep(800)};
+    const configs=[['Normal (3x)',()=>{}],['TV overlays off',()=>ov.forEach(e=>e.style.display='none')],['Effects off',()=>{this.noFx=true}],['Layers 2x',()=>this.setLayers(2)]];
+    const res=[];
+    try{this.setLayers(3);await sleep(1200);
+      for(let c=0;c<configs.length;c++){const [name,on]=configs[c];st(`Testing ${c+1}/${configs.length}: ${name} - don't touch`);on();await sleep(700);rec={step:'',gaps:[],last:0};await routine();
+        res.push([name,rec.gaps]);rec=null;ov.forEach(e=>e.style.display='');this.noFx=false;this.setLayers(3);
+        S.pads=JSON.parse(keepPads);try{rebuild();renderAll()}catch(e){}drawStatic();await sleep(900)}
+    }catch(e){st('Test stopped: '+e.message)}
+    finally{S.pads=JSON.parse(keepPads);if(typeof undoStack!=='undefined')undoStack.length=keepUndo;try{rebuild();renderAll()}catch(e){}window.save=realSave;this.setLayers(keepLayers);try{letGo()}catch(e){}drawStatic();this.testing=false}
+    const sum=g=>{const v=g.map(x=>x[1]).sort((a,b)=>a-b),n=v.length||1,slow=v.filter(x=>x>34).length;return {n:v.length,avg:(v.reduce((a,b)=>a+b,0)/n).toFixed(1),p95:Math.round(v[Math.floor(n*.95)]||0),worst:Math.round(v[n-1]||0),slow:(100*slow/n).toFixed(1)}};
+    let out=`Echo Pop self-test · ${new Date().toISOString()} · ${navigator.userAgent} · dpr ${devicePixelRatio} · ${innerWidth}x${innerHeight}\n(frame times in ms; 16.7 = smooth 60/s, 33 = 30/s; "slow" = frames over 34ms)\n`;
+    for(const [name,g] of res){const a=sum(g);out+=`\n${name}: avg ${a.avg} · 95% under ${a.p95} · worst ${a.worst} · slow ${a.slow}% (${a.n} frames)\n`;
+      for(const step of [...new Set(g.map(x=>x[0]))]){const b=sum(g.filter(x=>x[0]===step));out+=`   ${step.padEnd(20)} avg ${b.avg} · worst ${b.worst} · slow ${b.slow}%\n`}}
+    this.report=out;window.__rep=out;st('Done - tap Send log');},
   toggle(on){this.on=on;try{localStorage.setItem('ep_perf',on?'1':'')}catch(e){}if(this.el)this.el.style.display=on?'':'none';if(on)this.show()},
   text(){const ua=navigator.userAgent,hdr=`Echo Pop hitch log · ${new Date().toISOString()} · ${ua} · dpr ${devicePixelRatio} · layers ${FIT.dpr}x · ${innerWidth}x${innerHeight} · frames ${this.frames} · avg work ${(this.sum/Math.max(1,this.frames)).toFixed(1)}ms · slow ${this.n}`;
     return hdr+'\n'+this.log.map(e=>JSON.stringify(e)).join('\n')},
-  async send(){const tx=this.text();try{if(navigator.share){await navigator.share({title:'Echo Pop hitch log',text:tx});return}}catch(e){}try{await navigator.clipboard.writeText(tx);alertish('Hitch log copied')}catch(e){}}};
+  async send(){const tx=(this.report?this.report+'\n\n':'')+this.text();try{if(navigator.share){await navigator.share({title:'Echo Pop hitch log',text:tx});return}}catch(e){}try{await navigator.clipboard.writeText(tx);alertish('Hitch log copied')}catch(e){}}};
 function alertish(m){try{bubble(m);setTimeout(()=>bubble(''),1500)}catch(e){}}
 {let taps=[];addEventListener('pointerdown',e=>{PERF.lastTouch=performance.now();PERF.lastTouchType='down';if(e.clientX<120&&e.clientY<115){const n=performance.now();taps=taps.filter(x=>n-x<2000);taps.push(n);if(taps.length>=5){taps=[];PERF.toggle(!PERF.on)}}},true);
   addEventListener('pointerup',()=>{PERF.lastTouch=performance.now();PERF.lastTouchType='up'},true);addEventListener('pointermove',()=>{PERF.lastTouch=performance.now();PERF.lastTouchType='move'},true);
@@ -595,7 +627,7 @@ function frameInner(){raf=0;if(root.classList.contains('hide'))return;const t=no
   placeBubble(say,+bs)
   animBuddies(t);
   let o='',ob='',ofr='';fx=fx.filter(e=>{const k=(t-e.t0)/e.dur;if(k<0)return true;if(k>1)return false;if(e.back){let r='';try{r=e.draw(k,t)}catch(er){console.error(er);return false}const cut=r.indexOf('\u0001');if(cut<0)ob+=r;else{ob+=r.slice(0,cut);ofr+=r.slice(cut+1)}}else{try{o+=e.draw(k,t)}catch(er){console.error(er);return false}}return true});   // a broken effect is dropped, it never stops the whole screen
-  if(o||Lr.FX._h){Lr.FX.innerHTML=o;Lr.FX._h=o}if(ob||Lr.BK._h){Lr.BK.innerHTML=ob;Lr.BK._h=ob}if(ofr||Lr.FR._h){Lr.FR.innerHTML=ofr;Lr.FR._h=ofr}
+  if(PERF.noFx){o=ob=ofr=''}if(o||Lr.FX._h){Lr.FX.innerHTML=o;Lr.FX._h=o}if(ob||Lr.BK._h){Lr.BK.innerHTML=ob;Lr.BK._h=ob}if(ofr||Lr.FR._h){Lr.FR.innerHTML=ofr;Lr.FR._h=ofr}
   // SPEED (21:41): the two glow layers use a 'screen' blend, which makes the phone re-blend the whole screen under them; switch them off while empty
   PERF.mark('effects');{const sb=Lr.BK.ownerSVGElement,sf=Lr.FR.ownerSVGElement,vb=ob?'':'none',vf=ofr?'':'none';if(sb&&sb.style.display!==vb)sb.style.display=vb;if(sf&&sf.style.display!==vf)sf.style.display=vf}
   const sk=t-shake.t,closing=window.CRTLIB&&CRTLIB.S.st==='closing';
