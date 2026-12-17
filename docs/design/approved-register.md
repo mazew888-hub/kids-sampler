@@ -83,5 +83,5 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - B6 FIXED (needs phone check): mic asked during the logo show, closed straight away, audio back to playback.
 - B7 FIXED: flick peak kept below the status bar.
 - B8 NO CHANGE: no sounds while recording on purpose (the mic would record them); Most Loved/guide already have sounds — they were silent in the recording because of A4.
-- B9 SAMPLE: second recording rewinds the old scene into his mic (~0.6s), buddies pop into sparks, buttons fade, then 3-2-1.
+- B9 APPROVED (18:52 "Yes", buddies staggered 0.07s apart in the order the light meets them): second recording rewinds the old scene into his mic (~0.6s), buddies pop into sparks, buttons fade, then 3-2-1.
 - B10 FIXED the skipped drop (frame-capped clock). Empty panel with 2 entries: still open, needs a design.
