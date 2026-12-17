@@ -89,8 +89,9 @@ function sprite(key,inner,x,y,w,h,res,defs=''){const c=SPR[key];if(c)return c;if
   const pw=Math.max(2,Math.round(w*res)),ph=Math.max(2,Math.round(h*res)),
     s=`<svg xmlns="${NS}" width="${pw}" height="${ph}" viewBox="${x} ${y} ${w} ${h}"><defs>${D.DEFS}${defs}</defs>${inner}</svg>`,img=new Image();
   img.onload=()=>{const cv=document.createElement('canvas');cv.width=pw;cv.height=ph;cv.getContext('2d').drawImage(img,0,0,pw,ph);
-    let url='';if(!/^(st|rb)\|/.test(key))try{url=cv.toDataURL('image/png')}catch(e){}
-    SPR[key]={cv,url,x,y,w,h,res};delete sprWait[key];spriteReady()};
+    // SPEED (21:41): each picture is encoded once here (a small hitch), so the face warm-up below only runs in quiet moments
+    const done=url=>{SPR[key]={cv,url,x,y,w,h,res};delete sprWait[key];spriteReady()};
+    let url='';if(!/^(st|rb)\|/.test(key))try{url=cv.toDataURL('image/png')}catch(e){}done(url)};
   img.onerror=()=>{delete sprWait[key]};
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);return null}
 let readyT=0;function spriteReady(){clearTimeout(readyT);readyT=setTimeout(()=>{drawBuddies();micLast='';BASE.dirty=true;loop()},16)}
@@ -544,6 +545,8 @@ function frame(){raf=0;if(root.classList.contains('hide'))return;const t=now();
   animBuddies(t);
   let o='',ob='',ofr='';fx=fx.filter(e=>{const k=(t-e.t0)/e.dur;if(k<0)return true;if(k>1)return false;if(e.back){let r='';try{r=e.draw(k,t)}catch(er){console.error(er);return false}const cut=r.indexOf('\u0001');if(cut<0)ob+=r;else{ob+=r.slice(0,cut);ofr+=r.slice(cut+1)}}else{try{o+=e.draw(k,t)}catch(er){console.error(er);return false}}return true});   // a broken effect is dropped, it never stops the whole screen
   if(o||Lr.FX._h){Lr.FX.innerHTML=o;Lr.FX._h=o}if(ob||Lr.BK._h){Lr.BK.innerHTML=ob;Lr.BK._h=ob}if(ofr||Lr.FR._h){Lr.FR.innerHTML=ofr;Lr.FR._h=ofr}
+  // SPEED (21:41): the two glow layers use a 'screen' blend, which makes the phone re-blend the whole screen under them; switch them off while empty
+  {const sb=Lr.BK.ownerSVGElement,sf=Lr.FR.ownerSVGElement,vb=ob?'':'none',vf=ofr?'':'none';if(sb&&sb.style.display!==vb)sb.style.display=vb;if(sf&&sf.style.display!==vf)sf.style.display=vf}
   const sk=t-shake.t,closing=window.CRTLIB&&CRTLIB.S.st==='closing';
   if(!closing){const tr=sk<.3?`translate(${((Math.random()-.5)*2*shake.a*(1-sk/.3)*FIT.s).toFixed(1)}px,${((Math.random()-.5)*1.4*shake.a*(1-sk/.3)*FIT.s).toFixed(1)}px)`:'';if(W.style.transform!==tr)W.style.transform=tr}
   raf=requestAnimationFrame(frame)}   // keeps ticking while Record is on screen (idle acting); each layer only redraws when it changes
@@ -590,6 +593,8 @@ function renderBulge(t){const c=CV.BUL,dt=Math.min(.05,Math.max(0,t-(BUL.lt||t))
   const active=BUL.held||BUL.rel||BUL.ant>0||BUL.k>.004;
   if(!active){LF.on=false;if(c._used){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);c._used=0;c._band=null}return}
   c._used=1;liftSet();   // (frame() already ticks every frame on Record; never schedule a second chain here)
+  // SPEED (21:41): once the row has settled while held, nothing in it changes; don't redraw the same picture every frame
+  {const sig=[BUL.held,BUL.rel,BUL.k.toFixed(4),BUL.relT.toFixed(3),BUL.ant.toFixed(3),BUL.row&&BUL.row.y,BASE.ver,FIT.s,CV.LV._on].join('|');if(sig===c._sig&&!CV.LV._on)return;c._sig=sig}
   const d=FIT.dpr,S_=FIT.s*d,ox=FIT.ox*d,oy=FIT.oy*d,Lk=L.k||1,h=62*Lk,r=LF.r,y=r.y,sg=LF.sg,w0=L.lane[0],gp=L.lane[1],cols=[BL,YE,OR],srcs=[CV.BASE];if(CV.LV._on)srcs.push(CV.LV);
   // all the work happens in a band around the row (much cheaper than the whole screen)
   const hb=h*Math.max(LF.w[0],LF.w[LF.N>>1],LF.w[LF.N])+34*Lk,Y0=Math.max(0,Math.floor(oy+(y-hb)*S_)),HH=Math.min(c.height-Y0,Math.ceil(2*hb*S_));
@@ -837,7 +842,7 @@ function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on
   {const bg=on?'#151417':'';document.documentElement.style.background=bg;document.body.style.background=bg}
   if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';heroT0=now();bubble('TAP ME!')}wasBoot=false;drawStatic()}}
 // bake every face in the quiet moments so the first time he pulls one it's already there
-{const q=[...Object.keys(D.MICF).filter(k=>k.startsWith('p_bean')),...Object.keys(window.CRTFACES||{}),...Object.keys(D.MICF).filter(k=>/^p_(happy|dreamy)/.test(k))];const warm=()=>{if(!q.length)return;if(!root.classList.contains('hide')&&!['rec','stopped','leap','intro'].includes(M.mode)){const f=q[0];const a=micCrispSprite(f),b=micGlowSprite(f);if(a&&b)q.shift()}setTimeout(warm,180)};setTimeout(warm,2500)}
+{const q=[...Object.keys(D.MICF).filter(k=>k.startsWith('p_bean')),...Object.keys(window.CRTFACES||{}),...Object.keys(D.MICF).filter(k=>/^p_(happy|dreamy)/.test(k))];addEventListener('pointerdown',()=>{window.__lastTouch=now()},true);const warm=()=>{if(!q.length)return;if(!root.classList.contains('hide')&&['rest','hero'].includes(M.mode)&&now()-(window.__lastTouch||0)>1.5&&!BUL.held&&!BUL.rel&&!fx.length&&!PFX.length){const f=q[0];const a=micCrispSprite(f),b=micGlowSprite(f);if(a&&b)q.shift()}setTimeout(warm,350)};setTimeout(warm,2500)}
 window.CRT={faceId:()=>FXF.id,bulge,bulgeMap,bulgePt,BUL,unmapX,letGo,liftOn:()=>BUL.held&&LF.on,liftExtent,liftScale:()=>LF.on?LF.w[LF.N>>1]:1,safeTop,dbgPoof:()=>{const dv=visEnd(),e=at(dv),e2=at(dv-20),nl=Math.hypot(e[0]-e2[0],e[1]-e2[1])||1;poof(e[0],e[1],(e2[0]-e[0])/nl,(e2[1]-e[1])/nl)},dbgArrived:()=>arrived,PIANO,dbgHideUI:()=>{UIS.early=false;set('UI','');BASE.dirty=true},dbgRewind:()=>{M.mode='rewind';M.t0=now();arrived=S.pads.map(()=>true);REW.lastSlot=-1;REW.firstT=null;drawStatic();loop()},lipSync,dbgEnergy:(q,c)=>addFxB(3,k=>{const Lq=L.LA+(L.LEND-L.LA)*q;return energy(Lq,1,c||BL,5,130,1)+litBuddies(Lq,c||BL,-1)}),dbgLq:j=>(L.lslot[j]-L.LA)/(L.LEND-L.LA),faceSvg:id=>D.MICF[id],intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.mode='intro';M.t0=now();bubble('');drawStatic();SFX.hop();
     setTimeout(()=>{addFx(.7,k=>ring(M.from.x,M.from.y,(60+260*eout(k))*L.hero.s/.95,INK,5*(1-k)+1,.7*(1-k)))},170);
     setTimeout(()=>{SFX.land();shake={t:now(),a:1.5}},500);
