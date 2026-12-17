@@ -216,7 +216,7 @@ function poof(x,y,nx,ny){const R=L.k||1;
   if(!UIS.early&&S.pads&&S.pads.length){const T=L.tile,hx=x,hy=y;UIS.early=true;let landed=false,done=false;
     // 20:15: a BIGGER hop, and the impact's light charges it: it launches hot out of the cloud with a light trail, arcs high into the
     // screen and drops into its spot, still glowing, then lands and lets the energy go as a pink ring + sparks
-    const FL=.52,cx_=T.x+nx*95*R,cy_=Math.min(hy,T.y)-190*R,pos=k=>{const a=(1-k)*(1-k),b=2*k*(1-k),c_=k*k;return [a*hx+b*cx_+c_*T.x,a*hy+b*cy_+c_*T.y]};
+    const FL=.52,HOP=150*R,pos=k=>[hx+(T.x-hx)*k,hy+(T.y-hy)*k-HOP*4*k*(1-k)];   /* 20:20: a real ballistic arc: steady sideways motion, up and down only (it no longer swings out and back) */
     sparks(hx,hy,'#FFE6BE');
     addFx(FL+.55,q=>{const v=q*(FL+.55);
       if(v<FL){const k=q12(v)/FL,[px_,py_]=pos(k),z=.35+.8*eout(Math.min(1,k*1.6))-.15*Math.max(0,k-.6)/.4,str=1+.35*(1-k)-.25*Math.max(0,k-.75)/.25,rot=nx*(-24*Math.pow(Math.max(0,1-k/.42),1.5)+5*Math.sin(Math.PI*Math.max(0,(k-.55)/.45))),   /* 20:18: tilts with the launch, straightens by the top, falls upright (no staying tilted) */heat=1-k*.6;let o='';
