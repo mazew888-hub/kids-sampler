@@ -110,3 +110,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 17 Dec 10:45 v47 live. PROCESS from here: iterate in chat (stills/boards/clips), no build pushes until the core flow is agreed and built; then push.
 - 17 Dec 10:46 NEXT: storyboard the beats of the whole core flow, from opening the app to having buddies ready to take into the other parts of the app. Agree the beats first, then put them on screen, get the flow down, then refine details.
 - 17 Dec 10:48 CORE FLOW: NO 'TAP ME' step. It only existed to start sound; Press Start does that now. The logo finishes with him bursting out, jumping back to set his spot (corner) and counting 3-2-1 straight into recording.
+- 17 Dec 10:50 CORE FLOW list agreed (11 beats) + STEP 12 EDIT: after you edit a sound wave, THAT buddy erupts. No energy running down the line to hit the wall, and the favourites (heart) box does NOT pop (you didn't favourite anything).
