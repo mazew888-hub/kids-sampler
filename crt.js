@@ -240,7 +240,7 @@ function renderPoof(t){const c=CV.PF;if(!PFX.length){if(c._used){clearCV('PF');c
   if(Q.width!==QW||Q.height!==QH){Q.width=QW;Q.height=QH}const q=Q.getContext('2d',{willReadFrequently:true});q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,QW,QH);
   const k_=FIT.s*d/px;
   /* 20:21 'dissipating too suddenly': the break-up now takes ~12 drawings (was 6), like the reference: holes, separate lumps, then specks */
-  const G=[.3,.5,.68,.82,.92,1,1.03,1.05,1.06,1.07,1.08,1.09,1.1,1.1,1.11,1.11,1.12],DS=[0,0,0,0,0,.06,.13,.21,.3,.39,.48,.57,.66,.75,.83,.9,.96],SL=[.55,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]   /* 19:58 + 19:59 'even less': rainbow spikes on the FIRST drawing only, shorter, 2 a side */,CU=[0,0,0,.25,.55,.85,1.1,1.3,1.5,1.6,1.7];
+  const G=[.3,.5,.68,.82,.92,1,1.03,1.05,1.06,1.07,1.08,1.09,1.1,1.1,1.11,1.11,1.12],DS=[0,0,0,0,0,.1,.22,.34,.46,.57,.67,.76,.83,.89,.94,.97,.99]   /* 20:25: break-up ends in curls + specks */,SL=[.55,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]   /* 19:58 + 19:59 'even less': rainbow spikes on the FIRST drawing only, shorter, 2 a side */,CU=[0,0,0,.25,.55,.85,1.1,1.3,1.5,1.6,1.7];
   const CR='#F6EEDA',SH='#CDBE9E',LANE=[['#3BA7D3','#8FD3EE'],['#F6B41C','#FFE08A'],['#E5571F','#FF9A6A']];
   for(const P of PFX){const f=Math.min(16,Math.floor((t-P.t0)*12)),{x,y,nx,ny,R}=P,tx=-ny,ty=nx,rnd=P.rnd||(P.rnd=(()=>{let s_=Math.floor(Math.random()*1e6)+7;return()=>{s_=(s_*16807)%2147483647;return s_/2147483647}})());
     if(!P.L){P.L=[];for(const sd of [-1,1])for(let j=0;j<9;j++){const a=rnd()*2-1,b=Math.pow(rnd(),1.6);P.L.push({sd,a,b,r:(9+11*rnd())*(1-.3*Math.abs(a)),hx:rnd(),hy:rnd()})}
@@ -251,8 +251,11 @@ function renderPoof(t){const c=CV.PF;if(!PFX.length){if(c._used){clearCV('PF');c
     // frame 0: the ball lands as one small flat squash against the wall; from frame 1 it has split into two clouds running apart
     if(f===0){q.fillStyle=SH;q.beginPath();q.ellipse(0,7*R,34*R,10*R,0,0,7);q.fill();q.fillStyle=CR;q.beginPath();q.ellipse(-4*R,9*R,26*R,7*R,0,0,7);q.fill()}
     // the cloud: beige lumps, then cream lumps shifted toward the light (into the screen, a little 'up' the wall)
-    if(f>0){for(const pass of [0,1]){q.fillStyle=pass?CR:SH;for(const l of P.L){const rr=l.r*R*g*(1-.85*Math.pow(ds,1.3))*(pass?.78:1);if(rr<1.2)continue;const lx=l.sd*cen+l.a*spr*(1+.6*ds),ly=4*R+l.r*R*g*.55+l.b*Hh*(1+.5*ds)+ds*26*R;
+    if(f>0){for(const pass of [0,1]){q.fillStyle=pass?CR:SH;for(const l of P.L){const gone=ds>.5+.45*l.hx;const rr=gone?0:l.r*R*g*(1-.85*Math.pow(ds,1.3))*(pass?.78:1);if(rr<1.2)continue;const lx=l.sd*cen+l.a*spr*(1+.6*ds),ly=4*R+l.r*R*g*.55+l.b*Hh*(1+.5*ds)+ds*26*R;
         q.beginPath();q.arc(lx+(pass?-.12*rr:0),ly+(pass?.22*rr:0),rr,0,7);q.fill()}}
+      // what's left of the lumps that gave out: a thin curl, then a single speck, drifting on
+      if(ds>.45){q.strokeStyle=CR;q.fillStyle=CR;for(const l of P.L){if(!(ds>.5+.45*l.hx))continue;const age=(ds-(.5+.45*l.hx))/.5,lx=l.sd*cen+l.a*spr*1.6+l.sd*age*18*R,ly=4*R+l.r*R*.6+l.b*Hh*1.4+ds*26*R+age*10*R;
+        if(age<.35){q.lineWidth=2.4*R;q.beginPath();q.arc(lx,ly,(5+6*l.hy)*R,l.hy*6,l.hy*6+2.6*(1-age));q.stroke()}else if(age<.8&&l.hy>.3){q.beginPath();q.arc(lx,ly,1.6*R,0,7);q.fill()}}}
       // break-up: holes eat through, more each drawing
       if(ds>0){q.globalCompositeOperation='destination-out';for(const h of P.H){const rr=h.r*Math.min(.6,ds)*22*R,sd=h.a<0?-1:1;q.beginPath();q.arc(sd*cen+(h.a*2-sd)*spr,6*R+h.b*Hh+ds*18*R,rr,0,7);q.fill()}q.globalCompositeOperation='source-over'}}
     // speed spikes in the lane colours: shoot along the wall, then curl into hooks and thin into wisps
