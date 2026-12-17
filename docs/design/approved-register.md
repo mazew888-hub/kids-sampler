@@ -106,3 +106,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 17 Dec ~10:11 LENS: judge every opening moment by flow: after PRESS START one continuous run that carries the user into the experience, no pauses. The tap sample's juice moves to the burst out of the logo.
 - 17 Dec 10:23 v45 pushed (approved "Yes"): bottom strip fix (html/body full height), power-on once, old Record screen removed, calmer waiting face. Tap sample NOT included (superseded by Press Start).
 - 17 Dec 10:37 v46 pushed (approved "Yes"): undo v45 html/body height (suspected sound break), Fill A/B strip switch in hitch meter, recorder from app open incl. sound (audio state, sounds started, loudness).
+- 17 Dec 10:43 v47 pushed (approved "Yes"): Fill B default (bottom bar fixed on phone with Fill B). TODO: port release v46/v47 commits into v29-fixes; fix flaky hop check (fails when hop detected ~40 ms late).
