@@ -18,7 +18,11 @@
 <style>/* FULL SCREEN on the iPhone home-screen app (17 Dec): iPhone leaves a dead strip at the bottom when the page is pinned like ours
    (WebKit bug 237961). The TV, the logo and the turn-on glow are sized to the whole physical screen instead. */
 html.fullh #crt,html.fullh #boot,html.fullh #bootTV,html.fullh #bootline{bottom:auto!important;height:var(--fullh)!important}
-html{min-height:calc(100% + env(safe-area-inset-top))}</style>
+html{min-height:calc(100% + env(safe-area-inset-top))}
+/* 17 Dec v46 STRIP TEST 'Fill B' (switch in the hitch meter): nothing is position:fixed; the page and the TV are laid out in the document at the full screen height */
+html.fullh.fillb,html.fullh.fillb body{position:relative!important;inset:auto!important;height:var(--fullh)!important;overflow:hidden!important}
+html.fullh.fillb #crt,html.fullh.fillb #boot,html.fullh.fillb #bootTV{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:auto!important;height:var(--fullh)!important}</style>
+<script>try{if(localStorage.getItem('ep_fill')==='b')document.documentElement.classList.add('fillb')}catch(e){}</script>
 <script>(function(){const R=document.documentElement;window.fullH=()=>{const v=parseFloat(getComputedStyle(R).getPropertyValue('--fullh'));return R.classList.contains('fullh')&&v>0?v:innerHeight};function fit(){if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches))return;
   const port=innerHeight>=innerWidth,sh=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width),h=Math.max(innerHeight,sh);
   R.style.setProperty('--fullh',h+'px');R.classList.toggle('fullh',h>innerHeight+1)}fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300))})()</script>
