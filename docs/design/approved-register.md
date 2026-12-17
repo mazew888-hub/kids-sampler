@@ -149,3 +149,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 17 Dec 14:38 (voice) DRAWING at 1x, its speed-ups/slow-downs are great.
 - 17 Dec 14:39 (voice) BURST, LOGO + POP! at 1x (good). JUMP: needs more energy; even 1.25x still feels slow.
 - 17 Dec 14:39 (voice) JUMP feels LINEAR: wants more contrast in the movement (fast/slow), more energy.
+- 17 Dec 14:40 (voice) CLEARING OLD SOUNDS before a new take: no rewind. Everything stays where it is and just POOFS into smoke.
