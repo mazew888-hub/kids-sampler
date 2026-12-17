@@ -118,11 +118,35 @@ function start(){
   document.body.appendChild(b);const line=document.createElement('div');line.id='bootline';document.body.appendChild(line);
   const [sc,s1,s2]=b.querySelectorAll('svg'),roll=b.querySelector('.roll');
   try{b.animate([{filter:'brightness(0)'},{filter:'brightness(0)',offset:.3},{filter:'brightness(1.6) saturate(1.2)',offset:.42},{filter:'brightness(1.1)',offset:.62},{filter:'brightness(1)'}],{duration:1150,easing:'linear'});
-    line.style.opacity=0;line.animate([{opacity:0,width:'0vw',height:'3px'},{opacity:0,width:'0vw',height:'3px',offset:.1},{opacity:1,width:'100vw',height:'3px',offset:.22},{opacity:1,width:'100vw',height:'3px',offset:.27},{opacity:1,width:'100vw',height:'110vh',offset:.34,borderRadius:'0px'},{opacity:0,width:'100vw',height:'110vh',offset:.46},{opacity:0,width:'100vw',height:'110vh'}],{duration:1150,easing:'ease-out'})}catch(e){}
+    /* 20:55: the old flat white line/rectangle is replaced by tvOn() below */}catch(e){}
   let buf=null,src=null,t0=null,ended=false,idleStart=performance.now();
   // fetch and decode the loop early so the tap can start it instantly
   fetch('sounds/startup.mp3').then(r=>r.arrayBuffer()).then(a=>{try{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;const oc=new OC(2,44100,44100);const p=oc.decodeAudioData(a,d=>{buf=d},()=>{});if(p&&p.then)p.then(d=>{buf=d}).catch(()=>{})}catch(e){}}).catch(()=>{});
+  // TV TURN-ON (20:55, first of the power-on fixes): an old tube warming up, not a flat rectangle.
+  // a dot of light flickers on, stretches into a hot line edge to edge (blue + orange fringes = the rainbow), the line
+  // snaps open top and bottom as a bright raster full of scanlines with glowing edges, then the glass glows and cools,
+  // leaving a soft bloom in the middle that becomes his point of light.
+  const tv=document.createElement('canvas');tv.id='bootTV';tv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483001;pointer-events:none';document.body.appendChild(tv);
+  function tvOn(t){const W=innerWidth,H=innerHeight,d=Math.min(3,devicePixelRatio||1);if(tv.width!==Math.round(W*d)){tv.width=Math.round(W*d);tv.height=Math.round(H*d)}
+    const c=tv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);if(t>.75){tv.style.display='none';return}tv.style.display='';
+    const cx=W/2,cy=H/2,eo=u=>1-Math.pow(1-u,3),cl=u=>Math.max(0,Math.min(1,u));
+    const glow=(x,y,r,a)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,248,232,${a})`);g.addColorStop(.35,`rgba(255,226,180,${a*.45})`);g.addColorStop(1,'rgba(255,220,170,0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)};
+    const scan=(y0,h,a)=>{c.fillStyle=`rgba(0,0,0,${a})`;for(let y=Math.floor(y0);y<y0+h;y+=3)c.fillRect(0,y,W,1.4)};
+    const tube=a=>{const g=c.createRadialGradient(cx,cy,0,cx,cy,Math.hypot(W,H)*.55);g.addColorStop(0,`rgba(255,252,242,${a})`);g.addColorStop(.45,`rgba(255,236,205,${a*.8})`);g.addColorStop(1,`rgba(255,214,170,${a*.4})`);return g};
+    if(t<.1)return;
+    if(t<.2){const u=(t-.1)/.1,on=!(u>.3&&u<.45)&&!(u>.6&&u<.68);if(on){glow(cx,cy,34,.9);c.fillStyle='#fff';c.fillRect(cx-2,cy-2,4,4)}return}
+    if(t<.3){const u=eo((t-.2)/.1),w=W*1.15*u;glow(cx,cy,60+80*u,.5);
+      const g=c.createLinearGradient(0,cy-16,0,cy+16);g.addColorStop(0,'rgba(255,226,180,0)');g.addColorStop(.5,'rgba(255,240,215,.75)');g.addColorStop(1,'rgba(255,226,180,0)');c.fillStyle=g;c.fillRect(cx-w/2,cy-16,w,32);
+      c.fillStyle='#3BA7D3';c.fillRect(cx-w/2*.96,cy-4,w*.96,1.5);c.fillStyle='#E5571F';c.fillRect(cx-w/2*.96,cy+2.5,w*.96,1.5);c.fillStyle='#fff';c.fillRect(cx-w/2,cy-1.5,w,3);return}
+    if(t<.4){const u=eo((t-.3)/.1),h=H*1.06*u,y0=cy-h/2,jx=((t*97)%1-.5)*3,bow=26*u;
+      // the raster opens as a curved tube of light: brightest in the middle, darker toward the glass edges, heavy scanlines, bowed edges
+      c.save();c.beginPath();c.moveTo(jx,y0+bow);c.quadraticCurveTo(cx+jx,y0-bow,W+jx,y0+bow);c.lineTo(W+jx,y0+h-bow);c.quadraticCurveTo(cx+jx,y0+h+bow,jx,y0+h-bow);c.closePath();c.clip();
+      c.fillStyle=tube(.95);c.fillRect(0,0,W,H);scan(0,H,.22);c.restore();
+      for(const [yE,dir] of [[y0,-1],[y0+h,1]]){c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.95)';c.beginPath();c.moveTo(jx,yE-dir*bow);c.quadraticCurveTo(cx+jx,yE+dir*bow,W+jx,yE-dir*bow);c.stroke();
+        c.lineWidth=2;c.strokeStyle=dir<0?'#3BA7D3':'#E5571F';c.beginPath();c.moveTo(jx,yE-dir*bow+dir*4);c.quadraticCurveTo(cx+jx,yE+dir*bow+dir*4,W+jx,yE-dir*bow+dir*4);c.stroke()}return}
+    {const u=cl((t-.4)/.25),a=.9*Math.pow(1-u,2.5),fl=(t>.45&&t<.48)?.5:1;c.fillStyle=tube(a*fl);c.fillRect(0,0,W,H);scan(0,H,.22*(1-u));glow(cx,cy,Math.max(W,H)*.35*(1-u)+40,.6*(1-u*.6))}}
   function draw(){
+    tvOn(t0===null?(performance.now()-idleStart)/1000:(performance.now()-t0)/1000);
     if(ended)return;
     const W=innerWidth,H=innerHeight;L=layout(W,H);
     const k=W<H?W/720:H/1280*1.6;
@@ -151,7 +175,7 @@ function start(){
     catch(e){}finally{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}}
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();go()});
   function off(){
-    if(ended)return;ended=true;try{if(src)src.stop(src.context.currentTime+.25)}catch(e){}
+    if(ended)return;ended=true;try{tv.remove()}catch(e){}try{if(src)src.stop(src.context.currentTime+.25)}catch(e){}
     // the small hop into Record (locked 14 Dec): he leaves the logo and hops up into his TAP ME! spot on the TV underneath;
     // his spring sends a soft ripple that makes the logo waver and dissolve
     if(window.CRT&&CRT.intro&&typeof cur!=='undefined'&&cur==='record'){
