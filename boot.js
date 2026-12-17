@@ -164,9 +164,9 @@ const css=`@font-face{font-family:EPSpartan;src:url(fonts/league-spartan-900.wof
 /* 17 Dec 14:37: no flicker on press: the words press IN (a small compression, like a button), then EXPAND into the light burst */
 #pressStart.go{animation:psPress .45s both}
 @keyframes psPress{0%{opacity:1;transform:translateY(-50%) scale(1);filter:brightness(1)}
-  30%{opacity:1;transform:translateY(-50%) scale(.86,.8);filter:brightness(.85);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
-  70%{opacity:1;transform:translateY(-50%) scale(1.35);filter:brightness(2.4) blur(.5px)}
-  100%{opacity:0;transform:translateY(-50%) scale(1.9);filter:brightness(3.2) blur(3px)}}
+  32%{opacity:1;transform:translateY(-50%) scale(.7,.52);filter:brightness(.75);animation-timing-function:cubic-bezier(.15,.85,.25,1)}   /* 17 Dec 15:19: presses in much harder */
+  62%{opacity:1;transform:translateY(-50%) scale(1.75);filter:brightness(3) blur(.6px)}
+  100%{opacity:0;transform:translateY(-50%) scale(3.1);filter:brightness(4.2) blur(5px)}}   /* ...and bursts out much bigger */
 #bootline{position:fixed;left:50%;top:50%;width:0;height:4px;transform:translate(-50%,-50%);background:radial-gradient(ellipse 60% 50% at 50% 50%,#fff 0%,#FFF3DC 55%,rgba(255,236,205,.85) 100%);box-shadow:0 0 18px 6px rgba(255,255,255,.8);border-radius:2px;z-index:2147483001;pointer-events:none;opacity:0}`;
 function start(){
   if(document.getElementById('boot'))return;
