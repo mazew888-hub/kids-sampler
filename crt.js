@@ -214,13 +214,21 @@ function poof(x,y,nx,ny){const R=L.k||1;
   // 20:05: the heart box isn't there during the recording; it BURSTS OUT OF THE IMPACT: shoots out of the smoke stretched,
   // from the hit into its spot, lands with its squash + wobble + sparks, and stays (no second reveal after the sing-back)
   if(!UIS.early&&S.pads&&S.pads.length){const T=L.tile,hx=x,hy=y;UIS.early=true;let landed=false,done=false;
-    addFx(.9,q=>{const v=q*.9;
-      if(v<.32){const k=q12(v)/.32,e=eout(k),px_=hx+(T.x-hx)*e,py_=hy+(T.y-hy)*e-26*R*Math.sin(Math.PI*k),z=.25+.75*e;
-        return `<g transform="translate(${(px_-T.x).toFixed(1)} ${(py_-T.y).toFixed(1)})">${tileSVG(.12,1,.8*z,1.35*z,0,-10*Math.sin(Math.PI*k),'')}</g>`}
-      if(!landed){landed=true;SFX.land();sparks(T.x,T.y+T.s/2,PK)}
-      const w_=v-.32;let sx,sy;if(w_<.09){sx=1.3;sy=.68}else if(w_<.27){const u=(w_-.09)/.18;sx=1.3-.42*ease(u);sy=.68+.5*ease(u)}else{const u=Math.min(1,(w_-.27)/.23),w=Math.cos(Math.PI*u*2.5)*(1-u);sx=1+.12*w;sy=1-.14*w}
+    // 20:15: a BIGGER hop, and the impact's light charges it: it launches hot out of the cloud with a light trail, arcs high into the
+    // screen and drops into its spot, still glowing, then lands and lets the energy go as a pink ring + sparks
+    const FL=.52,cx_=T.x+nx*95*R,cy_=Math.min(hy,T.y)-190*R,pos=k=>{const a=(1-k)*(1-k),b=2*k*(1-k),c_=k*k;return [a*hx+b*cx_+c_*T.x,a*hy+b*cy_+c_*T.y]};
+    sparks(hx,hy,'#FFE6BE');
+    addFx(FL+.55,q=>{const v=q*(FL+.55);
+      if(v<FL){const k=q12(v)/FL,[px_,py_]=pos(k),z=.35+.8*eout(Math.min(1,k*1.6))-.15*Math.max(0,k-.6)/.4,str=1+.35*(1-k)-.25*Math.max(0,k-.75)/.25,rot=-25*Math.sin(Math.PI*k)*nx,heat=1-k*.6;let o='';
+        // light trail: a streak of the impact's light following its path (cream core, wide faint pink around it), no pink disc
+        {const pts=[];for(let n=0;n<=10;n++){const kk=Math.max(0,k-.32*(1-n/10));pts.push(pos(kk))}const dd='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
+          o+=`<path d="${dd}" fill="none" stroke="${PK}" stroke-width="${(T.s*.55*heat).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${(.22*heat).toFixed(2)}"/><path d="${dd}" fill="none" stroke="#FFF3DC" stroke-width="${(T.s*.16*heat).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${(.85*heat).toFixed(2)}"/>`}
+        return o+`<g transform="translate(${(px_-T.x).toFixed(1)} ${(py_-T.y).toFixed(1)})">${tileSVG(.1,1+.3*heat,z/str,z*str,0,rot,'')}${tileSVG(0,1,z/str,z*str,0,rot,`opacity="${(.6*heat).toFixed(2)}" style="mix-blend-mode:screen"`).replace(/fill="#FFFFFF"/,'fill="#FFF3DC"')}</g>`}
+      if(!landed){landed=true;SFX.land();sparks(T.x,T.y+T.s/2,PK);sparks(T.x,T.y,'#FFE6BE');shake={t:now(),a:2.2};
+        addFx(.45,qq=>ring(T.x,T.y,T.s*(.6+2.2*eout(qq)),PK,6*(1-qq)+1,.85*(1-qq))+ring(T.x,T.y,T.s*(.5+1.5*eout(qq)),'#FFE6BE',3*(1-qq)+.5,.7*(1-qq)))}
+      const w_=v-FL;let sx,sy;if(w_<.09){sx=1.32;sy=.66}else if(w_<.27){const u=(w_-.09)/.18;sx=1.32-.44*ease(u);sy=.66+.52*ease(u)}else{const u=Math.min(1,(w_-.27)/.23),w=Math.cos(Math.PI*u*2.5)*(1-u);sx=1+.12*w;sy=1-.14*w}
       if(q>.97&&!done){done=true;set('UI',tileSVG());BASE.dirty=true}
-      return q>.97?'':tileSVG(.18+.2*(1-q),1+.25*Math.sin(Math.PI*Math.min(1,w_/.5)),sx,sy,0,0,'')},now()+.06)}}
+      return q>.97?'':tileSVG(.18+.12*(1-Math.min(1,w_/.5)),1+.25*Math.sin(Math.PI*Math.min(1,w_/.5)),sx,sy,0,0,'')},now()+.06)}}
 function renderPoof(t){const c=CV.PF;if(!PFX.length){if(c._used){clearCV('PF');c._used=0}return}
   for(let k=PFX.length-1;k>=0;k--)if(t-PFX[k].t0>PFX[k].dur)PFX.splice(k,1);
   clearCV('PF');c._used=1;if(!PFX.length)return;
