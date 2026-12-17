@@ -118,3 +118,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 17 Dec 10:57 ALL four beats (1-4) get pushed. Before rendering anything, talk through each moment in detail, one at a time, to agree where the emphasis goes.
 - 17 Dec 10:58 BEAT 1 PRESS START: should feel celebratory, like pressing start on an arcade machine (not literally 'electric').
 - 17 Dec 10:58 BEATS 1-2 REVISED: the machine turning on comes FIRST, as a soft fade where the PRESS START screen comes up. No big flashing TV power-on after the press. You hit start -> a light expands from it, then compresses into the dot that draws him (beat 3).
+- 17 Dec 10:59 BEAT 1 PRESS: pressing start BURSTS (celebratory, arcade), then the light pulls back in to a single point, and that point starts drawing out his line (beat 3). Old dot+line TV power-on is replaced by the soft fade-up of the start screen.
