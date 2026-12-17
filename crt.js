@@ -575,11 +575,11 @@ function micPose(t){const c=L.mic;let x=c.x,y=c.y,s=c.s,sx=1,sy=1,rot=0,f=face;
   return {x,y,s,sx,sy,rot,f:moodFace(t,f)}}
 let safeProbe=null;function safeTop(){if(!safeProbe){safeProbe=document.createElement('div');safeProbe.style.cssText='position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';document.body.appendChild(safeProbe)}return ((safeProbe.offsetHeight||0)-FIT.oy)/FIT.s}
 // 17 Dec beat 5: pop jump (boot) -> small compression -> BIG jump with real hang time out to his spot (head round, body squashes)
-const JMP={c:.16,f:1.06,e:1.46};
+const JMP={c:.1,f:.74,e:1.02};   /* 17 Dec 14:39: snappier (was .16/1.06/1.46) */
 function jumpAt(t){const F0=M.from,C=L.mic,u=t-M.t0;
   if(u<JMP.c){const k=eout(u/JMP.c);return {x:F0.x,y:F0.y,s:F0.s,sx:1,sy:1,bx:1+.12*k,by:1-.16*k,rot:0,f:'happy'}}
-  if(u<JMP.f){const k0=(u-JMP.c)/(JMP.f-JMP.c),k=k0+.38*Math.sin(2*Math.PI*k0)/(2*Math.PI),   /* slow at the top = hang time */
-      e=ease(k),arc=Math.max(70,Math.min(210,F0.y-120*F0.s-Math.max(0,safeTop())));
+  if(u<JMP.f){const k0=(u-JMP.c)/(JMP.f-JMP.c),k=k0+.88*Math.sin(2*Math.PI*k0)/(2*Math.PI),   /* 17 Dec 14:39 more contrast: he SHOOTS up, hangs at the top, then SNAPS down (speed 1.9x at take-off and landing, 0.12x at the top) */
+      e=k,arc=Math.max(70,Math.min(210,F0.y-120*F0.s-Math.max(0,safeTop())));
     return {x:F0.x+(C.x-F0.x)*e,y:F0.y+(C.y-F0.y)*e-arc*Math.sin(Math.PI*k),s:F0.s+(C.s-F0.s)*e,sx:1,sy:1,bx:.82+.18*Math.min(1,k*1.6),by:1.38-.38*Math.min(1,k*1.6),rot:-14*Math.sin(Math.PI*k),f:'happy'}}
   const k=(u-JMP.f)/(JMP.e-JMP.f),w=Math.sin(Math.PI*Math.min(1,k)*2.2)*(1-Math.min(1,k));return {x:C.x,y:C.y,s:C.s,sx:1,sy:1,bx:1+.22*w,by:1-.28*w,rot:0,f:'happy'}}
 function jumpPose(t){const tq=q12(t-M.t0)+M.t0,p=jumpAt(tq),u=tq-M.t0;

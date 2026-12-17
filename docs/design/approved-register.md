@@ -148,3 +148,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 17 Dec 14:37 (voice, true-speed dial) START SCREEN and PRESS both feel right at 1x. But the rapid FLICKER on press feels broken: replace it. On press the text does a small COMPRESSION (presses in / insets) then EXPANDS into the light burst. No flicker.
 - 17 Dec 14:38 (voice) DRAWING at 1x, its speed-ups/slow-downs are great.
 - 17 Dec 14:39 (voice) BURST, LOGO + POP! at 1x (good). JUMP: needs more energy; even 1.25x still feels slow.
+- 17 Dec 14:39 (voice) JUMP feels LINEAR: wants more contrast in the movement (fast/slow), more energy.
