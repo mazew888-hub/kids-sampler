@@ -199,24 +199,36 @@ function energy(d,dir,col,w=6,len=110,op=1){w=(3*L.lane[0]+2*L.lane[1])*.2*(w/5)
   for(let k=1;k<=8;k++){const dd=d-dir*k*len*.14,q=atL(dd),an=(angAt(dd)+90)*Math.PI/180,off=w*3.5*Math.sin(T*5+k*2.3),x=q[0]+Math.cos(an)*off,y=q[1]+Math.sin(an)*off,r=w*(2.6-k*.25);
     if(r>0)o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*1.6).toFixed(1)}" fill="url(#${gid})" opacity="${((1-k/9)*.9*op).toFixed(2)}"/>`}
   return o}
+// THE POOF (16 Dec): liquid smoke hitting the wall (19:12) on the screen's own edge (19:20), one continuous action from the ball
+// (19:26), running ALONG the wall both ways before curling off (19:40), no light running back up the rainbow (19:45),
+// and drawn chunky + pixel-stepped like the retro rainbow (19:46): it is painted small on its own canvas and blown up with no smoothing.
+const PFX=[];
 function poof(x,y,nx,ny){const R=L.k||1;
   if(window.__poofOld)return poofOld(x,y,nx,ny);
-  // liquid smoke hitting the wall (19:12) on the screen's own edge (19:20), and ONE continuous action (19:26 'the hit to the disperse is
-  // disconnected'): his bright ball arrives, squashes flat against the glass at full brightness, and the smoke bursts out of that
-  // squash in the SAME frame: fast along the wall, then slowing, curling back into the screen, thinning and fading.
   const bx=x,by=y;
   {let t=1e9;if(nx>.01)t=Math.min(t,x/nx);if(nx<-.01)t=Math.min(t,(x-L.W)/nx);if(ny>.01)t=Math.min(t,y/ny);if(ny<-.01)t=Math.min(t,(y-L.H)/ny);if(t<1e8&&t>0){x-=nx*t;y-=ny*t}}
-  const tx=-ny,ty=nx,cols=['#3BA7D3','#F6B41C','#E5571F'],B=[];
+  const B=[];
   for(const sd of [-1,1])for(let c=0;c<3;c++)for(let i=0;i<12;i++)B.push({sd,c,i,d:i*.004,wall:(150+40*c+Math.random()*30)*R*(.35+i/12*.75),rc:(18+3.4*i+5*c)*R,r0:(11+1.3*i)*R,sp:.9+Math.random()*.25});
   shake={t:now(),a:4};noise(1.3,.07,380);tone(150,50,.45,.2,'sine');tone(380,120,1,.05,'triangle');
-  addFxB(1.5,q=>{let o='<defs>'+cols.map((cl,k)=>`<radialGradient id="pf${k}"><stop offset="0" stop-color="${cl}" stop-opacity="1"/><stop offset=".6" stop-color="${cl}" stop-opacity=".5"/><stop offset="1" stop-color="${cl}" stop-opacity="0"/></radialGradient>`).join('')+'<radialGradient id="pfs"><stop offset="0" stop-color="#FFF3DC" stop-opacity="1"/><stop offset=".55" stop-color="#FFD9A0" stop-opacity=".9"/><stop offset="1" stop-color="#FFE6BE" stop-opacity="0"/></radialGradient></defs>';const T_=q*1.5;
-    // the squash: his ball (still full size + brightness) flattens onto the glass over ~0.08s, then the flat hot band shrinks as the smoke takes over
+  PFX.push({t0:now(),dur:1.5,x,y,bx,by,nx,ny,B,R})}
+function renderPoof(t){const c=CV.PF;if(!PFX.length){if(c._used){clearCV('PF');c._used=0}return}
+  for(let k=PFX.length-1;k>=0;k--)if(t-PFX[k].t0>PFX[k].dur)PFX.splice(k,1);
+  clearCV('PF');c._used=1;if(!PFX.length)return;
+  const d=FIT.dpr,px=Math.max(2,Math.round(3*FIT.s*d)),Q=renderPoof.q||(renderPoof.q=document.createElement('canvas')),QW=Math.ceil(c.width/px),QH=Math.ceil(c.height/px);
+  if(Q.width!==QW||Q.height!==QH){Q.width=QW;Q.height=QH}const q=Q.getContext('2d',{willReadFrequently:true});q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,QW,QH);
+  const k_=FIT.s*d/px;q.setTransform(k_,0,0,k_,FIT.ox*d/px,FIT.oy*d/px);
+  const COL=[[59,167,211],[246,180,28],[229,87,31]],blob=(x,y,r,cl,a,core)=>{if(a<=.01||r<=.5)return;const g=q.createRadialGradient(x,y,0,x,y,r);const [R_,G_,B_]=cl;
+      g.addColorStop(0,`rgba(${R_},${G_},${B_},${a})`);g.addColorStop(core||.6,`rgba(${R_},${G_},${B_},${a*.5})`);g.addColorStop(1,`rgba(${R_},${G_},${B_},0)`);q.fillStyle=g;q.beginPath();q.arc(x,y,r,0,7);q.fill()};
+  for(const P of PFX){const T_=t-P.t0,{x,y,bx,by,nx,ny,R}=P,tx=-ny,ty=nx;
+    // the squash: his ball (full size + brightness) flattens onto the glass, then the hot band shrinks as the smoke takes over
     {const k=Math.min(1,T_/.08),f=Math.max(0,1-(T_-.08)/.3),cx=bx+(x-bx)*k,cy=by+(y-by)*k,len=(45+105*eout(k))*R,th=(45-27*eout(k))*R*(.5+.5*f);
-      if(f>0)o+=`<ellipse cx="${(cx+nx*th*.4).toFixed(1)}" cy="${(cy+ny*th*.4).toFixed(1)}" rx="${(Math.abs(tx)*len+Math.abs(nx)*th).toFixed(1)}" ry="${(Math.abs(ty)*len+Math.abs(ny)*th).toFixed(1)}" fill="url(#pfs)" opacity="${f.toFixed(2)}"/>`}
-    for(const b of B){const u=Math.max(0,T_-b.d)*b.sp;if(u<=0)continue;const along=b.sd*b.wall*(1-Math.exp(-u*5)),cu=Math.max(0,u-.18),th=2.2*(1-Math.exp(-cu*2.4))*(.35+b.i/12),
-        ox=along+b.sd*b.rc*Math.sin(th)*.7,oi=b.rc*(1-Math.cos(th))+(10+3*b.c)*R,px=x+tx*ox+nx*oi,py=y+ty*ox+ny*oi-6*R*u*u,r=b.r0*(1+1.6*(1-Math.exp(-u*3))),al=Math.min(1,u*40)*Math.max(0,1-u/1.1)**1.6;
-      o+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r.toFixed(1)}" fill="url(#pf${b.c})" opacity="${al.toFixed(2)}"/>`}
-    return o})}
+      if(f>0){q.save();q.translate(cx+nx*th*.4,cy+ny*th*.4);q.rotate(Math.atan2(ty,tx));q.scale(len,th);blob(0,0,1,[255,226,180],f,.55);q.restore()}}
+    for(const b of P.B){const u=Math.max(0,T_-b.d)*b.sp;if(u<=0)continue;const along=b.sd*b.wall*(1-Math.exp(-u*5)),cu=Math.max(0,u-.18),th=2.2*(1-Math.exp(-cu*2.4))*(.35+b.i/12),
+        ox=along+b.sd*b.rc*Math.sin(th)*.7,oi=b.rc*(1-Math.cos(th))+(10+3*b.c)*R,pxx=x+tx*ox+nx*oi,pyy=y+ty*ox+ny*oi-6*R*u*u,r=b.r0*(1+1.6*(1-Math.exp(-u*3))),al=Math.min(1,u*40)*Math.max(0,1-u/1.1)**1.6;
+      blob(pxx,pyy,r,COL[b.c],al)}}
+  // chunky: a few hard alpha steps (like the stepped rainbow) then blown up with no smoothing
+  {q.setTransform(1,0,0,1,0,0);const im=q.getImageData(0,0,QW,QH),D_=im.data;for(let i=3;i<D_.length;i+=4){const a=D_[i];if(a){const st=a<24?0:a<90?72:a<170?150:235;if(st===0){D_[i]=0}else{const m=st/a;D_[i-3]=Math.min(255,D_[i-3]*Math.min(1.6,m));D_[i-2]=Math.min(255,D_[i-2]*Math.min(1.6,m));D_[i-1]=Math.min(255,D_[i-1]*Math.min(1.6,m));D_[i]=st}}}q.putImageData(im,0,0)}
+  const x_=c.getContext('2d');x_.setTransform(1,0,0,1,0,0);x_.imageSmoothingEnabled=false;x_.drawImage(Q,0,0,QW*px,QH*px)}
 function poofOld(x,y,nx,ny){const cols=['#3BA7D3','#F6B41C','#E5571F','#FFF3DC'],P_=[],R=L.k||1;
   for(let j=0;j<16;j++){const a=Math.atan2(ny,nx)+(Math.random()-.5)*2.6,sp=(90+Math.random()*120)*R;P_.push({a,sp:sp*1.3,cu:(Math.random()-.5)*2.4,r0:(16+Math.random()*14)*R,c:cols[j%4],d:Math.random()*.12})}
   noise(.9,.05,700);tone(420,180,.8,.05,'sine');
@@ -243,15 +255,15 @@ root.innerHTML=`<style>
 @font-face{font-family:SP;src:url(fonts/league-spartan-900.woff2) format('woff2')}
 #crt{position:fixed;inset:0;z-index:60;background:radial-gradient(ellipse at 50% 50%,#2E2D31 0%,#232226 55%,#151417 100%);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overflow:hidden}
 #crt.hide{display:none}#crtw{position:absolute;inset:0;will-change:transform}
-#crtw>svg,#crtw>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#crtLV,#crtDYN,#crtMICC,#crtBUL{will-change:transform}#crtS{position:absolute;inset:0;pointer-events:none}#crtS img{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none;-webkit-user-drag:none}
+#crtw>svg,#crtw>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#crtLV,#crtDYN,#crtMICC,#crtBUL{will-change:transform}#crtPF{mix-blend-mode:screen;image-rendering:pixelated}#crtS{position:absolute;inset:0;pointer-events:none}#crtS img{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none;-webkit-user-drag:none}
 #crt .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.26) 0 2px,transparent 2px 5px);mix-blend-mode:multiply;pointer-events:none}
 #crt .mask{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,60,60,.10) 0 1px,rgba(60,255,90,.10) 1px 2px,rgba(60,120,255,.10) 2px 3px);mix-blend-mode:screen;pointer-events:none}
 #crt .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.6) 100%);pointer-events:none}
 #crtmsg{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);font:16px SP;letter-spacing:1px;color:#F6D3A1;text-shadow:0 0 10px rgba(246,211,161,.7);pointer-events:none;opacity:0;transition:opacity .3s;z-index:61;white-space:nowrap}
-</style><div id="crtw"><canvas id="crtBASE"></canvas><canvas id="crtLV"></canvas><canvas id="crtMICC"></canvas><svg id="crtBKS" xmlns="${NS}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:screen"><g id="crtBK"></g></svg><div id="crtS"></div><svg id="crtFRS" xmlns="${NS}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:screen"><g id="crtFR"></g></svg><canvas id="crtBUL"></canvas><svg id="crtDYN" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs>${D.DEFS}</defs><g id="crtBD"></g><g id="crtMIC"></g><g id="crtBUB"></g><g id="crtFX"></g><g id="crtTOP"></g></svg><svg id="crtLIB" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs></defs></svg></div><svg id="crtTMP" xmlns="${NS}" style="position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden"><defs>${D.DEFS}</defs><g></g></svg><div class="mask"></div><div class="scan"></div><div class="vig"></div><div id="crtmsg"></div>`;
+</style><div id="crtw"><canvas id="crtBASE"></canvas><canvas id="crtLV"></canvas><canvas id="crtMICC"></canvas><svg id="crtBKS" xmlns="${NS}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:screen"><g id="crtBK"></g></svg><canvas id="crtPF"></canvas><div id="crtS"></div><svg id="crtFRS" xmlns="${NS}" preserveAspectRatio="xMidYMid meet" style="mix-blend-mode:screen"><g id="crtFR"></g></svg><canvas id="crtBUL"></canvas><svg id="crtDYN" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs>${D.DEFS}</defs><g id="crtBD"></g><g id="crtMIC"></g><g id="crtBUB"></g><g id="crtFX"></g><g id="crtTOP"></g></svg><svg id="crtLIB" xmlns="${NS}" preserveAspectRatio="xMidYMid meet"><defs></defs></svg></div><svg id="crtTMP" xmlns="${NS}" style="position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden"><defs>${D.DEFS}</defs><g></g></svg><div class="mask"></div><div class="scan"></div><div class="vig"></div><div id="crtmsg"></div>`;
 document.body.append(root);
 const W=root.querySelector('#crtw'),Lr={},CV={};
-CV.BASE=root.querySelector('#crtBASE');CV.LV=root.querySelector('#crtLV');CV.BUL=root.querySelector('#crtBUL');CV.MICC=root.querySelector('#crtMICC');const SL=root.querySelector('#crtS');['BD','MIC','BUB','FX','TOP','BK','FR'].forEach(k=>Lr[k]=root.querySelector('#crt'+k));
+CV.BASE=root.querySelector('#crtBASE');CV.LV=root.querySelector('#crtLV');CV.BUL=root.querySelector('#crtBUL');CV.PF=root.querySelector('#crtPF');CV.MICC=root.querySelector('#crtMICC');const SL=root.querySelector('#crtS');['BD','MIC','BUB','FX','TOP','BK','FR'].forEach(k=>Lr[k]=root.querySelector('#crt'+k));
 const svg=root.querySelector('#crtLIB'),svgs=[...root.querySelectorAll('#crtw>svg')];
 const BASE={pt:'',ui:'',tag:'',tagA:0,tagT:-9,dirty:true};
 const set=(k,h)=>{if(k==='PT'||k==='UI'){const n=k.toLowerCase();if(BASE[n]!==h){BASE[n]=h;BASE.dirty=true;loop()}return}if(Lr[k]._h!==h){Lr[k].innerHTML=h;Lr[k]._h=h}};
@@ -460,7 +472,7 @@ function micFX(t){while(ECHO.length&&t-ECHO[0].t>.8)ECHO.shift();
 function frame(){raf=0;if(root.classList.contains('hide'))return;const t=now();
   const lvOn=M.mode==='rec'||M.mode==='stopped'||CV.LV._keep;if(CV.LV._on!==lvOn){CV.LV._on=lvOn;CV.LV.style.display=lvOn?'':'none'}
   if(M.mode==='rec'||M.mode==='stopped')drawLive(t);else if(M.mode==='rewind')rewindFrame(t);else if(rbDirty)drawRB(rbWant);
-  composeBase(t);renderBulge(t);
+  composeBase(t);renderBulge(t);renderPoof(t);
   if(M.mode==='hero'&&!FLOW.busy){const n=Math.floor((t-heroT0)/1.5);if(n!==heroPulse&&t-heroT0>.6){heroPulse=n;const H=L.hero,cs=[BL,YE,OR];
       [0,1].forEach(j=>addFx(1.3,k=>k<j*.14?'':ring(H.x,H.y,(96+110*eout((k-j*.14)/(1-j*.14)))*H.s/.95,cs[(n+j)%3],4*(1-k)+1,.6*(1-k))));M.hop=q12(t);M.hopA=.25}}
   const p=micPose(t);placeMic(p.x,p.y,p.s,faceNow(t,p.f),p.sx,p.sy,p.rot,FT.F,micFX(t));
