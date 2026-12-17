@@ -114,3 +114,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 17 Dec 10:52 EDIT beat detail: the edit SETS when the lifted rainbow goes back down. Then the energy ribbon runs along the rainbow to the edited buddy. Buddies it passes under get a small tickle + little hop. The edited buddy jumps up much higher with a sparky light burst and a cute happy BOOP (not its sound again: you already heard it while editing). No wall hit, no heart box.
 - 17 Dec 10:53 EDIT: the energy STOPS at the edited buddy (it goes into it); it doesn't carry on along the rainbow.
 - 17 Dec 10:55 CORE FLOW BOARD APPROVED ("Yes, it is the flow"): docs/design/boards/2026-12-17-core-flow-board.png, 12 beats.
+- 17 Dec 10:56 BUILD ORDER: first chunk = beats 1-4 (Press Start, TV on, drawn, logo). Chunks get joined after.
