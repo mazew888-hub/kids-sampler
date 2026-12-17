@@ -66,7 +66,7 @@ async def film(b,name,setup,frames,step_ms=33,clip=None,stop_modes=()):
   await c.add_init_script("(()=>{let s=12345;Math.random=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646}})()")   # same 'random' numbers every run
   pg=await c.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
   await pg.clock.install(time=1765000000000)
-    await pg.clock.pause_at(1765000000000+50)   # frozen page clock (17 Dec)
+  await pg.clock.pause_at(1765000000000+50)   # frozen page clock (17 Dec)
   await pg.goto(URL);await pg.clock.run_for(1500)
   await setup(pg)
   async def settle():   # wait (real time) until every picture the frame asked for has finished loading, then redraw the frame
