@@ -293,10 +293,19 @@ function composeBase(t){if(M.mode==='rec'||(M.mode==='stopped'&&!LIVE.zipped))re
     c.strokeStyle=pat;c.lineWidth=118*(L.lane[0]/9);c.lineJoin='round';c.lineCap='butt';for(const [i0,i1] of cut){if(i1<=i0)continue;c.beginPath();c.moveTo(P[i0][0],P[i0][1]);for(let i=i0+1;i<=i1;i++)c.lineTo(P[i][0],P[i][1]);c.stroke()}}
   if(rbHead&&!BUL.noRB){if(rbHead>=L.LEND)c.drawImage(rb.cv,0,0,L.W,L.H);else{const pat=c.createPattern(rb.cv,'no-repeat');pat.setTransform(new DOMMatrix([1/rb.res,0,0,1/rb.res,0,0]));
     const P=L.pts,n=idx(rbHead);c.strokeStyle=pat;c.lineWidth=118*(L.lane[0]/9);c.lineJoin='round';c.lineCap='butt';c.beginPath();c.moveTo(P[0][0],P[0][1]);for(let i=1;i<=n;i++)c.lineTo(P[i][0],P[i][1]);c.stroke()}}
-  if(pt)c.drawImage(pt.cv,0,0,L.W,L.H);if(ui)c.drawImage(ui.cv,0,0,L.W,L.H);
+  if(pt){if(BASE.ptClip&&rbHead<L.LEND){const pp=c.createPattern(pt.cv,'no-repeat');pp.setTransform(new DOMMatrix([L.W/pt.cv.width,0,0,L.H/pt.cv.height,0,0]));const P=L.pts,n=idx(rbHead);c.strokeStyle=pp;c.lineWidth=150*(L.k||1);c.lineJoin='round';c.lineCap='butt';c.beginPath();c.moveTo(P[0][0],P[0][1]);for(let i=1;i<=n;i++)c.lineTo(P[i][0],P[i][1]);c.stroke()}else c.drawImage(pt.cv,0,0,L.W,L.H)}
+  if(ui){c.globalAlpha=BASE.uiA==null?1:Math.max(0,BASE.uiA);c.drawImage(ui.cv,0,0,L.W,L.H);c.globalAlpha=1}
   if(tg&&t>=BASE.tagT){const k=Math.min(1,(t-BASE.tagT)/1);c.globalAlpha=BASE.tagA*k;c.drawImage(tg.cv,0,0,L.W,L.H);c.globalAlpha=1}}
 // ---------- state ----------
 const M={mode:'rest',t0:0,hop:-9};       // mic: hero | leap | count | rec | stopped | sing | rest
+// SECOND RECORDING (16 Dec review: the old scene vanished in one frame): the light runs BACKWARDS along the rainbow into his mic,
+// taking the rainbow, its parts and the buddies with it (each buddy pops into sparks as it passes), the buttons fade; then 3-2-1.
+const REW={T:.62,lastSlot:-1};
+function rewindFrame(t){const u=Math.min(1,(t-M.t0)/REW.T),e=u*u*(3-2*u),head=Math.max(1,L.LEND*(1-e));BASE.ptClip=true;BASE.uiA=1-e;drawRB(head);rbDirty=true;
+  if(u<.97)headAt(at(Math.max(L.LA,head)),.5,1.1+.4*Math.sin(Math.PI*u));else imgHide('head');
+  if(arrived)for(let j=0;j<Math.min(8,S.pads.length);j++)if(arrived[j]&&L.lslot[j]>head){arrived[j]=false;const [x,y]=L.slots[j];sparks(x,y,COLORS[colOf(j)][0]);tone(700+90*j,1500,.07,.05,'square');budsBuilt='';drawBuddies()}
+  if(u>=1)endRewind()}
+function endRewind(){if(M.mode!=='rewind')return;BASE.ptClip=false;BASE.uiA=1;imgHide('head');M.mode='count';drawStatic()}
 let heroT0=0,MICOK=false;const UIS={on:false,tile:true};
 function revealUI(){UIS.tile=false;drawStatic();SFX.pop();const T=L.tile,n=Math.min(8,S.pads.length),La=n?L.lslot[n-1]:L.LA,Lb=Math.max(La+40,Math.min(L.LEND,Lnear(T.x,T.y))),dd=Math.max(.4,Math.min(.9,(Lb-La)/1000)),base=at(Lb),run=singCancel;
   const done=()=>{UIS.tile=true;drawStatic();addFx(.6,()=>tileSVG(.18,1,1,1,0,0,''))};
@@ -313,6 +322,7 @@ function bubble(t){say=t;sayT=now();loop()}
 // ---------- drawing ----------
 function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||['count','leap','intro'].includes(M.mode);
   if(M.mode==='rec'||M.mode==='stopped')return;
+  if(M.mode==='rewind')return;
   rbDirty=true;rbWant=S.take&&!quiet?Infinity:null;drawRB(rbWant);
   if(S.take&&!quiet){const [cov,wash,hand]=parts(),br=bars();set('PT',cov+wash+br+hand);BASE.ptBox=cov+wash+hand;BASE.ptBars=br}else{set('PT','');BASE.ptBox=BASE.ptBars=''}
   // startup = only him + TAP ME! (and his dashed ring); the CHANNELS tag fades in faintly after a few seconds for anyone who came to play something else
@@ -440,7 +450,7 @@ function micFX(t){while(ECHO.length&&t-ECHO[0].t>.8)ECHO.shift();
   return {gk:M.mode==='rec'?Math.min(1,LIVE.level*1.1):0,echo:ECHO.map(e=>[Math.round((t-e.t)/.8*24)/24,e.v])}}
 function frame(){raf=0;if(root.classList.contains('hide'))return;const t=now();
   const lvOn=M.mode==='rec'||M.mode==='stopped'||CV.LV._keep;if(CV.LV._on!==lvOn){CV.LV._on=lvOn;CV.LV.style.display=lvOn?'':'none'}
-  if(M.mode==='rec'||M.mode==='stopped')drawLive(t);else if(rbDirty)drawRB(rbWant);
+  if(M.mode==='rec'||M.mode==='stopped')drawLive(t);else if(M.mode==='rewind')rewindFrame(t);else if(rbDirty)drawRB(rbWant);
   composeBase(t);renderBulge(t);
   if(M.mode==='hero'&&!FLOW.busy){const n=Math.floor((t-heroT0)/1.5);if(n!==heroPulse&&t-heroT0>.6){heroPulse=n;const H=L.hero,cs=[BL,YE,OR];
       [0,1].forEach(j=>addFx(1.3,k=>k<j*.14?'':ring(H.x,H.y,(96+110*eout((k-j*.14)/(1-j*.14)))*H.s/.95,cs[(n+j)%3],4*(1-k)+1,.6*(1-k))));M.hop=q12(t);M.hopA=.25}}
@@ -554,7 +564,7 @@ function loop(){if(!raf)raf=requestAnimationFrame(frame)}
 // ---------- recording: leap, 3-2-1, SING!, the rainbow pours out with your voice ----------
 const LIVE={level:0,lev:[],t0:0,stopAt:0,stretch0:0,pulses:[],last:0,drawnF:0,head0:0};
 let stopDone=null,stopDoneRes=null;
-async function startFlow(){if(FLOW.busy||['leap','count','rec','stopped','intro'].includes(M.mode))return;FLOW.busy=true;
+async function startFlow(){if(FLOW.busy||['leap','count','rec','stopped','intro','rewind'].includes(M.mode))return;FLOW.busy=true;
   const a=ac();try{window.primeSpareAudio&&primeSpareAudio()}catch(e){}try{stopTransport()}catch(e){}   // this tap also unlocks a spare audio for after the mic
   // you feel the tap straight away: he pops, lights up and rings burst off him
   {const m0=M.mode==='hero'?L.hero:L.mic;M.hop=q12(now());M.hopA=M.mode==='hero'?.9:1;react('eee',450);SFX.pop();shake={t:now(),a:1.2};
@@ -571,10 +581,10 @@ async function startFlow(){if(FLOW.busy||['leap','count','rec','stopped','intro'
   try{a&&a.state!=='running'&&a.resume()}catch(e){}
   const fromHero=M.mode==='hero';singCancel++;arrived=null;lit={};
   if(fromHero){M.mode='leap';M.t0=now();SFX.crackle();setTimeout(()=>{SFX.land();shake={t:now(),a:1};sparks(L.mic.x,L.mic.y+40,INK)},720)}
-  else M.mode='count';
+  else{M.mode='rewind';M.t0=now();arrived=S.pads.map(()=>true);REW.lastSlot=-1;tone(1200,260,REW.T*.95,.07,'triangle')}
   drawStatic();bubble('');
-  const T0=fromHero?1050:150;
-  [0,1,2].forEach(k=>setTimeout(()=>{M.mode='count';bubble(String(3-k));SFX.blip(k);M.hop=q12(now());M.hopA=.55;const c=[BL,YE,OR][k];addFx(.6,q=>ring(L.mic.x,L.mic.y,30+90*eout(q),c,6*(1-q)+1,1-q))},T0+k*600));
+  const T0=fromHero?1050:M.mode==='rewind'?REW.T*1000+120:150;
+  [0,1,2].forEach(k=>setTimeout(()=>{if(k===0&&M.mode==='rewind')endRewind();M.mode='count';bubble(String(3-k));SFX.blip(k);M.hop=q12(now());M.hopA=.55;const c=[BL,YE,OR][k];addFx(.6,q=>ring(L.mic.x,L.mic.y,30+90*eout(q),c,6*(1-q)+1,1-q))},T0+k*600));
   setTimeout(()=>{bubble('SING!');SFX.sing();[BL,YE,OR].forEach((c,j)=>addFx(.7,q=>ring(L.mic.x,L.mic.y,30+(120+30*j)*eout(q),c,7*(1-q)+1,1-q)));beginRec(stream)},T0+1800)}
 function beginRec(stream){recStream=stream;recChunks=[];rec=new MediaRecorder(recStream);rec.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};rec.onstop=finishRec;rec.start();
   // Safari only runs audio nodes that lead to the speakers: the level meter goes through a silent gain so it actually gets data on iPhone/iPad
@@ -749,7 +759,7 @@ function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on
   if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';heroT0=now();bubble('TAP ME!')}wasBoot=false;drawStatic()}}
 // bake every face in the quiet moments so the first time he pulls one it's already there
 {const q=[...Object.keys(D.MICF).filter(k=>k.startsWith('p_bean')),...Object.keys(window.CRTFACES||{}),...Object.keys(D.MICF).filter(k=>/^p_(happy|dreamy)/.test(k))];const warm=()=>{if(!q.length)return;if(!root.classList.contains('hide')&&!['rec','stopped','leap','intro'].includes(M.mode)){const f=q[0];const a=micCrispSprite(f),b=micGlowSprite(f);if(a&&b)q.shift()}setTimeout(warm,180)};setTimeout(warm,2500)}
-window.CRT={faceId:()=>FXF.id,bulge,bulgeMap,bulgePt,BUL,unmapX,letGo,liftOn:()=>BUL.held&&LF.on,liftExtent,liftScale:()=>LF.on?LF.w[LF.N>>1]:1,safeTop,dbgPoof:()=>{const dv=visEnd(),e=at(dv),e2=at(dv-20),nl=Math.hypot(e[0]-e2[0],e[1]-e2[1])||1;poof(e[0],e[1],(e2[0]-e[0])/nl,(e2[1]-e[1])/nl)},dbgArrived:()=>arrived,lipSync,dbgEnergy:(q,c)=>addFxB(3,k=>{const Lq=L.LA+(L.LEND-L.LA)*q;return energy(Lq,1,c||BL,5,130,1)+litBuddies(Lq,c||BL,-1)}),dbgLq:j=>(L.lslot[j]-L.LA)/(L.LEND-L.LA),faceSvg:id=>D.MICF[id],intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.mode='intro';M.t0=now();bubble('');drawStatic();SFX.hop();
+window.CRT={faceId:()=>FXF.id,bulge,bulgeMap,bulgePt,BUL,unmapX,letGo,liftOn:()=>BUL.held&&LF.on,liftExtent,liftScale:()=>LF.on?LF.w[LF.N>>1]:1,safeTop,dbgPoof:()=>{const dv=visEnd(),e=at(dv),e2=at(dv-20),nl=Math.hypot(e[0]-e2[0],e[1]-e2[1])||1;poof(e[0],e[1],(e2[0]-e[0])/nl,(e2[1]-e[1])/nl)},dbgArrived:()=>arrived,dbgRewind:()=>{M.mode='rewind';M.t0=now();arrived=S.pads.map(()=>true);REW.lastSlot=-1;drawStatic();loop()},lipSync,dbgEnergy:(q,c)=>addFxB(3,k=>{const Lq=L.LA+(L.LEND-L.LA)*q;return energy(Lq,1,c||BL,5,130,1)+litBuddies(Lq,c||BL,-1)}),dbgLq:j=>(L.lslot[j]-L.LA)/(L.LEND-L.LA),faceSvg:id=>D.MICF[id],intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.mode='intro';M.t0=now();bubble('');drawStatic();SFX.hop();
     setTimeout(()=>{addFx(.7,k=>ring(M.from.x,M.from.y,(60+260*eout(k))*L.hero.s/.95,INK,5*(1-k)+1,.7*(1-k)))},170);
     setTimeout(()=>{SFX.land();shake={t:now(),a:1.5}},500);
     setTimeout(()=>{M.mode='hero';heroT0=now();BASE.tag='';drawStatic();SFX.pop();if(p.go){react('ready',600);setTimeout(()=>{if(M.mode==='hero')startFlow()},380)}else bubble('TAP ME!')},1000)},shock,sprite,imgAt,imgHide,budSpriteSp,react:(i,side,amp)=>{BUD.react[i]={t0:now(),side:side||1,amp:amp??1};loop()},micHop:(amp)=>{M.hop=q12(now());M.hopA=1;M.hopA=amp??1;loop()},BASEel:CV.BASE,setFace:f=>{face=f;loop()},popBadge,poke,tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies:()=>{budsBuilt='';drawBuddies()},M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,budSprite,heartSVG,tileSVG,ring,orb,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,FIT:()=>FIT,lit:()=>lit,dbgLive:()=>LIVE,react,dbgSwell:(a,b,v)=>swell(a,b,v),tileHide:h=>{if(UIS.tile===!h)return;UIS.tile=!h;drawStatic()},arrivedSet:v=>{arrived=v;budsBuilt=''},slide,rideNew:(i,moves)=>{arrived=S.pads.map((_,j)=>j!==i&&!moves.some(m=>m[0]===j));budsBuilt='';drawBuddies();slide(moves);ride(i,singCancel);setTimeout(()=>{if(arrived&&arrived.every(Boolean)){arrived=null;budsBuilt='';drawBuddies()}},2600)},lightOrb};
