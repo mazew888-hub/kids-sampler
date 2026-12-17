@@ -2,7 +2,7 @@
 // and the logo builds with it. Ends with a CRT switch-off into Record. Tap during the show to skip.
 (()=>{
 const EV={"kick": [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0], "bass": [0.5, 1.0, 1.5, 2.0, 2.5, 3.0], "mel": [1.0, 1.25, 1.5, 1.75], "answer": [2.0, 2.25, 2.5, 2.75], "pop": [3.0]}, FACES={"wait": "<path d=\"M-46 8 q14-18 28 0\" stroke=\"#F6D3A1\" stroke-width=\"9\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 8 q14-18 28 0\" stroke=\"#F6D3A1\" stroke-width=\"9\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-16 28 h32 q0 20 -16 20 q-16 0 -16 -20z\" fill=\"#F6D3A1\"/><path d=\"M-8 41 q8-6 16 0 q-8 7 -16 0z\" fill=\"#1E1D20\"/>", "listen": "<path d=\"M-46 8 q14-18 28 0\" stroke=\"#F6D3A1\" stroke-width=\"9\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 8 q14-18 28 0\" stroke=\"#F6D3A1\" stroke-width=\"9\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-12 34 q12 8 22 -4\" stroke=\"#F6D3A1\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "sing": "<path d=\"M-46 8 q14-18 28 0\" stroke=\"#F6D3A1\" stroke-width=\"9\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 8 q14-18 28 0\" stroke=\"#F6D3A1\" stroke-width=\"9\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><ellipse cx=\"0\" cy=\"38\" rx=\"11\" ry=\"13\" fill=\"#F6D3A1\"/><ellipse cx=\"0\" cy=\"44\" rx=\"6\" ry=\"4\" fill=\"#1E1D20\"/>", "cheer": "<path d=\"M-46 8 q14-18 28 0\" stroke=\"#F6D3A1\" stroke-width=\"9\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M18 8 q14-18 28 0\" stroke=\"#F6D3A1\" stroke-width=\"9\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-22 26 h44 q0 30 -22 30 q-22 0 -22 -30z\" fill=\"#F6D3A1\"/><path d=\"M-12 45 q12-9 24 0 q-12 10 -24 0z\" fill=\"#1E1D20\"/>"}, HANDLE="M-30 92 L30 92 L18 236 Q18 250 0 250 Q-18 250 -18 236 Z";
-const BL='#3BA7D3',YE='#F6B41C',OR='#E5571F',INK='#F6D3A1',DUR=4.1;
+const BL='#3BA7D3',YE='#F6B41C',OR='#E5571F',INK='#F6D3A1',DUR=3.3;   // 17 Dec: the show ends as he lands from his POP! jump (was 4.1 + .35)
 const y0=128,h=24;
 const STR=[BL,YE,OR].map((c,i)=>`<path d="M0 ${y0+i*h} H${216-i*6} l-6 ${h-3} H0z" fill="${c}"/>`);
 const WORD=`<g transform="translate(226 ${y0+60}) skewX(-12)"><text font-family="EPSpartan" font-size="82" fill="${INK}" letter-spacing="-3">Echo</text></g>`;
@@ -90,7 +90,7 @@ function micPose(t,idle){ // characters move on 2s: 12 drawings a second
   else if(idle||t<1){if(!idle){const ph=(t%.5)/.5;dy=-12*Math.sin(ph*Math.PI);rot=4*Math.sin(ph*2*Math.PI)}}
   else if(t<2){face='listen';const n=pulse(t,EV.mel,.12),sw=Math.sin(t*Math.PI*2.2);dy=10*n-4;rot=5*sw;sx=1+.02*n;sy=1-.02*n}
   else if(t<3){const hp=pulse(t,EV.answer,.11);face=hp>.4?'sing':'sing2';dy=-22*hp;sx=1-.02*hp;sy=1+.03*hp}
-  else{face='cheer';const x=(t-3)/.42;if(x<1)dy=-60*Math.sin(x*Math.PI);const land=Math.max(0,1-Math.abs((t-3.42)/.08));sx=1+.03*land;sy=1-.03*land}
+  else{face='cheer';const x=(t-3)/.62;if(x<1){const up=x<.3?outc(x/.3):x<.55?1-.06*((x-.3)/.25):1-.06-.94*Math.pow((x-.55)/.45,2);dy=-95*up}}   /* 17 Dec beat 5: jumps on POP! with a little hang time, lands as the show ends */
   return {dy:dy*L.MS/1.18,sx,sy,rot,face}}
 let NOMIC=false,lastT=0,lastIdle=true;
 function scene(t,layer,idle){
@@ -221,7 +221,7 @@ function start(){
     for(const s of [sc,s1,s2])s.setAttribute('viewBox',`0 0 ${W} ${H}`);
     lastT=t;lastIdle=idle;sc.innerHTML=scene(t,'c',idle);const gl=scene(t,'g',idle);s1.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'a$1');s2.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'b$1');
     roll.style.top=((t*240)%(H+240)-120)+'px';
-    if(!idle&&t>=DUR+.35)return off();
+    if(!idle&&t>=DUR+.32)return off();
     requestAnimationFrame(draw)}
   const SHOWAT=DRAW.face+.85;let DR_last=0,burstSnd=0;const dspd=t=>{const d=drawIn(t);return d&&t>DRAW.d0&&t<DRAW.d1?d.spd:0};
   // 17 Dec: little synth sounds for each moment (the phone only plays sound after the first tap, so these start at PRESS START)
@@ -252,13 +252,13 @@ function start(){
     catch(e){}finally{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}}
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();go()});
   function off(){
-    if(ended)return;ended=true;try{tv.width=tv.height=0;tv.remove()}catch(e){}   /* 17 Dec: free its 11 MB */try{if(src)src.stop(src.context.currentTime+.25)}catch(e){}
+    if(ended)return;ended=true;try{tv.width=tv.height=0;tv.remove()}catch(e){}   /* 17 Dec: free its 11 MB */try{if(src)src.stop(src.context.currentTime+1.0)}catch(e){}   /* 17 Dec: let the POP! hit ring out under his jump */
     // the small hop into Record (locked 14 Dec): he leaves the logo and hops up into his TAP ME! spot on the TV underneath;
     // his spring sends a soft ripple that makes the logo waver and dissolve
     if(window.CRT&&CRT.intro&&typeof cur!=='undefined'&&cur==='record'){
       NOMIC=true;const W=innerWidth,H=(window.fullH?fullH():innerHeight);L=layout(W,H);sc.innerHTML=scene(lastT,'c',lastIdle);const gl=scene(lastT,'g',lastIdle);s1.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'a$1');s2.innerHTML=gl.replace(/\bg(lf|sc|hg|hc)/g,'b$1');
       const p=micPose(lastT,lastIdle);b.style.background='transparent';b.querySelectorAll('.fx').forEach(e=>e.style.display='none');b.style.pointerEvents='none';
-      CRT.intro({x:L.MX,y:L.MY+p.dy,s:L.MS,go:t0!==null});
+      CRT.intro({x:L.MX,y:L.MY+p.dy,s:L.MS,go:t0!==null,toMic:true});   // 17 Dec beat 5: straight to his spot, then 3-2-1 GO!
       const a=b.animate([{opacity:1,transform:'none'},{opacity:1,transform:'none',offset:.22},{opacity:.75,transform:'translateX(-7px) skewX(-5deg)',offset:.34},{opacity:.5,transform:'translateX(6px) skewX(4deg)',offset:.48},{opacity:.25,transform:'translateX(-3px) skewX(-2deg)',offset:.66},{opacity:0,transform:'none'}],{duration:760,easing:'linear',fill:'forwards'});
       a.onfinish=()=>{b.remove();line.remove();st.remove();window.dispatchEvent(new Event('echopop-boot-done'))};return}
     // anywhere else: CRT switch-off (squash to a line, then a dot, then gone)
