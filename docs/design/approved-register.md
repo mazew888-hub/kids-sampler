@@ -71,3 +71,17 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - The notes still said the Library close has a CRT glitch; you removed it (chat, before v31). Corrected.
 - The "remove a favourite = hold for X" line is superseded by the swipe. Marked.
 - The opening line now points back to this register.
+
+
+## Section B status (16 Dec, after the fixes — NOT pushed)
+
+- B1 FIXED (needs phone check): work surfaces were reallocated every frame; now grow-only, picture cut once per grab, work limited to the row's area.
+- B2 FIXED: switching rows lets the up row finish its wave + landing pulse, then the new row rises (~0.6s).
+- B3 SAMPLE, awaiting choice: shelf buddies hunker down under a lifted row (alt: row grows upward only).
+- B4 SAMPLE: outline draw slowed (~1.3s), turn-on flash white instead of grey. Power-on can't make sound: iPhone blocks all audio until the first touch.
+- B5 FIXED red line (reveal stroke narrowed). POOF SAMPLE: rainbow-coloured puffs, no white wash.
+- B6 FIXED (needs phone check): mic asked during the logo show, closed straight away, audio back to playback.
+- B7 FIXED: flick peak kept below the status bar.
+- B8 NO CHANGE: no sounds while recording on purpose (the mic would record them); Most Loved/guide already have sounds — they were silent in the recording because of A4.
+- B9 SAMPLE: second recording rewinds the old scene into his mic (~0.6s), buddies pop into sparks, buttons fade, then 3-2-1.
+- B10 FIXED the skipped drop (frame-capped clock). Empty panel with 2 entries: still open, needs a design.
