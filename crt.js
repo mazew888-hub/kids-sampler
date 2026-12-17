@@ -561,6 +561,7 @@ async function startFlow(){if(FLOW.busy||['leap','count','rec','stopped','intro'
     [BL,YE,OR].forEach((c,j)=>addFx(.55,q=>ring(m0.x,m0.y,(92+(70+26*j)*eout(q))*m0.s/.95,c,6*(1-q)+1,1-q)));burst(m0.x,m0.y,110*m0.s/.95,230*m0.s/.95,12,.5);echo(1)}
   if(!navigator.mediaDevices||!window.MediaRecorder){bubble("CAN'T HERE");FLOW.busy=false;return}
   // the phone only asks for the mic sometimes: he says TAP ALLOW! only if we're actually left waiting
+  if(window.__micOK)MICOK=true;   // already said yes during the logo
   const t0=now(),askT=setTimeout(()=>{if(!MICOK){react('listen2',15000);bubble('TAP ALLOW!')}},650);
   let stream;try{try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}stream=await getMic({echoCancellation:false,noiseSuppression:false,autoGainControl:false})}
   catch(e){clearTimeout(askT);FLOW.busy=false;react('grumpy',2600);bubble('I NEED EARS!');M.hop=q12(now());M.hopA=.8;setTimeout(()=>{if(M.mode==='hero'||M.mode==='rest')bubble(M.mode==='hero'?'TAP ME!':'AGAIN?')},2600);return}

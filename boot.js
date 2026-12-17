@@ -141,7 +141,14 @@ function start(){
     const join=()=>{if(ended||src||!c||!buf||c.state!=='running')return;const el=(performance.now()-t0)/1000;if(el>buf.duration-.2)return;
       try{src=c.createBufferSource();src.buffer=buf;const gn=c.createGain();gn.gain.value=1;src.connect(gn);gn.connect((typeof master!=='undefined'&&master)||c.destination);src.start(0,Math.max(0,el))}catch(e){src=null}};
     if(c){if(c.state==='running')join();else{try{const p=c.resume();if(p&&p.then)p.then(join)}catch(e){}c.onstatechange=join;setTimeout(join,250);setTimeout(join,700)}}
+    // the iPhone asks for the mic on every launch: ask NOW, while the logo plays, so he isn't left waiting on 'TAP ALLOW!' later.
+    // we only want the yes: the mic is closed again straight away and the audio goes back to normal playback
+    setTimeout(primeMic,350);
   }
+  async function primeMic(){try{if(window.__micOK||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
+      try{const q=navigator.permissions&&await navigator.permissions.query({name:'microphone'});if(q&&q.state==='granted'){window.__micOK=true;return}}catch(e){}
+      const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());window.__micOK=true}
+    catch(e){}finally{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}}
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();go()});
   function off(){
     if(ended)return;ended=true;try{if(src)src.stop(src.context.currentTime+.25)}catch(e){}
