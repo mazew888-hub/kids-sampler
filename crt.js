@@ -91,7 +91,7 @@ function sprite(key,inner,x,y,w,h,res,defs=''){const c=SPR[key];if(c)return c;if
   img.onload=()=>{const cv=document.createElement('canvas');cv.width=pw;cv.height=ph;cv.getContext('2d').drawImage(img,0,0,pw,ph);
     // SPEED (21:41): each picture is encoded once here (a small hitch), so the face warm-up below only runs in quiet moments
     const done=url=>{SPR[key]={cv,url,x,y,w,h,res};delete sprWait[key];spriteReady()};
-    let url='';if(!/^(st|rb)\|/.test(key))try{url=cv.toDataURL('image/png')}catch(e){}done(url)};
+    let url='';if(!/^(st|rb)\|/.test(key))try{url=cv.toDataURL('image/png')}catch(e){}PERF.built=(PERF.built||0)+1;done(url)};
   img.onerror=()=>{delete sprWait[key]};
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);return null}
 let readyT=0;function spriteReady(){clearTimeout(readyT);readyT=setTimeout(()=>{drawBuddies();micLast='';BASE.dirty=true;loop()},16)}
@@ -527,10 +527,35 @@ function faceNow(t,f){if(FT.cur==null)FT.cur=f;
 function echo(v=1){ECHO.push({t:now(),v});if(ECHO.length>4)ECHO.shift();loop()}
 function micFX(t){while(ECHO.length&&t-ECHO[0].t>.8)ECHO.shift();
   return {gk:M.mode==='rec'?Math.min(1,LIVE.level*1.1):0,echo:ECHO.map(e=>[Math.round((t-e.t)/.8*24)/24,e.v])}}
-function frame(){raf=0;if(root.classList.contains('hide'))return;const t=now();
+// ---------- HITCH METER (17 Dec): hidden; tap the top-left corner 5 times fast (or open with ?perf) ----------
+// Logs every slow frame on the phone with what was going on, so speed fixes are aimed at what the device actually struggles with.
+const PERF={on:false,last:0,ph:{},log:[],n:0,sum:0,frames:0,t0:0,lastTouch:0,lastTouchType:'',el:null,
+  mark(k){const n=performance.now();this.ph[k]=(this.ph[k]||0)+(n-this.t0);this.t0=n},
+  begin(){const a=performance.now(),gap=this.last?a-this.last:16.7;this.last=a;this.t0=a;this.ph={};this.frames++;this.gapNow=gap;return a},
+  end(a){const work=performance.now()-a,gap=this.gapNow;this.sum+=work;
+    const known=Object.values(this.ph).reduce((x,y)=>x+y,0);this.ph.rest=Math.max(0,work-known);
+    if(gap>34&&gap<1500){this.n++;const e={at:+(a/1000).toFixed(2),gap:Math.round(gap),work:+work.toFixed(1),ph:Object.fromEntries(Object.entries(this.ph).filter(([k,v])=>v>.5).map(([k,v])=>[k,+v.toFixed(1)])),
+        mode:M.mode,lift:BUL.held?'held':BUL.rel?'letgo':BUL.ant>0?'start':'',fx:fx.length,poof:PFX.length,lib:!!(window.CRTLIB&&CRTLIB.isOpen&&CRTLIB.isOpen()),touch:this.lastTouchType?`${this.lastTouchType} ${Math.round(a-this.lastTouch)}ms ago`:'',busyOutside:Math.round(gap-work-16.7),picturesBuilt:PERF.built||0};PERF.built=0;
+      this.log.push(e);if(this.log.length>400)this.log.shift()}
+    if(this.on&&this.frames%15===0)this.show()},
+  show(){if(!this.el){const d=document.createElement('div');d.style.cssText='position:fixed;left:6px;top:calc(env(safe-area-inset-top) + 4px);z-index:2147483646;font:600 11px/1.3 -apple-system,monospace;color:#FFF3DC;background:rgba(0,0,0,.72);padding:5px 7px;border-radius:7px;pointer-events:auto';
+      d.innerHTML='<span id="pfT"></span><br><button id="pfC" style="font:inherit;margin-top:3px;background:#3a3036;color:#FFF3DC;border:0;border-radius:5px;padding:3px 7px">Send log</button> <button id="pfX" style="font:inherit;background:#3a3036;color:#FFF3DC;border:0;border-radius:5px;padding:3px 7px">Clear</button> <button id="pfH" style="font:inherit;background:#3a3036;color:#FFF3DC;border:0;border-radius:5px;padding:3px 7px">Hide</button>';document.body.appendChild(d);this.el=d;
+      d.addEventListener('pointerdown',e=>e.stopPropagation(),true);
+      d.querySelector('#pfC').onclick=()=>this.send();d.querySelector('#pfX').onclick=()=>{this.log=[];this.n=0};d.querySelector('#pfH').onclick=()=>this.toggle(false)}
+    this.el.style.display='';const avg=this.sum/Math.max(1,this.frames);this.el.querySelector('#pfT').textContent=`HITCH METER · ${this.n} slow frames · avg work ${avg.toFixed(1)}ms`;},
+  toggle(on){this.on=on;try{localStorage.setItem('ep_perf',on?'1':'')}catch(e){}if(this.el)this.el.style.display=on?'':'none';if(on)this.show()},
+  text(){const ua=navigator.userAgent,hdr=`Echo Pop hitch log · ${new Date().toISOString()} · ${ua} · dpr ${devicePixelRatio} · ${innerWidth}x${innerHeight} · frames ${this.frames} · avg work ${(this.sum/Math.max(1,this.frames)).toFixed(1)}ms · slow ${this.n}`;
+    return hdr+'\n'+this.log.map(e=>JSON.stringify(e)).join('\n')},
+  async send(){const tx=this.text();try{if(navigator.share){await navigator.share({title:'Echo Pop hitch log',text:tx});return}}catch(e){}try{await navigator.clipboard.writeText(tx);alertish('Hitch log copied')}catch(e){}}};
+function alertish(m){try{bubble(m);setTimeout(()=>bubble(''),1500)}catch(e){}}
+{let taps=[];addEventListener('pointerdown',e=>{PERF.lastTouch=performance.now();PERF.lastTouchType='down';if(e.clientX<60&&e.clientY<70){const n=performance.now();taps=taps.filter(x=>n-x<2000);taps.push(n);if(taps.length>=5){taps=[];PERF.toggle(!PERF.on)}}},true);
+  addEventListener('pointerup',()=>{PERF.lastTouch=performance.now();PERF.lastTouchType='up'},true);addEventListener('pointermove',()=>{PERF.lastTouch=performance.now();PERF.lastTouchType='move'},true);
+  try{if(/[?&]perf\b/.test(location.search)||localStorage.getItem('ep_perf'))setTimeout(()=>PERF.toggle(true),500)}catch(e){}}
+function frame(){const _pa=PERF.begin();frameInner();PERF.end(_pa)}
+function frameInner(){raf=0;if(root.classList.contains('hide'))return;const t=now();
   const lvOn=M.mode==='rec'||M.mode==='stopped'||CV.LV._keep;if(CV.LV._on!==lvOn){CV.LV._on=lvOn;CV.LV.style.display=lvOn?'':'none'}
   if(M.mode==='rec'||M.mode==='stopped')drawLive(t);else if(M.mode==='rewind')rewindFrame(t);else if(rbDirty)drawRB(rbWant);
-  composeBase(t);renderBulge(t);renderPoof(t);
+  PERF.mark('start');composeBase(t);PERF.mark('base');renderBulge(t);PERF.mark('liftedRow');renderPoof(t);PERF.mark('poof');
   if(M.mode==='hero'&&!FLOW.busy){const n=Math.floor((t-heroT0)/1.5);if(n!==heroPulse&&t-heroT0>.6){heroPulse=n;const H=L.hero,cs=[BL,YE,OR];
       [0,1].forEach(j=>addFx(1.3,k=>k<j*.14?'':ring(H.x,H.y,(96+110*eout((k-j*.14)/(1-j*.14)))*H.s/.95,cs[(n+j)%3],4*(1-k)+1,.6*(1-k))));M.hop=q12(t);M.hopA=.25}}
   const p=micPose(t);placeMic(p.x,p.y,p.s,faceNow(t,p.f),p.sx,p.sy,p.rot,FT.F,micFX(t));
@@ -546,7 +571,7 @@ function frame(){raf=0;if(root.classList.contains('hide'))return;const t=now();
   let o='',ob='',ofr='';fx=fx.filter(e=>{const k=(t-e.t0)/e.dur;if(k<0)return true;if(k>1)return false;if(e.back){let r='';try{r=e.draw(k,t)}catch(er){console.error(er);return false}const cut=r.indexOf('\u0001');if(cut<0)ob+=r;else{ob+=r.slice(0,cut);ofr+=r.slice(cut+1)}}else{try{o+=e.draw(k,t)}catch(er){console.error(er);return false}}return true});   // a broken effect is dropped, it never stops the whole screen
   if(o||Lr.FX._h){Lr.FX.innerHTML=o;Lr.FX._h=o}if(ob||Lr.BK._h){Lr.BK.innerHTML=ob;Lr.BK._h=ob}if(ofr||Lr.FR._h){Lr.FR.innerHTML=ofr;Lr.FR._h=ofr}
   // SPEED (21:41): the two glow layers use a 'screen' blend, which makes the phone re-blend the whole screen under them; switch them off while empty
-  {const sb=Lr.BK.ownerSVGElement,sf=Lr.FR.ownerSVGElement,vb=ob?'':'none',vf=ofr?'':'none';if(sb&&sb.style.display!==vb)sb.style.display=vb;if(sf&&sf.style.display!==vf)sf.style.display=vf}
+  PERF.mark('effects');{const sb=Lr.BK.ownerSVGElement,sf=Lr.FR.ownerSVGElement,vb=ob?'':'none',vf=ofr?'':'none';if(sb&&sb.style.display!==vb)sb.style.display=vb;if(sf&&sf.style.display!==vf)sf.style.display=vf}
   const sk=t-shake.t,closing=window.CRTLIB&&CRTLIB.S.st==='closing';
   if(!closing){const tr=sk<.3?`translate(${((Math.random()-.5)*2*shake.a*(1-sk/.3)*FIT.s).toFixed(1)}px,${((Math.random()-.5)*1.4*shake.a*(1-sk/.3)*FIT.s).toFixed(1)}px)`:'';if(W.style.transform!==tr)W.style.transform=tr}
   raf=requestAnimationFrame(frame)}   // keeps ticking while Record is on screen (idle acting); each layer only redraws when it changes
