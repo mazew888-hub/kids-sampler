@@ -92,3 +92,11 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - APPROVED 15 Dec, now in this register: **Startup → Record small hop** — quick squash (x+10%, y-13%), pops up/forward growing with a slight stretch (x-7%, y+9%), bouncy squash landing (x+10%, y-12%) + settle; ripple ring; logo wavers and dissolves; no particles. Was cut to 3-4% on 15 Dec 22:13 by the at-rest head-shape fix; restored in v43. Its pose is now checked automatically (tools/prebuild_check.py, docs/refs/hop-into-tap-me).
 - Head stays one shape AT REST (15 Dec note): the TAP ME bob no longer squashes his head (v43). One-time moves (hop, leap) keep their squash.
 - Every build now runs tools/prebuild_check.py first. Each approved moment added here should get a reference in docs/refs/ when you approve it.
+
+## Decided 17 Dec (voice call, ~10:00)
+- SING-BACK (#38): he is the BACKUP SINGER, the buddy is the main act. He sings along (face, little body dance, his rings pulsing to the sound) but never overpowers the buddy. Nothing shoots down the rainbow from the mic.
+- BEATS overlap: a new hit CUTS OFF the earlier sound in the SAME ROW only; different rows still layer (chords/beats work).
+- OPENING push: not a redesign. Keep every existing moment and order; push each one (squash/stretch, speed, sparks, light bursts). One sample first (the tap), then power-on, title, leap, 3-2-1 one at a time.
+- Head stays round in every squash/stretch; only the body (handle) squashes.
+- Action steps: lead with what to do, no history.
+- Bottom strip: screen measurements added to the hitch log (SCREEN line) to find the cause.
