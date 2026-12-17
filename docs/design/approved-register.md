@@ -100,3 +100,5 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - Head stays round in every squash/stretch; only the body (handle) squashes.
 - Action steps: lead with what to do, no history.
 - Bottom strip: screen measurements added to the hitch log (SCREEN line) to find the cause.
+- 17 Dec ~10:03 OPENING FLOW: a PRESS START / power-on screen first (arcade text); that one press starts all audio and video. Then it flows with no waiting: he gets drawn -> Echo Pop logo -> he bursts out of it -> jumps back and starts the page. No 'comes in, waits, logo, waits, jumps, waits'. Sound can then go on every moment.
+- 17 Dec 10:05 v44 pushed (approved "Can we push that sooner than later"): hitch log SCREEN line only.
