@@ -213,7 +213,7 @@ function poof(x,y,nx,ny){const R=L.k||1;
   PFX.push({t0:now(),dur:11/12,x,y,bx,by,nx,ny,B,R});
   // 20:05: the heart box isn't there during the recording; it BURSTS OUT OF THE IMPACT: shoots out of the smoke stretched,
   // from the hit into its spot, lands with its squash + wobble + sparks, and stays (no second reveal after the sing-back)
-  if(!UIS.early&&S.pads&&S.pads.length){const T=L.tile,hx=x,hy=y;UIS.early=true;let landed=false,done=false;
+  if(!UIS.early&&S.pads&&S.pads.length){const T=L.tile,hx=x+nx*T.s*.6,hy=y+ny*T.s*.6;UIS.early=true;   // starts a box-width in from the wall so it's never cut off by the screen edgelet landed=false,done=false;
     // 20:15: a BIGGER hop, and the impact's light charges it: it launches hot out of the cloud with a light trail, arcs high into the
     // screen and drops into its spot, still glowing, then lands and lets the energy go as a pink ring + sparks
     const FL=.52,HOP=150*R,pos=k=>[hx+(T.x-hx)*k,hy+(T.y-hy)*k-HOP*4*k*(1-k)];   /* 20:20: a real ballistic arc: steady sideways motion, up and down only (it no longer swings out and back) */
