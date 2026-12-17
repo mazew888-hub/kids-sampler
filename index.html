@@ -2,6 +2,31 @@
 <html class="tv" lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* 17 Dec: OPEN-TO-NOW RECORDER. Runs from the moment the page loads (first 3 min, and whenever the hitch meter is open):
+   slow frames, errors, page hide/show, and SOUND: every audio context's state (running/suspended/interrupted), each sound started,
+   and how loud the app's output really is. The hitch log's Send log includes it. */
+(function(){const T0=performance.now(),E=[],t=()=>((performance.now()-T0)/1000).toFixed(2),add=(k,v)=>{E.push(t()+' '+k+(v!==undefined?' '+v:''));if(E.length>600)E.splice(0,100)};
+ const R=window.EPREC={E,add,ctx:[],starts:0,startsWin:0,level:0,peakWin:0,on:true};
+ addEventListener('error',e=>add('ERROR',(e.message||'')+' @'+(e.filename||'').split('/').pop()+':'+e.lineno));
+ addEventListener('unhandledrejection',e=>add('REJECT',String(e.reason&&e.reason.message||e.reason)));
+ document.addEventListener('visibilitychange',()=>add('page',document.visibilityState));
+ ['pointerdown','touchend'].forEach(n=>addEventListener(n,e=>{if(n==='pointerdown')add('tap',Math.round(e.clientX)+','+Math.round(e.clientY))},{capture:true,passive:true}));
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(AC){const W=function(...a){const c=new AC(...a);const id=R.ctx.length;R.ctx.push(c);add('audio#'+id,'created '+c.state+' '+c.sampleRate+'Hz');
+     c.addEventListener&&c.addEventListener('statechange',()=>add('audio#'+id,c.state));
+     try{const an=c.createAnalyser();an.fftSize=512;c.__an=an;const z=c.createGain();z.gain.value=0;AudioNode.prototype.__oc?0:0;an.__z=z;const buf=new Float32Array(512);c.__buf=buf}catch(e){}
+     R.wire&&R.wire(c);return c};W.prototype=AC.prototype;try{Object.setPrototypeOf(W,AC)}catch(e){}window.AudioContext=W;if(window.webkitAudioContext)window.webkitAudioContext=W;
+   const oc=AudioNode.prototype.connect;for(const c of R.ctx)if(c.__an&&!c.__an.__wired){c.__an.__wired=1;oc.call(c.__an,c.__an.__z);oc.call(c.__an.__z,c.destination)}R.wire=c=>{if(c.__an&&!c.__an.__wired){c.__an.__wired=1;oc.call(c.__an,c.__an.__z);oc.call(c.__an.__z,c.destination)}};AudioNode.prototype.connect=function(d,...r){const res=oc.call(this,d,...r);try{const c=this.context;if(d&&c&&d===c.destination&&c.__an&&this!==c.__an)oc.call(this,c.__an)}catch(e){}return res};
+   const S=(window.AudioScheduledSourceNode||AudioBufferSourceNode).prototype,os=S.start;S.start=function(...a){R.starts++;R.startsWin++;return os.apply(this,a)};
+   const rs=AC.prototype.resume;AC.prototype.resume=function(){add('audio','resume asked ('+this.state+')');const p=rs.apply(this,arguments);p&&p.then&&p.then(()=>add('audio','resume ok -> '+this.state),e=>add('audio','resume FAILED '+e));return p}}
+ let last=performance.now(),lastS=performance.now();
+ function f(now){const g=now-last;last=now;const el=(now-T0)/1000;
+   if(g>34&&el>.3)add('slow',Math.round(g)+'ms');
+   for(const c of R.ctx){if(!c.__an)continue;c.__an.getFloatTimeDomainData(c.__buf);let m=0;for(const v of c.__buf)m=Math.max(m,Math.abs(v));R.peakWin=Math.max(R.peakWin,m)}
+   if(now-lastS>500){if(R.startsWin||R.peakWin>.01)add('sound',R.startsWin+' started, loudest '+R.peakWin.toFixed(3)+(R.startsWin&&R.peakWin<.005?'  << SILENT':''));R.startsWin=0;R.peakWin=0;lastS=now}
+   if(el<180||R.on2)requestAnimationFrame(f);else add('recorder','paused after 3 min (opens again with the hitch meter)')}
+ requestAnimationFrame(f);R.restart=()=>{if(R.on2)return;R.on2=true;last=lastS=performance.now();requestAnimationFrame(f)};
+ R.text=()=>'FROM APP OPEN (seconds since open)\n'+R.ctx.map((c,i)=>'audio#'+i+' now '+c.state).join(' · ')+'\n'+E.join('\n')})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>Echo Pop</title>
 <meta name="claude:search" content="Echo Pop, a kids' sampler and sequencer for iPad: record sounds, have them chopped into emoji pads, then build beats, tunes and piano jams from them. Chunky, colourful toy-like buttons on a cream background. Similar to a toy drum machine, step sequencer or voice sampler.">
@@ -19,8 +44,10 @@
    (WebKit bug 237961). The TV, the logo and the turn-on glow are sized to the whole physical screen instead. */
 html.fullh #crt,html.fullh #boot,html.fullh #bootTV,html.fullh #bootline{bottom:auto!important;height:var(--fullh)!important}
 html{min-height:calc(100% + env(safe-area-inset-top))}
-/* 17 Dec v45: the phone log showed html/body (position:fixed, height 100%) stop at 759 of 812 and clip everything below: in full-height mode they take the full screen height too */
-html.fullh,html.fullh body{bottom:auto!important;height:var(--fullh)!important}</style>
+/* 17 Dec v46 STRIP TEST 'Fill B' (switch in the hitch meter): nothing is position:fixed; the page and the TV are laid out in the document at the full screen height */
+html.fullh.fillb,html.fullh.fillb body{position:relative!important;inset:auto!important;height:var(--fullh)!important;overflow:hidden!important}
+html.fullh.fillb #crt,html.fullh.fillb #boot,html.fullh.fillb #bootTV{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:auto!important;height:var(--fullh)!important}</style>
+<script>/* v47: Fill B is the default (it removed the bottom bar on the phone, 17 Dec); the hitch meter can still switch to A */try{if(localStorage.getItem('ep_fill')!=='a')document.documentElement.classList.add('fillb')}catch(e){document.documentElement.classList.add('fillb')}</script>
 <script>(function(){const R=document.documentElement;window.fullH=()=>{const v=parseFloat(getComputedStyle(R).getPropertyValue('--fullh'));return R.classList.contains('fullh')&&v>0?v:innerHeight};function fit(){if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches))return;
   const port=innerHeight>=innerWidth,sh=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width),h=Math.max(innerHeight,sh);
   R.style.setProperty('--fullh',h+'px');R.classList.toggle('fullh',h>innerHeight+1)}fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300))})()</script>
