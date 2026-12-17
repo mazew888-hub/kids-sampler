@@ -657,7 +657,7 @@ function drawLive(t){
       head=Math.max(L.LA,head);if(head>LIVE.rb&&revealRB(LIVE.rb,head))LIVE.rb=head;BASE.dirty=false;
     headAt(at(head),.6,big);return}
   if(!LIVE.zipped){LIVE.zipped=1;for(let j=0;j<8;j++)imgHide('pu'+j);{const dv=visEnd(),e=at(dv),e2=at(dv-20),nl=Math.hypot(e[0]-e2[0],e[1]-e2[1])||1;poof(e[0],e[1],(e2[0]-e[0])/nl,(e2[1]-e[1])/nl);
-      addFxB(LIVE.stretch+.5,q=>{const d=dv+(L.LA-dv)*ease(q);return energy(d,-1,'#FFE6BE',6,160,1-q*q)},now()+.3);   // starts once the smoke has burst (it was washing over the hit)tone(900,500,LIVE.stretch,.05,'sine');
+      /* (19:45) removed: the cream light that ran back up the rainbow to the mic (never asked for; it washed over the hit) */tone(900,500,LIVE.stretch,.05,'sine');
       try{CV.LV.animate([{opacity:1},{opacity:.55},{opacity:1}],{duration:520,iterations:4,easing:'ease-in-out'})}catch(err){}}Lr.TOP.innerHTML='';imgHide('head');rbHead=Infinity;rbDirty=false;BASE.dirty=true}
   const k=eout((v-LIVE.zip)/LIVE.stretch);if(LIVE.lastK===1)return;LIVE.lastK=k>=1?1:k;
   const span=REC_MAX+(Math.max(.5,LIVE.stopAt)-REC_MAX)*k,fEnd=Math.min(1,LIVE.stopAt/span),c=ctxOf('LV');
