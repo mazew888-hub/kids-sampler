@@ -548,7 +548,7 @@ const PERF={on:false,last:0,ph:{},log:[],n:0,sum:0,frames:0,t0:0,lastTouch:0,las
     return hdr+'\n'+this.log.map(e=>JSON.stringify(e)).join('\n')},
   async send(){const tx=this.text();try{if(navigator.share){await navigator.share({title:'Echo Pop hitch log',text:tx});return}}catch(e){}try{await navigator.clipboard.writeText(tx);alertish('Hitch log copied')}catch(e){}}};
 function alertish(m){try{bubble(m);setTimeout(()=>bubble(''),1500)}catch(e){}}
-{let taps=[];addEventListener('pointerdown',e=>{PERF.lastTouch=performance.now();PERF.lastTouchType='down';if(e.clientX<60&&e.clientY<70){const n=performance.now();taps=taps.filter(x=>n-x<2000);taps.push(n);if(taps.length>=5){taps=[];PERF.toggle(!PERF.on)}}},true);
+{let taps=[];addEventListener('pointerdown',e=>{PERF.lastTouch=performance.now();PERF.lastTouchType='down';if(e.clientX<120&&e.clientY<115){const n=performance.now();taps=taps.filter(x=>n-x<2000);taps.push(n);if(taps.length>=5){taps=[];PERF.toggle(!PERF.on)}}},true);
   addEventListener('pointerup',()=>{PERF.lastTouch=performance.now();PERF.lastTouchType='up'},true);addEventListener('pointermove',()=>{PERF.lastTouch=performance.now();PERF.lastTouchType='move'},true);
   try{if(/[?&]perf\b/.test(location.search)||localStorage.getItem('ep_perf'))setTimeout(()=>PERF.toggle(true),500)}catch(e){}}
 function frame(){const _pa=PERF.begin();frameInner();PERF.end(_pa)}
