@@ -219,7 +219,7 @@ function poof(x,y,nx,ny){const R=L.k||1;
     const FL=.52,cx_=T.x+nx*95*R,cy_=Math.min(hy,T.y)-190*R,pos=k=>{const a=(1-k)*(1-k),b=2*k*(1-k),c_=k*k;return [a*hx+b*cx_+c_*T.x,a*hy+b*cy_+c_*T.y]};
     sparks(hx,hy,'#FFE6BE');
     addFx(FL+.55,q=>{const v=q*(FL+.55);
-      if(v<FL){const k=q12(v)/FL,[px_,py_]=pos(k),z=.35+.8*eout(Math.min(1,k*1.6))-.15*Math.max(0,k-.6)/.4,str=1+.35*(1-k)-.25*Math.max(0,k-.75)/.25,rot=-25*Math.sin(Math.PI*k)*nx,heat=1-k*.6;let o='';
+      if(v<FL){const k=q12(v)/FL,[px_,py_]=pos(k),z=.35+.8*eout(Math.min(1,k*1.6))-.15*Math.max(0,k-.6)/.4,str=1+.35*(1-k)-.25*Math.max(0,k-.75)/.25,rot=nx*(-24*Math.pow(Math.max(0,1-k/.42),1.5)+5*Math.sin(Math.PI*Math.max(0,(k-.55)/.45))),   /* 20:18: tilts with the launch, straightens by the top, falls upright (no staying tilted) */heat=1-k*.6;let o='';
         // light trail: a streak of the impact's light following its path (cream core, wide faint pink around it), no pink disc
         {const pts=[];for(let n=0;n<=10;n++){const kk=Math.max(0,k-.32*(1-n/10));pts.push(pos(kk))}const dd='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
           o+=`<path d="${dd}" fill="none" stroke="${PK}" stroke-width="${(T.s*.55*heat).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${(.22*heat).toFixed(2)}"/><path d="${dd}" fill="none" stroke="#FFF3DC" stroke-width="${(T.s*.16*heat).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity="${(.85*heat).toFixed(2)}"/>`}
