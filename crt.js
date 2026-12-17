@@ -55,7 +55,7 @@ function parts(){let cov='',wash='',hand='';PIECES=[];
       wash+=`<defs><linearGradient id="wh${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity="0"/><stop offset=".5" stop-color="${col}" stop-opacity="${Math.min(1,.75+.25*k).toFixed(2)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><rect x="${Lx.toFixed(1)}" y="${(cy-(58+8*k)*L.k).toFixed(1)}" width="${w.toFixed(1)}" height="${((116+16*k)*L.k).toFixed(1)}" fill="url(#wh${u})"/>`;
       const c0=cov.length,w0=wash.length,h0=hand.length;
       for(const [x,side,real] of [[Lx,-1,Lx===g.xa?g.starts:g.ends],[Rx,1,Rx===g.xb?g.ends:g.starts]])if(real)hand+=handle(x,cy,side,col,`${u}_${side}`);
-      {const m=34*L.k;PIECES.push({i,r:g.r,under:cov.slice(cov.lastIndexOf('<defs><linearGradient id="cv'))+wash.slice(wash.lastIndexOf('<defs><linearGradient id="wh')),hand:hand.slice(h0),x:Lx-m,y:cy-80*L.k,w:w+2*m,h:160*L.k})}}});
+      {const m=34*L.k;PIECES.push({i,r:g.r,Lx,pw:w,cy,e,col,hands:[[Lx,-1,Lx===g.xa?g.starts:g.ends],[Rx,1,Rx===g.xb?g.ends:g.starts]].filter(z=>z[2]).map(z=>[z[0],z[1]]),under:cov.slice(cov.lastIndexOf('<defs><linearGradient id="cv'))+wash.slice(wash.lastIndexOf('<defs><linearGradient id="wh')),hand:hand.slice(h0),x:Lx-m,y:cy-80*L.k,w:w+2*m,h:160*L.k})}}});
   return [cov,wash,hand]}
 function litSVG(){let o='';for(const i in lit){if(!lit[i]||!S.pads[i]||S.pads[i].lib)continue;const col=COLORS[colOf(+i)][0];
   for(const g of segsOf(+i)){const Lx=Math.min(g.xa,g.xb),w=Math.abs(g.xb-g.xa);if(w<3)continue;const u='lt'+i+'_'+g.r.y;
@@ -350,16 +350,34 @@ function centred(h){TMP.innerHTML=h;try{TMP.querySelectorAll('g[transform^="tran
 function hashS(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;return (h>>>0).toString(36)+str.length}
 const PKEYS=[];
 function pieceSprite(pre,svg,p){if(!svg)return true;const k=pre+'|'+hashS(svg+pxu);const sn=v=>Math.floor(v*pxu)/pxu,x=sn(p.x),y=sn(p.y),w=Math.ceil((p.x+p.w-x)*pxu)/pxu,h=Math.ceil((p.y+p.h-y)*pxu)/pxu;const sp=sprite(k,svg,x,y,w,h,pxu);if(sp&&PKEYS.indexOf(k)<0){PKEYS.push(k);if(PKEYS.length>60){const old=PKEYS.shift();delete SPR[old]}}return sp}
-function drawBars(c,which){if(which==='none')return;const E=env();if(!E)return;const on=new Path2D(),off=new Path2D();
-  for(const r of L.rows){const n=Math.abs(r.x1-r.x0);for(let k=0;k<n;k+=3){const f=r.f0+k/n*(r.f1-r.f0);if(f>1)break;const x=r.x0+Math.sign(r.x1-r.x0)*k,v=E[Math.min(E.length-1,Math.floor(f*E.length))],h=Math.max(2,v*80*L.k);
-    const isOn=partAt(f)>=0;if(isOn&&which==='off')continue;const P=isOn?on:off;P.moveTo(x,r.y-h/2);P.lineTo(x,r.y+h/2)}}
+function drawBars(c,which,pc){if(which==='none')return;const E=env();if(!E)return;const on=new Path2D(),off=new Path2D();
+  for(const r of (pc?[pc.r]:L.rows)){const n=Math.abs(r.x1-r.x0);for(let k=0;k<n;k+=3){const f=r.f0+k/n*(r.f1-r.f0);if(f>1)break;const x=r.x0+Math.sign(r.x1-r.x0)*k,v=E[Math.min(E.length-1,Math.floor(f*E.length))],h=Math.max(2,v*80*L.k);
+    const pa=partAt(f),isOn=pa>=0;if(isOn&&which==='off')continue;if(pc&&pa!==pc.i)continue;const P=isOn?on:off;P.moveTo(x,r.y-h/2);P.lineTo(x,r.y+h/2)}}
   c.save();c.strokeStyle=INK;c.lineWidth=1.5;c.lineCap='round';c.globalAlpha=.8;c.stroke(on);c.globalAlpha=.28;c.stroke(off);c.restore()}
+// SPEED (17 Dec self-test: dragging a part = the one slow spot, because every drag step rebuilt the part's picture):
+// parts are now drawn straight onto the canvas with the same colours, gradients and glow. Only the glowing handle bar is a
+// picture, made once per colour and reused, so a drag never builds a picture.
+function handleGlow(lc){const k=L.k,h=54*k,w=3.5*Math.sqrt(k),m=30,x0=-w/2-m,y0=-h-m,W=w+2*m,H=2*h+2*m;
+  const svg=`<defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lc}" stop-opacity="0"/><stop offset=".24" stop-color="${lc}"/><stop offset=".43" stop-color="#FFFFFF"/><stop offset=".57" stop-color="#FFFFFF"/><stop offset=".76" stop-color="${lc}"/><stop offset="1" stop-color="${lc}" stop-opacity="0"/></linearGradient></defs><rect x="${-w/2}" y="${-h}" width="${w}" height="${2*h}" rx="${w/2}" fill="url(#hg)" ${G}/>`;
+  return sprite('hb|'+lc+'|'+k.toFixed(3)+'|'+pxu,svg,x0,y0,W,H,pxu)}
+function drawPiece(c,p,withBars){const k=L.k,{Lx,cy,e,col}=p,w=p.pw;
+  let g=c.createLinearGradient(Lx,0,Lx+w,0);g.addColorStop(0,'rgba(20,19,22,0)');g.addColorStop(e,'#141316');g.addColorStop(1-e,'#141316');g.addColorStop(1,'rgba(20,19,22,0)');c.fillStyle=g;c.fillRect(Lx,cy-34*k,w,68*k);
+  const n=parseInt(col.slice(1),16),rgb=`${n>>16},${(n>>8)&255},${n&255}`;
+  g=c.createLinearGradient(0,cy-58*k,0,cy+58*k);g.addColorStop(0,`rgba(${rgb},0)`);g.addColorStop(.5,`rgba(${rgb},.75)`);g.addColorStop(1,`rgba(${rgb},0)`);c.fillStyle=g;c.fillRect(Lx,cy-58*k,w,116*k);
+  if(withBars)drawBars(c,'part',p);
+  const lc=light(col,.35),hs=handleGlow(lc);
+  for(const [x,side] of p.hands){if(hs)c.drawImage(hs.cv,x+hs.x,cy+hs.y,hs.w,hs.h);
+    c.save();c.globalCompositeOperation='screen';c.globalAlpha=.65;
+    const ell=(ex,ey,rx,ry,stops)=>{c.save();c.translate(ex,ey);c.scale(rx,ry);const rg=c.createRadialGradient(0,0,0,0,0,1);stops.forEach(([o,cl])=>rg.addColorStop(o,cl));c.fillStyle=rg;c.beginPath();c.arc(0,0,1,0,7);c.fill();c.restore()};
+    const ca=h=>[[0,`rgba(${h},.95)`],[.45,`rgba(${h},.75)`],[1,`rgba(${h},0)`]];
+    ell(x+side*3,cy-10.5,7.5,3,ca('59,167,211'));ell(x+side*3,cy,7.5,3,ca('246,180,28'));ell(x+side*3,cy+10.5,7.5,3,ca('229,87,31'));
+    ell(x,cy,6,10,[[0,'#FFFFFF'],[.28,'rgba(255,246,226,.95)'],[.6,'rgba(255,233,196,.35)'],[1,'rgba(255,233,196,0)']]);c.restore()}
+  return !!hs}
 function partsPic(kind){if(!BASE.pt&&kind!=='bars')return null;const C=partsPic.c||(partsPic.c={}),key=BASE.pt+'|'+pxu+'|'+L.W;if(C.key!==key){C.key=key;C.ready={}}
   if(C.ready[kind])return C.ready[kind];
-  // each piece = its box + its own bars + its handles in one small picture, so the handles' screen glow blends exactly as before
-  const sps=kind==='bars'?[]:PIECES.map(p=>pieceSprite(kind==='box'?'pb':'pa',p.under+(kind==='box'?'':pieceBars(p))+p.hand,p));if(sps.some(x=>!x))return null;
+  if(kind!=='bars'&&PIECES.some(p=>!handleGlow(light(p.col,.35))))return null;   // the handle glow picture is still being made (first time only)
   const CVS=partsPic.cvs||(partsPic.cvs={}),cv=CVS[kind]||(CVS[kind]=document.createElement('canvas')),W_=Math.max(2,Math.round(L.W*pxu)),H_=Math.max(2,Math.round(L.H*pxu));if(cv.width!==W_||cv.height!==H_){cv.width=W_;cv.height=H_}const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W_,H_);c.setTransform(pxu,0,0,pxu,0,0);
-  drawBars(c,kind==='all'?'off':kind==='bars'?'both':'none');sps.forEach(sp=>{if(sp&&sp!==true)c.drawImage(sp.cv,sp.x,sp.y,sp.w,sp.h)});
+  drawBars(c,kind==='all'?'off':kind==='bars'?'both':'none');if(kind!=='bars')PIECES.forEach(p=>drawPiece(c,p,kind==='all'));
   return C.ready[kind]={cv,res:pxu}}
 const STAT={};let statN=0;function statSprite(h){if(!h)return null;let c=STAT[h];if(!c){c=STAT[h]={src:centred(h),id:++statN};const ks=Object.keys(STAT);if(ks.length>14)for(const k of ks.slice(0,ks.length-14)){delete SPR['st|'+STAT[k].id];delete STAT[k]}}
   return sprite('st|'+c.id,c.src,0,0,L.W,L.H,pxu)}
