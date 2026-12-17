@@ -77,7 +77,7 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 
 - B1 FIXED (needs phone check): work surfaces were reallocated every frame; now grow-only, picture cut once per grab, work limited to the row's area.
 - B2 FIXED: switching rows lets the up row finish its wave + landing pulse, then the new row rises (~0.6s).
-- B3 SAMPLE, awaiting choice: shelf buddies hunker down under a lifted row (alt: row grows upward only).
+- B3 APPROVED (18:49 "Agreed"): shelf buddies hunker down under a lifted row, squash capped at 24% (less than the first sample).
 - B4 SAMPLE: outline draw slowed (~1.3s), turn-on flash white instead of grey. Power-on can't make sound: iPhone blocks all audio until the first touch.
 - B5 FIXED red line (reveal stroke narrowed). POOF SAMPLE: rainbow-coloured puffs, no white wash.
 - B6 FIXED (needs phone check): mic asked during the logo show, closed straight away, audio back to playback.
