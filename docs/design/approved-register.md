@@ -134,3 +134,6 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - SOUND FLOW (musical, not literal SFX): PRESS START arcade chime -> while drawn, soft zips on fast pushes + a hum rising as the light builds -> his burst lands on the first note of the TITLE JINGLE -> jingle plays through the logo, POP! is its big hit -> his jump is a quick rising run of notes in the jingle's key, landing on the note that starts the count -> 3, 2, 1 climb in pitch -> GO! lands on the resolving chord. One piece of music from Press Start to GO. (No 'boing'.)
 - BEAT 8 stays as approved (light zips, poof on the wall, heart box hops out, piano run/chord/ding) + the new eased speed-up flows into it.
 - BEAT 10: after every buddy has sung, they all hop together ONCE, like a bow, and the heart box glows on that.
+- 17 Dec ~11:10 (voice) 3-2-1 numbers: energetic but NOT too violent.
+- BEAT 5 big jump needs real HANG TIME (not a zip to the corner), plus a little MOTION BLUR with a SUBTLE rainbow / chromatic-aberration fringe.
+- After the hang-time fix: render a clip of beats 1-6.
