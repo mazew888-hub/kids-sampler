@@ -116,3 +116,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 17 Dec 10:55 CORE FLOW BOARD APPROVED ("Yes, it is the flow"): docs/design/boards/2026-12-17-core-flow-board.png, 12 beats.
 - 17 Dec 10:56 BUILD ORDER: first chunk = beats 1-4 (Press Start, TV on, drawn, logo). Chunks get joined after.
 - 17 Dec 10:57 ALL four beats (1-4) get pushed. Before rendering anything, talk through each moment in detail, one at a time, to agree where the emphasis goes.
+- 17 Dec 10:58 BEAT 1 PRESS START: should feel celebratory, like pressing start on an arcade machine (not literally 'electric').
