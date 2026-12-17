@@ -150,4 +150,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 17 Dec 14:39 (voice) BURST, LOGO + POP! at 1x (good). JUMP: needs more energy; even 1.25x still feels slow.
 - 17 Dec 14:39 (voice) JUMP feels LINEAR: wants more contrast in the movement (fast/slow), more energy.
 - 17 Dec 14:40 (voice) CLEARING OLD SOUNDS before a new take: no rewind. Everything stays where it is and just POOFS into smoke.
-- 17 Dec 14:41 (voice) '0.8' -> taken as 3, 2, 1, GO! at 0.8x (beats 600 -> 750 ms). CONFIRM it was the count part.
+- 17 Dec 14:41 (voice) 3, 2, 1, GO! at 0.8x (beats 600 -> 750 ms), confirmed by voice.
