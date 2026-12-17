@@ -221,7 +221,7 @@ function renderPoof(t){const c=CV.PF;if(!PFX.length){if(c._used){clearCV('PF');c
   const d=FIT.dpr,px=Math.max(2,Math.round(3*FIT.s*d)),Q=renderPoof.q||(renderPoof.q=document.createElement('canvas')),QW=Math.ceil(c.width/px),QH=Math.ceil(c.height/px);
   if(Q.width!==QW||Q.height!==QH){Q.width=QW;Q.height=QH}const q=Q.getContext('2d',{willReadFrequently:true});q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,QW,QH);
   const k_=FIT.s*d/px;
-  const G=[.3,.5,.68,.82,.92,1,1.03,1.05,1.06,1.07,1.08],DS=[0,0,0,0,0,.12,.28,.46,.64,.82,.97],SL=[.45,.85,1,1,.92,.75,.55,.38,.22,.1,0],CU=[0,0,0,.25,.55,.85,1.1,1.3,1.5,1.6,1.7];
+  const G=[.3,.5,.68,.82,.92,1,1.03,1.05,1.06,1.07,1.08],DS=[0,0,0,0,0,.12,.28,.46,.64,.82,.97],SL=[.75,1,0,0,0,0,0,0,0,0,0]   /* 19:58: the rainbow spikes are only there for the first 2 drawings */,CU=[0,0,0,.25,.55,.85,1.1,1.3,1.5,1.6,1.7];
   const CR='#F6EEDA',SH='#CDBE9E',LANE=[['#3BA7D3','#8FD3EE'],['#F6B41C','#FFE08A'],['#E5571F','#FF9A6A']];
   for(const P of PFX){const f=Math.min(10,Math.floor((t-P.t0)*12)),{x,y,nx,ny,R}=P,tx=-ny,ty=nx,rnd=P.rnd||(P.rnd=(()=>{let s_=Math.floor(Math.random()*1e6)+7;return()=>{s_=(s_*16807)%2147483647;return s_/2147483647}})());
     if(!P.L){P.L=[];for(const sd of [-1,1])for(let j=0;j<9;j++){const a=rnd()*2-1,b=Math.pow(rnd(),1.6);P.L.push({sd,a,b,r:(9+11*rnd())*(1-.3*Math.abs(a)),hx:rnd(),hy:rnd()})}
