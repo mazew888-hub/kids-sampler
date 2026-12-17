@@ -130,3 +130,7 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - BEAT 7 RECORDING: on GO the rainbow shoots out of him like a launch; it pulses brighter/wider with the voice; he mouths along; louder bits throw little sparks along the track. The rainbow's motion round the ELBOWS must flow smoothly (no jostle / start-stop changing direction at corners): appealing speed and ease. Elbow shapes stay.
 - END OF RECORDING: the rainbow EASES INTO its speed-up (accelerating smoothly), not stop-then-fast-forward.
 - Voice note: be more proactive about multitasking (keep building while we talk).
+- 17 Dec ~11:09 (voice) Beats 1-4 sample: press burst approved ("No, looks good").
+- SOUND FLOW (musical, not literal SFX): PRESS START arcade chime -> while drawn, soft zips on fast pushes + a hum rising as the light builds -> his burst lands on the first note of the TITLE JINGLE -> jingle plays through the logo, POP! is its big hit -> his jump is a quick rising run of notes in the jingle's key, landing on the note that starts the count -> 3, 2, 1 climb in pitch -> GO! lands on the resolving chord. One piece of music from Press Start to GO. (No 'boing'.)
+- BEAT 8 stays as approved (light zips, poof on the wall, heart box hops out, piano run/chord/ding) + the new eased speed-up flows into it.
+- BEAT 10: after every buddy has sung, they all hop together ONCE, like a bow, and the heart box glows on that.
