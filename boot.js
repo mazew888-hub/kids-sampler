@@ -10,7 +10,7 @@ const TAGIN=`<g transform="skewX(-12)"><rect x="-96" y="-20" width="192" height=
 const MLINE='#F3C48A';
 const MIC=`<g fill="#1E1D20" stroke="${MLINE}" stroke-width="7" stroke-linejoin="round"><circle r="88"/><g transform="rotate(6)"><path d="${HANDLE}"/><rect x="-44" y="76" width="88" height="22" rx="11"/></g></g>`;
 // power-on timeline for him (seconds from load): a point of light at .45, blooms, draws his head from the top round, then the handle, fills, face appears
-const DRAW={pt:.55,bloom:.8,head:1.0,handle:1.85,fill:2.27,face:2.3,end:2.5,d0:.62,d1:2.27}   /* 21:22: the line finishes exactly as the burst goes off */,SH=DRAW.face-1.55;   // 16 Dec review: slower, so you actually watch his outline being drawn
+const DRAW={pt:.55,bloom:.8,head:1.0,handle:1.85,fill:2.27,face:2.6,end:2.5,d0:.62,d1:2.27}   /* 21:22: the line finishes exactly as the burst goes off; 21:29 face gets its own beat AFTER the pop */,SH=DRAW.d1+.03-1.55;   // 16 Dec review: slower, so you actually watch his outline being drawn
 function drawIn(t){if(t>=DRAW.end)return null;const k=(a,b)=>clamp((t-a)/(b-a)),u=k(DRAW.d0,DRAW.d1);return {P:1-Math.pow(1-u,1.35)   /* starts moving straight away (carries the squeeze's momentum), eases into the last of the collar */,fill:k(DRAW.fill,DRAW.end),face:k(DRAW.face,DRAW.end),t}}
 // 21:08 (voice notes): ONE light does it all. The screen's glow squeezes down into a single dot (tvOn), and that same dot draws
 // him in ONE continuous line: round his head from where the handle joins, straight on down the handle, then round the collar.

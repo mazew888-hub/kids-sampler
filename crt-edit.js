@@ -47,7 +47,7 @@ C.root.addEventListener('pointermove',e=>{if(!A)return;const p=C.pt(e);
 const up=e=>{if(!A)return;const a=A;A=null;
   // the row stays lifted after an edit, so you can lift your finger and touch again; tap empty space or a buddy to let it go
   if(a.k==='edge'){rebuild();renderAll();save();C.draw();C.poke(a.i);return}
-  if(a.k==='tap'){const sp=snapPart(a.t);if(sp){snap();if(LIFT){if(LIFT.fx)LIFT.fx.dur=1e-4;LIFT=null}const at=S.pads.filter(q=>q.e<=sp[0]+1e-6).length;S.pads.splice(at,0,newPad(sp[0],sp[1],S.pads.length));clampSel();rebuild();renderAll();save();const mv=[];for(let j=at+1;j<Math.min(8,S.pads.length);j++)mv.push([j,j-1]);C.draw();hit(at);C.react('laugh',900);{const q=C.bulgePt(a.x0,a.r.y);C.sparks(q[0],q[1],COLORS[colOf(at)][0])}if(at<8)C.rideNew(at,mv)}return}
+  if(a.k==='tap'){const sp=snapPart(a.t);if(sp){snap();if(LIFT){if(LIFT.fx)LIFT.fx.dur=1e-4;LIFT=null}const at=S.pads.filter(q=>q.e<=sp[0]+1e-6).length;S.pads.splice(at,0,newPad(sp[0],sp[1],S.pads.length));clampSel();rebuild();hit(at);renderAll();save();const mv=[];for(let j=at+1;j<Math.min(8,S.pads.length);j++)mv.push([j,j-1]);C.draw();   /* SPEED: the new part sounds the moment it exists, before the redraw + save */C.react('laugh',900);{const q=C.bulgePt(a.x0,a.r.y);C.sparks(q[0],q[1],COLORS[colOf(at)][0])}if(at<8)C.rideNew(at,mv)}return}
   if(a.k==='bud'){clearTimeout(a.hold);if(!a.moved){C.poke(a.i);return}endDrag(a)}};
 C.dbg=()=>A;C.root.addEventListener('pointerup',up);C.root.addEventListener('pointercancel',up);
 // ---------- the part you're editing: an ARCADE TARGET LOCK (rule: keep the function, restyle it as arcade light; no phone-app UI) ----------
