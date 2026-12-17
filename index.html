@@ -1914,8 +1914,14 @@ $('pplay').onclick=()=>{$('play').onclick()};
 // ---------- saving (stays on this iPad) ----------
 let db=null,saveT=null;
 function openDB(){return new Promise(r=>{try{const q=indexedDB.open('sound-squad',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
-function save(){try{renderLayers()}catch(e){}clearTimeout(saveT);saveT=setTimeout(()=>{if(!db)return;try{db.transaction('s','readwrite').objectStore('s').put(S,'state')}catch(e){}},300)}
-function load(){return new Promise(r=>{if(!db)return r(null);try{const q=db.transaction('s').objectStore('s').get('state');q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}
+// SPEED (17 Dec): every edit used to re-save the whole recording (megabytes of sound copied on the main thread = a hitch ~0.3s after
+// each edit). The recording is now saved once, only when it changes; edits save just the small state.
+let savedTake=null;
+function save(){try{renderLayers()}catch(e){}clearTimeout(saveT);saveT=setTimeout(()=>{if(!db)return;try{const os=db.transaction('s','readwrite').objectStore('s');
+  if(S.take&&S.take!==savedTake){os.put(S.take,'take');savedTake=S.take}
+  os.put(Object.assign({},S,{take:S.take?{rate:S.take.rate,ref:1}:null}),'state')}catch(e){}},300)}
+function load(){return new Promise(r=>{if(!db)return r(null);try{const os=db.transaction('s').objectStore('s'),q=os.get('state');q.onsuccess=()=>{const st=q.result||null;
+  if(st&&st.take&&st.take.ref){const qt=os.get('take');qt.onsuccess=()=>{st.take=qt.result||null;savedTake=st.take;r(st)};qt.onerror=()=>{st.take=null;r(st)}}else{if(st&&st.take)savedTake=null;r(st)}};q.onerror=()=>r(null)}catch(e){r(null)}})}
 
 // ---------- fit to screen ----------
 let stageK=1;const LAYOUT={name:'pad',keys:15,W:1180,H:820};
