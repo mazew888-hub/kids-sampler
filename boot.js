@@ -158,7 +158,7 @@ const css=`@font-face{font-family:EPSpartan;src:url(fonts/league-spartan-900.wof
   text-shadow:0 0 4px rgba(255,214,140,.95),0 0 18px rgba(246,180,28,.75),0 0 40px rgba(229,87,31,.5);animation:psWarm 4s cubic-bezier(.33,.4,.25,1) both,psBlink 1.6s steps(1,end) 4s infinite}   /* 17 Dec: fade at 0.5x, blink at 0.75x */
 @keyframes psWarm{0%{opacity:0;filter:blur(7px) brightness(.25) sepia(1)}40%{opacity:.55;filter:blur(3px) brightness(.6) sepia(.8)}100%{opacity:1;filter:blur(0) brightness(1) sepia(0)}}
 @keyframes psBlink{0%{opacity:1}62%{opacity:.18}}
-#pressStart.go{animation:psFlash .45s steps(1,end) both}
+#pressStart.go{animation:psFlash 1.8s steps(1,end) both}
 @keyframes psFlash{0%{opacity:1;filter:brightness(1.9)}12%{opacity:.1}24%{opacity:1;filter:brightness(2.2)}36%{opacity:.1}48%{opacity:1;filter:brightness(2.5)}60%{opacity:.1}72%{opacity:1;filter:brightness(3)}100%{opacity:0}}
 #bootline{position:fixed;left:50%;top:50%;width:0;height:4px;transform:translate(-50%,-50%);background:radial-gradient(ellipse 60% 50% at 50% 50%,#fff 0%,#FFF3DC 55%,rgba(255,236,205,.85) 100%);box-shadow:0 0 18px 6px rgba(255,255,255,.8);border-radius:2px;z-index:2147483001;pointer-events:none;opacity:0}`;
 function start(){
@@ -216,6 +216,7 @@ function start(){
     s1.style.filter=`blur(${(8*k).toFixed(1)}px) saturate(2) hue-rotate(-20deg)`;s2.style.filter=`blur(${(34*k).toFixed(1)}px) saturate(2.2) hue-rotate(-20deg) brightness(1.2)`;
     let t,idle=t0===null;
     if(idle)t=(performance.now()-idleStart)/1000;else t=(performance.now()-t0)/1000;
+    if(idle)t=t<.62*PK?t/PK:t-.62*(PK-1);   // 17 Dec 14:29: the press (burst + pull-in) runs at 0.25x, then the drawing at normal speed
     if(!pressed){for(const s of [sc,s1,s2])s.innerHTML='';roll.style.top=((performance.now()/1000*240)%(H+240)-120)+'px';requestAnimationFrame(draw);return}
     if(idle&&t>=SHOWAT){startShow();t=0;idle=false}   // 17 Dec: no waiting for a tap: he's drawn, his face arrives, the logo show goes
     if(idle){if(DR_last<.6&&dspd(t)>=.6)sfx('zip',dspd(t));DR_last=dspd(t);}   // the picture runs on its own clock; the sound joins it (an iPhone's audio clock can sit still for a second after the tap)
@@ -230,19 +231,20 @@ function start(){
       const env=(g,a,peak,dec)=>{g.gain.setValueAtTime(0,T+a);g.gain.linearRampToValueAtTime(peak,T+a+.008);g.gain.exponentialRampToValueAtTime(.0005,T+a+dec)};
       if(k==='start'){[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{const os=c.createOscillator(),g=c.createGain();os.type='square';os.frequency.value=f;env(g,i*.055,.12,.22+(i===4?.35:0));os.connect(g);g.connect(o);os.start(T+i*.055);os.stop(T+i*.055+.7)})}
       else if(k==='zip'){const os=c.createOscillator(),g=c.createGain();os.type='triangle';os.frequency.setValueAtTime(392,T);os.frequency.exponentialRampToValueAtTime(v>.8?1567.98:1046.5,T+.14);env(g,0,.07,.16);os.connect(g);g.connect(o);os.start(T);os.stop(T+.2)}
-      else if(k==='hum'){const a=.35+DRAW.d0,b=.35+1.52+SH,os=c.createOscillator(),g=c.createGain(),os2=c.createOscillator(),g2=c.createGain();os.type='triangle';os2.type='sine';
+      else if(k==='hum'){const O=.35*PK,a=O+.62*PK,b=O+1.52+SH+.62*(PK-1),os=c.createOscillator(),g=c.createGain(),os2=c.createOscillator(),g2=c.createGain();os.type='triangle';os2.type='sine';
         os.frequency.setValueAtTime(130.81,T+a);os.frequency.exponentialRampToValueAtTime(392,T+b);os2.frequency.setValueAtTime(261.63,T+a);os2.frequency.exponentialRampToValueAtTime(784,T+b);
         g.gain.setValueAtTime(0,T+a);g.gain.linearRampToValueAtTime(.05,T+a+.3);g.gain.linearRampToValueAtTime(.09,T+b-.05);g.gain.linearRampToValueAtTime(0,T+b);g2.gain.setValueAtTime(0,T+a);g2.gain.linearRampToValueAtTime(.03,T+b-.05);g2.gain.linearRampToValueAtTime(0,T+b);
         os.connect(g);g.connect(o);os2.connect(g2);g2.connect(o);os.start(T+a);os2.start(T+a);os.stop(T+b+.05);os2.stop(T+b+.05)}
       else if(k==='burst'){const n=c.createBuffer(1,c.sampleRate*.5|0,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
         const ns=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();ns.buffer=n;f.type='lowpass';f.frequency.setValueAtTime(5000,T);f.frequency.exponentialRampToValueAtTime(300,T+.45);env(g,0,.22,.5);ns.connect(f);f.connect(g);g.connect(o);ns.start(T);
         const os=c.createOscillator(),g2=c.createGain();os.frequency.setValueAtTime(160,T);os.frequency.exponentialRampToValueAtTime(48,T+.35);env(g2,0,.3,.4);os.connect(g2);g2.connect(o);os.start(T);os.stop(T+.45)}}catch(e){}}
+  const PK=4;   /* the press part at 0.25x */
   function press(){if(pressed)return;pressed=true;
     let c=null;try{c=ac();if(window.wakeAudio)wakeAudio()}catch(e){}
     const go_=()=>{sfx('start');sfx('hum')};if(c&&c.state==='running')go_();else if(c){try{const p=c.resume();p&&p.then&&p.then(go_)}catch(e){}}
     const r=ps.getBoundingClientRect();BX=r.left+r.width/2;BY=r.top+r.height/2;ps.classList.add('go');
-    idleStart=performance.now()+450-100;   // the words flash for .45 s, then the burst (tvOn t=.1) goes
-    setTimeout(()=>{ps.style.display='none'},460);setTimeout(primeMic,350)}
+    idleStart=performance.now()+(450-100)*PK;   // the words flash (1.8 s at 0.25x), then the burst (tvOn t=.1) goes
+    setTimeout(()=>{ps.style.display='none'},450*PK+10);setTimeout(primeMic,350)}
   function go(){if(!pressed)return press();if(t0!==null)return off()}   // a tap during the show skips ahead; taps while he's drawn do nothing
   function startShow(){
     t0=performance.now();src=null;
