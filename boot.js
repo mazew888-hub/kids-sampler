@@ -178,7 +178,7 @@ function start(){
       const g=c.createRadialGradient(px_,py_,0,px_,py_,r);g.addColorStop(0,`rgba(255,255,255,${fl})`);g.addColorStop(.16,`rgba(255,250,238,${.95*fl})`);g.addColorStop(.34,`rgba(255,215,160,${(.6+.15*e)*fl})`);g.addColorStop(.6,`rgba(240,160,80,${(.18+.1*e)*fl})`);g.addColorStop(1,'rgba(240,160,80,0)');
       c.fillStyle=g;c.fillRect(0,0,W,H);scan(0,H,.2*(1-e))}}
   function draw(){
-    tvOn(t0===null?(performance.now()-idleStart)/1000:(performance.now()-t0)/1000);
+    tvOn((performance.now()-idleStart)/1000);   // 17 Dec: timed from when the app opens, so the power-on plays once (your tap used to restart it)
     if(ended)return;
     const W=innerWidth,H=(window.fullH?fullH():innerHeight);L=layout(W,H);
     const k=W<H?W/720:H/1280*1.6;
