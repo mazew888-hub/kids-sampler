@@ -123,3 +123,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 17 Dec 11:02 BEAT 3 DRAWING: not linear. Each stroke eases in, goes fast, eases out (speed up / slow down), and the light gets BRIGHTER when it goes fast, then flares bright again as it starts the next line. More energy.
 - 17 Dec 11:02 BEAT 3 CORRECTION: not 'each stroke eases in/out' uniformly. The line drawing is a MIX of slow and fast sections, with eases and pushes along the way, so the drawing itself has more energy. Brighter when fast.
 - 17 Dec 11:03 BEAT 3: KEEP the warm light building inside his head while he's drawn; it keeps building until it BURSTS (his face appears with the burst). Don't call it 'muddy'.
+- 17 Dec 11:03 BEAT 3 light colour: should get BRIGHT as it charges, but plain white has felt odd before; work it out in samples (e.g. warm -> hot cream/gold core, compare options).
