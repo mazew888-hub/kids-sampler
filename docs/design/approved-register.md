@@ -141,3 +141,6 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 1x in the speed dial = today's speed; the user is setting a speed per part (Start, Press, Drawing, Burst+logo, POP!, Jump).
 - 17 Dec 14:29 (voice) PRESS part is 'insanely fast'; the flash/flicker when you press start feels really odd. (Speed for Press still to come from the dial.)
 - 17 Dec 14:31 CORRECTION: the clips were fast-forwarded 2-6x (test clock kept running while frames saved). The speeds dialed at 14:28-14:29 (fade 0.5, blink 0.75, press 0.25) were against that wrong clip, so they're undone; the flicker fix (fade starts from the launch grey, not black) stays. Re-dial against the true-speed clip.
+- 17 Dec ~14:32 (voice) BEAT 11 READY: don't push a redo. Keep a SUBTLE "AGAIN?" (with its question mark): there, softly lit, off to the side, not dominant. Tapping him still records again. Re-recording is more "come back to mix new sounds with saved ones" than "do it all over".
+- SING-BACK pacing: a quarter second of quiet after each sound FINISHES before the next bracket appears.
+- MOST LOVED panel -> rename the menu title to "FAVORITES" (heart = favorites). "High score" can stay at the top, meaning the most-used count.
