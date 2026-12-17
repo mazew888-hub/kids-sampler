@@ -160,17 +160,17 @@ function screenBG(){const c=document.createElement('canvas');c.width=CV.MICC.wid
   const g=x.createRadialGradient(cx,cy*rx/ry,0,cx,cy*rx/ry,rx);g.addColorStop(0,'#2E2D31');g.addColorStop(.55,'#232226');g.addColorStop(1,'#151417');x.fillStyle=g;x.fillRect(0,0,w,h*rx/ry);return c}
 let micReadyFace='happy';
 // F = how the face alone is drawn this frame {sx,sy}; X = his light this frame {gk: extra glow 0..1, echo:[[k,v],...] waves leaving his outline}
-function placeMic(x,y,s,face,sx=1,sy=1,rot=0,F,X,bx=1,by=1){
+function placeMic(x,y,s,face,sx=1,sy=1,rot=0,F,X,bx=1,by=1,mb=null){
   const bc=micBodyCrisp(),bg=micBodyGlow();if(!bc||!bg)return;
   // a face drawn for the first time takes a moment to bake: keep showing the last face until it's ready (never blink out)
   let cr=micCrispSprite(face),gl=micGlowSprite(face);if(!cr||!gl){face=micReadyFace;cr=micCrispSprite(face);gl=micGlowSprite(face);if(!cr||!gl)return}else micReadyFace=face;
   const fsx=F?F.sx:1,fsy=F?F.sy:1,gk=X?X.gk:0,ec=X?X.echo:[];
-  const key=[x,y,s,sx,sy,rot,fsx,fsy,gk,bx,by].map(v=>v.toFixed(2)).join()+ec.map(e=>e[0].toFixed(2)).join()+face+(cr?1:0)+FIT.w;if(key===micLast)return;micLast=key;
+  const key=[x,y,s,sx,sy,rot,fsx,fsy,gk,bx,by,mb?mb[0]:0].map(v=>v.toFixed(2)).join()+ec.map(e=>e[0].toFixed(2)).join()+face+(cr?1:0)+FIT.w;if(key===micLast)return;micLast=key;
   if(!micBG||micBG.width!==CV.MICC.width)micBG=screenBG();
   if(!micPaths){micPaths={head:new Path2D(),hand:new Path2D()};micPaths.head.arc(0,0,88+3.5,0,7);const h=new Path2D();h.addPath(new Path2D(D.HANDLE),new DOMMatrix().rotate(6));micPaths.hand.addPath(h);const r=new Path2D();r.roundRect?r.roundRect(-44,76,88,22,11):r.rect(-44,76,88,22);micPaths.head.addPath(r,new DOMMatrix().rotate(6))}
   const c=CV.MICC.getContext('2d'),d=FIT.dpr,R=(v)=>Math.round(v);c.setTransform(1,0,0,1,0,0);
   // only touch the patch of screen he was in and is in now
-  const ext=(ec.length?400:320)*s*Math.max(sx,sy,by,1)*FIT.s*d,cx=(FIT.ox+x*FIT.s)*d,cy=(FIT.oy+(y+120*s)*FIT.s)*d,box=[R(cx-ext),R(cy-ext),R(2*ext),R(2*ext)],pb=micBox||box;
+  const ext=(ec.length?400:320)*s*Math.max(sx,sy,by,1)*FIT.s*d+(mb?Math.hypot(mb[0],mb[1])*3*FIT.s*d:0),cx=(FIT.ox+x*FIT.s)*d,cy=(FIT.oy+(y+120*s)*FIT.s)*d,box=[R(cx-ext),R(cy-ext),R(2*ext),R(2*ext)],pb=micBox||box;
   c.clearRect(pb[0],pb[1],pb[2],pb[3]);c.clearRect(box[0],box[1],box[2],box[3]);micBox=box;
   const m=new DOMMatrix().translate(FIT.ox*FIT.dpr,FIT.oy*FIT.dpr).scale(FIT.s*FIT.dpr).translate(x,y).scale(s).translate(0,80).rotate(rot).scale(sx,sy).translate(0,-80);
   const D_=(sp)=>c.drawImage(sp.cv,sp.x,sp.y,sp.w,sp.h);
@@ -179,6 +179,7 @@ function placeMic(x,y,s,face,sx=1,sy=1,rot=0,F,X,bx=1,by=1){
   const D2=(pair)=>{c.setTransform(mB);D_(pair[1]);c.setTransform(mH);D_(pair[0])};
   // waves of his own outline leaving him (his voice): drawn first, so his body sits on top of them
   if(ec.length){c.globalCompositeOperation='screen';for(const [k,v] of ec){const z=1+.34*eout(k);c.setTransform(m.translate(0,70).scale(z,z).translate(0,-70));c.globalAlpha=Math.max(0,(1-k)*(1-k)*v);D_(bg[0]);D_(bg[1])}c.globalAlpha=1;c.globalCompositeOperation='source-over'}
+  if(mb){c.globalCompositeOperation='screen';for(let i=3;i>=1;i--){const o=new DOMMatrix().translate(-mb[0]*i*.55*FIT.s*d,-mb[1]*i*.55*FIT.s*d);c.globalAlpha=.32/i;c.setTransform(o.multiply(mB));D_(bg[1]);c.setTransform(o.multiply(mH));D_(bg[0])}c.globalAlpha=1;c.globalCompositeOperation='source-over'}   /* 17 Dec: subtle motion blur with the rainbow fringe */
   D2(bc);
   const mf=mH.scale(fsx,fsy);
   if(cr){c.setTransform(mf);D_(cr)}
@@ -562,11 +563,7 @@ function sylFace(buf,syl,k,final){if(final)return 's_finish';
   let id='p_'+SYLF.eyes+'_'+m;if(id===SYLF.last)id='p_'+SYLF.eyes+'_'+(m==='oh'?'oo':m==='ah'?'oh':'rest');SYLF.last=id;return id}
 function sayFace(id,hold){if(id.startsWith('p_')){react(id,Math.min(hold,.32)*1000);if(hold>.42)setTimeout(()=>{if(FXF.id===id)react('p_'+SYLF.eyes+'_rest',(hold-.32)*1000)},320);return}if(id==='bop'){react('s_bop1',90);setTimeout(()=>react('s_bop2',Math.max(150,hold*1000-90)),90)}else react(id,hold*1000)}
 function micPose(t){const c=L.mic;let x=c.x,y=c.y,s=c.s,sx=1,sy=1,rot=0,f=face;
-  if(M.mode==='intro'&&M.dest==='mic'){const F0=M.from,C=L.mic,u=q12(t-M.t0);   /* 17 Dec beat 5: pop jump (boot) -> small compression -> big jump out to his spot */
-    if(u<.16){const k=eout(u/.16);return {x:F0.x,y:F0.y,s:F0.s,sx:1,sy:1,bx:1+.12*k,by:1-.16*k,rot:0,f:'happy'}}
-    if(u<.62){const k=(u-.16)/.46,e=eout(k),es=ease(k),arc=Math.max(60,Math.min(190,F0.y-120*F0.s-Math.max(0,safeTop())));
-      return {x:F0.x+(C.x-F0.x)*e,y:F0.y+(C.y-F0.y)*es-arc*Math.sin(Math.PI*Math.pow(k,.8))*(1-.2*k),s:F0.s+(C.s-F0.s)*es,sx:1,sy:1,bx:.8+.2*eout(k),by:1.42-.42*eout(k),rot:-14*Math.sin(Math.PI*k),f:'happy'}}
-    const k=(u-.62)/.38,w=Math.sin(Math.PI*Math.min(1,k)*2.2)*(1-Math.min(1,k));return {x:C.x,y:C.y,s:C.s,sx:1,sy:1,bx:1+.22*w,by:1-.28*w,rot:0,f:'happy'}}
+  if(M.mode==='intro'&&M.dest==='mic')return jumpPose(t);
   if(M.mode==='intro'){const F0=M.from,H=L.hero,u=q12(t-M.t0);  // the small hop: squash, pop up growing, bouncy squash landing, settle
     /* RESTORED 17 Dec to the approved 15 Dec values (a 15 Dec fix for 'head keeps shifting oval/round AT REST' had also cut this one-time hop) */if(u<.17){const k=u/.17;return {x:F0.x,y:F0.y,s:F0.s,sx:1+.1*k,sy:1-.13*k,rot:0,f:'happy'}}
     if(u<.5){const k=(u-.17)/.33,e=eout(k);return {x:F0.x+(H.x-F0.x)*e,y:F0.y+(H.y-F0.y)*e-50*Math.sin(Math.PI*k),s:F0.s+(H.s-F0.s)*e,sx:.93,sy:1.09,rot:-3*Math.sin(Math.PI*k),f:'happy'}}
@@ -577,6 +574,17 @@ function micPose(t){const c=L.mic;let x=c.x,y=c.y,s=c.s,sx=1,sy=1,rot=0,f=face;
   if(t-M.hop<.33){const k=(q12(t)-M.hop)/.33,A=M.hopA??1;y-=16*A*s/.36*Math.sin(Math.PI*k)}
   return {x,y,s,sx,sy,rot,f:moodFace(t,f)}}
 let safeProbe=null;function safeTop(){if(!safeProbe){safeProbe=document.createElement('div');safeProbe.style.cssText='position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';document.body.appendChild(safeProbe)}return ((safeProbe.offsetHeight||0)-FIT.oy)/FIT.s}
+// 17 Dec beat 5: pop jump (boot) -> small compression -> BIG jump with real hang time out to his spot (head round, body squashes)
+const JMP={c:.16,f:1.06,e:1.46};
+function jumpAt(t){const F0=M.from,C=L.mic,u=t-M.t0;
+  if(u<JMP.c){const k=eout(u/JMP.c);return {x:F0.x,y:F0.y,s:F0.s,sx:1,sy:1,bx:1+.12*k,by:1-.16*k,rot:0,f:'happy'}}
+  if(u<JMP.f){const k0=(u-JMP.c)/(JMP.f-JMP.c),k=k0+.38*Math.sin(2*Math.PI*k0)/(2*Math.PI),   /* slow at the top = hang time */
+      e=ease(k),arc=Math.max(70,Math.min(210,F0.y-120*F0.s-Math.max(0,safeTop())));
+    return {x:F0.x+(C.x-F0.x)*e,y:F0.y+(C.y-F0.y)*e-arc*Math.sin(Math.PI*k),s:F0.s+(C.s-F0.s)*e,sx:1,sy:1,bx:.82+.18*Math.min(1,k*1.6),by:1.38-.38*Math.min(1,k*1.6),rot:-14*Math.sin(Math.PI*k),f:'happy'}}
+  const k=(u-JMP.f)/(JMP.e-JMP.f),w=Math.sin(Math.PI*Math.min(1,k)*2.2)*(1-Math.min(1,k));return {x:C.x,y:C.y,s:C.s,sx:1,sy:1,bx:1+.22*w,by:1-.28*w,rot:0,f:'happy'}}
+function jumpPose(t){const tq=q12(t-M.t0)+M.t0,p=jumpAt(tq),u=tq-M.t0;
+  if(u>JMP.c&&u<JMP.f){const q=jumpAt(tq-1/24);p.mb=[p.x-q.x,p.y-q.y]}   // motion for the blur trail
+  return p}
 function leapPose(t){const H=L.hero,C=L.mic,u=q12(t-M.t0);  // APPROVED 14 Dec: wind-up squash + shake, stretched launch, shrinking arc, squash landing + settle
   /* 17 Dec push: your tap squashes him on the very first frame (handle only, head stays round), he shakes, then springs */
   if(u<.25){const k=Math.min(1,.55+u/.25*.45);return {x:H.x+Math.sin(u*90)*4*k,y:H.y,s:H.s,sx:1,sy:1,bx:1+.26*k,by:1-.34*k,rot:Math.sin(u*70)*3*k,f:'happy'}}
@@ -668,7 +676,7 @@ function frameInner(){raf=0;if(root.classList.contains('hide'))return;const t=no
   PERF.mark('start');composeBase(t);PERF.mark('base');renderBulge(t);PERF.mark('liftedRow');renderPoof(t);PERF.mark('poof');
   if(M.mode==='hero'&&!FLOW.busy){const n=Math.floor((t-heroT0)/1.5);if(n!==heroPulse&&t-heroT0>.6){heroPulse=n;const H=L.hero,cs=[BL,YE,OR];
       [0,1].forEach(j=>addFx(1.3,k=>k<j*.14?'':ring(H.x,H.y,(96+110*eout((k-j*.14)/(1-j*.14)))*H.s/.95,cs[(n+j)%3],4*(1-k)+1,.6*(1-k))));M.hop=q12(t);M.hopA=.25}}
-  const p=micPose(t);placeMic(p.x,p.y,p.s,faceNow(t,p.f),p.sx,p.sy,p.rot,FT.F,micFX(t),p.bx??1,p.by??1);if(CV.MICC.style.visibility==='hidden'&&micLast)CV.MICC.style.visibility='';
+  const p=micPose(t);placeMic(p.x,p.y,p.s,faceNow(t,p.f),p.sx,p.sy,p.rot,FT.F,micFX(t),p.bx??1,p.by??1,p.mb||null);if(CV.MICC.style.visibility==='hidden'&&micLast)CV.MICC.style.visibility='';
   {const u=M.mode==='leap'?q12(t-M.t0):-1,on=u>.2&&u<.78;let tr='',op='';
     if(on){const n=Math.floor(u*12);const r=k=>{const v=Math.sin(n*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)};
       tr=`translate(${((r(1)-.5)*7*FIT.s).toFixed(1)}px,${((r(2)-.5)*2*FIT.s).toFixed(1)}px)`;op=(.72+.28*r(3)).toFixed(2);
@@ -811,7 +819,7 @@ async function startFlow(o={}){if(FLOW.busy||['leap','count','rec','stopped','in
   [0,1,2].forEach(k=>setTimeout(()=>{if(k===0&&M.mode==='rewind')endRewind();M.mode='count';bubble('');bigCount(String(3-k),.58);SFX.blip(k);M.hop=q12(now());M.hopA=1;const c=[BL,YE,OR][k];addFx(.6,q=>ring(L.mic.x,L.mic.y,30+110*eout(q),c,7*(1-q)+1,1-q))},T0+k*600));
   setTimeout(()=>{bubble('');bigCount('GO!',.7,true);SFX.sing();M.hop=q12(now());M.hopA=1.2;shake={t:now(),a:1.4};[BL,YE,OR].forEach((c,j)=>addFx(.75,q=>ring(L.mic.x,L.mic.y,30+(150+40*j)*eout(q),c,9*(1-q)+1,1-q)));beginRec(stream)},T0+1800)}
 function bigCount(txt,dur,go){const cx=L.W/2,cy=L.H*.44,fs=go?170:230;
-  addFx(dur,q=>{const s=q<.22?1.7-.7*outback(q/.22,2):1,a=q<.7?1:1-(q-.7)/.3,s2=s*(q>.7?1+.25*(q-.7)/.3:1);
+  addFx(dur,q=>{const s=q<.26?1.35-.35*outback(q/.26,1.2):1,a=q<.7?1:1-(q-.7)/.3,s2=s*(q>.7?1+.25*(q-.7)/.3:1);
     let o=`<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${s2.toFixed(3)})" opacity="${a.toFixed(2)}"><g transform="skewX(-12)">`;
     [OR,YE,BL].forEach((c,j)=>{const d=(3-j)*7;o+=`<text x="${-d}" y="${d}" text-anchor="middle" dominant-baseline="central" font-family="SP" font-size="${fs}" fill="${c}">${txt}</text>`});
     o+=`<text x="0" y="0" text-anchor="middle" dominant-baseline="central" font-family="SP" font-size="${fs}" fill="${INK}" stroke="#2B2A2D" stroke-width="3">${txt}</text></g></g>`;
@@ -995,8 +1003,8 @@ function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on
 {const q=[...Object.keys(D.MICF).filter(k=>k.startsWith('p_bean')),...Object.keys(window.CRTFACES||{}),...Object.keys(D.MICF).filter(k=>/^p_(happy|dreamy)/.test(k))].slice(0,20);   /* 17 Dec: bake at most 20 ahead (memory) */addEventListener('pointerdown',()=>{window.__lastTouch=now()},true);const warm=()=>{if(!q.length)return;if(!root.classList.contains('hide')&&['rest','hero'].includes(M.mode)&&now()-(window.__lastTouch||0)>1.5&&!BUL.held&&!BUL.rel&&!fx.length&&!PFX.length){const f=q[0];const a=micCrispSprite(f),b=micGlowSprite(f);if(a&&b)q.shift()}setTimeout(warm,350)};setTimeout(warm,2500)}
 window.CRT={_perf:()=>PERF,_pp:{partsPic,statSprite,BASE,SPR,RBG,STAT,pending:()=>Object.keys(sprWait).length,t0:()=>M.t0,now:()=>now(),pose:()=>{const p=micPose(now());return [p.x,p.y,p.s,p.sx,p.sy,p.rot].map(v=>+(+v).toFixed(3))}},faceId:()=>FXF.id,bulge,bulgeMap,bulgePt,BUL,unmapX,letGo,liftOn:()=>BUL.held&&LF.on,liftExtent,liftScale:()=>LF.on?LF.w[LF.N>>1]:1,safeTop,dbgPoof:()=>{const dv=visEnd(),e=at(dv),e2=at(dv-20),nl=Math.hypot(e[0]-e2[0],e[1]-e2[1])||1;poof(e[0],e[1],(e2[0]-e[0])/nl,(e2[1]-e[1])/nl)},dbgArrived:()=>arrived,PIANO,dbgHideUI:()=>{UIS.early=false;set('UI','');BASE.dirty=true},dbgRewind:()=>{M.mode='rewind';M.t0=now();arrived=S.pads.map(()=>true);REW.lastSlot=-1;REW.firstT=null;drawStatic();loop()},lipSync,dbgEnergy:(q,c)=>addFxB(3,k=>{const Lq=L.LA+(L.LEND-L.LA)*q;return energy(Lq,1,c||BL,5,130,1)+litBuddies(Lq,c||BL,-1)}),dbgLq:j=>(L.lslot[j]-L.LA)/(L.LEND-L.LA),faceSvg:id=>D.MICF[id],intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.dest=p.toMic?'mic':'hero';M.mode='intro';
     if(p.toMic){M.t0=now();CV.MICC.style.visibility='hidden';micLast='';bubble('');drawStatic();SFX.hop();
-      setTimeout(()=>{SFX.land();shake={t:now(),a:1.2};sparks(L.mic.x,L.mic.y+40,INK)},640);
-      setTimeout(()=>{M.dest='';M.mode='rest';drawStatic();startFlow({landed:true})},1000);return}M.t0=now();CV.MICC.style.visibility='hidden';micLast='';bubble('');drawStatic();SFX.hop();
+      setTimeout(()=>{SFX.land();shake={t:now(),a:1.2};sparks(L.mic.x,L.mic.y+40,INK)},JMP.f*1000);
+      setTimeout(()=>{M.dest='';M.mode='rest';drawStatic();startFlow({landed:true})},JMP.e*1000);return}M.t0=now();CV.MICC.style.visibility='hidden';micLast='';bubble('');drawStatic();SFX.hop();
     setTimeout(()=>{addFx(.7,k=>ring(M.from.x,M.from.y,(60+260*eout(k))*L.hero.s/.95,INK,5*(1-k)+1,.7*(1-k)))},170);
     setTimeout(()=>{SFX.land();shake={t:now(),a:1.5}},500);
     setTimeout(()=>{M.mode='hero';heroT0=now();BASE.tag='';drawStatic();SFX.pop();if(p.go){react('ready',600);setTimeout(()=>{if(M.mode==='hero')startFlow()},380)}else bubble('TAP ME!')},1000)},shock,sprite,imgAt,imgHide,budSpriteSp,react:(i,side,amp)=>{BUD.react[i]={t0:now(),side:side||1,amp:amp??1};loop()},micHop:(amp)=>{M.hop=q12(now());M.hopA=1;M.hopA=amp??1;loop()},BASEel:CV.BASE,setFace:f=>{face=f;loop()},popBadge,poke,tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies:()=>{budsBuilt='';drawBuddies()},M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,budSprite,heartSVG,tileSVG,ring,orb,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,FIT:()=>FIT,lit:()=>lit,dbgLive:()=>LIVE,react,dbgSwell:(a,b,v)=>swell(a,b,v),tileHide:h=>{if(UIS.tile===!h)return;UIS.tile=!h;drawStatic()},arrivedSet:v=>{arrived=v;budsBuilt=''},slide,rideNew:(i,moves)=>{arrived=S.pads.map((_,j)=>j!==i&&!moves.some(m=>m[0]===j));budsBuilt='';drawBuddies();slide(moves);ride(i,singCancel);setTimeout(()=>{if(arrived&&arrived.every(Boolean)){arrived=null;budsBuilt='';drawBuddies()}},2600)},lightOrb};
