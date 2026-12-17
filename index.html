@@ -18,7 +18,9 @@
 <style>/* FULL SCREEN on the iPhone home-screen app (17 Dec): iPhone leaves a dead strip at the bottom when the page is pinned like ours
    (WebKit bug 237961). The TV, the logo and the turn-on glow are sized to the whole physical screen instead. */
 html.fullh #crt,html.fullh #boot,html.fullh #bootTV,html.fullh #bootline{bottom:auto!important;height:var(--fullh)!important}
-html{min-height:calc(100% + env(safe-area-inset-top))}</style>
+html{min-height:calc(100% + env(safe-area-inset-top))}
+/* 17 Dec v45: the phone log showed html/body (position:fixed, height 100%) stop at 759 of 812 and clip everything below: in full-height mode they take the full screen height too */
+html.fullh,html.fullh body{bottom:auto!important;height:var(--fullh)!important}</style>
 <script>(function(){const R=document.documentElement;window.fullH=()=>{const v=parseFloat(getComputedStyle(R).getPropertyValue('--fullh'));return R.classList.contains('fullh')&&v>0?v:innerHeight};function fit(){if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches))return;
   const port=innerHeight>=innerWidth,sh=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width),h=Math.max(innerHeight,sh);
   R.style.setProperty('--fullh',h+'px');R.classList.toggle('fullh',h>innerHeight+1)}fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300))})()</script>
