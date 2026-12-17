@@ -14,6 +14,13 @@
 <meta name="theme-color" content="#151417">
 <link rel="manifest" href="manifest.json">
 <style>/* while the TV is on, the old screens underneath are hidden and their animations paused (they were still drawing every frame under the TV, and showed through at startup) */html.tv #fit{visibility:hidden}html.tv #fit *{animation-play-state:paused!important}</style>
+<style>/* FULL SCREEN on the iPhone home-screen app (17 Dec): iPhone leaves a dead strip at the bottom when the page is pinned like ours
+   (WebKit bug 237961). The TV, the logo and the turn-on glow are sized to the whole physical screen instead. */
+html.fullh #crt,html.fullh #boot,html.fullh #bootTV,html.fullh #bootline{bottom:auto!important;height:var(--fullh)!important}
+html{min-height:calc(100% + env(safe-area-inset-top))}</style>
+<script>(function(){const R=document.documentElement;window.fullH=()=>{const v=parseFloat(getComputedStyle(R).getPropertyValue('--fullh'));return R.classList.contains('fullh')&&v>0?v:innerHeight};function fit(){if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches))return;
+  const port=innerHeight>=innerWidth,sh=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width),h=Math.max(innerHeight,sh);
+  R.style.setProperty('--fullh',h+'px');R.classList.toggle('fullh',h>innerHeight+1)}fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300))})()</script>
 <script src="fluid.js"></script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">

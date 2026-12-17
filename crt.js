@@ -385,7 +385,7 @@ const STAT={};let statN=0;function statSprite(h){if(!h)return null;let c=STAT[h]
 let FIT={s:1,ox:0,oy:0,dpr:1};
 // SPEED trial (17 Dec): 'Sharp 2x' in the hitch meter caps the drawn layers at 2x (2.25x fewer pixels on a 3x iPhone) so the look can be compared on the phone
 function dprCap(){try{return localStorage.getItem('ep_dpr2')==='1'?2:3}catch(e){return 3}}
-function fitLayers(){const w=root.clientWidth||innerWidth,h=root.clientHeight||innerHeight,dpr=Math.min(dprCap(),devicePixelRatio||1),s=Math.min(w/L.W,h/L.H);
+function fitLayers(){const w=root.clientWidth||innerWidth,h=root.clientHeight||(window.fullH?fullH():innerHeight),dpr=Math.min(dprCap(),devicePixelRatio||1),s=Math.min(w/L.W,h/L.H);
   FIT={s,ox:(w-L.W*s)/2,oy:(h-L.H*s)/2,dpr,w,h};pxu=s*dpr;
   svgs.forEach(e=>e.setAttribute('viewBox',`0 0 ${L.W} ${L.H}`));for(const k in STAT){delete SPR['st|'+STAT[k].id];delete STAT[k]}BASE.dirty=true;
   for(const k in CV){const c=CV[k];c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
@@ -935,7 +935,7 @@ root.addEventListener('pointerdown',e=>{ac();wake();const p=pt(e);
 // ---------- follow the app ----------
 function visible(){return typeof cur!=='undefined'&&cur==='record'}
 let wasBoot=true,lastLay='';
-function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phonep',nl=n==='padp'?D.upright:(n==='pad'||n==='phonel')?D.sideways:D.phone,sig=(nl===D.phone?'p':nl===D.upright?'u':'s')+innerWidth+'x'+innerHeight;
+function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phonep',nl=n==='padp'?D.upright:(n==='pad'||n==='phonel')?D.sideways:D.phone,sig=(nl===D.phone?'p':nl===D.upright?'u':'s')+innerWidth+'x'+(window.fullH?fullH():innerHeight);
   if(sig!==lastLay){lastLay=sig;L=nl;prep();fitLayers();Object.values(Lr).forEach(g=>{g.innerHTML='';g._h=null;g._k=null});micBuilt='';micLast='';micBG=null;micBox=null;budsBuilt='';imgClearAll();envFor=null;if(window.CRTLIB)CRTLIB.relayout&&CRTLIB.relayout()}}
 function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on);document.documentElement.classList.toggle('tv',on);
   // the strip under the iPhone home bar shows the page colour, not our screen: keep it the tube's edge colour while the TV is on
