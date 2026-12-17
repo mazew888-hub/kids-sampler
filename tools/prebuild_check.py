@@ -27,7 +27,7 @@ async def fresh(b,**kw):
 
 async def to_rest(pg):
   await pg.goto(URL);await pg.wait_for_timeout(1200)
-  await pg.evaluate("()=>{window.echoPopSkipBoot&&echoPopSkipBoot()}");await pg.wait_for_timeout(2500)
+  await pg.evaluate("()=>{window.__testNoFlow=true;window.echoPopSkipBoot&&echoPopSkipBoot()}");await pg.wait_for_timeout(2500)
   await pg.evaluate("()=>{CRT.M.mode='rest';CRT.draw()}");await pg.wait_for_timeout(2500)
 
 async def health(b):
