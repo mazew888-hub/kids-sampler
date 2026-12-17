@@ -210,10 +210,10 @@ function poof(x,y,nx,ny){const R=L.k||1;
   const B=[];
   for(const sd of [-1,1])for(let c=0;c<3;c++)for(let i=0;i<12;i++)B.push({sd,c,i,d:i*.004,wall:(150+40*c+Math.random()*30)*R*(.35+i/12*.75),rc:(18+3.4*i+5*c)*R,r0:(11+1.3*i)*R,sp:.9+Math.random()*.25});
   shake={t:now(),a:4};noise(1.3,.07,380);tone(150,50,.45,.2,'sine');tone(380,120,1,.05,'triangle');
-  PFX.push({t0:now(),dur:11/12,x,y,bx,by,nx,ny,B,R});
+  PFX.push({t0:now(),dur:17/12,x,y,bx,by,nx,ny,B,R});
   // 20:05: the heart box isn't there during the recording; it BURSTS OUT OF THE IMPACT: shoots out of the smoke stretched,
   // from the hit into its spot, lands with its squash + wobble + sparks, and stays (no second reveal after the sing-back)
-  if(!UIS.early&&S.pads&&S.pads.length){const T=L.tile,hx=x+nx*T.s*.6,hy=y+ny*T.s*.6;UIS.early=true;   // starts a box-width in from the wall so it's never cut off by the screen edgelet landed=false,done=false;
+  if(!UIS.early&&S.pads&&S.pads.length){const T=L.tile,hx=x+nx*T.s*.6,hy=y+ny*T.s*.6;UIS.early=true;let landed=false,done=false;   // hop starts a box-width in from the wall so it's never cut off by the screen edge
     // 20:15: a BIGGER hop, and the impact's light charges it: it launches hot out of the cloud with a light trail, arcs high into the
     // screen and drops into its spot, still glowing, then lands and lets the energy go as a pink ring + sparks
     const FL=.52,HOP=150*R,pos=k=>[hx+(T.x-hx)*k,hy+(T.y-hy)*k-HOP*4*k*(1-k)];   /* 20:20: a real ballistic arc: steady sideways motion, up and down only (it no longer swings out and back) */
@@ -239,9 +239,10 @@ function renderPoof(t){const c=CV.PF;if(!PFX.length){if(c._used){clearCV('PF');c
   const d=FIT.dpr,px=Math.max(2,Math.round(3*FIT.s*d)),Q=renderPoof.q||(renderPoof.q=document.createElement('canvas')),QW=Math.ceil(c.width/px),QH=Math.ceil(c.height/px);
   if(Q.width!==QW||Q.height!==QH){Q.width=QW;Q.height=QH}const q=Q.getContext('2d',{willReadFrequently:true});q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,QW,QH);
   const k_=FIT.s*d/px;
-  const G=[.3,.5,.68,.82,.92,1,1.03,1.05,1.06,1.07,1.08],DS=[0,0,0,0,0,.12,.28,.46,.64,.82,.97],SL=[.55,0,0,0,0,0,0,0,0,0,0]   /* 19:58 + 19:59 'even less': rainbow spikes on the FIRST drawing only, shorter, 2 a side */,CU=[0,0,0,.25,.55,.85,1.1,1.3,1.5,1.6,1.7];
+  /* 20:21 'dissipating too suddenly': the break-up now takes ~12 drawings (was 6), like the reference: holes, separate lumps, then specks */
+  const G=[.3,.5,.68,.82,.92,1,1.03,1.05,1.06,1.07,1.08,1.09,1.1,1.1,1.11,1.11,1.12],DS=[0,0,0,0,0,.06,.13,.21,.3,.39,.48,.57,.66,.75,.83,.9,.96],SL=[.55,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]   /* 19:58 + 19:59 'even less': rainbow spikes on the FIRST drawing only, shorter, 2 a side */,CU=[0,0,0,.25,.55,.85,1.1,1.3,1.5,1.6,1.7];
   const CR='#F6EEDA',SH='#CDBE9E',LANE=[['#3BA7D3','#8FD3EE'],['#F6B41C','#FFE08A'],['#E5571F','#FF9A6A']];
-  for(const P of PFX){const f=Math.min(10,Math.floor((t-P.t0)*12)),{x,y,nx,ny,R}=P,tx=-ny,ty=nx,rnd=P.rnd||(P.rnd=(()=>{let s_=Math.floor(Math.random()*1e6)+7;return()=>{s_=(s_*16807)%2147483647;return s_/2147483647}})());
+  for(const P of PFX){const f=Math.min(16,Math.floor((t-P.t0)*12)),{x,y,nx,ny,R}=P,tx=-ny,ty=nx,rnd=P.rnd||(P.rnd=(()=>{let s_=Math.floor(Math.random()*1e6)+7;return()=>{s_=(s_*16807)%2147483647;return s_/2147483647}})());
     if(!P.L){P.L=[];for(const sd of [-1,1])for(let j=0;j<9;j++){const a=rnd()*2-1,b=Math.pow(rnd(),1.6);P.L.push({sd,a,b,r:(9+11*rnd())*(1-.3*Math.abs(a)),hx:rnd(),hy:rnd()})}
       P.S=[];for(const sd of [-1,1])for(let j=0;j<2;j++)P.S.push({sd,th:(.55+.35*rnd()+j*.12),len:(70+45*rnd()),w:(6+3*rnd()),c:(j+(sd>0?1:0))%3,cd:sd,o:(j-1)*10});
       P.H=[];for(let j=0;j<9;j++)P.H.push({a:(rnd()*2-1)*.9,b:.15+.75*rnd(),r:.5+.6*rnd()})}
@@ -250,10 +251,10 @@ function renderPoof(t){const c=CV.PF;if(!PFX.length){if(c._used){clearCV('PF');c
     // frame 0: the ball lands as one small flat squash against the wall; from frame 1 it has split into two clouds running apart
     if(f===0){q.fillStyle=SH;q.beginPath();q.ellipse(0,7*R,34*R,10*R,0,0,7);q.fill();q.fillStyle=CR;q.beginPath();q.ellipse(-4*R,9*R,26*R,7*R,0,0,7);q.fill()}
     // the cloud: beige lumps, then cream lumps shifted toward the light (into the screen, a little 'up' the wall)
-    if(f>0){for(const pass of [0,1]){q.fillStyle=pass?CR:SH;for(const l of P.L){const rr=l.r*R*g*(1-.45*ds)*(pass?.78:1);if(rr<1)continue;const lx=l.sd*cen+l.a*spr*(1+.25*ds),ly=4*R+l.r*R*g*.55+l.b*Hh+ds*18*R;
+    if(f>0){for(const pass of [0,1]){q.fillStyle=pass?CR:SH;for(const l of P.L){const rr=l.r*R*g*(1-.85*Math.pow(ds,1.3))*(pass?.78:1);if(rr<1.2)continue;const lx=l.sd*cen+l.a*spr*(1+.6*ds),ly=4*R+l.r*R*g*.55+l.b*Hh*(1+.5*ds)+ds*26*R;
         q.beginPath();q.arc(lx+(pass?-.12*rr:0),ly+(pass?.22*rr:0),rr,0,7);q.fill()}}
       // break-up: holes eat through, more each drawing
-      if(ds>0){q.globalCompositeOperation='destination-out';for(const h of P.H){const rr=h.r*ds*22*R,sd=h.a<0?-1:1;q.beginPath();q.arc(sd*cen+(h.a*2-sd)*spr,6*R+h.b*Hh+ds*18*R,rr,0,7);q.fill()}q.globalCompositeOperation='source-over'}}
+      if(ds>0){q.globalCompositeOperation='destination-out';for(const h of P.H){const rr=h.r*Math.min(.6,ds)*22*R,sd=h.a<0?-1:1;q.beginPath();q.arc(sd*cen+(h.a*2-sd)*spr,6*R+h.b*Hh+ds*18*R,rr,0,7);q.fill()}q.globalCompositeOperation='source-over'}}
     // speed spikes in the lane colours: shoot along the wall, then curl into hooks and thin into wisps
     const sl=SL[f],cu=CU[f];if(sl>0)for(const sp of P.S){const L_=sp.len*R*sl,N=10;let ang=sp.th,px_=sp.sd*(cen*.7+sp.o*R),py_=6*R;const pts=[];
       for(let n=0;n<=N;n++){pts.push([px_,py_,ang]);const st=L_/N;px_+=Math.cos(ang)*st*sp.sd;py_+=Math.sin(ang)*st;ang+=cu*sp.cd*(n/N)*.55}
@@ -523,7 +524,7 @@ function frame(){raf=0;if(root.classList.contains('hide'))return;const t=now();
   const bk=Math.min(1,(t-sayT)/.16),bs=bk>=1?'1':(.82+.18*ease(bk)+.1*Math.sin(Math.PI*bk)).toFixed(3);
   placeBubble(say,+bs)
   animBuddies(t);
-  let o='',ob='',ofr='';fx=fx.filter(e=>{const k=(t-e.t0)/e.dur;if(k<0)return true;if(k>1)return false;if(e.back){const r=e.draw(k,t),cut=r.indexOf('\u0001');if(cut<0)ob+=r;else{ob+=r.slice(0,cut);ofr+=r.slice(cut+1)}}else o+=e.draw(k,t);return true});
+  let o='',ob='',ofr='';fx=fx.filter(e=>{const k=(t-e.t0)/e.dur;if(k<0)return true;if(k>1)return false;if(e.back){let r='';try{r=e.draw(k,t)}catch(er){console.error(er);return false}const cut=r.indexOf('\u0001');if(cut<0)ob+=r;else{ob+=r.slice(0,cut);ofr+=r.slice(cut+1)}}else{try{o+=e.draw(k,t)}catch(er){console.error(er);return false}}return true});   // a broken effect is dropped, it never stops the whole screen
   if(o||Lr.FX._h){Lr.FX.innerHTML=o;Lr.FX._h=o}if(ob||Lr.BK._h){Lr.BK.innerHTML=ob;Lr.BK._h=ob}if(ofr||Lr.FR._h){Lr.FR.innerHTML=ofr;Lr.FR._h=ofr}
   const sk=t-shake.t,closing=window.CRTLIB&&CRTLIB.S.st==='closing';
   if(!closing){const tr=sk<.3?`translate(${((Math.random()-.5)*2*shake.a*(1-sk/.3)*FIT.s).toFixed(1)}px,${((Math.random()-.5)*1.4*shake.a*(1-sk/.3)*FIT.s).toFixed(1)}px)`:'';if(W.style.transform!==tr)W.style.transform=tr}
