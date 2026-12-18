@@ -284,3 +284,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 12:27 (voice) Build the fire's smoke from the user's SMOKE REFS (using vfx 11: wisp swells into a cauliflower puff with a tail, then breaks up from the edge into small round bits that shrink away). Scale up pop, singe and smoke for phone.
 - 2026-12-18 12:28 (voice) Bubbles look good (blown out from the tip). Fire: must NOT light up the bar's own LED colour (false reading of the speed); the fire's light should be just LIGHT (a glow wash), not lit LEDs.
 - 2026-12-18 12:28 (voice) The BAR itself must react to being moved left and right (as the knob slides).
+- 2026-12-18 12:29 (voice) Speed meter knob/number tag: when dragged, leave a TRAIL like the Paint drawing (colour-shifting warped echo lines peeling off behind it in the direction of the drag).
