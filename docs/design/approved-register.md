@@ -314,3 +314,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 14:57 (voice) Asked for an ANIMATION of the ball handle going left and right along the bar, showing how the flame and bubble effects interact with it.
 - 2026-12-18 14:59 (voice) (1) CRT artifact sits stuck directly on top of the ball: glitch artifacts must be LESS CONSISTENT (vary over time), never parked on the handle. (2) Try a LEVEL BAR: instead of rising rectangles, all at the highest level across the whole bar; refit the VFX to it; the ball 'runs the line'.
 - 2026-12-18 15:00 (voice) The ball must be able to reach ALL THE WAY to each end. At the ends it may fully overlap the effects; that's OK: effects sit BEHIND the ball and come out from around it.
+- 2026-12-18 15:00 (voice) Ball + meter interaction 'really cool'. ADD a ball effect while moving: chromatic aberration or something that TRAILS the ball.
