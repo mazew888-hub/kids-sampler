@@ -248,3 +248,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 10:21 (voice) Slider left end: replace goo with BLOWN BUBBLES drifting out of the meter's left side. Jet reads nice but feels offset: align it to the meter's end.
 - 2026-12-18 10:21 (voice) Goo tendril read as scary; want something LIGHT: bubbles simply float UP as you slide toward slow, a fun interactive thing. Jet: must burst out and CONE outward as the energy flies away (not a rectangle).
 - 2026-12-18 11:00 (voice) Bubbles: remove the stuck bubble at the meter mouth; far FEWER bubbles (it read as too much) — just a few floating up.
+- 2026-12-18 11:00 (voice) Slider bubbles: reuse the SAME bubble tech/look as Piano's Bubbles instrument (tinted see-through body, bright rim, white highlight; drawBubbles in index.html), just 2-3 bubbles floating up. Jet sparks: user asked whether they come from our refs; must trace back to a ref and be shown side by side.
