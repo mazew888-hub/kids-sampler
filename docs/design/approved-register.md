@@ -262,3 +262,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 11:29 (voice) Paint lines: DUPLICATION and ECHOING of themselves (as in the line equalizer refs) plus a little FIZZLE coming off the lines for energy; the main line must still read CLEAR. 'Let's make this look cool.'
 - 2026-12-18 11:30 (voice) Paint line 3 GIF: WAY too much sparking (reads like a sparkler). Cut fizzle right down; echoes should carry it. PLAN: revisit 'the beginning' (start/Record) LAST, once the style is honed across the other pages.
 - 2026-12-18 11:30 (voice) PILLAR 8 reminder: there must be a FOCAL POINT. Energy emits outward from the source (where the playhead hits the line); it is not coming out of everything. Rest of the line stays calm.
+- 2026-12-18 11:31 (voice) Paint hit: too many sparkles; where the playhead touches their lines it just reads as DOTS. Remove the dot/spark ring at the hit; the echoes are the reaction.
