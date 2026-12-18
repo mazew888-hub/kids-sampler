@@ -241,3 +241,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 10:12 (voice) APPROVED: Tunes speed slider style 1 = LED slider (rainbow LEDs light up to the knob, gold value tag), full width at the bottom.
 - 2026-12-18 10:13 (voice) Speed-slider ends notes: GOO = only one or two bubbles (current 7 lumps reads crowded); JET = current one reads as a triangle, wrong ref; use better refs from our VFX set. Options being drawn: fx-15 (ring flash + electric spikes), fx-17 (gathering arcs + blue spike burst + scattering dashes), fx-09 (pixel flame).
 - 2026-12-18 10:15 (voice) APPROVED: fast end of the speed slider = JET C, pixel FIRE (ref fx-09). Must move nice and fast. Goo = one big + one small bubble (stays tinted, fix wash-out).
+- 2026-12-18 10:15 (voice) Fire speed: lively but NOT too fast; it must still look like real fire. RULE (all motion): nothing should ever feel like it's on fast forward.
