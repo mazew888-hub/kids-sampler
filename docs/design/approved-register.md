@@ -226,3 +226,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 09:52 (voice) Piano PAUSE button goes at the TOP RIGHT OF THE PIANO (on the keyboard edge), not the top of the screen.
 - 2026-12-18 09:52 (voice) Piano pause: SMALLER, NO slanted/diagonal box, SOFTER, calls less attention, mounted right up in the TOP-RIGHT CORNER; tap area must still register (invisible hit area stays finger-sized).
 - 2026-12-18 09:53 (voice) Pause = very top-right corner edge, MORE TRANSPARENT so the light/images pass through it.
+- 2026-12-18 09:53 APPROVED (voice 'That's perfect' / 'it's in a good spot already'): Piano pause = two small soft cream bars, no box, very top-right corner edge, see-through so light passes behind, finger-sized invisible tap area. Don't move it down for the status bar.
