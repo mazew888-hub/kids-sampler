@@ -259,3 +259,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 11:25 (typed) Fireball: JUST USE THE ORANGE PART (drop the blue crescent).
 - 2026-12-18 11:25 (typed) Fast end = orange flame only (blue crescent dropped). PAINT LINE refs sent: new ones saved as docs/viz-refs/viz-15 (multi-colour waves in a framed scope) and viz-16 (bundles of thin parallel lines / ribbons); the rest repeat viz 2,3,5,6,7,14.
 - 2026-12-18 11:28 (voice) Paint line styles 1-3 'don't feel right' (still read like marker on dark paper). LEAN INTO THE REFERENCES: thin, bright lines that vibrate with the sound (viz 15 woven multi-colour waves, viz 16 thin-line bundles, viz 7 neon waveforms).
+- 2026-12-18 11:29 (voice) Paint lines: DUPLICATION and ECHOING of themselves (as in the line equalizer refs) plus a little FIZZLE coming off the lines for energy; the main line must still read CLEAR. 'Let's make this look cool.'
