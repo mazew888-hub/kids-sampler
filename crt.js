@@ -1058,10 +1058,8 @@ let wasBoot=true,lastLay='';
    the left edge. Voice notes: less empty headroom (content moves up, rows spread apart, bottom row stays), thicker rainbow,
    bigger buddies bunched toward the middle (looser than iPhone), heart a bit off the wall, undo tucked top-right by the mic. */
 const WP={r2:418,r3:546,a:80,b:330,top:45,bot:676,thick:1.25,big:1.25,gap:1.6,heartX:60};
-/* 17 Dec 20:27: (1) the heart sits centred in its empty pocket: the spot left of the buddies, between the rows, furthest from the rainbow;
-   (2) the top gap follows the device's own safe area (camera cutout / status bar) plus a margin, never less than the drawn default */
+/* 17 Dec 20:27: (2) the top gap follows the device's own safe area (camera cutout / status bar) plus a margin, never less than the drawn default */
 function safeTopPx(){try{const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden';document.body.appendChild(d);const h=d.getBoundingClientRect().height;d.remove();return h||0}catch(e){return 0}}
-function heartPocket(pts,yA,yB,x0,x1,half){let best=null,bd=-1;for(let y=yA;y<=yB;y+=2)for(let x=x0;x<=x1;x+=2){let m=1e9;for(let i=0;i<pts.length;i+=2){const d=Math.hypot(pts[i][0]-x,pts[i][1]-y);if(d<m)m=d}m=Math.min(m,(x-half)*1.6);if(m>bd){bd=m;best=[x,y]}}return best}
 function widePhone(W,H){const P=D.phone,U=D.upright,s=H/P.H,a=WP.a,b=WP.b,ex=W-P.W*s;if(ex<=0)return P;const kk=((b-a)*s+ex)/((b-a)*s),
     topU=Math.max(WP.top,safeTopPx()/(H/P.H)+8-24),ky=(WP.bot-topU)/(WP.bot-110);
   const X=x=>x<=a?x*s:x>=b?b*s+ex+(x-b)*s:a*s+(x-a)*s*kk,
@@ -1077,7 +1075,7 @@ function widePhone(W,H){const P=D.phone,U=D.upright,s=H/P.H,a=WP.a,b=WP.b,ex=W-P
   const bud=P.bud*s*WP.big,cx=(X(52)+X(340))/2,sp=bud*WP.gap,lift=(34*WP.big+4)*s,rowY=[Y(588),Y(674)];
   const near=(x,y)=>{let bi=0,bd=1e9;for(let i=0;i<pts.length;i++){const d=(pts[i][0]-x)**2+(pts[i][1]-y)**2;if(d<bd){bd=d;bi=i}}return c1[bi]};
   const slots=[],lslot=[];for(let i=0;i<8;i++){const r=i<4?0:1,k=i%4,x=cx+(k-1.5)*sp;slots.push([x,rowY[r]-lift]);lslot.push(near(x,rowY[r]))}
-  const tS=P.tile.s*s*WP.big,hp=heartPocket(pts,rowY[0]+tS*.6,rowY[1]-tS*.6,tS*.6,X(110),tS*.5),tile={x:hp[0],y:hp[1],s:tS};
+  const tS=P.tile.s*s*WP.big,hp=[WP.heartX*s,rowY[1]-34*s*WP.big],tile={x:hp[0],y:hp[1],s:tS};
   const ux=X(340),uy=Y(P.mic.y)+6*s,ui=U.ui.replace(/<g transform="translate\([0-9.]+ [0-9.]+\) scale\(1.45\)">(?=[\s\S]*$)/,`<g transform="translate(${ux.toFixed(1)} ${uy.toFixed(1)}) scale(1.45)">`);
   const bt=id=>U.btn.find(q=>q.id===id),pu=P.btn.find(q=>q.id==='undo');
   return Object.assign({},P,{W,H,pts,rows:P.rows.map(r=>Object.assign({},r,{y:Y(r.y),x0:X(r.x0),x1:X(r.x1)})),
@@ -1095,7 +1093,7 @@ function tallPhone(v){const P=D.phone,top=Math.max(62,safeTopPx()/(innerWidth/P.
   const pts=P.pts.map(([x,y])=>[x,+Y(y).toFixed(1)]);
   const c0=[0],c1=[0];for(let i=1;i<P.pts.length;i++){c0.push(c0[i-1]+Math.hypot(P.pts[i][0]-P.pts[i-1][0],P.pts[i][1]-P.pts[i-1][1]));c1.push(c1[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]))}
   const arc=v=>{let i=c0.findIndex(c=>c>=v);if(i<=0)return v;const t=(v-c0[i-1])/(c0[i]-c0[i-1]||1);return c1[i-1]+t*(c1[i]-c1[i-1])};
-  const r1=Y(588),r2=Y(674),uy=Y(163),hp=v==='b'?heartPocket(pts,r1+P.tile.s*.6,r2-P.tile.s*.6,P.tile.s*.6,110,P.tile.s*.5):[P.tile.x,r2-34];
+  const r1=Y(588),r2=Y(674),uy=Y(163),hp=[v==='b'?52:P.tile.x,r2-34];
   return Object.assign({},P,{pts,rows:P.rows.map(r=>Object.assign({},r,{y:Y(r.y)})),LA:arc(P.LA),LE1:arc(P.LE1),LE2:arc(P.LE2),LB:arc(P.LB),LEND:c1[c1.length-1],
     slots:P.slots.map(([x,y])=>[x,(y<600?r1:r2)-34]),lslot:P.lslot.map(arc),mic:mp(P.mic),bubble:mp(P.bubble),heroBubble:mp(P.heroBubble),tile:Object.assign({},P.tile,{x:hp[0],y:hp[1]}),
     hero:mp(P.hero),ui:P.ui.replace('translate(340.0 163.0) scale(1)',`translate(340.0 ${uy.toFixed(1)}) scale(1)`),
