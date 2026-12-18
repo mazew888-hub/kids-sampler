@@ -267,3 +267,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 11:32 (voice) Likes the direction; some of it messy. At the orange zigzag's top corner the echoes split apart sideways (each side moved out from the other); expected the corner to RISE. Rule: reactions displace in one consistent direction (up, the pitch axis), not along each segment's normal.
 - 2026-12-18 11:33 (voice) Paint hit: D (duplicate lines, viz 14) is cool, but we still need a CONTACT POINT where the playhead meets the line.
 - 2026-12-18 11:34 (voice) Paint D duplicates: they're all the same colour. As in the refs, the duplicates should shift into OTHER colours as they form (e.g. fade from one colour to another), subtle, not distracting.
+- 2026-12-18 11:35 (voice) Contact point: RING is better than the star, but not right yet. User is reposting an earlier reference for it.
