@@ -255,3 +255,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 11:14 (image) 13 more VFX refs saved as docs/vfx-refs/fx-19..fx-31 (never commit), 'for all the things we want to react'. Numbered sheet: epboard/refs_vfx_19_31.jpg.
 - 2026-12-18 11:16 (typed+image) APPROVED JET REF for the speed meter: the fireball from fx-25 (red/yellow flame + blue crescent bow), FLIPPED so the flame streams to the right out of the meter (blue crescent at the meter end, flame trailing right). Crop: docs/vfx-refs/fx-25-jet-crop.jpg.
 - 2026-12-18 11:19 (voice) Fireball: blue crescent reads as a BOWL; it must hug the edge (wrap the hot bulb tightly, thin tips) and match ref 25 closer. Style conversion looks cool but motion feels SLOW, losing energy: more energy (while still natural, not fast-forward).
+- 2026-12-18 11:20 (voice) Fireball speed: match the REFERENCE's speed (ref is really fast; at that speed it won't read as fast-forward).
