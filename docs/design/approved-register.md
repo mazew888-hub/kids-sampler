@@ -160,3 +160,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-17 BUILT (awaiting look): beat 12 edit. Trim edit no longer replays the sound on let-go. When the lifted row drops, energy runs in the buddy's colour to the edited buddy and stops; buddies passed get a small hop (amp .35); edited buddy jumps (amp 2.2) with a cream light burst, rings, sparks and a two-note boop. No run to the wall, heart box untouched. If nothing is lifted, the same burst plays straight away.
 - 2026-12-17 BUILT (awaiting look): panel title MOST LOVED renamed FAVORITES; HI-SCORES line and heart tile unchanged.
 - 2026-12-17 APPROVED (typed 16:53 'looks great'): beat 12 edit burst as built (f922b79), and FAVORITES rename (2be9a0b).
+- 2026-12-17 PUSHED v48 (approved typed 17:00 'Yes'); verified live sw.js echo-pop-v48 with pixel font cached.
