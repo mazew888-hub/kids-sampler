@@ -1074,8 +1074,10 @@ function widePhone(W,H){const P=D.phone,U=D.upright,s=H/P.H,a=WP.a,b=WP.b,ex=W-P
   // buddies: bigger, centred on the row, spacing bud*gap; perched on the lane like on iPhone (offset grows with size)
   const bud=P.bud*s*WP.big,cx=(X(52)+X(340))/2,sp=bud*WP.gap,lift=(34*WP.big+4)*s,rowY=[Y(588),Y(674)];
   const near=(x,y)=>{let bi=0,bd=1e9;for(let i=0;i<pts.length;i++){const d=(pts[i][0]-x)**2+(pts[i][1]-y)**2;if(d<bd){bd=d;bi=i}}return c1[bi]};
-  const slots=[],lslot=[];for(let i=0;i<8;i++){const r=i<4?0:1,k=i%4,x=cx+(k-1.5)*sp;slots.push([x,rowY[r]-lift]);lslot.push(near(x,rowY[r]))}
   const tS=P.tile.s*s*WP.big,hp=[WP.heartX*s,rowY[1]-34*s*WP.big],tile={x:hp[0],y:hp[1],s:tS};
+  // 21:39: the bottom row never touches the heart: it centres in the space between the heart and the right-hand curve
+  const bL=hp[0]+tS/2+14*s,bR=X(338)-18*s*WP.thick,sp1=Math.min(sp,(bR-bL-bud)/3),cx1=(bL+bR)/2;
+  const slots=[],lslot=[];for(let i=0;i<8;i++){const r=i<4?0:1,k=i%4,x=r?cx1+(k-1.5)*sp1:cx+(k-1.5)*sp;slots.push([x,rowY[r]-lift]);lslot.push(near(x,rowY[r]))}
   const ux=X(340),uy=Y(P.mic.y)+6*s,ui=U.ui.replace(/<g transform="translate\([0-9.]+ [0-9.]+\) scale\(1.45\)">(?=[\s\S]*$)/,`<g transform="translate(${ux.toFixed(1)} ${uy.toFixed(1)}) scale(1.45)">`);
   const bt=id=>U.btn.find(q=>q.id===id),pu=P.btn.find(q=>q.id==='undo');
   return Object.assign({},P,{W,H,pts,rows:P.rows.map(r=>Object.assign({},r,{y:Y(r.y),x0:X(r.x0),x1:X(r.x1)})),
@@ -1094,8 +1096,12 @@ function tallPhone(v){const P=D.phone,top=Math.max(62,safeTopPx()/(innerWidth/P.
   const c0=[0],c1=[0];for(let i=1;i<P.pts.length;i++){c0.push(c0[i-1]+Math.hypot(P.pts[i][0]-P.pts[i-1][0],P.pts[i][1]-P.pts[i-1][1]));c1.push(c1[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]))}
   const arc=v=>{let i=c0.findIndex(c=>c>=v);if(i<=0)return v;const t=(v-c0[i-1])/(c0[i]-c0[i-1]||1);return c1[i-1]+t*(c1[i]-c1[i-1])};
   const r1=Y(588),r2=Y(674),uy=Y(163),hp=[v==='b'?52:P.tile.x,r2-34];
+  /* 21:39: the bottom row of buddies centres between the heart and the right-hand curve, so it never touches the heart */
+  const nearA=(x,y)=>{let bi=0,bd=1e9;for(let i=0;i<pts.length;i++){const d=(pts[i][0]-x)**2+(pts[i][1]-y)**2;if(d<bd){bd=d;bi=i}}return c1[bi]},
+    bL=hp[0]+P.tile.s/2+12,bR=338-18,bsp=Math.min(66,(bR-bL-P.bud)/3),bcx=(bL+bR)/2,
+    SL=P.slots.map(([x,y],i)=>{if(y<600)return [[x,r1-34],arc(P.lslot[i])];const k=i-4,nx=bcx+(k-1.5)*bsp;return [[nx,r2-34],nearA(nx,r2)]});
   return Object.assign({},P,{pts,rows:P.rows.map(r=>Object.assign({},r,{y:Y(r.y)})),LA:arc(P.LA),LE1:arc(P.LE1),LE2:arc(P.LE2),LB:arc(P.LB),LEND:c1[c1.length-1],
-    slots:P.slots.map(([x,y])=>[x,(y<600?r1:r2)-34]),lslot:P.lslot.map(arc),mic:mp(P.mic),bubble:mp(P.bubble),heroBubble:mp(P.heroBubble),tile:Object.assign({},P.tile,{x:hp[0],y:hp[1]}),
+    slots:SL.map(q=>q[0]),lslot:SL.map(q=>q[1]),mic:mp(P.mic),bubble:mp(P.bubble),heroBubble:mp(P.heroBubble),tile:Object.assign({},P.tile,{x:hp[0],y:hp[1]}),
     hero:mp(P.hero),ui:P.ui.replace('translate(340.0 163.0) scale(1)',`translate(340.0 ${uy.toFixed(1)}) scale(1)`),
     btn:P.btn.map(q=>q.id==='undo'?Object.assign({},q,{y:uy}):q.id==='tile'?Object.assign({},q,{x:hp[0],y:hp[1]}):q)})}
 let TALL=null;
