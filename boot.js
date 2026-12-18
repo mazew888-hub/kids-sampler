@@ -167,27 +167,6 @@ const css=`@font-face{font-family:EPSpartan;src:url(fonts/league-spartan-900.wof
   32%{opacity:1;transform:translateY(-50%) scale(.7,.52);filter:brightness(.75);animation-timing-function:cubic-bezier(.15,.85,.25,1)}   /* 17 Dec 15:19: presses in much harder */
   62%{opacity:1;transform:translateY(-50%) scale(1.75);filter:brightness(3) blur(.6px)}
   100%{opacity:0;transform:translateY(-50%) scale(3.1);filter:brightness(4.2) blur(5px)}}   /* ...and bursts out much bigger */
-/* 17 Dec voice 17:27: the yellow-green at the peak was an accident. Trying a 1-2 frame colour shock at the peak
-   (logo pink or cyan), then back to warm. 'warm' = no shock, peak held cream-gold. Pick with ?psflash= while choosing. */
-#pressStart.go.fx-pink{animation-name:psPressPink}#pressStart.go.fx-cyan{animation-name:psPressCyan}#pressStart.go.fx-warm{animation-name:psPressWarm}
-@keyframes psPressPink{0%{opacity:1;transform:translateY(-50%) scale(1);filter:brightness(1)}
-  32%{opacity:1;transform:translateY(-50%) scale(.7,.52);filter:brightness(.75);animation-timing-function:cubic-bezier(.15,.85,.25,1)}
-  54%{opacity:1;transform:translateY(-50%) scale(1.58);filter:brightness(2.2) sepia(.3) blur(.4px);color:#FFFBF2;text-shadow:0 0 2px #fff,0 0 8px #FFE7C2,0 0 18px #F6B41C,0 0 34px #E5571F,0 0 60px rgba(229,87,31,.7)}
-  57%{opacity:1;transform:translateY(-50%) scale(1.66);filter:brightness(1.35) blur(.5px);color:#FFD0E6;text-shadow:0 0 2px #fff,0 0 8px #FF5FA2,0 0 20px #FF5FA2,0 0 40px rgba(255,95,162,.85),0 0 70px rgba(255,95,162,.85)}
-  65%{opacity:1;transform:translateY(-50%) scale(1.82);filter:brightness(1.5) blur(.7px);color:#FFD0E6;text-shadow:0 0 2px #fff,0 0 8px #FF5FA2,0 0 20px #FF5FA2,0 0 40px rgba(255,95,162,.85),0 0 70px rgba(255,95,162,.85)}
-  70%{opacity:1;transform:translateY(-50%) scale(1.95);filter:brightness(3) sepia(.45) blur(1px);color:#FFFBF2;text-shadow:0 0 2px #fff,0 0 8px #FFE7C2,0 0 18px #F6B41C,0 0 34px #E5571F,0 0 60px rgba(229,87,31,.7)}
-  100%{opacity:0;transform:translateY(-50%) scale(3.1);filter:brightness(4.2) sepia(.6) blur(5px)}}
-@keyframes psPressCyan{0%{opacity:1;transform:translateY(-50%) scale(1);filter:brightness(1)}
-  32%{opacity:1;transform:translateY(-50%) scale(.7,.52);filter:brightness(.75);animation-timing-function:cubic-bezier(.15,.85,.25,1)}
-  54%{opacity:1;transform:translateY(-50%) scale(1.58);filter:brightness(2.2) sepia(.3) blur(.4px);color:#FFFBF2;text-shadow:0 0 2px #fff,0 0 8px #FFE7C2,0 0 18px #F6B41C,0 0 34px #E5571F,0 0 60px rgba(229,87,31,.7)}
-  57%{opacity:1;transform:translateY(-50%) scale(1.66);filter:brightness(1.35) blur(.5px);color:#D8F4FF;text-shadow:0 0 2px #fff,0 0 8px #3BA7D3,0 0 20px #3BA7D3,0 0 40px rgba(59,167,211,.85),0 0 70px rgba(59,167,211,.85)}
-  65%{opacity:1;transform:translateY(-50%) scale(1.82);filter:brightness(1.5) blur(.7px);color:#D8F4FF;text-shadow:0 0 2px #fff,0 0 8px #3BA7D3,0 0 20px #3BA7D3,0 0 40px rgba(59,167,211,.85),0 0 70px rgba(59,167,211,.85)}
-  70%{opacity:1;transform:translateY(-50%) scale(1.95);filter:brightness(3) sepia(.45) blur(1px);color:#FFFBF2;text-shadow:0 0 2px #fff,0 0 8px #FFE7C2,0 0 18px #F6B41C,0 0 34px #E5571F,0 0 60px rgba(229,87,31,.7)}
-  100%{opacity:0;transform:translateY(-50%) scale(3.1);filter:brightness(4.2) sepia(.6) blur(5px)}}
-@keyframes psPressWarm{0%{opacity:1;transform:translateY(-50%) scale(1);filter:brightness(1)}
-  32%{opacity:1;transform:translateY(-50%) scale(.7,.52);filter:brightness(.75);animation-timing-function:cubic-bezier(.15,.85,.25,1)}
-  62%{opacity:1;transform:translateY(-50%) scale(1.75);filter:brightness(2.6) sepia(.45) blur(.6px)}
-  100%{opacity:0;transform:translateY(-50%) scale(3.1);filter:brightness(4.2) sepia(.6) blur(5px)}}
 #bootline{position:fixed;left:50%;top:50%;width:0;height:4px;transform:translate(-50%,-50%);background:radial-gradient(ellipse 60% 50% at 50% 50%,#fff 0%,#FFF3DC 55%,rgba(255,236,205,.85) 100%);box-shadow:0 0 18px 6px rgba(255,255,255,.8);border-radius:2px;z-index:2147483001;pointer-events:none;opacity:0}`;
 function start(){
   if(document.getElementById('boot'))return;
@@ -208,6 +187,7 @@ function start(){
   // snaps open top and bottom as a bright raster full of scanlines with glowing edges, then the glass glows and cools,
   // leaving a soft bloom in the middle that becomes his point of light.
   const tv=document.createElement('canvas');tv.id='bootTV';tv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483001;pointer-events:none';document.body.appendChild(tv);
+  const BURSTR=(W,H)=>Math.min(W,H)*.42;   // 17 Dec 19:56: the press burst's furthest reach (was the whole screen)
   function tvOn(t){const W=innerWidth,H=(window.fullH?fullH():innerHeight),d=Math.min(3,devicePixelRatio||1);if(tv.width!==Math.round(W*d)){tv.width=Math.round(W*d);tv.height=Math.round(H*d)}
     const c=tv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);if(t>DRAW.d0){tv.style.display='none';return}tv.style.display='';
     const cx=W/2,cy=H/2,eo=u=>1-Math.pow(1-u,3),cl=u=>Math.max(0,Math.min(1,u));
@@ -216,8 +196,8 @@ function start(){
     const tube=a=>{const g=c.createRadialGradient(cx,cy,0,cx,cy,Math.hypot(W,H)*.55);g.addColorStop(0,`rgba(255,252,242,${a})`);g.addColorStop(.45,`rgba(255,236,205,${a*.8})`);g.addColorStop(1,`rgba(255,214,170,${a*.4})`);return g};
     if(!pressed||t<.1)return;
     // 17 Dec (beat 1): the light bursts out from PRESS START to fill the screen, then pulls back in (below) to the point that draws him
-    if(t<.4){const u=(t-.1)/.3,e=eo(u),R=40+Math.hypot(W,H)*.8*e,g=c.createRadialGradient(BX,BY,0,BX,BY,R);
-      g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,246,226,.95)');g.addColorStop(.45,`rgba(255,214,150,${.75})`);g.addColorStop(.75,'rgba(246,180,28,.35)');g.addColorStop(1,'rgba(229,87,31,0)');
+    if(t<.4){const u=(t-.1)/.3,e=eo(u),R=40+BURSTR(W,H)*e,g=c.createRadialGradient(BX,BY,0,BX,BY,R);   /* 17 Dec 19:56: a burst of light, NOT a screen blowout: it stays a contained bloom around the words */
+      g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,246,226,.9)');g.addColorStop(.45,'rgba(255,214,150,.5)');g.addColorStop(.75,'rgba(246,180,28,.18)');g.addColorStop(1,'rgba(229,87,31,0)');
       c.fillStyle=g;c.fillRect(0,0,W,H);
       for(const [col,k] of [['#3BA7D3',.62],['#F6B41C',.8],['#E5571F',.95]]){c.strokeStyle=col;c.globalAlpha=Math.max(0,1-u);c.lineWidth=10*(1-u)+2;c.beginPath();c.arc(BX,BY,R*k,0,7);c.stroke()}c.globalAlpha=1;scan(0,H,.18);return}
     if(t<.2){const u=(t-.1)/.1,on=!(u>.3&&u<.45)&&!(u>.6&&u<.68);if(on){glow(cx,cy,34,.9);c.fillStyle='#fff';c.fillRect(cx-2,cy-2,4,4)}return}
@@ -233,7 +213,7 @@ function start(){
     // 21:08: the glow doesn't fade out and get replaced by a new spark: the whole lit screen pulls IN and squeezes down into the
     // one dot that will draw him (where his handle meets his head), getting brighter as it shrinks
     {const u=cl((t-.4)/(DRAW.d0-.4)),e=u*u*(3-2*u),sp=startPt(),tx=L&&L.MS?L.MX+sp[0]*L.MS:cx,ty=L&&L.MS?L.MY+sp[1]*L.MS:cy,px_=BX+(tx-BX)*e,py_=BY+(ty-BY)*e,
-      R0=Math.hypot(W,H)*.75,R1=38*(L&&L.MS?L.MS:1),r=R0+(R1-R0)*Math.pow(e,.7),fl=(t>.45&&t<.48)?.6:1;
+      R0=40+BURSTR(W,H),R1=38*(L&&L.MS?L.MS:1),r=R0+(R1-R0)*Math.pow(e,.7),fl=(t>.45&&t<.48)?.6:1;
       const g=c.createRadialGradient(px_,py_,0,px_,py_,r);g.addColorStop(0,`rgba(255,255,255,${fl})`);g.addColorStop(.16,`rgba(255,250,238,${.95*fl})`);g.addColorStop(.34,`rgba(255,215,160,${(.6+.15*e)*fl})`);g.addColorStop(.6,`rgba(240,160,80,${(.18+.1*e)*fl})`);g.addColorStop(1,'rgba(240,160,80,0)');
       c.fillStyle=g;c.fillRect(0,0,W,H);scan(0,H,.2*(1-e))}}
   function draw(){
@@ -268,7 +248,7 @@ function start(){
   function press(){if(pressed)return;pressed=true;
     let c=null;try{c=ac();if(window.wakeAudio)wakeAudio()}catch(e){}
     const go_=()=>{sfx('start');sfx('hum')};if(c&&c.state==='running')go_();else if(c){try{const p=c.resume();p&&p.then&&p.then(go_)}catch(e){}}
-    const r=ps.getBoundingClientRect();BX=r.left+r.width/2;BY=r.top+r.height/2;ps.classList.add('go');{const f=(new URLSearchParams(location.search)).get('psflash');if(f)ps.classList.add('fx-'+f)}
+    const r=ps.getBoundingClientRect();BX=r.left+r.width/2;BY=r.top+r.height/2;ps.classList.add('go');
     idleStart=performance.now()+450-100;   // the words flash for .45 s, then the burst (tvOn t=.1) goes
     setTimeout(()=>{ps.style.display='none'},460);setTimeout(primeMic,350)}
   function go(){if(!pressed)return press();if(t0!==null)return off()}   // a tap during the show skips ahead; taps while he's drawn do nothing
