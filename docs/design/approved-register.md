@@ -305,3 +305,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 14:48 (voice) Handle rectangle must GROW. Also try: it grows WIDER as well and everything around it SQUISHES (fisheye).
 - 2026-12-18 14:48 (voice) Make the METER WIDER: lots of empty space at the sides, still enough room for the effects to come out of the ends.
 - 2026-12-18 14:49 (voice) APPROVED: readout C = 'SPEED' label + big number in the meter's colour at the knob's position, in the bottom bar's free space right of Clear.
+- 2026-12-18 14:51 (voice) Readout riff LIKED: number ROLLS like an arcade score as you slide; the label swaps to words at the extremes (CHILL at the slow end, TURBO at the fast end). Handle (grow-wide rectangle) reads hard to understand as grabbable; NO arrows (too busy). Sketch: slow breathing glow while idle + GRIP RIDGES across the handle like an arcade fader cap.
