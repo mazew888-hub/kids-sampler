@@ -438,12 +438,13 @@ function rbSprite(){const B=rbBox(),key='rbc|'+L.W+'|'+pxu.toFixed(2)+'|'+B.x+'|
   const [o,ox]=mk(W,H);ox.globalCompositeOperation='lighter';ox.globalAlpha=.75;ox.drawImage(far,0,0,W,H);ox.globalAlpha=.7;ox.drawImage(near,0,0,W,H);ox.globalAlpha=.55;ox.drawImage(cr.cv,0,0);ox.globalAlpha=1;ox.globalCompositeOperation='source-over';ox.drawImage(cr.cv,0,0);
   return RBG[key]={cv:o,url:'',x:B.x,y:B.y,w:B.w,h:B.h,res:cr.res}}
 function drawRB(head){if(head===rbHead&&!rbDirty)return;rbHead=head;rbDirty=false;BASE.dirty=true}
-function composeBase(t){if(M.mode==='rec'||(M.mode==='stopped'&&!LIVE.zipped))return;const tagMoving=BASE.tag&&t-BASE.tagT<1.05&&t>=BASE.tagT;if(!BASE.dirty&&!tagMoving)return;
+function composeBase(t){if(M.mode==='rec'||(M.mode==='stopped'&&!LIVE.zipped))return;const tagMoving=BASE.tag&&t-BASE.tagT<1.05&&t>=BASE.tagT;const dimMoving=BASE.rbDim&&t-BASE.rbDimT<.45;if(!BASE.dirty&&!tagMoving&&!dimMoving)return;
   const rb=rbHead?rbSprite():null,pt=BASE.pt?partsPic('all'):null,ui=statSprite(BASE.ui),tg=statSprite(BASE.tag);
   if((rbHead&&!rb)||(BASE.pt&&!pt)||(BASE.ui&&!ui)||(BASE.tag&&!tg))return;  // wait until the pictures are ready, keep showing the old frame
   BASE.dirty=false;BASE.ver=(BASE.ver||0)+1;clearCV('BASE');const c=ctxOf('BASE');
   if(rbHead&&BUL.noRB){const pat=c.createPattern(rb.cv,'no-repeat');pat.setTransform(new DOMMatrix([1/rb.res,0,0,1/rb.res,rb.x,rb.y]));const P=L.pts,R=BUL.R,cut=[[0,idx(Math.max(0,BUL.sa-R))],[idx(Math.min(CUM[CUM.length-1],BUL.sb+R)),idx(Math.min(rbHead,L.LEND))]];
     c.strokeStyle=pat;c.lineWidth=118*(L.lane[0]/9);c.lineJoin='round';c.lineCap='butt';for(const [i0,i1] of cut){if(i1<=i0)continue;c.beginPath();c.moveTo(P[i0][0],P[i0][1]);for(let i=i0+1;i<=i1;i++)c.lineTo(P[i][0],P[i][1]);c.stroke()}}
+  const UNLIT=.26;if(rbHead&&!BUL.noRB&&BASE.rbDim){c.globalAlpha=1-(1-UNLIT)*Math.min(1,Math.max(0,(t-BASE.rbDimT)/.4));c.drawImage(rb.cv,rb.x,rb.y,rb.w,rb.h);c.globalAlpha=1}else
   if(rbHead&&!BUL.noRB){if(rbHead>=L.LEND)c.drawImage(rb.cv,rb.x,rb.y,rb.w,rb.h);else{const pat=c.createPattern(rb.cv,'no-repeat');pat.setTransform(new DOMMatrix([1/rb.res,0,0,1/rb.res,rb.x,rb.y]));
     const P=L.pts,n=idx(rbHead);c.strokeStyle=pat;c.lineWidth=118*(L.lane[0]/9);c.lineJoin='round';c.lineCap='butt';c.beginPath();c.moveTo(P[0][0],P[0][1]);for(let i=1;i<=n;i++)c.lineTo(P[i][0],P[i][1]);c.stroke()}}
   if(pt){if(BASE.ptClip&&rbHead<L.LEND){const pp=c.createPattern(pt.cv,'no-repeat');pp.setTransform(new DOMMatrix([L.W/pt.cv.width,0,0,L.H/pt.cv.height,0,0]));const P=L.pts,n=idx(rbHead);c.strokeStyle=pp;c.lineWidth=150*(L.k||1);c.lineJoin='round';c.lineCap='butt';c.beginPath();c.moveTo(P[0][0],P[0][1]);for(let i=1;i<=n;i++)c.lineTo(P[i][0],P[i][1]);c.stroke()}else c.drawImage(pt.cv,0,0,L.W,L.H)}
@@ -478,7 +479,9 @@ function bubble(t){say=t;sayT=now();loop()}
 function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||['count','leap','intro'].includes(M.mode);
   if(M.mode==='rec'||M.mode==='stopped')return;
   if(M.mode==='rewind')return;
-  rbDirty=true;rbWant=S.take&&!quiet?Infinity:null;drawRB(rbWant);
+  const unlit=['count','leap'].includes(M.mode);   // 17 Dec 19:24 (C): the rainbow STAYS through the poof and count, unlit; recording lights it up
+  if(unlit&&!BASE.rbDim){BASE.rbDim=1;BASE.rbDimT=now()}else if(!unlit)BASE.rbDim=0;
+  rbDirty=true;rbWant=(S.take&&!quiet)||unlit?Infinity:null;drawRB(rbWant);
   if(S.take&&!quiet){const [cov,wash,hand]=parts(),br=bars();set('PT',cov+wash+br+hand);BASE.ptBox=cov+wash+hand;BASE.ptBars=br}else{set('PT','');BASE.ptBox=BASE.ptBars=''}
   // startup = only him + TAP ME! (and his dashed ring); the CHANNELS tag fades in faintly after a few seconds for anyone who came to play something else
   const rg='';
@@ -916,6 +919,7 @@ function swell(from,to,v){if(v<.12)return;from=Math.max(from,(L.LA||0)+20);if(to
 function visEnd(){let d=L.LEND;while(d>L.LA&&(at(d)[0]<18||at(d)[0]>L.W-18))d-=6;return d}
 function revealRB(from,to){const sp=rbSprite();if(!sp)return false;clearCV('BASE');const c=ctxOf('BASE'),pat=c.createPattern(sp.cv,'no-repeat');pat.setTransform(new DOMMatrix([1/sp.res,0,0,1/sp.res,sp.x,sp.y]));
   const ui=statSprite(BASE.ui);if(ui)c.drawImage(ui.cv,0,0,L.W,L.H);
+  c.globalAlpha=.26;c.drawImage(sp.cv,sp.x,sp.y,sp.w,sp.h);c.globalAlpha=1;   // 17 Dec (C): the unlit rainbow stays; recording lights it up
   const P=L.pts,a=0,n=idx(to);if(n<=a)return true;c.strokeStyle=pat;c.lineWidth=118*(L.lane[0]/9);c.lineJoin='round';c.lineCap='butt';
   c.beginPath();c.moveTo(P[a][0],P[a][1]);for(let i=a+1;i<=n;i++)c.lineTo(P[i][0],P[i][1]);c.stroke();return true}
 function drawLive(t){
