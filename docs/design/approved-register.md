@@ -173,3 +173,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-17 19:56 NOTE (typed): Press Start: not VFX, just a burst of light that isn't a screen blowout.
 - 2026-12-17 DRAFT (typed 20:03): press burst sized between the blowout and the small bloom, biased small (30% up: reaches about the screen width on iPhone, top and bottom stay dark); grows .1-.26 s, HOLDS at its apex to .5 s, then SNAPS to the point by .6 s (cubic ease-in).
 - 2026-12-17 (typed 20:11 'B'): no double bounce: the burst holds dead still at its apex (wobble removed), then snaps.
+- 2026-12-17 (typed 20:13): burst eases more into its full size: grows .1-.34 s on a quint ease-out, holds still to .52 s, snaps to the point by .62 s.
