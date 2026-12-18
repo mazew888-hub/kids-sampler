@@ -51,6 +51,9 @@ html.fullh.fillb #crt,html.fullh.fillb #boot,html.fullh.fillb #bootTV{position:a
 <script>(function(){const R=document.documentElement;window.fullH=()=>{const v=parseFloat(getComputedStyle(R).getPropertyValue('--fullh'));return R.classList.contains('fullh')&&v>0?v:innerHeight};function fit(){if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches))return;
   const port=innerHeight>=innerWidth,sh=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width),h=Math.max(innerHeight,sh);
   R.style.setProperty('--fullh',h+'px');R.classList.toggle('fullh',h>innerHeight+1)}fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300))})()</script>
+<style>html.booting #fit{visibility:hidden}</style>
+<script>/* 18 Dec 01:23: nothing of the old pages may paint before the start screen is up (it flashed on the phone) */
+document.documentElement.classList.add('booting');addEventListener('echopop-boot-done',()=>document.documentElement.classList.remove('booting'));setTimeout(()=>document.documentElement.classList.remove('booting'),20000)</script>
 <script src="fluid.js"></script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -60,7 +63,7 @@ html.fullh.fillb #crt,html.fullh.fillb #boot,html.fullh.fillb #bootTV{position:a
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 /* pinned: iPhone Safari can slide a page up even with scrolling off, and then taps land below where your finger is */
 html,body{position:fixed;inset:0;width:100%;overscroll-behavior:none}
-html,body{margin:0;height:100%;background:var(--page);font-family:Fredoka,system-ui,sans-serif;color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:#151417;   /* 18 Dec 01:23: the page under the TV is the launch dark, never the old peach */font-family:Fredoka,system-ui,sans-serif;color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button{font-family:inherit;color:inherit;cursor:pointer}
 #fit{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #stage{width:1180px;height:820px;flex:none;position:relative;padding:26px 34px;display:flex;flex-direction:column;gap:20px}
@@ -79,9 +82,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 </style>
 </head>
 <body>
-<div id="splash" style="position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 40%,#FFF8EE,#FFE2D2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px">
-  <img id="splashimg" src="icon-512.png" alt="" style="width:min(36vw,300px);border-radius:22%;box-shadow:0 14px 0 rgba(224,101,92,.25)">
-  <div id="splashname" style="font:700 min(9vw,72px) Fredoka,system-ui;color:#3B2A1A;letter-spacing:1px">Echo Pop</div></div>
+<!-- 18 Dec 01:23: the old cream "Echo Pop" splash is deleted (it flashed before the CRT start screen) -->
 <div id="fit"><div id="stage">
 
 <style>
@@ -1956,10 +1957,7 @@ function fit(){const w=innerWidth,h=innerHeight,port=h>w,phone=Math.min(w,h)<600
 addEventListener('resize',fit);fit();
 
 // ---------- start ----------
-(()=>{const sp=$('splash');if(!sp)return;const img=$('splashimg'),nm=$('splashname');
-  if(img.animate&&!calm){img.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.15,.9)',opacity:1,offset:.55},{transform:'scale(.95,1.06)',offset:.75},{transform:'scale(1)'}],{duration:650,easing:'cubic-bezier(.2,.8,.3,1)'});
-    nm.animate([{transform:'translateY(20px)',opacity:0},{transform:'translateY(20px)',opacity:0,offset:.5},{transform:'none',opacity:1}],{duration:800,easing:'ease-out'})}
-  setTimeout(()=>{if(sp.animate)sp.animate([{opacity:1},{opacity:0}],{duration:300}).onfinish=()=>sp.remove();else sp.remove()},calm?300:1300)})();
+
 (async()=>{
   db=await openDB();const saved=await load();
   if(saved&&saved.take&&saved.pads&&saved.pads.length){S=Object.assign(S,saved)}
