@@ -15,3 +15,5 @@ Read before every design pass, along with approved-register.md. References are f
    - Each element reacts in its own way when the ripple reaches it, causing knock-on effects.
    - The whole page should feel like it's paying attention to what the kid does.
    - Nothing flashes everywhere at once: it spreads from the source.
+
+9. **Life, joy and fun: everything reacts.** Nothing just fades away: bubbles pop, fire throws embers and leaves a little singe and smoke, and the things an effect touches (bars, buttons, lines) light up or react to it.
