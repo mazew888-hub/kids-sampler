@@ -1,4 +1,4 @@
-const C='echo-pop-v48';
+const C='echo-pop-v49';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','fluid.js','icons.js','kaleido.js','scratch-worklet.js','boot.js','opentype.min.js','fonts/league-spartan-900.woff','crt-data.js','crt-faces.js','crt.js','crt-edit.js','crt-lib.js','crt-guide-data.js','crt-guide.js','fonts/league-spartan-900.woff2','fonts/press-start-2p-400.woff2','sounds/startup.mp3','manifest.json','icon-512.png','icon-192.png','apple-touch-icon.png'])))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
