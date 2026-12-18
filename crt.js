@@ -524,7 +524,7 @@ function popBadge(i){badgePop[i]=now();const [x,y]=L.slots[i],q=L.bud/52;addFx(.
 function placeBubble(txt,s){const hero=M.mode==='hero'||M.mode==='intro',B=hero?heroB():L.bubble;if(!txt){imgHide('bub');return}
   const defs=screenGrad('bubG',`scale(${(1/L.bs).toFixed(4)}) translate(${(-B.x).toFixed(1)} ${(-B.y).toFixed(1)})`);
   const sp=sprite('bub2|'+txt+'|'+(hero?'h':'n')+'|'+L.W+'|'+pxu.toFixed(2),bubbleSVG(txt,1,0,0,hero),-30,-30,210,106,pxu*L.bs,defs);if(!sp){imgHide('bub');return}
-  imgAt('bub',sp,B.x,B.y,{s:L.bs*s,px:89*L.bs,py:(hero?57:23)*L.bs})}
+  const q_=txt==='AGAIN?',el=imgAt('bub',sp,B.x,B.y,{s:L.bs*s*(q_?.8:1),px:89*L.bs,py:(hero?57:23)*L.bs});if(el&&el.style)el.style.opacity=q_?'.5':''}   // 17 Dec beat 11: AGAIN? is there but quiet (smaller, dimmer)
 function micReady(){return !!(micBodyCrisp()&&micBodyGlow()&&micCrispSprite(face)&&micGlowSprite(face))}
 // ---------- his reactions: a face for every moment, never stuck on one ----------
 // react(id,ms) shows a face for a moment; otherwise the mode picks: Tap me on the start screen, the three listening faces in turn
@@ -842,6 +842,13 @@ function smokePuff(x,y,seed){const R=(L.k||1)*.8,B=[];for(let i=0;i<7;i++){const
       o+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${rr.toFixed(1)}" fill="${i%3?'#E9DCCB':'#B9AEA3'}" opacity="${(.75*f).toFixed(2)}"/>`});
     if(q<.25)o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${((14+30*q*4)*R).toFixed(1)}" fill="#FFF6E6" opacity="${(.8*(1-q*4)).toFixed(2)}"/>`;
     return o})}
+// a bracket that bloops on around a sound's stretch of the rainbow
+function bracket(i,col,dur){const gs=segsOf(i);if(!gs.length)return;addFx(dur,q=>{const t=q*dur,a=Math.min(1,t/.16),sc=t<.16?.6+.4*outback(t/.16,2.2):1,o=t>dur-.15?(dur-t)/.15:1;let s='';
+  for(const h of gs){const x0=Math.min(h.xa,h.xb),x1=Math.max(h.xa,h.xb),cx=(x0+x1)/2,hh=36*L.k*sc,w=(x1-x0)/2*sc+10*L.k,arm=10*L.k;
+    s+=`<g opacity="${(a*o).toFixed(2)}" fill="none" stroke="${col}" stroke-width="${(5*L.k).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round">`+
+      `<path d="M${(cx-w+arm).toFixed(1)} ${(h.cy-hh).toFixed(1)} H${(cx-w).toFixed(1)} V${(h.cy+hh).toFixed(1)} H${(cx-w+arm).toFixed(1)}"/>`+
+      `<path d="M${(cx+w-arm).toFixed(1)} ${(h.cy-hh).toFixed(1)} H${(cx+w).toFixed(1)} V${(h.cy+hh).toFixed(1)} H${(cx+w-arm).toFixed(1)}"/></g>`}
+  return s})}
 function bigCount(txt,dur,go){const cx=L.W/2,cy=L.H*.44,fs=go?170:230;
   addFx(dur,q=>{const s=q<.26?1.35-.35*outback(q/.26,1.2):1,a=q<.7?1:1-(q-.7)/.3,s2=s*(q>.7?1+.25*(q-.7)/.3:1);
     let o=`<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) scale(${s2.toFixed(3)})" opacity="${a.toFixed(2)}"><g transform="skewX(-12)">`;
@@ -936,25 +943,30 @@ async function crtSingBack(){const run=++singCancel;if(M.mode==='stopped'&&stopD
   bubble('LISTEN!');
   const atT=(t,fn)=>setTimeout(()=>{if(run===singCancel&&!rec)fn()},Math.max(0,(t-a.currentTime)*1000));
   let T=a.currentTime+.45;
-  S.pads.forEach((p,i)=>{const b=bufs[i];if(!b||i>=8){if(arrived)arrived[i]=true;return}const col=COLORS[colOf(i)][0],syl0=syllables(b),syl=syl0&&syl0.length?syl0:[0],t0=T;hit(i,t0);
-    atT(t0,()=>{face='sing';lit[i]=1;drawStatic()});
-    syl.forEach((s,k)=>atT(t0+s,()=>{M.hop=q12(now());M.hopA=1;{const last=i===Math.min(7,S.pads.length-1)&&k===syl.length-1,nx=k<syl.length-1?syl[k+1]-s:Math.max(.25,b.duration-s);sayFace(sylFace(b,syl,k,last),Math.min(.7,nx))}echo(1);addFx(.6,q=>ring(L.mic.x,L.mic.y,24+70*eout(q),col,5*(1-q)+1,1-q));
-      const gs=segsOf(i),g=gs[0];if(g){const Lp=Lnear((g.xa+g.xb)/2,g.cy),dE=Math.max(.24,Math.min(.6,(Lp-L.LA)/900));addFxB(dE,q=>energy(L.LA+(Lp-L.LA)*ease(q),1,col,5,90,q<.85?1:(1-q)/.15));
-        setTimeout(()=>{if(run!==singCancel)return;addFx(.34,q=>{let o='';for(const h of gs){const Lx=Math.min(h.xa,h.xb),w=Math.abs(h.xb-h.xa),e=eout(q),hh=(60+26*e)*L.k;o+=`<rect x="${Lx.toFixed(1)}" y="${(h.cy-hh).toFixed(1)}" width="${w.toFixed(1)}" height="${(2*hh).toFixed(1)}" rx="8" fill="${col}" opacity="${(.3*(1-q)).toFixed(2)}"/><rect x="${Lx.toFixed(1)}" y="${(h.cy-hh*.55).toFixed(1)}" width="${w.toFixed(1)}" height="${(1.1*hh).toFixed(1)}" rx="8" fill="#FFFFFF" opacity="${(.28*(1-q)).toFixed(2)}"/>`}return o})},dE*1000-40)}
-      if(k===syl.length-1)setTimeout(()=>ride(i,run),180)}));
-    atT(t0+b.duration,()=>{lit[i]=0;drawStatic()});
-    T=t0+b.duration+.18});
+  /* 17 Dec (#38, voice): the BUDDY is the star and he is the backup singer. Per sound: a bracket bloops on around it, that bloops the
+     buddy up into the air, it plays its sound up there, then dives back into the rainbow and rides to its spot. Nothing shoots down
+     the rainbow from him; his rings are small and in the buddy's colour; a quarter second of quiet after each sound. */
+  S.pads.forEach((p,i)=>{const b=bufs[i];if(!b||i>=8){if(arrived)arrived[i]=true;return}const col=COLORS[colOf(i)][0],syl0=syllables(b),syl=syl0&&syl0.length?syl0:[0],t0=T,LEAD=.3;
+    atT(t0,()=>{bracket(i,col,LEAD+b.duration+.1);tone(660,990,.09,.05,'sine')});
+    atT(t0+.08,()=>ride(i,run,b.duration+.06));
+    hit(i,t0+LEAD);
+    atT(t0+LEAD,()=>{face='sing';lit[i]=1;drawStatic()});
+    syl.forEach((s,k)=>atT(t0+LEAD+s,()=>{M.hop=q12(now());M.hopA=.35;{const last=i===Math.min(7,S.pads.length-1)&&k===syl.length-1,nx=k<syl.length-1?syl[k+1]-s:Math.max(.25,b.duration-s);sayFace(sylFace(b,syl,k,last),Math.min(.7,nx))}
+      addFx(.5,q=>ring(L.mic.x,L.mic.y,22+34*eout(q),col,3*(1-q)+.6,.45*(1-q)))}));   // backup singer: small rings in the buddy's colour
+    atT(t0+LEAD+b.duration,()=>{lit[i]=0;face='listen';drawStatic()});
+    T=t0+LEAD+b.duration+.25});
   atT(T+1.5,()=>{face='cheer';react('s_finish',1300);bubble('YAY!');M.hop=q12(now());M.hopA=1;SFX.sing();
-    // buddies bounce in a wave
-    S.pads.forEach((_,i)=>setTimeout(()=>{if(run===singCancel&&i<8){BUD.react[i]={t0:now(),side:i%2?1:-1}}},i*70));
+    // 17 Dec beat 10: all the buddies hop together ONCE, like a bow, and the heart box glows on it
+    S.pads.forEach((_,i)=>{if(run===singCancel&&i<8){BUD.react[i]={t0:now(),side:0}}});
+    {const T_=L.tile;if(T_)addFx(.9,q=>{const e=eout(q);return `<circle cx="${T_.x.toFixed(1)}" cy="${T_.y.toFixed(1)}" r="${(T_.s*(.7+.9*e)).toFixed(1)}" fill="#FF4D8D" opacity="${(.35*(1-q)).toFixed(2)}"/>`+ring(T_.x,T_.y,T_.s*(.6+1.1*e),'#FF8FB8',5*(1-q)+1,1-q)})}
     setTimeout(()=>{if(run!==singCancel)return;face='happy';M.mode='rest';arrived=null;revealUI();bubble('AGAIN?');react('rest_ready',2500)},1400)})}
-function ride(i,run){const g=segsOf(i)[0];if(!g||run!==singCancel){if(arrived)arrived[i]=true;budsBuilt='';drawBuddies();return}
+function ride(i,run,hang=0){const g=segsOf(i)[0];if(!g||run!==singCancel){if(arrived)arrived[i]=true;budsBuilt='';drawBuddies();return}
   const col=COLORS[colOf(i)][0],La=Lnear((g.xa+g.xb)/2,g.cy),Lb=L.lslot[i],dir=Lb>=La?1:-1;let dd=Math.max(.5,Math.min(1.05,Math.abs(Lb-La)/1000))+.1,[sx,sy]=L.slots[i];
-  const sp=atL(La),POP=.62,UP=52*(L.bud/52);SFX.pop();shock(sp[0],sp[1],.25,1400,-1);burst(sp[0],sp[1]-10,14,46,8,.4,.3);
+  const sp=atL(La),POP=.62+hang,UP=52*(L.bud/52),RISE=.3*.62/POP,HOLD=(.58*.62+hang)/POP;SFX.pop();shock(sp[0],sp[1],.25,1400,-1);burst(sp[0],sp[1]-10,14,46,8,.4,.3);
   addFx(POP,q=>{const v=q12(q*POP)/POP;let sc,sx_=1,sy_=1,y;
-    if(v<.3){const k=v/.3;sc=.2+.9*outback(k);sx_=1-.14*Math.sin(Math.PI*k);sy_=1+.2*Math.sin(Math.PI*k);y=sp[1]-UP*eout(k)}          // bursts up, stretched
-    else if(v<.58){const k=(v-.3)/.28,w=Math.cos(Math.PI*k*2)*(1-k);sc=1.1;sx_=1+.08*w;sy_=1-.08*w;y=sp[1]-UP-5*Math.sin(Math.PI*k)}    // hangs, happy
-    else{const k=(v-.58)/.42,e=k*k;sc=1.1*(1-.72*e);sx_=1-.34*k;sy_=1+.5*k;y=sp[1]-UP+(UP+6)*e}                                          // dives nose-first into the rainbow
+    if(v<RISE){const k=v/RISE;sc=.2+.9*outback(k);sx_=1-.14*Math.sin(Math.PI*k);sy_=1+.2*Math.sin(Math.PI*k);y=sp[1]-UP*eout(k)}          // bursts up, stretched
+    else if(v<HOLD){const kk=(v-RISE)*POP,k=Math.min(1,kk/.17),w=Math.cos(Math.PI*k*2)*(1-k),bob=Math.sin(kk*9)*(hang?3:0);sc=1.1;sx_=1+.08*w;sy_=1-.08*w;y=sp[1]-UP-5*Math.sin(Math.PI*Math.min(1,kk/.17))-bob}    // up in the air, singing its sound (a little bob)
+    else{const k=(v-HOLD)/(1-HOLD),e=k*k;sc=1.1*(1-.72*e);sx_=1-.34*k;sy_=1+.5*k;y=sp[1]-UP+(UP+6)*e}                                          // dives nose-first into the rainbow
     return `<g transform="translate(${sp[0].toFixed(1)} ${y.toFixed(1)}) scale(${(sc*sx_).toFixed(3)} ${(sc*sy_).toFixed(3)})">${budOf(i,L.bud,'big','laugh')}</g>`});
   // inside the rainbow it is energy: a lit stretch of the line with a tail, passing BEHIND the seated buddies, who hop as it goes under them
   const passed={};
