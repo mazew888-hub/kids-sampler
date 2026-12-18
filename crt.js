@@ -970,7 +970,8 @@ async function crtSingBack(){const run=++singCancel;if(M.mode==='stopped'&&stopD
     {const T_=L.tile;if(T_)addFx(.9,q=>{const e=eout(q);return `<circle cx="${T_.x.toFixed(1)}" cy="${T_.y.toFixed(1)}" r="${(T_.s*(.7+.9*e)).toFixed(1)}" fill="#FF4D8D" opacity="${(.35*(1-q)).toFixed(2)}"/>`+ring(T_.x,T_.y,T_.s*(.6+1.1*e),'#FF8FB8',5*(1-q)+1,1-q)})}
     setTimeout(()=>{if(run!==singCancel)return;face='happy';M.mode='rest';arrived=null;revealUI();bubble('AGAIN?');react('rest_ready',2500)},1400)})}
 function ride(i,run,hang=0){const g=segsOf(i)[0];if(!g||run!==singCancel){if(arrived)arrived[i]=true;budsBuilt='';drawBuddies();return}
-  const col=COLORS[colOf(i)][0],La=Lnear((g.xa+g.xb)/2,g.cy),Lb=L.lslot[i],dir=Lb>=La?1:-1;let dd=Math.max(.5,Math.min(1.05,Math.abs(Lb-La)/1000))+.1,[sx,sy]=L.slots[i];
+  const col=COLORS[colOf(i)][0],La=Lnear((g.xa+g.xb)/2,g.cy),Lb=L.lslot[i],dir=Lb>=La?1:-1;let dd=hang?Math.max(.3,Math.min(.42,Math.abs(Lb-La)/1600)):Math.max(.5,Math.min(1.05,Math.abs(Lb-La)/1000))+.1,   /* 17 Dec draft: in sing-back the ride home is quicker, so it's done before the next bracket */
+    [sx,sy]=L.slots[i];
   const sp=atL(La),POP=.62+hang,UP=52*(L.bud/52),RISE=.3*.62/POP,HOLD=(.58*.62+hang)/POP;SFX.pop();shock(sp[0],sp[1],.25,1400,-1);burst(sp[0],sp[1]-10,14,46,8,.4,.3);
   addFx(POP,q=>{const v=q12(q*POP)/POP;let sc,sx_=1,sy_=1,y;
     if(v<RISE){const k=v/RISE;sc=.2+.9*outback(k);sx_=1-.14*Math.sin(Math.PI*k);sy_=1+.2*Math.sin(Math.PI*k);y=sp[1]-UP*eout(k)}          // bursts up, stretched
@@ -983,7 +984,7 @@ function ride(i,run,hang=0){const g=segsOf(i)[0];if(!g||run!==singCancel){if(arr
     const n0=[523,587,659,698,784,880,988,1047][i%8];tone(n0,n0*2,dd,.09,'triangle');tone(n0*2,n0*4,dd*.9,.035,'sine');
     addFxB(dd,q=>{const Lq=La+(Lb-La)*ease(q);
       if(arrived)arrived.forEach((ok,j)=>{if(ok&&j!==i&&!passed[j]&&Math.abs(Lq-L.lslot[j])<30){passed[j]=1;BUD.react[j]={t0:now(),side:dir,amp:1.6};BUD.faceOv[j]=['arcs','laugh'];drawBuddies();clearTimeout(BUD['to'+j]);BUD['to'+j]=setTimeout(()=>{delete BUD.faceOv[j];drawBuddies()},500);const f0=1100+j*60;tone(f0,f0*1.25,.06,.05,'triangle');tone(f0*1.1,f0*1.4,.06,.04,'triangle',.08);tone(f0,f0*1.3,.06,.035,'triangle',.16)}});
-      return energy(Lq,dir,col,7,130*Math.sin(Math.PI*Math.min(1,q*1.15))+20)+litBuddies(Lq,col,i)})},POP*1000-30);
+      return energy(Lq,dir,col,hang?4.5:7,(hang?80:130)*Math.sin(Math.PI*Math.min(1,q*1.15))+20,hang?.8:1)+litBuddies(Lq,col,i)})   /* 17 Dec draft: smaller, softer glow in sing-back */},POP*1000-30);
   dd+=POP;
   const base=at(Lb);   // then it pops out of the rainbow onto its spot: stretched launch, squash landing with sparks, settle
   setTimeout(()=>{if(run!==singCancel)return;SFX.hop();burst(base[0],base[1],10,44,8,.35);addFx(.3,q=>ring(base[0],base[1],8+40*eout(q),col,4*(1-q)+.6,1-q));
@@ -1064,8 +1065,24 @@ function widePhone(W,H){const P=D.phone,U=D.upright,s=H/P.H,a=WP.a,b=WP.b,ex=W-P
     mic:Object.assign(mp(P.mic),{s:P.mic.s*s}),bubble:mp(P.bubble),heroBubble:mp(P.heroBubble),tile,
     hero:{x:W/2,y:Y(P.hero.y),s:P.hero.s*s},bud,lane:P.lane.map(v=>v*s*WP.thick),k:s,edge:P.edge*s,bs:U.bs,ts:U.ts,tw:U.tw,ui,tag:U.tag,tagPlain:U.tagPlain,
     btn:[bt('chan'),bt('wand'),bt('fx'),{id:'undo',x:ux,y:uy,w:pu.w*1.45,h:pu.h*1.45},{id:'tile',x:tile.x,y:tile.y,w:tile.s,h:tile.s}]})}
+/* 17 Dec voice: the iPhone has the same empty headroom. PREVIEW ONLY (?tall=a|b) until the iPad sample is approved.
+   a = content moves up into the empty top (rows spread a little, bottom row stays); b = a + rows 1-3 evenly spaced like the iPad draft. */
+function tallPhone(v){const P=D.phone,top=62,bot=676,ky=(bot-top)/(bot-110),
+    RK=v==='b'?[[290,290],[450,418],[588,546],[674,674]]:[[290,290],[450,450],[588,588],[674,674]],
+    R=y=>{if(y<=RK[0][0]+16)return y;for(let i=0;i<RK.length;i++){const [o,n]=RK[i];if(Math.abs(y-o)<=16)return y+n-o;
+      if(i<RK.length-1&&y>o+16&&y<RK[i+1][0]-16){const o2=RK[i+1][0],n2=RK[i+1][1];return (n+16)+(y-o-16)*((n2-16)-(n+16))/((o2-16)-(o+16))}}return y},
+    Y=y0=>{const y=R(y0);return y>=bot?y:bot-(bot-y)*ky},mp=o=>Object.assign({},o,{y:Y(o.y)});
+  const pts=P.pts.map(([x,y])=>[x,+Y(y).toFixed(1)]);
+  const c0=[0],c1=[0];for(let i=1;i<P.pts.length;i++){c0.push(c0[i-1]+Math.hypot(P.pts[i][0]-P.pts[i-1][0],P.pts[i][1]-P.pts[i-1][1]));c1.push(c1[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]))}
+  const arc=v=>{let i=c0.findIndex(c=>c>=v);if(i<=0)return v;const t=(v-c0[i-1])/(c0[i]-c0[i-1]||1);return c1[i-1]+t*(c1[i]-c1[i-1])};
+  const r1=Y(588),r2=Y(674),uy=Y(163);
+  return Object.assign({},P,{pts,rows:P.rows.map(r=>Object.assign({},r,{y:Y(r.y)})),LA:arc(P.LA),LE1:arc(P.LE1),LE2:arc(P.LE2),LB:arc(P.LB),LEND:c1[c1.length-1],
+    slots:P.slots.map(([x,y])=>[x,(y<600?r1:r2)-34]),lslot:P.lslot.map(arc),mic:mp(P.mic),bubble:mp(P.bubble),heroBubble:mp(P.heroBubble),tile:Object.assign({},P.tile,{y:r2-34}),
+    hero:mp(P.hero),ui:P.ui.replace('translate(340.0 163.0) scale(1)',`translate(340.0 ${uy.toFixed(1)}) scale(1)`),
+    btn:P.btn.map(q=>q.id==='undo'?Object.assign({},q,{y:uy}):q.id==='tile'?Object.assign({},q,{y:r2-34}):q)})}
+let TALL=null;
 let WIDE=null;
-function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phonep',nl=n==='padp'?(WIDE&&WIDE.W===innerWidth&&WIDE.H===(window.fullH?fullH():innerHeight)?WIDE:(WIDE=widePhone(innerWidth,window.fullH?fullH():innerHeight))):(n==='pad'||n==='phonel')?D.sideways:D.phone,sig=(nl===D.phone?'p':nl===WIDE?'w':'s')+innerWidth+'x'+(window.fullH?fullH():innerHeight);
+function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phonep',nl=n==='padp'?(WIDE&&WIDE.W===innerWidth&&WIDE.H===(window.fullH?fullH():innerHeight)?WIDE:(WIDE=widePhone(innerWidth,window.fullH?fullH():innerHeight))):(n==='pad'||n==='phonel')?D.sideways:(()=>{const t=(new URLSearchParams(location.search)).get('tall');if(!t)return D.phone;return TALL&&TALL._v===t?TALL:(TALL=Object.assign(tallPhone(t),{_v:t}))})(),sig=(nl===D.phone?'p':nl===TALL?'t':nl===WIDE?'w':'s')+innerWidth+'x'+(window.fullH?fullH():innerHeight);
   if(sig!==lastLay){lastLay=sig;L=nl;prep();fitLayers();Object.values(Lr).forEach(g=>{g.innerHTML='';g._h=null;g._k=null});micBuilt='';micLast='';micBG=null;micBox=null;budsBuilt='';imgClearAll();envFor=null;if(window.CRTLIB)CRTLIB.relayout&&CRTLIB.relayout()}}
 // ALIGNMENT GUARD (17 Dec, your note: the light at the rainbow's head sat off the rainbow): if the TV's size changes after it has
 // laid itself out (the iPhone home-screen app can do this), the canvases stretch but placed pictures don't. Re-lay out whenever it happens.
