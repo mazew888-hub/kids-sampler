@@ -268,3 +268,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 11:33 (voice) Paint hit: D (duplicate lines, viz 14) is cool, but we still need a CONTACT POINT where the playhead meets the line.
 - 2026-12-18 11:34 (voice) Paint D duplicates: they're all the same colour. As in the refs, the duplicates should shift into OTHER colours as they form (e.g. fade from one colour to another), subtle, not distracting.
 - 2026-12-18 11:35 (voice) Contact point: RING is better than the star, but not right yet. User is reposting an earlier reference for it.
+- 2026-12-18 11:36 (voice) CONTACT POINT REF = 74D75C10…gif (the crosshair: cyan vertical + horizontal lines on a grid with a glowing square where they cross). Saved as docs/viz-refs/viz-17-crosshair.gif.
