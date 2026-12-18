@@ -257,3 +257,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 11:19 (voice) Fireball: blue crescent reads as a BOWL; it must hug the edge (wrap the hot bulb tightly, thin tips) and match ref 25 closer. Style conversion looks cool but motion feels SLOW, losing energy: more energy (while still natural, not fast-forward).
 - 2026-12-18 11:20 (voice) Fireball speed: match the REFERENCE's speed (ref is really fast; at that speed it won't read as fast-forward).
 - 2026-12-18 11:25 (typed) Fireball: JUST USE THE ORANGE PART (drop the blue crescent).
+- 2026-12-18 11:25 (typed) Fast end = orange flame only (blue crescent dropped). PAINT LINE refs sent: new ones saved as docs/viz-refs/viz-15 (multi-colour waves in a framed scope) and viz-16 (bundles of thin parallel lines / ribbons); the rest repeat viz 2,3,5,6,7,14.
