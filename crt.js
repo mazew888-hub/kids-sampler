@@ -10,6 +10,7 @@ if(window.CRTFACES){CRTFACES.tapme=CRTFACES.tapme.replace(/<path transform="tran
 const NS='http://www.w3.org/2000/svg',G='filter="url(#glow)"',INK=D.INK,PK='#FF5FA2',PKL='#FF9CC8',PKW='#FFF3F8',HP='M0 9 C-14 -1 -11 -13 0 -6 C11 -13 14 -1 0 9Z';
 const BL='#3BA7D3',YE='#F6B41C',OR='#E5571F',REC_MAX=15;
 let L=D.phone;
+const POOF={buds:{},circ:[]};   // 17 Dec draft: old take poofs away piece by piece
 const now=()=>performance.now()/1000;
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},eout=x=>{x=Math.max(0,Math.min(1,x));return 1-(1-x)**3},
   outback=(x,o=1.8)=>{x=Math.max(0,Math.min(1,x));const c=o+1;return 1+c*(x-1)**3+o*(x-1)**2},q12=t=>Math.floor(t*12)/12;
@@ -401,11 +402,12 @@ function drawPiece(c,p,withBars){const k=L.k,{Lx,cy,e,col}=p,w=p.pw;
     ell(x+side*3,cy-10.5,7.5,3,ca('59,167,211'));ell(x+side*3,cy,7.5,3,ca('246,180,28'));ell(x+side*3,cy+10.5,7.5,3,ca('229,87,31'));
     ell(x,cy,6,10,[[0,'#FFFFFF'],[.28,'rgba(255,246,226,.95)'],[.6,'rgba(255,233,196,.35)'],[1,'rgba(255,233,196,0)']]);c.restore()}
   return !!hs}
-function partsPic(kind){if(!BASE.pt&&kind!=='bars')return null;const C=partsPic.c||(partsPic.c={}),key=BASE.pt+'|'+pxu+'|'+L.W;if(C.key!==key){C.key=key;C.ready={}}
+function partsPic(kind){if(!BASE.pt&&kind!=='bars')return null;const C=partsPic.c||(partsPic.c={}),key=BASE.pt+'|'+pxu+'|'+L.W+'|'+POOF.circ.length;if(C.key!==key){C.key=key;C.ready={}}
   if(C.ready[kind])return C.ready[kind];
   if(kind!=='bars'&&PIECES.some(p=>!handleGlow(light(p.col,.35))))return null;   // the handle glow picture is still being made (first time only)
   const CVS=partsPic.cvs||(partsPic.cvs={}),cv=CVS[kind]||(CVS[kind]=document.createElement('canvas')),W_=Math.max(2,Math.round(L.W*pxu)),H_=Math.max(2,Math.round(L.H*pxu));if(cv.width!==W_||cv.height!==H_){cv.width=W_;cv.height=H_}const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W_,H_);c.setTransform(pxu,0,0,pxu,0,0);
   drawBars(c,kind==='all'?'off':kind==='bars'?'both':'none');if(kind!=='bars')PIECES.forEach(p=>drawPiece(c,p,kind==='all'));
+  if(POOF.circ.length){c.save();c.setTransform(pxu,0,0,pxu,0,0);c.globalAlpha=1;c.filter='none';c.shadowBlur=0;c.fillStyle='#000';c.globalCompositeOperation='destination-out';for(const [x,y,r] of POOF.circ){c.beginPath();c.arc(x,y,r,0,7);c.fill()}c.restore()}   // 17 Dec draft: puffed-away pieces
   return C.ready[kind]={cv,res:pxu}}
 const STAT={};let statN=0;function statSprite(h){if(!h)return null;let c=STAT[h];if(!c){c=STAT[h]={src:centred(h),id:++statN};const ks=Object.keys(STAT);if(ks.length>4)for(const k of ks.slice(0,ks.length-4)){delete SPR['st|'+STAT[k].id];delete STAT[k]}}
   return sprite('st|'+c.id,c.src,0,0,L.W,L.H,pxu)}
@@ -486,6 +488,7 @@ function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||['count','le
   set('TOP',litSVG());drawBuddies();loop()}
 // ---------- buddies: built once, then only nudged (idle wiggles on 2s, reactions when tapped) ----------
 let budsBuilt='';const BUD={react:{},faceOv:{}};
+/* 17 Dec draft: the old take POOFS away piece by piece: each puff hides the sound bars under it, and each buddy vanishes in its own puff */
 function budsHidden(){return ['intro','hero','rec','stopped','count','leap'].includes(M.mode)}
 function drawBuddies(){if(budsHidden()){BUD.list=[];for(let i=0;i<8;i++){imgHide('b'+i);imgHide('bb'+i)}budsBuilt='';return}
   BUD.list=[];for(let i=0;i<8;i++){if(i>=S.pads.length||(arrived&&!arrived[i])){imgHide('b'+i);imgHide('bb'+i);continue}
@@ -506,7 +509,7 @@ function animBuddies(t,force){if(!BUD.list)return;const tq=q12(t);if(!force&&BUD
     // a row lifted right above them: they hunker down out of its way (feet stay put), then pop back up when it lands
     {const ex=LF.on&&(BUL.held||BUL.ant>0||BUL.rel)?liftExtent():null;let want=0;if(ex&&ex.y0<y&&x>ex.x0-h&&x<ex.x1+h){const vb=LF.y+62*(L.k||1)*Math.max(LF.w[0],LF.w[LF.N>>1],LF.w[LF.N])+4*(L.k||1);want=Math.max(0,Math.min(.24,(vb-(y-h))/(2*h)))}
       BUD.duck=BUD.duck||{};const d0=BUD.duck[i]||0,d=d0+(want-d0)*(want>d0?.6:.35);BUD.duck[i]=d<.004?0:d;if(d>.004){sy*=1-d;sx*=1+.55*d;rot*=1-d}}
-    imgAt('b'+i,sp,x,y+dy,{px:0,py:h,rot,sx,sy})}}
+    if(POOF.buds[i]){imgHide('b'+i);imgHide('bb'+i)}else imgAt('b'+i,sp,x,y+dy,{px:0,py:h,rot,sx,sy})}}
 // tap a buddy: it plays, reacts and sings with an open mouth while its sound plays
 let pokeN=0;function lipSync(i){const b=bufs[i];if(!b)return;const syl=syllables(b),n=++pokeN;SYLF.buf=null;if(!syl.length)react('giggle',500);syl.forEach((t,k)=>setTimeout(()=>{if(n!==pokeN)return;const nx=k<syl.length-1?syl[k+1]-t:Math.max(.25,b.duration-t);sayFace(sylFace(b,syl,k,false),Math.min(.7,nx))},t*1000))}
 function poke(i){if(i>=S.pads.length)return;hit(i);const b=bufs[i],col=COLORS[colOf(i)][0],[x,y]=L.slots[i];
@@ -834,8 +837,10 @@ async function startFlow(o={}){if(FLOW.busy||['leap','count','rec','stopped','in
   else if(o.landed){   /* 17 Dec 14:40: no rewind: everything stays where it is and POOFS into smoke, buddy by buddy */
     const n=Math.min(8,S.pads.length),pts=[],N=12;for(let i=0;i<=N;i++){const p=at(L.LA+(L.LEND-L.LA)*i/N);pts.push([p[0],p[1]])}   // along the rainbow, start to end
     for(let j=0;j<n;j++)pts.push(L.slots[j]);   // then each buddy
-    pts.forEach((pt,i)=>setTimeout(()=>{smokePuff(pt[0],pt[1],i);tone(520-i*18,180,.22,.045,'sine')},i*55));
-    poofT=pts.length*55+120;setTimeout(()=>{M.mode='count';BASE.uiA=1;imgHide('head');drawStatic()},poofT);poofT+=380}
+    POOF.buds={};POOF.circ=[];
+    const hideAt=(i,pt)=>{if(i>N){POOF.buds[i-N-1]=1;return}POOF.circ.push([pt[0],pt[1],82*(L.k||1)]);BASE.dirty=true;loop()};
+    pts.forEach((pt,i)=>setTimeout(()=>{smokePuff(pt[0],pt[1],i);tone(520-i*18,180,.22,.045,'sine');setTimeout(()=>hideAt(i,pt),90)},i*55));
+    poofT=pts.length*55+120;setTimeout(()=>{M.mode='count';BASE.uiA=1;imgHide('head');POOF.buds={};POOF.circ=[];drawStatic()},poofT);poofT+=380}
   else{M.mode='rewind';M.t0=now();arrived=S.pads.map(()=>true);REW.lastSlot=-1;REW.firstT=null;tone(1200,260,REW.T*.95,.07,'triangle')}
   UIS.early=false;   // a new recording: the heart box goes away until the next poof brings it back
   drawStatic();bubble('');
@@ -1093,7 +1098,7 @@ function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on
   if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';heroT0=now();bubble('TAP ME!')}wasBoot=false;drawStatic()}}
 // bake every face in the quiet moments so the first time he pulls one it's already there
 {const q=[...Object.keys(D.MICF).filter(k=>k.startsWith('p_bean')),...Object.keys(window.CRTFACES||{}),...Object.keys(D.MICF).filter(k=>/^p_(happy|dreamy)/.test(k))].slice(0,20);   /* 17 Dec: bake at most 20 ahead (memory) */addEventListener('pointerdown',()=>{window.__lastTouch=now()},true);const warm=()=>{if(!q.length)return;if(!root.classList.contains('hide')&&['rest','hero'].includes(M.mode)&&now()-(window.__lastTouch||0)>1.5&&!BUL.held&&!BUL.rel&&!fx.length&&!PFX.length){const f=q[0];const a=micCrispSprite(f),b=micGlowSprite(f);if(a&&b)q.shift()}setTimeout(warm,350)};setTimeout(warm,2500)}
-window.CRT={_perf:()=>PERF,_pp:{partsPic,statSprite,BASE,SPR,RBG,STAT,pending:()=>Object.keys(sprWait).length,t0:()=>M.t0,now:()=>now(),pose:()=>{const p=micPose(now());return [p.x,p.y,p.s,p.sx,p.sy,p.rot].map(v=>+(+v).toFixed(3))}},faceId:()=>FXF.id,bulge,bulgeMap,bulgePt,BUL,unmapX,letGo,liftOn:()=>BUL.held&&LF.on,liftExtent,liftScale:()=>LF.on?LF.w[LF.N>>1]:1,safeTop,dbgPoof:()=>{const dv=visEnd(),e=at(dv),e2=at(dv-20),nl=Math.hypot(e[0]-e2[0],e[1]-e2[1])||1;poof(e[0],e[1],(e2[0]-e[0])/nl,(e2[1]-e[1])/nl)},dbgArrived:()=>arrived,PIANO,dbgHideUI:()=>{UIS.early=false;set('UI','');BASE.dirty=true},dbgRewind:()=>{M.mode='rewind';M.t0=now();arrived=S.pads.map(()=>true);REW.lastSlot=-1;REW.firstT=null;drawStatic();loop()},lipSync,dbgEnergy:(q,c)=>addFxB(3,k=>{const Lq=L.LA+(L.LEND-L.LA)*q;return energy(Lq,1,c||BL,5,130,1)+litBuddies(Lq,c||BL,-1)}),dbgLof:f=>[Lof(f),LofLin(f)],editPulse,dbgLq:j=>(L.lslot[j]-L.LA)/(L.LEND-L.LA),faceSvg:id=>D.MICF[id],intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.dest=p.toMic?'mic':'hero';M.mode='intro';
+window.CRT={_perf:()=>PERF,_pp:{partsPic,statSprite,BASE,SPR,RBG,STAT,pending:()=>Object.keys(sprWait).length,t0:()=>M.t0,now:()=>now(),pose:()=>{const p=micPose(now());return [p.x,p.y,p.s,p.sx,p.sy,p.rot].map(v=>+(+v).toFixed(3))}},faceId:()=>FXF.id,bulge,bulgeMap,bulgePt,BUL,unmapX,letGo,liftOn:()=>BUL.held&&LF.on,liftExtent,liftScale:()=>LF.on?LF.w[LF.N>>1]:1,safeTop,dbgPoof:()=>{const dv=visEnd(),e=at(dv),e2=at(dv-20),nl=Math.hypot(e[0]-e2[0],e[1]-e2[1])||1;poof(e[0],e[1],(e2[0]-e[0])/nl,(e2[1]-e[1])/nl)},dbgArrived:()=>arrived,PIANO,dbgHideUI:()=>{UIS.early=false;set('UI','');BASE.dirty=true},dbgRewind:()=>{M.mode='rewind';M.t0=now();arrived=S.pads.map(()=>true);REW.lastSlot=-1;REW.firstT=null;drawStatic();loop()},lipSync,dbgEnergy:(q,c)=>addFxB(3,k=>{const Lq=L.LA+(L.LEND-L.LA)*q;return energy(Lq,1,c||BL,5,130,1)+litBuddies(Lq,c||BL,-1)}),dbgLof:f=>[Lof(f),LofLin(f)],editPulse,startFlow,dbgLq:j=>(L.lslot[j]-L.LA)/(L.LEND-L.LA),faceSvg:id=>D.MICF[id],intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.dest=p.toMic?'mic':'hero';M.mode='intro';
     if(p.toMic){M.t0=now();CV.MICC.style.visibility='hidden';micLast='';bubble('');drawStatic();
       [523.25,587.33,659.25,698.46].forEach((f,j)=>tone(f,f,.22,.07,'triangle',.14+j*.09));   // 17 Dec sound flow: a run up C D E F as he takes off
       setTimeout(()=>{tone(392,392,.5,.08,'triangle');tone(784,784,.35,.03,'sine');shake={t:now(),a:1.2};sparks(L.mic.x,L.mic.y+40,INK)},JMP.f*1000);   // lands on G
