@@ -325,3 +325,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 15:38 (voice) Contact heat: tip-only reads as white dots. Heat should start white at the tip and FADE down the bar into its colour (gradient), only on the bars touching the ball.
 - 2026-12-18 15:39 (voice) Correct friction spark ref is fx-32-sparks.gif (A6B47592…), NOT ref 31: a few long, tapered, soft-glowing cream sliver streaks fanning out from one point with a warm glow at the origin.
 - 2026-12-18 15:40 (voice) The ref-31 'angle grinder' version (ball_ref31.gif, nb/meter_ball_ref31.py) is KEPT IN THE POCKET for something else later; not rejected. Current direction for the ball: fx-32 slivers.
+- 2026-12-18 15:41 (voice) fx-32 pass looked worse — judged as the build, not the fit. Slivers look slow; they should flick out fast and go out further. Next pass: one clean fan from one point, soft glow, quick snap, further distance. If it still doesn't land, grinder comes back.
