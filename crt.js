@@ -539,7 +539,7 @@ function wake(){const t=now(),was=M.mode==='rest'&&t-MOOD.lastInt>25;MOOD.lastIn
 function blinkOr(t,id){if(!MOOD.blinkAt)MOOD.blinkAt=t+3;if(t>MOOD.blinkAt){if(t<MOOD.blinkAt+.13)return 'blink';MOOD.blinkAt=t+2.5+Math.random()*3.5}return id}
 function moodFace(t,base){if(FXF.id&&t<FXF.until)return FXF.id;FXF.id=null;
   if(M.mode==='hero')return blinkOr(t,'tapme');
-  if(M.mode==='rec')return ['listen1','listen2','listen3'][Math.floor(t/1.4)%3];
+  if(M.mode==='rec'){const v=LIVE.level||0,want=D.MICF.p_bean_oh&&v>.55?'p_bean_oh':D.MICF.p_bean_oo&&v>.28?'p_bean_oo':['listen1','listen2','listen3'][Math.floor(t/1.4)%3];if(!LIVE.mf||t-LIVE.mfT>.18){if(want!==LIVE.mf){LIVE.mf=want;LIVE.mfT=t}}return LIVE.mf}   // each mouth shape holds at least .18 s so he doesn't twitch   // 17 Dec: he mouths along with the voice
   if(M.mode==='count')return 'ready';
   if(M.mode==='rest'&&base==='happy'){const idle=t-MOOD.lastInt;if(idle>25)return 'sleepy';return blinkOr(t,idle<4?'rest_ready':'rest')}
   return base}
@@ -856,7 +856,7 @@ function beginRec(stream){recStream=stream;recChunks=[];rec=new MediaRecorder(re
   M.mode='rec';LIVE.peak=0;LIVE.rb=null;LIVE.zipped=0;LIVE.lastK=0;LIVE.t0=now();LIVE.lev=[];LIVE.pulses=[];LIVE.last=0;LIVE.drawnF=0;face='listen';envFor=null;set('PT','');set('BD','');budsBuilt='';clearCV('LV');CV.LV.style.opacity=1;
   stopDone=new Promise(r=>stopDoneRes=r);setTimeout(()=>{if(M.mode==='rec')bubble(' REC')},600);
   const tick=()=>{if(M.mode!=='rec'){try{an.disconnect();mute.disconnect()}catch(e){}return}an.getFloatTimeDomainData(buf);let raw=0;for(const v of buf)raw=Math.max(raw,Math.abs(v));LIVE.peak=Math.max(LIVE.peak*.997,raw);const m=Math.min(1,raw/Math.max(.02,LIVE.peak));LIVE.level=m;const el=now()-LIVE.t0;LIVE.lev.push([el,m]);
-    if(m>.45&&el-LIVE.last>.3){LIVE.last=el;const v=Math.min(1,m*1.8);LIVE.pulses.push({t:now(),v});echo(.45+.55*v)}
+    if(m>.45&&el-LIVE.last>.3){LIVE.last=el;const v=Math.min(1,m*1.8);LIVE.pulses.push({t:now(),v});echo(.45+.55*v);try{const hp=at(rbHead>0&&rbHead<1e8?rbHead:L.LA);sparks(hp[0],hp[1],[BL,YE,OR][LIVE.pulses.length%3])}catch(e){}}   // 17 Dec: loud bits spark
     if(el>=REC_MAX){stopRec();return}requestAnimationFrame(tick)};tick();loop()}
 function stopRec(){if(M.mode!=='rec'||!rec)return;M.mode='stopped';const t=now();LIVE.stopAt=t-LIVE.t0;LIVE.stretch0=t;LIVE.head0=LIVE.rb||L.LA;face='happy';react('eee',600);bubble('');SFX.pop();try{rec.stop()}catch(e){}
   // the light zips on to the end of the shelves, then the sound stretches to fill both rows (approved storyboard 9)
@@ -898,11 +898,11 @@ function revealRB(from,to){const sp=rbSprite();if(!sp)return false;clearCV('BASE
   const P=L.pts,a=0,n=idx(to);if(n<=a)return true;c.strokeStyle=pat;c.lineWidth=118*(L.lane[0]/9);c.lineJoin='round';c.lineCap='butt';
   c.beginPath();c.moveTo(P[a][0],P[a][1]);for(let i=a+1;i<=n;i++)c.lineTo(P[i][0],P[i][1]);c.stroke();return true}
 function drawLive(t){
-  if(M.mode==='rec'){const el=t-LIVE.t0,f=Math.min(1,el/REC_MAX),POUR=.7,head=Math.max(1,el<POUR?L.LA*eout(el/POUR)+(Lof(f)-L.LA)*(el/POUR):Lof(f));
+  if(M.mode==='rec'){const el=t-LIVE.t0,f=Math.min(1,el/REC_MAX),POUR=.42,head=Math.max(1,el<POUR?L.LA*(1-Math.pow(1-el/POUR,4))+(Lof(f)-L.LA)*(el/POUR):Lof(f));   /* 17 Dec: GO launches the light out of him (was a .7 s ease) */
     if(LIVE.rb==null){clearCV('BASE');BASE.dirty=false;LIVE.rb=0;const ui=statSprite(BASE.ui);if(ui)ctxOf('BASE').drawImage(ui.cv,0,0,L.W,L.H)}
     if(head>LIVE.rb+6){const from=LIVE.rb;if(revealRB(from,head)){LIVE.rb=head;}}rbHead=head;rbDirty=false;BASE.dirty=false;
     if(f>LIVE.drawnF){liveBars(ctxOf('LV'),LIVE.drawnF,f,REC_MAX,true);LIVE.drawnF=f}   // bars are added as they come in
-    pulseSVG(t,head);headAt(at(head),Math.min(1,LIVE.level),el<POUR?.35+.65*eout(el/POUR):1);return}
+    pulseSVG(t,head);headAt(at(head),Math.min(1,LIVE.level),el<POUR?1.9-.9*eout(el/POUR):1);return}
   // stopped: zip the light on to the end, then stretch the sound to fill both rows
   const v=t-LIVE.stretch0;
   if(v<LIVE.zip){const u=v/LIVE.zip;let head,big;

@@ -154,3 +154,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 17 Dec 15:12 PRESS START LOOK APPROVED: A's hot-neon words (app font, near-white with orange-red glow, blinking) + '1 PLAYER' in pale-blue pixel letters below (steady). NO rainbow stripe.
 - 17 Dec 15:31 PRESS APPROVED ('I like this'): hard squash (70% x 52%) then big burst (to 3.1x) past the screen edges; '1 PLAYER' swells with the words (kept as is).
 - 17 Dec 16:40 BUILT (beat 7): corners: speed now ramps smoothly into and out of each elbow (peak 1924 vs a 6893 one-frame jump; spread ~1 s; head may lead the bars by up to ~75 px at a corner). End of recording: no stop+pull-back; carries on at recording speed and accelerates smoothly to the end.
+- 17 Dec 16:55 BUILT (beat 7): GO launches the light out of him (fast .42 s, big head shrinking to normal); loud bits throw sparks off the head; he mouths along (oo / oh by loudness, each shape held >= .18 s).
