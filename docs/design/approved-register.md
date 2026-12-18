@@ -321,3 +321,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 15:34 (voice) Chroma trail looked goofy (random colours, some black). DROP the trail. Insight: the energy is where the FRICTION is: where the bars press against the ball. As you drag, the hugging bars flare and throw friction sparks/light right at the contact points; faster drag = hotter contact. Same principle as Paint's hit (energy starts at the contact point).
 - 2026-12-18 15:35 (voice) Friction pass: right idea, but colouring too much of the bar -> heat only at the contact (tip of the bar touching the ball), not whole bars. Sparks need to be bigger.
 - 2026-12-18 15:35 (voice) Spark trail should go a little further out from the contact.
+- 2026-12-18 15:37 (voice) Friction sparks must come from ref 31 (the user's 'A6B47592…' ref = fx-31): spiky ground crown flare at the contact, fan of elongated dash sparks arcing out and shrinking to dots, horizontal skid streaks.
