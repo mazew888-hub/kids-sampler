@@ -303,3 +303,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 14:47 (voice) Readout between grid and meter overlaps the UI, no clarity. Meter bar itself is already busy. Next: try the readout in the BOTTOM BAR's free space.
 - 2026-12-18 14:48 (voice) NOTCH idea: no separate knob. The meter is made of little rectangles; the rectangle at the current position IS the handle and GROWS VERTICALLY as you move along (instead of a knob sliding across the rectangles). Readout: sketch it in the bottom bar.
 - 2026-12-18 14:48 (voice) Handle rectangle must GROW. Also try: it grows WIDER as well and everything around it SQUISHES (fisheye).
+- 2026-12-18 14:48 (voice) Make the METER WIDER: lots of empty space at the sides, still enough room for the effects to come out of the ends.
