@@ -291,3 +291,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 14:34 (voice) For when the fire goes out: use the FIRE-DISSIPATING refs (fire breaking up and fading) rather than grey smoke.
 - 2026-12-18 14:35 (voice) Turning the fire off should FEEL like it turned off: fire dissipating (ref 25 sheet) + smoke from ref 11 (the bbs.cgwell.com sheet), specifically the puffs that stream OUT AND AWAY (cluster at the origin, long streaky tail breaking into dashes and drifting off).
 - 2026-12-18 14:36 (voice) Smoke options from ref 11 (cgwell sheet): TOP-RIGHT puff, the one BELOW IT, and BOTTOM-LEFT; these look like they shot out of the bar's end. Try all three, pick the best fit.
+- 2026-12-18 14:37 (voice) Smoke: don't take the ref HYPER-LITERALLY (not a pasted white cartoon puff, 'not pink and white'). Use the ref's motion/shape language, filtered through our pillars (pixel grid, our palette, fire-lit, murk).
