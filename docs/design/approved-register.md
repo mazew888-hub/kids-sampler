@@ -276,3 +276,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 11:41 (typed) Not moving on yet: workshop the DRAWN LINE more, i.e. what it looks like WHILE DRAWING it.
 - 2026-12-18 11:42 (typed) Drawing the line: COMBINE A+B+C = crosshair pen tip (viz 17) + white-hot fresh line cooling to crayon colour + phosphor bloom behind the tip (viz 5) + colour-shifting echoes settling into the line (viz 14 reversed).
 - 2026-12-18 11:54 (typed) Drawing combo: MORE B (phosphor bloom) and MORE C (echoes settling in).
+- 2026-12-18 11:55 (typed) Drawing combo: LENGTHEN the effect along the line (bloom + echoes trail further back).
