@@ -288,3 +288,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 14:33 (voice) Meter v16: likes the direction but a little CHAOTIC; the drag trail makes GHOSTS that make it hard to read what you're doing. Keep the number tag clean (no ghost copies of it); trail lighter/shorter.
 - 2026-12-18 14:33 (voice) BUG: at 159 the LED colours stop well before the knob. Cause: the singe effect painted over lit LEDs. Fix: singe only touches unlit LEDs past the knob; lit LEDs always run right up to the knob.
 - 2026-12-18 14:34 (voice) LED bug root cause: the lit red at the fast end was so dark under the CRT it read as unlit; fast-end reds brightened for the meter. Smoke v1 came from ONE ref (vfx 11) and reads like something else started smoking, sitting on top; user is pulling a better smoke ref.
+- 2026-12-18 14:34 (voice) For when the fire goes out: use the FIRE-DISSIPATING refs (fire breaking up and fading) rather than grey smoke.
