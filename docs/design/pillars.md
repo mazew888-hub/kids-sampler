@@ -1,0 +1,17 @@
+# Echo Pop: creative pillars
+
+Read before every design pass, along with approved-register.md. References are filtered through these pillars.
+
+1. **Record is the anchor.** Warm rainbow (blue, yellow, orange), the approved buddies with their own faces, Record's tags and type.
+2. **Pixel art under a heavy CRT filter.** Mood 3, "Full Narita": murk, depth, fog, one strong light.
+3. **Each page has its own feel.** A lead colour plus a contrasting second colour.
+4. **Effects and visualisers are drawn on the pixel grid.**
+5. **Function and layout stay the same.** We're re-theming, not remaking; the kids love how it works.
+6. **No dark ink outlines.** Separation comes from light and glow.
+7. **Each page's environment connects to what the page does.**
+8. **Energy ripples out (guiding principle for the whole design).**
+   - Every action starts at a point: a tap, a hit, a note.
+   - Its energy spreads out across the whole page and fades with distance, like a rock thrown into a pond, or dust that hits something and spreads.
+   - Each element reacts in its own way when the ripple reaches it, causing knock-on effects.
+   - The whole page should feel like it's paying attention to what the kid does.
+   - Nothing flashes everywhere at once: it spreads from the source.
