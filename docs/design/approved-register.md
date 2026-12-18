@@ -275,3 +275,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 11:39 (typed 'love it') APPROVED: PAINT hit = colour-shifting duplicate lines (viz 14) + crosshair contact point (viz 17, short arm, glow pushes the energy outward), calm elsewhere; dark quiet paper with faint grid; their crayon lines thin and glowing under CRT; playhead with scratch handle; LED speed meter from Tunes. Refs: epboard/paint_hit.gif, paint_hit_frames.jpg, paint_contact3_zoom.jpg. Code: nb/paint_hit_gif.py.
 - 2026-12-18 11:41 (typed) Not moving on yet: workshop the DRAWN LINE more, i.e. what it looks like WHILE DRAWING it.
 - 2026-12-18 11:42 (typed) Drawing the line: COMBINE A+B+C = crosshair pen tip (viz 17) + white-hot fresh line cooling to crayon colour + phosphor bloom behind the tip (viz 5) + colour-shifting echoes settling into the line (viz 14 reversed).
+- 2026-12-18 11:54 (typed) Drawing combo: MORE B (phosphor bloom) and MORE C (echoes settling in).
