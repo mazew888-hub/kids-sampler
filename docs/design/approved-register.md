@@ -197,3 +197,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 08:00 REFS (user): 17 VFX references for the app's effects, saved docs/vfx-refs/fx-01..17 (not committed); sheet epboard/refs_vfx.jpg.
 - 2026-12-18 08:00 DECISION (typed): mood 3 'Full Narita' (murky scenes, depth and fog, pixel art under heavy CRT), plus each page can have its own feel/lead colour. Sample: epboard/beats_mood_2_3.jpg (right panel). Function/layout of each page unchanged.
 - 2026-12-18 08:02 DECISION (typed 'exactly'): effects are redrawn ON THE PIXEL GRID (like vfx ref 9), keeping the refs' timing and shapes; not smooth vector on top.
+- 2026-12-18 08:03 REFS (user): 14 visualiser refs (shapes and feel), docs/viz-refs/viz-01..14 (not committed); sheet epboard/refs_viz.jpg.
