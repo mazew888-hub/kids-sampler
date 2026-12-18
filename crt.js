@@ -21,7 +21,17 @@ function at(v){return L.pts[idx(Math.max(0,Math.min(CUM[CUM.length-1],v)))]}
 function Lnear(x,y){let b=0,bd=1e9;L.pts.forEach((p,i)=>{const d=(p[0]-x)**2+(p[1]-y)**2;if(d<bd){bd=d;b=i}});return CUM[b]}
 function lane(i0,i1,d){const P=L.pts,o=[];for(let i=i0;i<=i1;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy)||1;o.push((P[i][0]+dy/n*d).toFixed(1)+' '+(P[i][1]-dx/n*d).toFixed(1))}return 'M'+o.join(' L')}
 function bundle(i0,i1,cols=[BL,YE,OR],w=L.lane[0],gap=L.lane[1],op=1){if(i1-i0<1)return '';return cols.map((c,k)=>`<path d="${lane(i0,i1,(1-k)*(w+gap))}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" opacity="${op}"/>`).join('')}
-function Lof(f){const r0=L.rows[0],r1=L.rows[L.rows.length-1];  // recording fraction -> distance along the rainbow
+/* 17 Dec: the rainbow moved at a different speed on each row and through the elbow, switching speed in a single frame at each
+   corner ("jostles at the elbows"). Same path and same bar positions, but around each corner the speed now ramps smoothly from
+   one to the next (position stays exactly on the old line outside the short ramp, so the bars still line up). */
+let LOFT=null,LOFK=null;
+function Lof(f){if(L.rows.length===1)return LofLin(f);
+  if(LOFK!==L){LOFK=L;const N=480,W=Math.round(N*.06),a=[];for(let i=0;i<=N;i++)a.push(LofLin(i/N));   // speed spread over ~1 s either side of each corner
+    const box=q=>q.map((_,i)=>{let t=0,n=0;for(let k=-W;k<=W;k++){const j=Math.max(0,Math.min(N,i+k));t+=q[j];n++}return t/n});
+    const sm=box(box(a));for(let i=0;i<=N;i++){const e=Math.min(1,i/(2*W),(N-i)/(2*W));sm[i]=a[i]+(sm[i]-a[i])*Math.min(1,e*1.0)}   // ends stay exactly where they were
+    for(let i=1;i<=N;i++)if(sm[i]<sm[i-1])sm[i]=sm[i-1];LOFT=sm}
+  const x=Math.max(0,Math.min(1,f))*(LOFT.length-1),i=Math.floor(x),k=x-i;return LOFT[i]+((LOFT[Math.min(LOFT.length-1,i+1)])-LOFT[i])*k}
+function LofLin(f){const r0=L.rows[0],r1=L.rows[L.rows.length-1];  // recording fraction -> distance along the rainbow (straight pieces)
   if(L.rows.length===1)return L.LA+f*(L.LB-L.LA);
   if(f<=r0.f1)return L.LA+(f/r0.f1)*(L.LE1-L.LA);
   if(f<=r1.f0)return L.LE1+(f-r0.f1)/(r1.f0-r0.f1)*(L.LE2-L.LE1);
@@ -895,9 +905,10 @@ function drawLive(t){
     pulseSVG(t,head);headAt(at(head),Math.min(1,LIVE.level),el<POUR?.35+.65*eout(el/POUR):1);return}
   // stopped: zip the light on to the end, then stretch the sound to fill both rows
   const v=t-LIVE.stretch0;
-  if(v<LIVE.zip){const u=v/LIVE.zip,W_=.3;let head,big;
-      if(u<W_){const k=u/W_;head=LIVE.head0-26*L.k*Math.sin(Math.PI*.5*k);big=1+.75*ease(k)+.08*Math.sin(k*40)}   // wind-up: pulls back and swells
-      else{const k=(u-W_)/(1-W_),e=k*k*k;const VE=visEnd();head=LIVE.head0-26*L.k+(VE-LIVE.head0+26*L.k)*e;big=1.75-.6*k}
+  if(v<LIVE.zip){const u=v/LIVE.zip;let head,big;
+      /* 17 Dec: no stop-and-pull-back then fast-forward: it carries on at the speed it was recording at and smoothly accelerates to the end */
+      const VE=visEnd(),D=Math.max(0,VE-LIVE.head0),v0=Math.min(D/LIVE.zip,Math.max(0,(Lof(Math.min(1,LIVE.stopAt/REC_MAX))-Lof(Math.max(0,LIVE.stopAt/REC_MAX-.01)))/(.01*REC_MAX)));
+      const s0=v0*LIVE.zip;head=LIVE.head0+s0*u+(D-s0)*u*u;big=1+.6*ease(u);
       head=Math.max(L.LA,head);if(head>LIVE.rb&&revealRB(LIVE.rb,head))LIVE.rb=head;BASE.dirty=false;
     headAt(at(head),.6,big);return}
   if(!LIVE.zipped){LIVE.zipped=1;for(let j=0;j<8;j++)imgHide('pu'+j);{const dv=visEnd(),e=at(dv),e2=at(dv-20),nl=Math.hypot(e[0]-e2[0],e[1]-e2[1])||1;poof(e[0],e[1],(e2[0]-e[0])/nl,(e2[1]-e[1])/nl);
@@ -1015,7 +1026,7 @@ function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on
   if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';heroT0=now();bubble('TAP ME!')}wasBoot=false;drawStatic()}}
 // bake every face in the quiet moments so the first time he pulls one it's already there
 {const q=[...Object.keys(D.MICF).filter(k=>k.startsWith('p_bean')),...Object.keys(window.CRTFACES||{}),...Object.keys(D.MICF).filter(k=>/^p_(happy|dreamy)/.test(k))].slice(0,20);   /* 17 Dec: bake at most 20 ahead (memory) */addEventListener('pointerdown',()=>{window.__lastTouch=now()},true);const warm=()=>{if(!q.length)return;if(!root.classList.contains('hide')&&['rest','hero'].includes(M.mode)&&now()-(window.__lastTouch||0)>1.5&&!BUL.held&&!BUL.rel&&!fx.length&&!PFX.length){const f=q[0];const a=micCrispSprite(f),b=micGlowSprite(f);if(a&&b)q.shift()}setTimeout(warm,350)};setTimeout(warm,2500)}
-window.CRT={_perf:()=>PERF,_pp:{partsPic,statSprite,BASE,SPR,RBG,STAT,pending:()=>Object.keys(sprWait).length,t0:()=>M.t0,now:()=>now(),pose:()=>{const p=micPose(now());return [p.x,p.y,p.s,p.sx,p.sy,p.rot].map(v=>+(+v).toFixed(3))}},faceId:()=>FXF.id,bulge,bulgeMap,bulgePt,BUL,unmapX,letGo,liftOn:()=>BUL.held&&LF.on,liftExtent,liftScale:()=>LF.on?LF.w[LF.N>>1]:1,safeTop,dbgPoof:()=>{const dv=visEnd(),e=at(dv),e2=at(dv-20),nl=Math.hypot(e[0]-e2[0],e[1]-e2[1])||1;poof(e[0],e[1],(e2[0]-e[0])/nl,(e2[1]-e[1])/nl)},dbgArrived:()=>arrived,PIANO,dbgHideUI:()=>{UIS.early=false;set('UI','');BASE.dirty=true},dbgRewind:()=>{M.mode='rewind';M.t0=now();arrived=S.pads.map(()=>true);REW.lastSlot=-1;REW.firstT=null;drawStatic();loop()},lipSync,dbgEnergy:(q,c)=>addFxB(3,k=>{const Lq=L.LA+(L.LEND-L.LA)*q;return energy(Lq,1,c||BL,5,130,1)+litBuddies(Lq,c||BL,-1)}),dbgLq:j=>(L.lslot[j]-L.LA)/(L.LEND-L.LA),faceSvg:id=>D.MICF[id],intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.dest=p.toMic?'mic':'hero';M.mode='intro';
+window.CRT={_perf:()=>PERF,_pp:{partsPic,statSprite,BASE,SPR,RBG,STAT,pending:()=>Object.keys(sprWait).length,t0:()=>M.t0,now:()=>now(),pose:()=>{const p=micPose(now());return [p.x,p.y,p.s,p.sx,p.sy,p.rot].map(v=>+(+v).toFixed(3))}},faceId:()=>FXF.id,bulge,bulgeMap,bulgePt,BUL,unmapX,letGo,liftOn:()=>BUL.held&&LF.on,liftExtent,liftScale:()=>LF.on?LF.w[LF.N>>1]:1,safeTop,dbgPoof:()=>{const dv=visEnd(),e=at(dv),e2=at(dv-20),nl=Math.hypot(e[0]-e2[0],e[1]-e2[1])||1;poof(e[0],e[1],(e2[0]-e[0])/nl,(e2[1]-e[1])/nl)},dbgArrived:()=>arrived,PIANO,dbgHideUI:()=>{UIS.early=false;set('UI','');BASE.dirty=true},dbgRewind:()=>{M.mode='rewind';M.t0=now();arrived=S.pads.map(()=>true);REW.lastSlot=-1;REW.firstT=null;drawStatic();loop()},lipSync,dbgEnergy:(q,c)=>addFxB(3,k=>{const Lq=L.LA+(L.LEND-L.LA)*q;return energy(Lq,1,c||BL,5,130,1)+litBuddies(Lq,c||BL,-1)}),dbgLof:f=>[Lof(f),LofLin(f)],dbgLq:j=>(L.lslot[j]-L.LA)/(L.LEND-L.LA),faceSvg:id=>D.MICF[id],intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.dest=p.toMic?'mic':'hero';M.mode='intro';
     if(p.toMic){M.t0=now();CV.MICC.style.visibility='hidden';micLast='';bubble('');drawStatic();
       [523.25,587.33,659.25,698.46].forEach((f,j)=>tone(f,f,.22,.07,'triangle',.14+j*.09));   // 17 Dec sound flow: a run up C D E F as he takes off
       setTimeout(()=>{tone(392,392,.5,.08,'triangle');tone(784,784,.35,.03,'sine');shake={t:now(),a:1.2};sparks(L.mic.x,L.mic.y+40,INK)},JMP.f*1000);   // lands on G
