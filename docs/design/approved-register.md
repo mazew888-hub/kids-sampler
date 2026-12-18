@@ -270,3 +270,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 11:35 (voice) Contact point: RING is better than the star, but not right yet. User is reposting an earlier reference for it.
 - 2026-12-18 11:36 (voice) CONTACT POINT REF = 74D75C10…gif (the crosshair: cyan vertical + horizontal lines on a grid with a glowing square where they cross). Saved as docs/viz-refs/viz-17-crosshair.gif.
 - 2026-12-18 11:37 (voice) Paint contact point = crosshair from viz 17 (glowing square node + arm across the playhead). User agrees a full-width horizontal line could make the screen busy, so the arm stays SHORT (pending eyes-on approval). Sample: epboard/paint_contact3_zoom.jpg.
+- 2026-12-18 11:38 (voice) User LIKES Paint hit = colour-shifting duplicates (viz 14) + crosshair contact (viz 17, short arm); likes that it glows. Asked for a GIF of it.
