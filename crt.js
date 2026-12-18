@@ -252,17 +252,17 @@ function energy(d,dir,col,w=6,len=110,op=1){w=(3*L.lane[0]+2*L.lane[1])*.2*(w/5)
 // (19:26), running ALONG the wall both ways before curling off (19:40), no light running back up the rainbow (19:45),
 // and drawn chunky + pixel-stepped like the retro rainbow (19:46): it is painted small on its own canvas and blown up with no smoothing.
 const PFX=[];
-function poof(x,y,nx,ny){const R=L.k||1;
+function poof(x,y,nx,ny,o={}){const R=(L.k||1)*(o.s||1);
   if(window.__poofOld)return poofOld(x,y,nx,ny);
   const bx=x,by=y;
-  {let t=1e9;if(nx>.01)t=Math.min(t,x/nx);if(nx<-.01)t=Math.min(t,(x-L.W)/nx);if(ny>.01)t=Math.min(t,y/ny);if(ny<-.01)t=Math.min(t,(y-L.H)/ny);if(t<1e8&&t>0){x-=nx*t;y-=ny*t}}
+  if(!o.free){let t=1e9;if(nx>.01)t=Math.min(t,x/nx);if(nx<-.01)t=Math.min(t,(x-L.W)/nx);if(ny>.01)t=Math.min(t,y/ny);if(ny<-.01)t=Math.min(t,(y-L.H)/ny);if(t<1e8&&t>0){x-=nx*t;y-=ny*t}}
   const B=[];
   for(const sd of [-1,1])for(let c=0;c<3;c++)for(let i=0;i<12;i++)B.push({sd,c,i,d:i*.004,wall:(150+40*c+Math.random()*30)*R*(.35+i/12*.75),rc:(18+3.4*i+5*c)*R,r0:(11+1.3*i)*R,sp:.9+Math.random()*.25});
-  shake={t:now(),a:4};PIANO.chord();
+  if(!o.quiet){shake={t:now(),a:4};PIANO.chord()}
   PFX.push({t0:now(),dur:17/12,x,y,bx,by,nx,ny,B,R});
   // 20:05: the heart box isn't there during the recording; it BURSTS OUT OF THE IMPACT: shoots out of the smoke stretched,
   // from the hit into its spot, lands with its squash + wobble + sparks, and stays (no second reveal after the sing-back)
-  if(!UIS.early&&S.pads&&S.pads.length){const T=L.tile,hx=x+nx*T.s*.6,hy=y+ny*T.s*.6;UIS.early=true;let landed=false,done=false;   // hop starts a box-width in from the wall so it's never cut off by the screen edge
+  if(!o.free&&!UIS.early&&S.pads&&S.pads.length){const T=L.tile,hx=x+nx*T.s*.6,hy=y+ny*T.s*.6;UIS.early=true;let landed=false,done=false;   // hop starts a box-width in from the wall so it's never cut off by the screen edge
     // 20:15: a BIGGER hop, and the impact's light charges it: it launches hot out of the cloud with a light trail, arcs high into the
     // screen and drops into its spot, still glowing, then lands and lets the energy go as a pink ring + sparks
     const FL=.52,HOP=150*R,pos=k=>[hx+(T.x-hx)*k,hy+(T.y-hy)*k-HOP*4*k*(1-k)];   /* 20:20: a real ballistic arc: steady sideways motion, up and down only (it no longer swings out and back) */
@@ -838,12 +838,18 @@ async function startFlow(o={}){if(FLOW.busy||['leap','count','rec','stopped','in
   let poofT=0;
   if(fromHero||fresh){}
   else if(o.landed){   /* 17 Dec 14:40: no rewind: everything stays where it is and POOFS into smoke, buddy by buddy */
-    const n=Math.min(8,S.pads.length),pts=[],N=12;for(let i=0;i<=N;i++){const p=at(L.LA+(L.LEND-L.LA)*i/N);pts.push([p[0],p[1]])}   // along the rainbow, start to end
-    for(let j=0;j<n;j++)pts.push(L.slots[j]);   // then each buddy
+    /* 17 Dec 19:16 + 19:24 (C): only the THINGS go (each sound on the rainbow, then each buddy); the rainbow stays. Each one goes in the
+       16 Dec 8-bit ground-impact cloud from the reference sheet (two flat cream tones, speed streaks, curls, specks), not made-up spheres. */
+    const n=Math.min(8,S.pads.length),pts=[];
+    for(let j=0;j<n;j++)for(const g of segsOf(j))pts.push({x:(g.xa+g.xb)/2,y:g.cy,r:Math.max(62*(L.k||1),(g.xb-g.xa)/2+40*(L.k||1)),k:'seg',w:g.xb-g.xa});
+    pts.sort((a,b)=>Lnear(a.x,a.y)-Lnear(b.x,b.y));const NS=pts.length;
+    for(let j=0;j<n;j++)pts.push({x:L.slots[j][0],y:L.slots[j][1],k:'bud',j});
     POOF.buds={};POOF.circ=[];
-    const hideAt=(i,pt)=>{if(i>N){POOF.buds[i-N-1]=1;return}POOF.circ.push([pt[0],pt[1],82*(L.k||1)]);BASE.dirty=true;loop()};
-    pts.forEach((pt,i)=>setTimeout(()=>{smokePuff(pt[0],pt[1],i);tone(520-i*18,180,.22,.045,'sine');setTimeout(()=>hideAt(i,pt),90)},i*55));
-    poofT=pts.length*55+120;setTimeout(()=>{M.mode='count';BASE.uiA=1;imgHide('head');POOF.buds={};POOF.circ=[];drawStatic()},poofT);poofT+=380}
+    const hideAt=pt=>{if(pt.k==='bud'){POOF.buds[pt.j]=1;return}POOF.circ.push([pt.x,pt.y,pt.r]);BASE.dirty=true;loop()};
+    pts.forEach((pt,i)=>setTimeout(()=>{poof(pt.x,pt.y+(pt.k==='bud'?L.bud*.5:34*(L.k||1)),0,-1,{free:1,quiet:1,s:pt.k==='bud'?.9:Math.min(1.35,1+pt.w/(300*(L.k||1)))});
+      tone(520-i*18,180,.22,.045,'sine');setTimeout(()=>hideAt(pt),210)},i*70));
+    const pts_=pts;
+    poofT=pts_.length*70+700;setTimeout(()=>{M.mode='count';BASE.uiA=1;imgHide('head');POOF.buds={};POOF.circ=[];drawStatic()},poofT);poofT+=380}
   else{M.mode='rewind';M.t0=now();arrived=S.pads.map(()=>true);REW.lastSlot=-1;REW.firstT=null;tone(1200,260,REW.T*.95,.07,'triangle')}
   UIS.early=false;   // a new recording: the heart box goes away until the next poof brings it back
   drawStatic();bubble('');
