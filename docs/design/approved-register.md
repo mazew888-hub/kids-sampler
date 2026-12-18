@@ -278,3 +278,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 11:54 (typed) Drawing combo: MORE B (phosphor bloom) and MORE C (echoes settling in).
 - 2026-12-18 11:55 (typed) Drawing combo: LENGTHEN the effect along the line (bloom + echoes trail further back).
 - 2026-12-18 11:56 (typed 'love it') APPROVED: PAINT DRAWING look = crosshair pen tip (viz 17) + white-hot fresh line cooling to crayon colour + wide phosphor bloom (viz 5) + 7 colour-shifting echo copies fanning out on the upper side behind the tip and tapering back into the line over a LONG stretch (~200px at 260 grid). Refs: epboard/paint_draw_combo3.gif, paint_draw_combo3_frames.jpg. Code: nb/paint_draw_combo3.py. Known: bunches on tight curves.
+- 2026-12-18 11:58 (typed) ORDER from here: 1) make the call on Tunes speed meter (flame + bubbles), 2) finish Beats (colour-split ripple), 3) DJ, 4) Silly Voices, 5) Jam, 6) Song Maker. The beginning (start/Record) last.
