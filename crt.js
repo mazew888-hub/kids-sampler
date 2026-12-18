@@ -1058,8 +1058,12 @@ let wasBoot=true,lastLay='';
    the left edge. Voice notes: less empty headroom (content moves up, rows spread apart, bottom row stays), thicker rainbow,
    bigger buddies bunched toward the middle (looser than iPhone), heart a bit off the wall, undo tucked top-right by the mic. */
 const WP={r2:418,r3:546,a:80,b:330,top:45,bot:676,thick:1.25,big:1.25,gap:1.6,heartX:60};
+/* 17 Dec 20:27: (1) the heart sits centred in its empty pocket: the spot left of the buddies, between the rows, furthest from the rainbow;
+   (2) the top gap follows the device's own safe area (camera cutout / status bar) plus a margin, never less than the drawn default */
+function safeTopPx(){try{const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden';document.body.appendChild(d);const h=d.getBoundingClientRect().height;d.remove();return h||0}catch(e){return 0}}
+function heartPocket(pts,yA,yB,x0,x1,half){let best=null,bd=-1;for(let y=yA;y<=yB;y+=2)for(let x=x0;x<=x1;x+=2){let m=1e9;for(let i=0;i<pts.length;i+=2){const d=Math.hypot(pts[i][0]-x,pts[i][1]-y);if(d<m)m=d}m=Math.min(m,(x-half)*1.6);if(m>bd){bd=m;best=[x,y]}}return best}
 function widePhone(W,H){const P=D.phone,U=D.upright,s=H/P.H,a=WP.a,b=WP.b,ex=W-P.W*s;if(ex<=0)return P;const kk=((b-a)*s+ex)/((b-a)*s),
-    ky=(WP.bot-WP.top)/(WP.bot-110);
+    topU=Math.max(WP.top,safeTopPx()/(H/P.H)+8-24),ky=(WP.bot-topU)/(WP.bot-110);
   const X=x=>x<=a?x*s:x>=b?b*s+ex+(x-b)*s:a*s+(x-a)*s*kk,
     // 17 Dec voice 17:29: even out the elbows: rows 1-3 sit closer together up top, giving the bottom gap (heart) more room.
     // Each row keeps a +-16 band unchanged (its round corners), only the straight drops between rows shrink or grow.
@@ -1070,10 +1074,10 @@ function widePhone(W,H){const P=D.phone,U=D.upright,s=H/P.H,a=WP.a,b=WP.b,ex=W-P
   const c0=[0],c1=[0];for(let i=1;i<P.pts.length;i++){c0.push(c0[i-1]+Math.hypot(P.pts[i][0]-P.pts[i-1][0],P.pts[i][1]-P.pts[i-1][1]));c1.push(c1[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]))}
   const arc=v=>{let i=c0.findIndex(c=>c>=v);if(i<=0)return v*s;const t=(v-c0[i-1])/(c0[i]-c0[i-1]||1);return c1[i-1]+t*(c1[i]-c1[i-1])};
   // buddies: bigger, centred on the row, spacing bud*gap; perched on the lane like on iPhone (offset grows with size)
-  const bud=P.bud*s*WP.big,cx=(X(52)+X(340))/2,sp=bud*WP.gap,lift=34*s*WP.big,rowY=[Y(588),Y(674)];
+  const bud=P.bud*s*WP.big,cx=(X(52)+X(340))/2,sp=bud*WP.gap,lift=(34*WP.big+4)*s,rowY=[Y(588),Y(674)];
   const near=(x,y)=>{let bi=0,bd=1e9;for(let i=0;i<pts.length;i++){const d=(pts[i][0]-x)**2+(pts[i][1]-y)**2;if(d<bd){bd=d;bi=i}}return c1[bi]};
   const slots=[],lslot=[];for(let i=0;i<8;i++){const r=i<4?0:1,k=i%4,x=cx+(k-1.5)*sp;slots.push([x,rowY[r]-lift]);lslot.push(near(x,rowY[r]))}
-  const tile={x:WP.heartX*s,y:rowY[1]-lift,s:P.tile.s*s*WP.big};
+  const tS=P.tile.s*s*WP.big,hp=heartPocket(pts,rowY[0]+tS*.6,rowY[1]-tS*.6,tS*.6,X(110),tS*.5),tile={x:hp[0],y:hp[1],s:tS};
   const ux=X(340),uy=Y(P.mic.y)+6*s,ui=U.ui.replace(/<g transform="translate\([0-9.]+ [0-9.]+\) scale\(1.45\)">(?=[\s\S]*$)/,`<g transform="translate(${ux.toFixed(1)} ${uy.toFixed(1)}) scale(1.45)">`);
   const bt=id=>U.btn.find(q=>q.id===id),pu=P.btn.find(q=>q.id==='undo');
   return Object.assign({},P,{W,H,pts,rows:P.rows.map(r=>Object.assign({},r,{y:Y(r.y),x0:X(r.x0),x1:X(r.x1)})),
@@ -1083,7 +1087,7 @@ function widePhone(W,H){const P=D.phone,U=D.upright,s=H/P.H,a=WP.a,b=WP.b,ex=W-P
     btn:[bt('chan'),bt('wand'),bt('fx'),{id:'undo',x:ux,y:uy,w:pu.w*1.45,h:pu.h*1.45},{id:'tile',x:tile.x,y:tile.y,w:tile.s,h:tile.s}]})}
 /* 17 Dec voice: the iPhone has the same empty headroom. PREVIEW ONLY (?tall=a|b) until the iPad sample is approved.
    a = content moves up into the empty top (rows spread a little, bottom row stays); b = a + rows 1-3 evenly spaced like the iPad draft. */
-function tallPhone(v){const P=D.phone,top=62,bot=676,ky=(bot-top)/(bot-110),
+function tallPhone(v){const P=D.phone,top=Math.max(62,safeTopPx()/(innerWidth/P.W)+8-24),bot=676,ky=(bot-top)/(bot-110),
     RK=v==='b'?[[290,290],[450,418],[588,546],[674,674]]:[[290,290],[450,450],[588,588],[674,674]],
     R=y=>{if(y<=RK[0][0]+16)return y;for(let i=0;i<RK.length;i++){const [o,n]=RK[i];if(Math.abs(y-o)<=16)return y+n-o;
       if(i<RK.length-1&&y>o+16&&y<RK[i+1][0]-16){const o2=RK[i+1][0],n2=RK[i+1][1];return (n+16)+(y-o-16)*((n2-16)-(n+16))/((o2-16)-(o+16))}}return y},
@@ -1091,11 +1095,11 @@ function tallPhone(v){const P=D.phone,top=62,bot=676,ky=(bot-top)/(bot-110),
   const pts=P.pts.map(([x,y])=>[x,+Y(y).toFixed(1)]);
   const c0=[0],c1=[0];for(let i=1;i<P.pts.length;i++){c0.push(c0[i-1]+Math.hypot(P.pts[i][0]-P.pts[i-1][0],P.pts[i][1]-P.pts[i-1][1]));c1.push(c1[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]))}
   const arc=v=>{let i=c0.findIndex(c=>c>=v);if(i<=0)return v;const t=(v-c0[i-1])/(c0[i]-c0[i-1]||1);return c1[i-1]+t*(c1[i]-c1[i-1])};
-  const r1=Y(588),r2=Y(674),uy=Y(163);
+  const r1=Y(588),r2=Y(674),uy=Y(163),hp=v==='b'?heartPocket(pts,r1+P.tile.s*.6,r2-P.tile.s*.6,P.tile.s*.6,110,P.tile.s*.5):[P.tile.x,r2-34];
   return Object.assign({},P,{pts,rows:P.rows.map(r=>Object.assign({},r,{y:Y(r.y)})),LA:arc(P.LA),LE1:arc(P.LE1),LE2:arc(P.LE2),LB:arc(P.LB),LEND:c1[c1.length-1],
-    slots:P.slots.map(([x,y])=>[x,(y<600?r1:r2)-34]),lslot:P.lslot.map(arc),mic:mp(P.mic),bubble:mp(P.bubble),heroBubble:mp(P.heroBubble),tile:Object.assign({},P.tile,{x:v==='b'?52:P.tile.x,y:r2-34}),
+    slots:P.slots.map(([x,y])=>[x,(y<600?r1:r2)-34]),lslot:P.lslot.map(arc),mic:mp(P.mic),bubble:mp(P.bubble),heroBubble:mp(P.heroBubble),tile:Object.assign({},P.tile,{x:hp[0],y:hp[1]}),
     hero:mp(P.hero),ui:P.ui.replace('translate(340.0 163.0) scale(1)',`translate(340.0 ${uy.toFixed(1)}) scale(1)`),
-    btn:P.btn.map(q=>q.id==='undo'?Object.assign({},q,{y:uy}):q.id==='tile'?Object.assign({},q,{x:v==='b'?52:q.x,y:r2-34}):q)})}
+    btn:P.btn.map(q=>q.id==='undo'?Object.assign({},q,{y:uy}):q.id==='tile'?Object.assign({},q,{x:hp[0],y:hp[1]}):q)})}
 let TALL=null;
 let WIDE=null;
 function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phonep',nl=n==='padp'?(WIDE&&WIDE.W===innerWidth&&WIDE.H===(window.fullH?fullH():innerHeight)?WIDE:(WIDE=widePhone(innerWidth,window.fullH?fullH():innerHeight))):(n==='pad'||n==='phonel')?D.sideways:(()=>{const t=(new URLSearchParams(location.search)).get('tall')||'b';if(t==='off')return D.phone;   /* 17 Dec 19:16: iPhone takes the iPad's spacing (B) */return TALL&&TALL._v===t?TALL:(TALL=Object.assign(tallPhone(t),{_v:t}))})(),sig=(nl===D.phone?'p':nl===TALL?'t':nl===WIDE?'w':'s')+innerWidth+'x'+(window.fullH?fullH():innerHeight);
