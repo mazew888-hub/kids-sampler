@@ -1082,12 +1082,12 @@ function tallPhone(v){const P=D.phone,top=62,bot=676,ky=(bot-top)/(bot-110),
   const arc=v=>{let i=c0.findIndex(c=>c>=v);if(i<=0)return v;const t=(v-c0[i-1])/(c0[i]-c0[i-1]||1);return c1[i-1]+t*(c1[i]-c1[i-1])};
   const r1=Y(588),r2=Y(674),uy=Y(163);
   return Object.assign({},P,{pts,rows:P.rows.map(r=>Object.assign({},r,{y:Y(r.y)})),LA:arc(P.LA),LE1:arc(P.LE1),LE2:arc(P.LE2),LB:arc(P.LB),LEND:c1[c1.length-1],
-    slots:P.slots.map(([x,y])=>[x,(y<600?r1:r2)-34]),lslot:P.lslot.map(arc),mic:mp(P.mic),bubble:mp(P.bubble),heroBubble:mp(P.heroBubble),tile:Object.assign({},P.tile,{y:r2-34}),
+    slots:P.slots.map(([x,y])=>[x,(y<600?r1:r2)-34]),lslot:P.lslot.map(arc),mic:mp(P.mic),bubble:mp(P.bubble),heroBubble:mp(P.heroBubble),tile:Object.assign({},P.tile,{x:v==='b'?52:P.tile.x,y:r2-34}),
     hero:mp(P.hero),ui:P.ui.replace('translate(340.0 163.0) scale(1)',`translate(340.0 ${uy.toFixed(1)}) scale(1)`),
-    btn:P.btn.map(q=>q.id==='undo'?Object.assign({},q,{y:uy}):q.id==='tile'?Object.assign({},q,{y:r2-34}):q)})}
+    btn:P.btn.map(q=>q.id==='undo'?Object.assign({},q,{y:uy}):q.id==='tile'?Object.assign({},q,{x:v==='b'?52:q.x,y:r2-34}):q)})}
 let TALL=null;
 let WIDE=null;
-function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phonep',nl=n==='padp'?(WIDE&&WIDE.W===innerWidth&&WIDE.H===(window.fullH?fullH():innerHeight)?WIDE:(WIDE=widePhone(innerWidth,window.fullH?fullH():innerHeight))):(n==='pad'||n==='phonel')?D.sideways:(()=>{const t=(new URLSearchParams(location.search)).get('tall');if(!t)return D.phone;return TALL&&TALL._v===t?TALL:(TALL=Object.assign(tallPhone(t),{_v:t}))})(),sig=(nl===D.phone?'p':nl===TALL?'t':nl===WIDE?'w':'s')+innerWidth+'x'+(window.fullH?fullH():innerHeight);
+function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phonep',nl=n==='padp'?(WIDE&&WIDE.W===innerWidth&&WIDE.H===(window.fullH?fullH():innerHeight)?WIDE:(WIDE=widePhone(innerWidth,window.fullH?fullH():innerHeight))):(n==='pad'||n==='phonel')?D.sideways:(()=>{const t=(new URLSearchParams(location.search)).get('tall')||'b';if(t==='off')return D.phone;   /* 17 Dec 19:16: iPhone takes the iPad's spacing (B) */return TALL&&TALL._v===t?TALL:(TALL=Object.assign(tallPhone(t),{_v:t}))})(),sig=(nl===D.phone?'p':nl===TALL?'t':nl===WIDE?'w':'s')+innerWidth+'x'+(window.fullH?fullH():innerHeight);
   if(sig!==lastLay){lastLay=sig;L=nl;prep();fitLayers();Object.values(Lr).forEach(g=>{g.innerHTML='';g._h=null;g._k=null});micBuilt='';micLast='';micBG=null;micBox=null;budsBuilt='';imgClearAll();envFor=null;if(window.CRTLIB)CRTLIB.relayout&&CRTLIB.relayout()}}
 // ALIGNMENT GUARD (17 Dec, your note: the light at the rainbow's head sat off the rainbow): if the TV's size changes after it has
 // laid itself out (the iPhone home-screen app can do this), the canvases stretch but placed pictures don't. Re-lay out whenever it happens.
