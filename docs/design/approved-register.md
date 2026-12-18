@@ -161,3 +161,5 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-17 BUILT (awaiting look): panel title MOST LOVED renamed FAVORITES; HI-SCORES line and heart tile unchanged.
 - 2026-12-17 APPROVED (typed 16:53 'looks great'): beat 12 edit burst as built (f922b79), and FAVORITES rename (2be9a0b).
 - 2026-12-17 PUSHED v48 (approved typed 17:00 'Yes'); verified live sw.js echo-pop-v48 with pixel font cached.
+- 2026-12-17 DRAFT (not approved yet): iPad portrait = iPhone rainbow shape widened (widePhone in crt.js): straights stretch, corners stay round; less headroom (content up); undo top-right by the mic; lanes x1.25, buddies x1.25 bunched to the middle (gap = bud*1.6); heart off the wall (x 60); rows evenly spaced (290/418/546/674 phone units) so the bottom gap is bigger (voice 17:25 + 17:29). iPhone headroom change waits for this sample's approval.
+- 2026-12-17 DIRECTION (voice 17:27): Press Start peak yellow-green was an accident; try a 1-frame colour shock (logo pink or cyan) then back to warm. Options filmed (?psflash=pink|cyan|warm); default unchanged until picked.

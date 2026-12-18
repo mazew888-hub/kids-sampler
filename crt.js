@@ -1036,7 +1036,36 @@ root.addEventListener('pointerdown',e=>{ac();wake();const p=pt(e);
 // ---------- follow the app ----------
 function visible(){return typeof cur!=='undefined'&&cur==='record'}
 let wasBoot=true,lastLay='';
-function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phonep',nl=n==='padp'?D.upright:(n==='pad'||n==='phonel')?D.sideways:D.phone,sig=(nl===D.phone?'p':nl===D.upright?'u':'s')+innerWidth+'x'+(window.fullH?fullH():innerHeight);
+/* 17 Dec iPad portrait (typed + voice 17:25): the iPhone rainbow shape, made wider. Phone layout scaled to the screen height;
+   only the straight middle band (x 80..330) stretches to the screen width, so corners stay round and the tail still runs off
+   the left edge. Voice notes: less empty headroom (content moves up, rows spread apart, bottom row stays), thicker rainbow,
+   bigger buddies bunched toward the middle (looser than iPhone), heart a bit off the wall, undo tucked top-right by the mic. */
+const WP={r2:418,r3:546,a:80,b:330,top:45,bot:676,thick:1.25,big:1.25,gap:1.6,heartX:60};
+function widePhone(W,H){const P=D.phone,U=D.upright,s=H/P.H,a=WP.a,b=WP.b,ex=W-P.W*s;if(ex<=0)return P;const kk=((b-a)*s+ex)/((b-a)*s),
+    ky=(WP.bot-WP.top)/(WP.bot-110);
+  const X=x=>x<=a?x*s:x>=b?b*s+ex+(x-b)*s:a*s+(x-a)*s*kk,
+    // 17 Dec voice 17:29: even out the elbows: rows 1-3 sit closer together up top, giving the bottom gap (heart) more room.
+    // Each row keeps a +-16 band unchanged (its round corners), only the straight drops between rows shrink or grow.
+    RK=[[290,290],[450,WP.r2],[588,WP.r3],[674,674]],R=y=>{if(y<=RK[0][0]+16)return y;for(let i=0;i<RK.length;i++){const [o,n]=RK[i];if(Math.abs(y-o)<=16)return y+n-o;
+      if(i<RK.length-1&&y>o+16&&y<RK[i+1][0]-16){const o2=RK[i+1][0],n2=RK[i+1][1];return (n+16)+(y-o-16)*((n2-16)-(n+16))/((o2-16)-(o+16))}}return y},
+    Y=y0=>{const y=R(y0);return s*(y>=WP.bot?y:WP.bot-(WP.bot-y)*ky)},mp=o=>Object.assign({},o,{x:X(o.x),y:Y(o.y)});
+  const pts=P.pts.map(([x,y])=>[+X(x).toFixed(1),+Y(y).toFixed(1)]);
+  const c0=[0],c1=[0];for(let i=1;i<P.pts.length;i++){c0.push(c0[i-1]+Math.hypot(P.pts[i][0]-P.pts[i-1][0],P.pts[i][1]-P.pts[i-1][1]));c1.push(c1[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]))}
+  const arc=v=>{let i=c0.findIndex(c=>c>=v);if(i<=0)return v*s;const t=(v-c0[i-1])/(c0[i]-c0[i-1]||1);return c1[i-1]+t*(c1[i]-c1[i-1])};
+  // buddies: bigger, centred on the row, spacing bud*gap; perched on the lane like on iPhone (offset grows with size)
+  const bud=P.bud*s*WP.big,cx=(X(52)+X(340))/2,sp=bud*WP.gap,lift=34*s*WP.big,rowY=[Y(588),Y(674)];
+  const near=(x,y)=>{let bi=0,bd=1e9;for(let i=0;i<pts.length;i++){const d=(pts[i][0]-x)**2+(pts[i][1]-y)**2;if(d<bd){bd=d;bi=i}}return c1[bi]};
+  const slots=[],lslot=[];for(let i=0;i<8;i++){const r=i<4?0:1,k=i%4,x=cx+(k-1.5)*sp;slots.push([x,rowY[r]-lift]);lslot.push(near(x,rowY[r]))}
+  const tile={x:WP.heartX*s,y:rowY[1]-lift,s:P.tile.s*s*WP.big};
+  const ux=X(340),uy=Y(P.mic.y)+6*s,ui=U.ui.replace(/<g transform="translate\([0-9.]+ [0-9.]+\) scale\(1.45\)">(?=[\s\S]*$)/,`<g transform="translate(${ux.toFixed(1)} ${uy.toFixed(1)}) scale(1.45)">`);
+  const bt=id=>U.btn.find(q=>q.id===id),pu=P.btn.find(q=>q.id==='undo');
+  return Object.assign({},P,{W,H,pts,rows:P.rows.map(r=>Object.assign({},r,{y:Y(r.y),x0:X(r.x0),x1:X(r.x1)})),
+    LA:arc(P.LA),LE1:arc(P.LE1),LE2:arc(P.LE2),LB:arc(P.LB),LEND:c1[c1.length-1],slots,lslot,
+    mic:Object.assign(mp(P.mic),{s:P.mic.s*s}),bubble:mp(P.bubble),heroBubble:mp(P.heroBubble),tile,
+    hero:{x:W/2,y:Y(P.hero.y),s:P.hero.s*s},bud,lane:P.lane.map(v=>v*s*WP.thick),k:s,edge:P.edge*s,bs:U.bs,ts:U.ts,tw:U.tw,ui,tag:U.tag,tagPlain:U.tagPlain,
+    btn:[bt('chan'),bt('wand'),bt('fx'),{id:'undo',x:ux,y:uy,w:pu.w*1.45,h:pu.h*1.45},{id:'tile',x:tile.x,y:tile.y,w:tile.s,h:tile.s}]})}
+let WIDE=null;
+function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phonep',nl=n==='padp'?(WIDE&&WIDE.W===innerWidth&&WIDE.H===(window.fullH?fullH():innerHeight)?WIDE:(WIDE=widePhone(innerWidth,window.fullH?fullH():innerHeight))):(n==='pad'||n==='phonel')?D.sideways:D.phone,sig=(nl===D.phone?'p':nl===WIDE?'w':'s')+innerWidth+'x'+(window.fullH?fullH():innerHeight);
   if(sig!==lastLay){lastLay=sig;L=nl;prep();fitLayers();Object.values(Lr).forEach(g=>{g.innerHTML='';g._h=null;g._k=null});micBuilt='';micLast='';micBG=null;micBox=null;budsBuilt='';imgClearAll();envFor=null;if(window.CRTLIB)CRTLIB.relayout&&CRTLIB.relayout()}}
 // ALIGNMENT GUARD (17 Dec, your note: the light at the rainbow's head sat off the rainbow): if the TV's size changes after it has
 // laid itself out (the iPhone home-screen app can do this), the canvases stretch but placed pictures don't. Re-lay out whenever it happens.

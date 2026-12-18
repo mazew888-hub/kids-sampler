@@ -167,6 +167,27 @@ const css=`@font-face{font-family:EPSpartan;src:url(fonts/league-spartan-900.wof
   32%{opacity:1;transform:translateY(-50%) scale(.7,.52);filter:brightness(.75);animation-timing-function:cubic-bezier(.15,.85,.25,1)}   /* 17 Dec 15:19: presses in much harder */
   62%{opacity:1;transform:translateY(-50%) scale(1.75);filter:brightness(3) blur(.6px)}
   100%{opacity:0;transform:translateY(-50%) scale(3.1);filter:brightness(4.2) blur(5px)}}   /* ...and bursts out much bigger */
+/* 17 Dec voice 17:27: the yellow-green at the peak was an accident. Trying a 1-2 frame colour shock at the peak
+   (logo pink or cyan), then back to warm. 'warm' = no shock, peak held cream-gold. Pick with ?psflash= while choosing. */
+#pressStart.go.fx-pink{animation-name:psPressPink}#pressStart.go.fx-cyan{animation-name:psPressCyan}#pressStart.go.fx-warm{animation-name:psPressWarm}
+@keyframes psPressPink{0%{opacity:1;transform:translateY(-50%) scale(1);filter:brightness(1)}
+  32%{opacity:1;transform:translateY(-50%) scale(.7,.52);filter:brightness(.75);animation-timing-function:cubic-bezier(.15,.85,.25,1)}
+  54%{opacity:1;transform:translateY(-50%) scale(1.58);filter:brightness(2.2) sepia(.3) blur(.4px);color:#FFFBF2;text-shadow:0 0 2px #fff,0 0 8px #FFE7C2,0 0 18px #F6B41C,0 0 34px #E5571F,0 0 60px rgba(229,87,31,.7)}
+  57%{opacity:1;transform:translateY(-50%) scale(1.66);filter:brightness(1.35) blur(.5px);color:#FFD0E6;text-shadow:0 0 2px #fff,0 0 8px #FF5FA2,0 0 20px #FF5FA2,0 0 40px rgba(255,95,162,.85),0 0 70px rgba(255,95,162,.85)}
+  65%{opacity:1;transform:translateY(-50%) scale(1.82);filter:brightness(1.5) blur(.7px);color:#FFD0E6;text-shadow:0 0 2px #fff,0 0 8px #FF5FA2,0 0 20px #FF5FA2,0 0 40px rgba(255,95,162,.85),0 0 70px rgba(255,95,162,.85)}
+  70%{opacity:1;transform:translateY(-50%) scale(1.95);filter:brightness(3) sepia(.45) blur(1px);color:#FFFBF2;text-shadow:0 0 2px #fff,0 0 8px #FFE7C2,0 0 18px #F6B41C,0 0 34px #E5571F,0 0 60px rgba(229,87,31,.7)}
+  100%{opacity:0;transform:translateY(-50%) scale(3.1);filter:brightness(4.2) sepia(.6) blur(5px)}}
+@keyframes psPressCyan{0%{opacity:1;transform:translateY(-50%) scale(1);filter:brightness(1)}
+  32%{opacity:1;transform:translateY(-50%) scale(.7,.52);filter:brightness(.75);animation-timing-function:cubic-bezier(.15,.85,.25,1)}
+  54%{opacity:1;transform:translateY(-50%) scale(1.58);filter:brightness(2.2) sepia(.3) blur(.4px);color:#FFFBF2;text-shadow:0 0 2px #fff,0 0 8px #FFE7C2,0 0 18px #F6B41C,0 0 34px #E5571F,0 0 60px rgba(229,87,31,.7)}
+  57%{opacity:1;transform:translateY(-50%) scale(1.66);filter:brightness(1.35) blur(.5px);color:#D8F4FF;text-shadow:0 0 2px #fff,0 0 8px #3BA7D3,0 0 20px #3BA7D3,0 0 40px rgba(59,167,211,.85),0 0 70px rgba(59,167,211,.85)}
+  65%{opacity:1;transform:translateY(-50%) scale(1.82);filter:brightness(1.5) blur(.7px);color:#D8F4FF;text-shadow:0 0 2px #fff,0 0 8px #3BA7D3,0 0 20px #3BA7D3,0 0 40px rgba(59,167,211,.85),0 0 70px rgba(59,167,211,.85)}
+  70%{opacity:1;transform:translateY(-50%) scale(1.95);filter:brightness(3) sepia(.45) blur(1px);color:#FFFBF2;text-shadow:0 0 2px #fff,0 0 8px #FFE7C2,0 0 18px #F6B41C,0 0 34px #E5571F,0 0 60px rgba(229,87,31,.7)}
+  100%{opacity:0;transform:translateY(-50%) scale(3.1);filter:brightness(4.2) sepia(.6) blur(5px)}}
+@keyframes psPressWarm{0%{opacity:1;transform:translateY(-50%) scale(1);filter:brightness(1)}
+  32%{opacity:1;transform:translateY(-50%) scale(.7,.52);filter:brightness(.75);animation-timing-function:cubic-bezier(.15,.85,.25,1)}
+  62%{opacity:1;transform:translateY(-50%) scale(1.75);filter:brightness(2.6) sepia(.45) blur(.6px)}
+  100%{opacity:0;transform:translateY(-50%) scale(3.1);filter:brightness(4.2) sepia(.6) blur(5px)}}
 #bootline{position:fixed;left:50%;top:50%;width:0;height:4px;transform:translate(-50%,-50%);background:radial-gradient(ellipse 60% 50% at 50% 50%,#fff 0%,#FFF3DC 55%,rgba(255,236,205,.85) 100%);box-shadow:0 0 18px 6px rgba(255,255,255,.8);border-radius:2px;z-index:2147483001;pointer-events:none;opacity:0}`;
 function start(){
   if(document.getElementById('boot'))return;
@@ -247,7 +268,7 @@ function start(){
   function press(){if(pressed)return;pressed=true;
     let c=null;try{c=ac();if(window.wakeAudio)wakeAudio()}catch(e){}
     const go_=()=>{sfx('start');sfx('hum')};if(c&&c.state==='running')go_();else if(c){try{const p=c.resume();p&&p.then&&p.then(go_)}catch(e){}}
-    const r=ps.getBoundingClientRect();BX=r.left+r.width/2;BY=r.top+r.height/2;ps.classList.add('go');
+    const r=ps.getBoundingClientRect();BX=r.left+r.width/2;BY=r.top+r.height/2;ps.classList.add('go');{const f=(new URLSearchParams(location.search)).get('psflash');if(f)ps.classList.add('fx-'+f)}
     idleStart=performance.now()+450-100;   // the words flash for .45 s, then the burst (tvOn t=.1) goes
     setTimeout(()=>{ps.style.display='none'},460);setTimeout(primeMic,350)}
   function go(){if(!pressed)return press();if(t0!==null)return off()}   // a tap during the show skips ahead; taps while he's drawn do nothing
