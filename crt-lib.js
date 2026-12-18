@@ -1,7 +1,7 @@
 // Echo Pop: the Library on the CRT screen (approved Dec 2026), drawn the iPhone/iPad-friendly way:
 // the panel, the list and the buddies are ready-made pictures that only slide, so nothing is redrawn while it moves.
 // Tap the heart tile: it squashes, boops and sends out one pink ring that jostles what it passes; when the ring
-// strikes the top there's a soft knock and a small shake, and the MOST LOVED panel drops down over the top of the
+// strikes the top there's a soft knock and a small shake, and the FAVORITES panel drops down over the top of the
 // screen and lands with a thunk, a small bounce and a jingle. Tap a row to hear it; drag to scroll; press and hold
 // a buddy to lift it out, drag it to the pink edge and it jumps onto the next free spot (score +1).
 // Tap the tile again: the ring kicks the panel straight up (Newton's cradle), it shuts with a rigid shake and a
@@ -50,7 +50,7 @@ function panelSprite(){const E=EDGE(),W=Wd(),z=TS,cx=W/2,xR=L0+28*z,xN=L0+116*z,
     `<rect x="0" y="0" width="${W}" height="${E}" fill="url(#pgrad)"/><rect x="0" y="0" width="${W}" height="${E}" fill="url(#pblush)"/>`+
     // rainbow stripes racing in behind the title (like the Echo Pop logo), the title chunky, slanted and glowing
     [BL,'#F6B41C',OR].map((c,k)=>`<path d="M${cx-170*z} ${TY-30*z+k*11*z} H${cx+150*z} l${-6*z} ${9*z} H${cx-176*z}Z" fill="${c}" opacity=".9"/>`).join('')+
-    `<g transform="translate(${cx} ${TY+4*z}) skewX(-10)"><text x="0" y="0" text-anchor="middle" font-family="SP" font-size="${36*z}" letter-spacing="${2*z}" fill="#1E1D20" stroke="#1E1D20" stroke-width="${8*z}" stroke-linejoin="round">MOST LOVED</text><text x="0" y="0" text-anchor="middle" font-family="SP" font-size="${36*z}" letter-spacing="${2*z}" fill="${PK}" opacity=".8" ${G}>MOST LOVED</text><text x="0" y="0" text-anchor="middle" font-family="SP" font-size="${36*z}" letter-spacing="${2*z}" fill="#FFFFFF">MOST LOVED</text></g>`;
+    `<g transform="translate(${cx} ${TY+4*z}) skewX(-10)"><text x="0" y="0" text-anchor="middle" font-family="SP" font-size="${36*z}" letter-spacing="${2*z}" fill="#1E1D20" stroke="#1E1D20" stroke-width="${8*z}" stroke-linejoin="round">FAVORITES</text><text x="0" y="0" text-anchor="middle" font-family="SP" font-size="${36*z}" letter-spacing="${2*z}" fill="${PK}" opacity=".8" ${G}>FAVORITES</text><text x="0" y="0" text-anchor="middle" font-family="SP" font-size="${36*z}" letter-spacing="${2*z}" fill="#FFFFFF">FAVORITES</text></g>`;
   for(const sg of [-1,1])o+=`<g transform="translate(${cx+sg*150*z} ${TY-8*z}) scale(${(1.4*z).toFixed(3)})"><path d="${HP}" fill="#1E1D20" stroke="#1E1D20" stroke-width="5.5" stroke-linejoin="round"/><path d="${HP}" fill="${PK}" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round" ${G}/></g>`;
   {const st=(x,y,r)=>`<path transform="translate(${x} ${y})" d="M0 ${-r} L${r*.3} ${-r*.3} L${r} 0 L${r*.3} ${r*.3} L0 ${r} L${-r*.3} ${r*.3} L${-r} 0 L${-r*.3} ${-r*.3}Z" fill="#F6B41C" ${G}/>`;
    o+=`<text x="${cx}" y="${TY-40*z}" text-anchor="middle" font-family="SP" font-size="${13*z}" letter-spacing="${5*z}" fill="#F6B41C" ${G}>HI-SCORES</text>`+st(cx-66*z,TY-45*z,6*z)+st(cx+66*z,TY-45*z,6*z)}
