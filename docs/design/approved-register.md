@@ -196,3 +196,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 07:57 REFS (user): 12 Narita Boy screens saved docs/game-refs/nb-01..12 (not committed); sheet epboard/refs_narita.jpg. Look agreed so far: option 1 (pixel art under CRT, Record's warm colours) + some of option 2 (each page can have its own feel/colour).
 - 2026-12-18 08:00 REFS (user): 17 VFX references for the app's effects, saved docs/vfx-refs/fx-01..17 (not committed); sheet epboard/refs_vfx.jpg.
 - 2026-12-18 08:00 DECISION (typed): mood 3 'Full Narita' (murky scenes, depth and fog, pixel art under heavy CRT), plus each page can have its own feel/lead colour. Sample: epboard/beats_mood_2_3.jpg (right panel). Function/layout of each page unchanged.
+- 2026-12-18 08:02 DECISION (typed 'exactly'): effects are redrawn ON THE PIXEL GRID (like vfx ref 9), keeping the refs' timing and shapes; not smooth vector on top.
