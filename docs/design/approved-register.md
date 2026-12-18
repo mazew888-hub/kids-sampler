@@ -329,3 +329,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 15:43 (voice) DECISION: angle grinder (ref-31 version, nb/meter_ball_ref31.py, ball_ref31.gif) goes on the ball. Sliver passes (fx32/fx32b) dropped for the ball. Known flaw to fix next: spray too busy, crown flare buried.
 - 2026-12-18 15:43 (voice) Tunes speed meter APPROVED ('We got it') with the angle grinder on the ball. Moving to Beats.
 - 2026-12-18 15:44 (voice) Beats hit CONFIRMED: don't shake the whole interface, RIPPLE it. Colour split starts at the cell that played, travels out as a ring (grid, buddies, city, horizon), weaker with distance; faces/buttons only light fringe.
+- 2026-12-18 15:44 (voice) BEATS notes: (1) background too busy — recurring problem, calm it; (2) Beats needs the approved speed meter (same as Tunes); (3) REMOVE the speed icon from the top tags.
