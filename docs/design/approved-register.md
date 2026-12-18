@@ -317,3 +317,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 15:00 (voice) Ball + meter interaction 'really cool'. ADD a ball effect while moving: chromatic aberration or something that TRAILS the ball.
 - 2026-12-18 15:04 BUG: in the ball clips the fire stopped without its burnout + smoke. Cause: the fire-off trigger missed when the fire faded in steps. Fixed (trigger on dropping below 0.05 after a real burn).
 - 2026-12-18 15:06 (typed) Ball effect: COMBINE A (chromatic aberration) + B (smear trail). BUG: the ball goes beyond the bar; keep it inside the bar's ends.
+- 2026-12-18 15:08 (typed) Clarified: the CHROMATIC ABERRATION IS the trail (the smear behind the ball is made of RGB-split ghosts); the ball itself stays clean.
