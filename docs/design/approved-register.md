@@ -174,3 +174,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-17 DRAFT (typed 20:03): press burst sized between the blowout and the small bloom, biased small (30% up: reaches about the screen width on iPhone, top and bottom stay dark); grows .1-.26 s, HOLDS at its apex to .5 s, then SNAPS to the point by .6 s (cubic ease-in).
 - 2026-12-17 (typed 20:11 'B'): no double bounce: the burst holds dead still at its apex (wobble removed), then snaps.
 - 2026-12-17 (typed 20:13): burst eases more into its full size: grows .1-.34 s on a quint ease-out, holds still to .52 s, snaps to the point by .62 s.
+- 2026-12-17 (typed 20:14 'More'): burst grows .1-.46 s on a sine ease-out (visible slow-down over ~10 frames), holds to .54 s, snaps by .62 s. Hold is shorter than before (.08 s) because the drawing starts at .62.

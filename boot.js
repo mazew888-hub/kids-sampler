@@ -189,7 +189,7 @@ function start(){
   const tv=document.createElement('canvas');tv.id='bootTV';tv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483001;pointer-events:none';document.body.appendChild(tv);
   /* 17 Dec 20:03: split the difference between the full blowout and the small bloom, biased small (30% of the way up);
      the light HOLDS at its apex, then SNAPS to the small point */
-  const BURSTR=(W,H)=>{const a=Math.min(W,H)*.42,b=Math.hypot(W,H)*.8;return a+(b-a)*.3},B_GROW=.34,B_SNAP=.52,B_PT=.62;   /* 20:13: eases more into the full expansion (longer grow, quint ease-out) */
+  const BURSTR=(W,H)=>{const a=Math.min(W,H)*.42,b=Math.hypot(W,H)*.8;return a+(b-a)*.3},B_GROW=.46,B_SNAP=.54,B_PT=.62;   /* 20:14 'more': the growth is spread over ~10 frames on a sine ease-out, so you SEE it slow into its full size */   /* 20:13: eases more into the full expansion (longer grow, quint ease-out) */
   function tvOn(t){const W=innerWidth,H=(window.fullH?fullH():innerHeight),d=Math.min(3,devicePixelRatio||1);if(tv.width!==Math.round(W*d)){tv.width=Math.round(W*d);tv.height=Math.round(H*d)}
     const c=tv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);if(t>DRAW.d0){tv.style.display='none';return}tv.style.display='';
     const cx=W/2,cy=H/2,eo=u=>1-Math.pow(1-u,3),cl=u=>Math.max(0,Math.min(1,u));
@@ -198,7 +198,7 @@ function start(){
     const tube=a=>{const g=c.createRadialGradient(cx,cy,0,cx,cy,Math.hypot(W,H)*.55);g.addColorStop(0,`rgba(255,252,242,${a})`);g.addColorStop(.45,`rgba(255,236,205,${a*.8})`);g.addColorStop(1,`rgba(255,214,170,${a*.4})`);return g};
     if(!pressed||t<.1)return;
     // 17 Dec (beat 1): the light bursts out from PRESS START to fill the screen, then pulls back in (below) to the point that draws him
-    if(t<B_SNAP){const u=Math.min(1,(t-.1)/(B_GROW-.1)),e=1-Math.pow(1-u,5),hold=t>B_GROW?(t-B_GROW)/(B_SNAP-B_GROW):0,R=40+BURSTR(W,H)*e,   /* 20:11: holds dead still at the apex (no wobble) */g=c.createRadialGradient(BX,BY,0,BX,BY,R);   /* 17 Dec 19:56: a burst of light, NOT a screen blowout: it stays a contained bloom around the words */
+    if(t<B_SNAP){const u=Math.min(1,(t-.1)/(B_GROW-.1)),e=Math.sin(u*Math.PI/2),hold=t>B_GROW?(t-B_GROW)/(B_SNAP-B_GROW):0,R=40+BURSTR(W,H)*e,   /* 20:11: holds dead still at the apex (no wobble) */g=c.createRadialGradient(BX,BY,0,BX,BY,R);   /* 17 Dec 19:56: a burst of light, NOT a screen blowout: it stays a contained bloom around the words */
       g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,246,226,.9)');g.addColorStop(.45,'rgba(255,214,150,.5)');g.addColorStop(.75,'rgba(246,180,28,.18)');g.addColorStop(1,'rgba(229,87,31,0)');
       c.fillStyle=g;c.fillRect(0,0,W,H);
       for(const [col,k] of [['#3BA7D3',.62],['#F6B41C',.8],['#E5571F',.95]]){c.strokeStyle=col;c.globalAlpha=Math.max(0,1-(t-.1)/.3);c.lineWidth=10*(1-u)+2;c.beginPath();c.arc(BX,BY,R*k,0,7);c.stroke()}c.globalAlpha=1;scan(0,H,.18);return}
