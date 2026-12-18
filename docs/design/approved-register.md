@@ -243,3 +243,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 10:15 (voice) APPROVED: fast end of the speed slider = JET C, pixel FIRE (ref fx-09). Must move nice and fast. Goo = one big + one small bubble (stays tinted, fix wash-out).
 - 2026-12-18 10:15 (voice) Fire speed: lively but NOT too fast; it must still look like real fire. RULE (all motion): nothing should ever feel like it's on fast forward.
 - 2026-12-18 10:17 (voice) Goo + fire v3 felt too slow/soft and less clear than the first pass. Goo must have the soft UNDULATION of the first pass (rolling outline), with 1-2 bubbles. Fire must flicker crisply like fire (energetic, not soft) yet not fast-forward.
+- 2026-12-18 10:18 (voice) PROCESS: during voice calls the user may not see videos (and some files) Claude posts; only an old image showed. Always post a numbered stills sheet (jpg) and a GIF alongside any clip, and confirm the user can see it before describing.
