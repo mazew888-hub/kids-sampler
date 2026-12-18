@@ -1057,7 +1057,7 @@ let wasBoot=true,lastLay='';
    only the straight middle band (x 80..330) stretches to the screen width, so corners stay round and the tail still runs off
    the left edge. Voice notes: less empty headroom (content moves up, rows spread apart, bottom row stays), thicker rainbow,
    bigger buddies bunched toward the middle (looser than iPhone), heart a bit off the wall, undo tucked top-right by the mic. */
-const WP={r2:418,r3:546,a:80,b:330,top:45,bot:676,thick:1.25,big:1.25,gap:1.6,heartX:60};
+const WP={r2:418,r3:561,a:80,b:330,top:45,bot:676,thick:1.25,big:1.25,gap:1.6,heartX:60};
 /* 17 Dec 20:27: (2) the top gap follows the device's own safe area (camera cutout / status bar) plus a margin, never less than the drawn default */
 function safeTopPx(){try{const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden';document.body.appendChild(d);const h=d.getBoundingClientRect().height;d.remove();return h||0}catch(e){return 0}}
 function widePhone(W,H){const P=D.phone,U=D.upright,s=H/P.H,a=WP.a,b=WP.b,ex=W-P.W*s;if(ex<=0)return P;const kk=((b-a)*s+ex)/((b-a)*s),
@@ -1086,7 +1086,7 @@ function widePhone(W,H){const P=D.phone,U=D.upright,s=H/P.H,a=WP.a,b=WP.b,ex=W-P
 /* 17 Dec voice: the iPhone has the same empty headroom. PREVIEW ONLY (?tall=a|b) until the iPad sample is approved.
    a = content moves up into the empty top (rows spread a little, bottom row stays); b = a + rows 1-3 evenly spaced like the iPad draft. */
 function tallPhone(v){const P=D.phone,top=Math.max(62,safeTopPx()/(innerWidth/P.W)+8-24),bot=676,ky=(bot-top)/(bot-110),
-    RK=v==='b'?[[290,290],[450,418],[588,546],[674,674]]:[[290,290],[450,450],[588,588],[674,674]],
+    RK=v==='b'?[[290,290],[450,418],[588,561],[674,674]]:[[290,290],[450,450],[588,588],[674,674]],
     R=y=>{if(y<=RK[0][0]+16)return y;for(let i=0;i<RK.length;i++){const [o,n]=RK[i];if(Math.abs(y-o)<=16)return y+n-o;
       if(i<RK.length-1&&y>o+16&&y<RK[i+1][0]-16){const o2=RK[i+1][0],n2=RK[i+1][1];return (n+16)+(y-o-16)*((n2-16)-(n+16))/((o2-16)-(o+16))}}return y},
     Y=y0=>{const y=R(y0);return y>=bot?y:bot-(bot-y)*ky},mp=o=>Object.assign({},o,{y:Y(o.y)});
