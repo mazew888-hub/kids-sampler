@@ -13,8 +13,10 @@ from playwright.async_api import async_playwright
 ap = argparse.ArgumentParser()
 ap.add_argument('out'); ap.add_argument('--seconds', type=float, default=16)
 ap.add_argument('--tap-at', type=float, default=2.4); ap.add_argument('--fps', type=int, default=30)
-ap.add_argument('--url', default='http://localhost:8765/index.html')
+ap.add_argument('--url', default='http://localhost:8765/index.html'); ap.add_argument('--size', default='390x844'); ap.add_argument('--taps', default='')
 A = ap.parse_args()
+W_, H_ = map(int, A.size.split('x'))
+TAPS = [[float(a), float(b), float(c), False] for a, b, c in (q.split(':') for q in A.taps.split(',') if q)]
 
 PIN = """()=>{const t=performance.now();for(const a of document.getAnimations()){const tg=a.effect&&a.effect.target;
   if(!tg||!(tg.closest&&tg.closest('#boot')))continue;if(a._v0==null){a._v0=t;try{a.pause()}catch(e){}}try{a.currentTime=t-a._v0}catch(e){}}}"""
@@ -23,7 +25,7 @@ async def main(tmp):
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required',
             '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
-        c = await b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1, has_touch=True,
+        c = await b.new_context(viewport={'width': W_, 'height': H_}, device_scale_factor=1, has_touch=True,
                                 permissions=['microphone'], service_workers='block')
         await c.add_init_script("(()=>{let s=12345;Math.random=()=>{s=(s*16807)%2147483647;return (s-1)/2147483646}})()")
         pg = await c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -34,7 +36,10 @@ async def main(tmp):
         n = 0
         while n / A.fps <= A.seconds:
             if not tapped and n / A.fps >= A.tap_at:
-                await pg.touchscreen.tap(195, 422); tapped = True
+                await pg.touchscreen.tap(W_ // 2, H_ // 2); tapped = True
+            for tp in TAPS:
+                if not tp[3] and n / A.fps >= tp[0]:
+                    await pg.touchscreen.tap(int(tp[1] * W_), int(tp[2] * H_)); tp[3] = True
             target = base + n * 1000 / A.fps
             while True:
                 now = await pg.evaluate("()=>performance.now()")
