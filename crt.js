@@ -1057,7 +1057,7 @@ let wasBoot=true,lastLay='';
    only the straight middle band (x 80..330) stretches to the screen width, so corners stay round and the tail still runs off
    the left edge. Voice notes: less empty headroom (content moves up, rows spread apart, bottom row stays), thicker rainbow,
    bigger buddies bunched toward the middle (looser than iPhone), heart a bit off the wall, undo tucked top-right by the mic. */
-const WP={r2:418,r3:561,a:80,b:330,top:45,bot:676,thick:1.25,big:1.25,gap:1.6,heartX:60};
+const WP={r2:418,r3:561,a:80,b:330,top:45,bot:676,thick:1.25,big:1.25,gap:1.35,heartX:60};
 /* 17 Dec 20:27: (2) the top gap follows the device's own safe area (camera cutout / status bar) plus a margin, never less than the drawn default */
 function safeTopPx(){try{const d=document.createElement('div');d.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden';document.body.appendChild(d);const h=d.getBoundingClientRect().height;d.remove();return h||0}catch(e){return 0}}
 function widePhone(W,H){const P=D.phone,U=D.upright,s=H/P.H,a=WP.a,b=WP.b,ex=W-P.W*s;if(ex<=0)return P;const kk=((b-a)*s+ex)/((b-a)*s),
@@ -1095,10 +1095,12 @@ function tallPhone(v){const P=D.phone,top=Math.max(62,safeTopPx()/(innerWidth/P.
   const pts=P.pts.map(([x,y])=>[x,+Y(y).toFixed(1)]);
   const c0=[0],c1=[0];for(let i=1;i<P.pts.length;i++){c0.push(c0[i-1]+Math.hypot(P.pts[i][0]-P.pts[i-1][0],P.pts[i][1]-P.pts[i-1][1]));c1.push(c1[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]))}
   const arc=v=>{let i=c0.findIndex(c=>c>=v);if(i<=0)return v;const t=(v-c0[i-1])/(c0[i]-c0[i-1]||1);return c1[i-1]+t*(c1[i]-c1[i-1])};
-  const r1=Y(588),r2=Y(674),uy=Y(163),hp=[v==='b'?52:P.tile.x,r2-34];
+  const r1=Y(588),r2=Y(674),uy=Y(163);
   /* 21:39: the bottom row of buddies centres between the heart and the right-hand curve, so it never touches the heart */
   const nearA=(x,y)=>{let bi=0,bd=1e9;for(let i=0;i<pts.length;i++){const d=(pts[i][0]-x)**2+(pts[i][1]-y)**2;if(d<bd){bd=d;bi=i}}return c1[bi]},
-    bL=hp[0]+P.tile.s/2+12,bR=338-18,bsp=Math.min(66,(bR-bL-P.bud)/3),bcx=(bL+bR)/2,
+    bL=90,bR=338-18,bsp=Math.min(66,(bR-bL-P.bud)/3),bcx=(bL+bR)/2,
+    /* 21:51: iPhone heart sits evenly spaced between the wall and the first bottom-row buddy */
+    hp=v==='b'?[(bcx-1.5*bsp-P.bud/2)/2,r2-34]:[P.tile.x,r2-34],
     SL=P.slots.map(([x,y],i)=>{if(y<600)return [[x,r1-34],arc(P.lslot[i])];const k=i-4,nx=bcx+(k-1.5)*bsp;return [[nx,r2-34],nearA(nx,r2)]});
   return Object.assign({},P,{pts,rows:P.rows.map(r=>Object.assign({},r,{y:Y(r.y)})),LA:arc(P.LA),LE1:arc(P.LE1),LE2:arc(P.LE2),LB:arc(P.LB),LEND:c1[c1.length-1],
     slots:SL.map(q=>q[0]),lslot:SL.map(q=>q[1]),mic:mp(P.mic),bubble:mp(P.bubble),heroBubble:mp(P.heroBubble),tile:Object.assign({},P.tile,{x:hp[0],y:hp[1]}),
