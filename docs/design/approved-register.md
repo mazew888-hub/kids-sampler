@@ -175,3 +175,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-17 (typed 20:11 'B'): no double bounce: the burst holds dead still at its apex (wobble removed), then snaps.
 - 2026-12-17 (typed 20:13): burst eases more into its full size: grows .1-.34 s on a quint ease-out, holds still to .52 s, snaps to the point by .62 s.
 - 2026-12-17 (typed 20:14 'More'): burst grows .1-.46 s on a sine ease-out (visible slow-down over ~10 frames), holds to .54 s, snaps by .62 s. Hold is shorter than before (.08 s) because the drawing starts at .62.
+- 2026-12-17 APPROVED (typed 20:16 'Perfect'): Press Start burst = in-between size (30% up from the small bloom), sine ease into full size over .1-.46 s, holds still to .54 s, snaps to the point by .62 s; shorter hold accepted (47e4d45).
