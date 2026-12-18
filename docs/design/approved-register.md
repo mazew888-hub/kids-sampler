@@ -316,3 +316,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 15:00 (voice) The ball must be able to reach ALL THE WAY to each end. At the ends it may fully overlap the effects; that's OK: effects sit BEHIND the ball and come out from around it.
 - 2026-12-18 15:00 (voice) Ball + meter interaction 'really cool'. ADD a ball effect while moving: chromatic aberration or something that TRAILS the ball.
 - 2026-12-18 15:04 BUG: in the ball clips the fire stopped without its burnout + smoke. Cause: the fire-off trigger missed when the fire faded in steps. Fixed (trigger on dropping below 0.05 after a real burn).
+- 2026-12-18 15:06 (typed) Ball effect: COMBINE A (chromatic aberration) + B (smear trail). BUG: the ball goes beyond the bar; keep it inside the bar's ends.
