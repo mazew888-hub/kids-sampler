@@ -285,3 +285,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 12:28 (voice) Bubbles look good (blown out from the tip). Fire: must NOT light up the bar's own LED colour (false reading of the speed); the fire's light should be just LIGHT (a glow wash), not lit LEDs.
 - 2026-12-18 12:28 (voice) The BAR itself must react to being moved left and right (as the knob slides).
 - 2026-12-18 12:29 (voice) Speed meter knob/number tag: when dragged, leave a TRAIL like the Paint drawing (colour-shifting warped echo lines peeling off behind it in the direction of the drag).
+- 2026-12-18 14:33 (voice) Meter v16: likes the direction but a little CHAOTIC; the drag trail makes GHOSTS that make it hard to read what you're doing. Keep the number tag clean (no ghost copies of it); trail lighter/shorter.
