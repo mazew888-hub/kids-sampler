@@ -259,7 +259,7 @@ function poof(x,y,nx,ny,o={}){const R=(L.k||1)*(o.s||1);
   const B=[];
   for(const sd of [-1,1])for(let c=0;c<3;c++)for(let i=0;i<12;i++)B.push({sd,c,i,d:i*.004,wall:(150+40*c+Math.random()*30)*R*(.35+i/12*.75),rc:(18+3.4*i+5*c)*R,r0:(11+1.3*i)*R,sp:.9+Math.random()*.25});
   if(!o.quiet){shake={t:now(),a:4};PIANO.chord()}
-  PFX.push({t0:now(),dur:17/12,x,y,bx,by,nx,ny,B,R});
+  PFX.push({t0:now(),dur:17/12,x,y,bx,by,nx,ny,B,R,cr:o.col?light(o.col,.5):null,sh:o.col?light(o.col,.12):null});
   // 20:05: the heart box isn't there during the recording; it BURSTS OUT OF THE IMPACT: shoots out of the smoke stretched,
   // from the hit into its spot, lands with its squash + wobble + sparks, and stays (no second reveal after the sing-back)
   if(!o.free&&!UIS.early&&S.pads&&S.pads.length){const T=L.tile,hx=x+nx*T.s*.6,hy=y+ny*T.s*.6;UIS.early=true;let landed=false,done=false;   // hop starts a box-width in from the wall so it's never cut off by the screen edge
@@ -290,8 +290,9 @@ function renderPoof(t){const c=CV.PF;if(!PFX.length){if(c._used){clearCV('PF');c
   const k_=FIT.s*d/px;
   /* 20:21 'dissipating too suddenly': the break-up now takes ~12 drawings (was 6), like the reference: holes, separate lumps, then specks */
   const G=[.3,.5,.68,.82,.92,1,1.03,1.05,1.06,1.07,1.08,1.09,1.1,1.1,1.11,1.11,1.12],DS=[0,0,0,0,0,.1,.22,.34,.46,.57,.67,.76,.83,.89,.94,.97,.99]   /* 20:25: break-up ends in curls + specks */,SL=[.55,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]   /* 19:58 + 19:59 'even less': rainbow spikes on the FIRST drawing only, shorter, 2 a side */,CU=[0,0,0,.25,.55,.85,1.1,1.3,1.5,1.6,1.7];
-  const CR='#F6EEDA',SH='#CDBE9E',LANE=[['#3BA7D3','#8FD3EE'],['#F6B41C','#FFE08A'],['#E5571F','#FF9A6A']];
-  for(const P of PFX){const f=Math.min(16,Math.floor((t-P.t0)*12)),{x,y,nx,ny,R}=P,tx=-ny,ty=nx,rnd=P.rnd||(P.rnd=(()=>{let s_=Math.floor(Math.random()*1e6)+7;return()=>{s_=(s_*16807)%2147483647;return s_/2147483647}})());
+  const CR0='#F6EEDA',SH0='#CDBE9E',LANE=[['#3BA7D3','#8FD3EE'],['#F6B41C','#FFE08A'],['#E5571F','#FF9A6A']];
+  for(const P of PFX){const CR=P.cr||CR0,SH=P.sh||SH0;   /* 17 Dec 19:33: a cloud can be tinted the colour of what blew up */
+    const f=Math.min(16,Math.floor((t-P.t0)*12)),{x,y,nx,ny,R}=P,tx=-ny,ty=nx,rnd=P.rnd||(P.rnd=(()=>{let s_=Math.floor(Math.random()*1e6)+7;return()=>{s_=(s_*16807)%2147483647;return s_/2147483647}})());
     if(!P.L){P.L=[];for(const sd of [-1,1])for(let j=0;j<9;j++){const a=rnd()*2-1,b=Math.pow(rnd(),1.6);P.L.push({sd,a,b,r:(9+11*rnd())*(1-.3*Math.abs(a)),hx:rnd(),hy:rnd()})}
       P.S=[];for(const sd of [-1,1])for(let j=0;j<2;j++)P.S.push({sd,th:(.55+.35*rnd()+j*.12),len:(70+45*rnd()),w:(6+3*rnd()),c:(j+(sd>0?1:0))%3,cd:sd,o:(j-1)*10});
       P.H=[];for(let j=0;j<9;j++)P.H.push({a:(rnd()*2-1)*.9,b:.15+.75*rnd(),r:.5+.6*rnd()})}
@@ -841,12 +842,12 @@ async function startFlow(o={}){if(FLOW.busy||['leap','count','rec','stopped','in
     /* 17 Dec 19:16 + 19:24 (C): only the THINGS go (each sound on the rainbow, then each buddy); the rainbow stays. Each one goes in the
        16 Dec 8-bit ground-impact cloud from the reference sheet (two flat cream tones, speed streaks, curls, specks), not made-up spheres. */
     const n=Math.min(8,S.pads.length),pts=[];
-    for(let j=0;j<n;j++)for(const g of segsOf(j))pts.push({x:(g.xa+g.xb)/2,y:g.cy,r:Math.max(62*(L.k||1),(g.xb-g.xa)/2+40*(L.k||1)),k:'seg',w:g.xb-g.xa});
+    for(let j=0;j<n;j++)for(const g of segsOf(j))pts.push({j,x:(g.xa+g.xb)/2,y:g.cy,r:Math.max(62*(L.k||1),(g.xb-g.xa)/2+40*(L.k||1)),k:'seg',w:g.xb-g.xa});
     pts.sort((a,b)=>Lnear(a.x,a.y)-Lnear(b.x,b.y));const NS=pts.length;
     for(let j=0;j<n;j++)pts.push({x:L.slots[j][0],y:L.slots[j][1],k:'bud',j});
     POOF.buds={};POOF.circ=[];
     const hideAt=pt=>{if(pt.k==='bud'){POOF.buds[pt.j]=1;return}POOF.circ.push([pt.x,pt.y,pt.r]);BASE.dirty=true;loop()};
-    pts.forEach((pt,i)=>setTimeout(()=>{poof(pt.x,pt.y+(pt.k==='bud'?L.bud*.5:34*(L.k||1)),0,-1,{free:1,quiet:1,s:pt.k==='bud'?.9:Math.min(1.35,1+pt.w/(300*(L.k||1)))});
+    pts.forEach((pt,i)=>setTimeout(()=>{poof(pt.x,pt.y+(pt.k==='bud'?L.bud*.5:34*(L.k||1)),0,-1,{free:1,quiet:1,col:COLORS[colOf(pt.j)][0],s:pt.k==='bud'?.9:Math.min(1.35,1+pt.w/(300*(L.k||1)))});
       tone(520-i*18,180,.22,.045,'sine');setTimeout(()=>hideAt(pt),210)},i*70));
     const pts_=pts;
     poofT=pts_.length*70+700;setTimeout(()=>{M.mode='count';BASE.uiA=1;imgHide('head');POOF.buds={};POOF.circ=[];drawStatic()},poofT);poofT+=380}
