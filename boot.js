@@ -187,7 +187,9 @@ function start(){
   // snaps open top and bottom as a bright raster full of scanlines with glowing edges, then the glass glows and cools,
   // leaving a soft bloom in the middle that becomes his point of light.
   const tv=document.createElement('canvas');tv.id='bootTV';tv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:2147483001;pointer-events:none';document.body.appendChild(tv);
-  const BURSTR=(W,H)=>Math.min(W,H)*.42;   // 17 Dec 19:56: the press burst's furthest reach (was the whole screen)
+  /* 17 Dec 20:03: split the difference between the full blowout and the small bloom, biased small (30% of the way up);
+     the light HOLDS at its apex, then SNAPS to the small point */
+  const BURSTR=(W,H)=>{const a=Math.min(W,H)*.42,b=Math.hypot(W,H)*.8;return a+(b-a)*.3},B_GROW=.26,B_SNAP=.5,B_PT=.6;
   function tvOn(t){const W=innerWidth,H=(window.fullH?fullH():innerHeight),d=Math.min(3,devicePixelRatio||1);if(tv.width!==Math.round(W*d)){tv.width=Math.round(W*d);tv.height=Math.round(H*d)}
     const c=tv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);if(t>DRAW.d0){tv.style.display='none';return}tv.style.display='';
     const cx=W/2,cy=H/2,eo=u=>1-Math.pow(1-u,3),cl=u=>Math.max(0,Math.min(1,u));
@@ -196,10 +198,10 @@ function start(){
     const tube=a=>{const g=c.createRadialGradient(cx,cy,0,cx,cy,Math.hypot(W,H)*.55);g.addColorStop(0,`rgba(255,252,242,${a})`);g.addColorStop(.45,`rgba(255,236,205,${a*.8})`);g.addColorStop(1,`rgba(255,214,170,${a*.4})`);return g};
     if(!pressed||t<.1)return;
     // 17 Dec (beat 1): the light bursts out from PRESS START to fill the screen, then pulls back in (below) to the point that draws him
-    if(t<.4){const u=(t-.1)/.3,e=eo(u),R=40+BURSTR(W,H)*e,g=c.createRadialGradient(BX,BY,0,BX,BY,R);   /* 17 Dec 19:56: a burst of light, NOT a screen blowout: it stays a contained bloom around the words */
+    if(t<B_SNAP){const u=Math.min(1,(t-.1)/(B_GROW-.1)),e=eo(u),hold=t>B_GROW?(t-B_GROW)/(B_SNAP-B_GROW):0,R=(40+BURSTR(W,H)*e)*(1+.03*Math.sin(hold*Math.PI*3)),g=c.createRadialGradient(BX,BY,0,BX,BY,R);   /* 17 Dec 19:56: a burst of light, NOT a screen blowout: it stays a contained bloom around the words */
       g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,246,226,.9)');g.addColorStop(.45,'rgba(255,214,150,.5)');g.addColorStop(.75,'rgba(246,180,28,.18)');g.addColorStop(1,'rgba(229,87,31,0)');
       c.fillStyle=g;c.fillRect(0,0,W,H);
-      for(const [col,k] of [['#3BA7D3',.62],['#F6B41C',.8],['#E5571F',.95]]){c.strokeStyle=col;c.globalAlpha=Math.max(0,1-u);c.lineWidth=10*(1-u)+2;c.beginPath();c.arc(BX,BY,R*k,0,7);c.stroke()}c.globalAlpha=1;scan(0,H,.18);return}
+      for(const [col,k] of [['#3BA7D3',.62],['#F6B41C',.8],['#E5571F',.95]]){c.strokeStyle=col;c.globalAlpha=Math.max(0,1-(t-.1)/.3);c.lineWidth=10*(1-u)+2;c.beginPath();c.arc(BX,BY,R*k,0,7);c.stroke()}c.globalAlpha=1;scan(0,H,.18);return}
     if(t<.2){const u=(t-.1)/.1,on=!(u>.3&&u<.45)&&!(u>.6&&u<.68);if(on){glow(cx,cy,34,.9);c.fillStyle='#fff';c.fillRect(cx-2,cy-2,4,4)}return}
     if(t<.3){const u=eo((t-.2)/.1),w=W*1.15*u;glow(cx,cy,60+80*u,.5);
       const g=c.createLinearGradient(0,cy-16,0,cy+16);g.addColorStop(0,'rgba(255,226,180,0)');g.addColorStop(.5,'rgba(255,240,215,.75)');g.addColorStop(1,'rgba(255,226,180,0)');c.fillStyle=g;c.fillRect(cx-w/2,cy-16,w,32);
@@ -212,8 +214,8 @@ function start(){
         c.lineWidth=2;c.strokeStyle=dir<0?'#3BA7D3':'#E5571F';c.beginPath();c.moveTo(jx,yE-dir*bow+dir*4);c.quadraticCurveTo(cx+jx,yE+dir*bow+dir*4,W+jx,yE-dir*bow+dir*4);c.stroke()}return}
     // 21:08: the glow doesn't fade out and get replaced by a new spark: the whole lit screen pulls IN and squeezes down into the
     // one dot that will draw him (where his handle meets his head), getting brighter as it shrinks
-    {const u=cl((t-.4)/(DRAW.d0-.4)),e=u*u*(3-2*u),sp=startPt(),tx=L&&L.MS?L.MX+sp[0]*L.MS:cx,ty=L&&L.MS?L.MY+sp[1]*L.MS:cy,px_=BX+(tx-BX)*e,py_=BY+(ty-BY)*e,
-      R0=40+BURSTR(W,H),R1=38*(L&&L.MS?L.MS:1),r=R0+(R1-R0)*Math.pow(e,.7),fl=(t>.45&&t<.48)?.6:1;
+    {const u=cl((t-B_SNAP)/(B_PT-B_SNAP)),e=u*u*u,sp=startPt(),tx=L&&L.MS?L.MX+sp[0]*L.MS:cx,ty=L&&L.MS?L.MY+sp[1]*L.MS:cy,px_=BX+(tx-BX)*e,py_=BY+(ty-BY)*e,
+      R0=40+BURSTR(W,H),R1=38*(L&&L.MS?L.MS:1),r=R0+(R1-R0)*Math.pow(e,.7),fl=1;
       const g=c.createRadialGradient(px_,py_,0,px_,py_,r);g.addColorStop(0,`rgba(255,255,255,${fl})`);g.addColorStop(.16,`rgba(255,250,238,${.95*fl})`);g.addColorStop(.34,`rgba(255,215,160,${(.6+.15*e)*fl})`);g.addColorStop(.6,`rgba(240,160,80,${(.18+.1*e)*fl})`);g.addColorStop(1,'rgba(240,160,80,0)');
       c.fillStyle=g;c.fillRect(0,0,W,H);scan(0,H,.2*(1-e))}}
   function draw(){

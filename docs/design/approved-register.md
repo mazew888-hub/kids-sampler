@@ -171,3 +171,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-17 DRAFT (typed 19:33): each clearing cloud is tinted the colour of the sound or buddy that blew up (light = colour 50% to white, shadow = colour 12% to white); the wall-hit poof stays cream.
 - 2026-12-17 APPROVED (typed 19:45 'love it'): clearing = 8-bit reference cloud per sound then per buddy, tinted each one's colour; rainbow stays as an unlit ghost through the count and recording lights it up (C). Commits 4d5ec0b, 50bb798, plus C (unlit ghost).
 - 2026-12-17 19:56 NOTE (typed): Press Start: not VFX, just a burst of light that isn't a screen blowout.
+- 2026-12-17 DRAFT (typed 20:03): press burst sized between the blowout and the small bloom, biased small (30% up: reaches about the screen width on iPhone, top and bottom stay dark); grows .1-.26 s, HOLDS at its apex to .5 s, then SNAPS to the point by .6 s (cubic ease-in).
