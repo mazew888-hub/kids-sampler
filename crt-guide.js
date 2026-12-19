@@ -16,8 +16,16 @@ el.innerHTML=`<style>
 document.body.append(el);
 const sw=document.createElement('div');sw.id='crtsw';sw.innerHTML='<div class="fl"></div><div class="h t"></div><div class="h b"></div><div class="ln"></div><div class="scan"></div>';document.body.append(sw);
 const S=el.querySelector('#gdS'),svg=el.querySelector('svg');
-const ids=MODES.map(m=>m.id);
-function draw(){const k=ids.indexOf(cur);S.innerHTML=GD.title+GD.off.map((t,i)=>`<g data-i="${i}">${i===k?GD.on[i]:t}</g>`).join('')+`<g data-close="1">${GD.close}</g>`;
+// the guide art was drawn for these ten channels, in this order; a channel that's no longer in MODES (Silly Voices,
+// removed 18 Dec) is skipped and the tiles after it slide up into the free slots
+const ART=['record','beats','tunes','piano','drums','voices','copy','paint','song','dj'];
+const live=ART.map((id,j)=>({id,j})).filter(o=>MODES.some(m=>m.id===o.id));
+const ids=live.map(o=>o.id);
+function slot(n){const P=GD.pos;if(n===live.length-1&&live.length%2===1){const a=P[n];return [(390-a[2])/2,a[1]]}return P[n]}   // a lone last tile sits centred
+function draw(){const k=ids.indexOf(cur);
+  const tiles=live.map((o,n)=>{const from=GD.pos[o.j],to=slot(n),dx=to[0]-from[0],dy=to[1]-from[1];
+    return `<g data-i="${n}" transform="translate(${dx} ${dy})">${n===k?GD.on[o.j]:GD.off[o.j]}</g>`}).join('');
+  S.innerHTML=GD.title+tiles+`<g data-close="1">${GD.close}</g>`;
   // centre each picture on its own drawing (the mockups do the same)
   S.querySelectorAll('g[transform^="translate"]').forEach(g=>{const inner=g.firstElementChild;if(!inner||!(inner.getAttribute('transform')||'').startsWith('scale'))return;
     const core=inner.lastElementChild;try{const b=core.getBBox(),s=parseFloat(inner.getAttribute('transform').match(/scale\(([\d.]+)/)[1]);inner.setAttribute('transform',`scale(${s}) translate(${-(b.x+b.width/2)} ${-(b.y+b.height/2)})`)}catch(e){}})}

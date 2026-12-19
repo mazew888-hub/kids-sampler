@@ -348,19 +348,6 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   <div class="keyrow" id="keys"></div>
 </section>
 
-<!-- SILLY VOICES -->
-<style>
-#s-voices .padrow{justify-content:center}
-.vgrid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:20px;padding:22px;min-height:0;
-  background:repeating-linear-gradient(115deg,#FFE7F1 0 26px,#FFF3E0 26px 52px)}
-.vc{border:none;border-radius:36px;background:var(--cell);box-shadow:0 8px 0 var(--lip);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:600 26px Fredoka;color:var(--ink);isolation:isolate;position:relative}
-.vc .e{font-size:86px;line-height:1}.vc small{font:500 17px Fredoka;color:var(--soft)}
-</style>
-<section class="screen hide" id="s-voices">
-  <div class="padrow" id="vpads"></div>
-  <div class="well vgrid" id="vgrid"></div>
-</section>
-
 <!-- JAM (was Copy Me): make music together, with the parrot or a friend -->
 <style>
 #s-copy{position:relative}
@@ -552,8 +539,6 @@ input[type=range]::-moz-range-thumb{width:56px;height:56px;border-radius:50%;bac
 .L-phonep .jbird~#jpadsA{right:auto!important;left:50%!important;top:auto!important;bottom:118px;transform:translateX(-50%)!important}
 .L-phonep .jpad{width:112px;height:112px}.L-phonep #jpadsA:not(.jbird~#jpadsA){left:22px!important}.L-phonep #jpadsB{right:22px!important}
 .L-phonep .jlane:empty:before{content:'Your jam goes here';font-size:19px;white-space:nowrap}.L-phonep .jsave{font-size:19px}
-/* Silly Voices upright: two across, three down, so tiles aren't stretched tall */
-.L-phonep .vgrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:18px}.L-phonep .vc .e{font-size:76px}
 /* DJ upright: bigger pads, sliders and buttons that fill the space under the record */
 .L-phonep .djc{gap:22px;justify-content:space-evenly}.L-phonep .djc .padrow{justify-content:center}.L-phonep .djc .padrow .pad{width:96px;height:96px}
 .L-phonep .djsl{font-size:24px}.L-phonep .djt{height:96px;font-size:17px}.L-phonep .djt svg{width:36px;height:36px}
@@ -1378,7 +1363,7 @@ function muted(k){return k!==cur&&!!(S.mute&&S.mute[k])}
 function renderLayers(){const w=$('layers');if(!w)return;w.innerHTML='';LAYERS.forEach(([k,n,ic,c])=>{if(!layerHas(k)||k===cur)return;const b=document.createElement('button');b.className='lp'+(muted(k)?' off':'');b.dataset.k=k;b.style.setProperty('--c',c);
   b.innerHTML=ico(ic)+n;b.onclick=()=>{ac();S.mute=S.mute||{};S.mute[k]=!S.mute[k];renderLayers();save();toast(S.mute[k]?n+' is off':n+' is back on')};w.append(b)})}
 function hopLayer(k){const b=document.querySelector('#layers .lp[data-k="'+k+'"]');if(!b||b.classList.contains('off'))return;b.classList.add('hop');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('hop'),140)}
-let tipShown=false;function layerTip(){renderLayers();if(tipShown||['piano','record','voices','copy','song'].includes(cur))return;const on=LAYERS.filter(([k])=>layerHas(k));if(on.length<2)return;tipShown=true;
+let tipShown=false;function layerTip(){renderLayers();if(tipShown||['piano','record','copy','song'].includes(cur))return;const on=LAYERS.filter(([k])=>layerHas(k));if(on.length<2)return;tipShown=true;
   const live=on.filter(([k])=>!muted(k)).map(x=>x[1]),off=on.filter(([k])=>muted(k)).map(x=>x[1]);const t=document.createElement('div');t.className='ltip';
   t.textContent='Playing: '+(live.join(' and ')||'nothing')+(off.length?' · '+off.join(', ')+' off':'');$('stage').append(t);setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),400)},2600)}
 // loop ring around Play: fills as the loop plays, snaps closed when it starts over; the speed knob shows its number
@@ -1688,30 +1673,9 @@ $('clear').onclick=()=>{
   paint();save();
 };
 
-// ================= SILLY VOICES =================
-const VOICES=[{id:'chip',e:'🐿️',n:'Chipmunk',d:'Squeaky and fast'},{id:'dino',e:'🦖',n:'Dino',d:'Big and slow'},{id:'robot',e:'🤖',n:'Robot',d:'Beep boop'},
-  {id:'alien',e:'👽',n:'Alien',d:'Wibbly wobbly'},{id:'cave',e:'🏔️',n:'Echo Cave',d:'Hello-ello-ello'},{id:'back',e:'🔄',n:'Backwards',d:'sdrawkcab'}];
+// reversed sound buffers (used by DJ's Back) — Silly Voices itself was removed 18 Dec
 const revCache=new Map();
 function reversed(b){if(revCache.has(b))return revCache.get(b);const r=ctx.createBuffer(1,b.length,b.sampleRate),d=b.getChannelData(0),o=r.getChannelData(0);for(let i=0;i<d.length;i++)o[i]=d[d.length-1-i];revCache.set(b,r);return r}
-function voicePlay(kind,i){const a=ac();if(!a||!bufs[i])return 0;const b=bufs[i],t=a.currentTime,src=a.createBufferSource();src.buffer=kind==='back'?reversed(b):b;const out=a.createGain();out.connect(master);let rate=1,len=b.duration;
-  if(kind==='chip')rate=1.8;
-  if(kind==='dino'){rate=.55;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1500;src.connect(lp);lp.connect(out);out.gain.value=1.4}
-  else if(kind==='robot'){const g=a.createGain();g.gain.value=.5;const o=a.createOscillator(),og=a.createGain();o.type='square';o.frequency.value=48;og.gain.value=.5;o.connect(og);og.connect(g.gain);o.start(t);o.stop(t+len+.1);src.connect(g);g.connect(out)}
-  else if(kind==='alien'){const o=a.createOscillator(),og=a.createGain();o.frequency.value=7;og.gain.value=350;o.connect(og);og.connect(src.detune);o.start(t);o.stop(t+len*1.2+.1);src.connect(out)}
-  else if(kind==='cave'){src.connect(out);const d=a.createDelay(1),fb=a.createGain();d.delayTime.value=.26;fb.gain.value=.55;src.connect(d);d.connect(fb);fb.connect(d);d.connect(out);len+=1.6;setTimeout(()=>{fb.gain.value=0;out.disconnect()},(len+1)*1000)}
-  else src.connect(out);
-  src.playbackRate.value=rate;src.start(t);return len/rate}
-function voiceAnim(card,kind,dur){if(calm)return;const e=card.querySelector('.e'),ms=Math.max(400,dur*1000);let kf;
-  if(kind==='chip')kf=[{transform:'translateY(0)'},{transform:'translateY(-14px) rotate(-6deg)'},{transform:'translateY(0)'},{transform:'translateY(-14px) rotate(6deg)'},{transform:'translateY(0)'}],e.animate(kf,{duration:240,iterations:Math.ceil(ms/240)});
-  else if(kind==='dino')e.animate([{transform:'scale(1)'},{transform:'scale(1.25,.8)'},{transform:'scale(.9,1.15)'},{transform:'scale(1)'}],{duration:Math.min(ms,1200),easing:'ease-in-out'});
-  else if(kind==='robot')e.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px) rotate(4deg)'},{transform:'translateX(0)'}],{duration:180,iterations:Math.ceil(ms/180),easing:'steps(2)'});
-  else if(kind==='alien')e.animate([{transform:'rotate(-12deg)'},{transform:'rotate(12deg)'},{transform:'rotate(-12deg)'}],{duration:500,iterations:Math.ceil(ms/500),easing:'ease-in-out'});
-  else if(kind==='cave')[0,1,2,3].forEach(k=>setTimeout(()=>{squash(card,1-k*.22);lit(card,'#7FB8E8')},k*260));
-  else e.animate([{transform:'rotate(0)'},{transform:'rotate(-360deg)'}],{duration:Math.min(ms,900),easing:'cubic-bezier(.3,.7,.4,1)'})}
-function renderVoices(){const vp=$('vpads');vp.innerHTML='';if(S.voicePad==null)S.voicePad=0;S.voicePad=Math.min(S.voicePad,S.pads.length-1);
-  S.pads.forEach((p,i)=>{const b=padEl(i,'',j=>{S.voicePad=j;renderVoices();hit(j);save()});b.style.width=b.style.height='86px';b.style.fontSize='44px';if(i===S.voicePad)b.style.outline='6px solid var(--ink)';vp.append(b)});
-  const g=$('vgrid');if(g.childElementCount)return;VOICES.forEach(v=>{const c=document.createElement('button');c.className='vc';c.dataset.c='#E8679A';c.innerHTML=`<span class="e">${v.e}</span>${v.n}<small>${v.d}</small>`;
-    c.onpointerdown=()=>{ac();const d=voicePlay(v.id,S.voicePad);squash(c,1);burst(c,'#E8679A');voiceAnim(c,v.id,d);hop(c,S.voicePad,50)};g.append(c)})}
 
 // ================= JAM: call and response with the parrot (with a twist), or two kids taking turns =================
 const JTW=[['straight','Straight'],['higher','Higher'],['lower','Lower'],['backwards','Backwards'],['wobbly','Wobbly']];
@@ -1882,11 +1846,11 @@ function djTapeStop(){const t0=S.tempo;let k=0;const r0=djMotor;$('djfx').queryS
 // ---------- modes tray ----------
 const MODES=[{id:'record',e:'🎤',n:'Record',d:'Catch new sounds'},{id:'beats',e:'🥁',n:'Beats',d:'Make a beat'},{id:'tunes',e:'🎵',n:'Tunes',d:'Make a tune'},
   {id:'piano',e:'🎹',n:'Piano',d:'Play with smoke'},{id:'drums',e:'🪘',n:'Drums',d:'Bash the pads'},
-  {id:'voices',e:'🤪',n:'Silly Voices',d:'Funny voices'},{id:'copy',e:'🦜',n:'Jam',d:'Make music together'},{id:'paint',e:'🖍️',n:'Paint Music',d:'Draw a song'},{id:'song',e:'📼',n:'Song Maker',d:'Make a mixtape'},{id:'dj',e:'💿',n:'DJ',d:'Scratch it!'}];
+  {id:'copy',e:'🦜',n:'Jam',d:'Make music together'},{id:'paint',e:'🖍️',n:'Paint Music',d:'Draw a song'},{id:'song',e:'📼',n:'Song Maker',d:'Make a mixtape'},{id:'dj',e:'💿',n:'DJ',d:'Scratch it!'}];
 let cur='record';let recHero=true; // the big mic buddy greets you every time the app opens
 // ---------- dock and shelves ----------
-const MODEICON={record:'mic',beats:'beats',tunes:'tunes',piano:'pianomode',drums:'drums',voices:'voices',copy:'jam',paint:'paint',song:'song',dj:'dj'};
-const SHORT={voices:'Voices',paint:'Paint',song:'Songs'};
+const MODEICON={record:'mic',beats:'beats',tunes:'tunes',piano:'pianomode',drums:'drums',copy:'jam',paint:'paint',song:'song',dj:'dj'};
+const SHORT={paint:'Paint',song:'Songs'};
 let openShelf=null;
 function shelf(id){const was=openShelf;document.querySelectorAll('.shelf').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.dk').forEach(x=>x.classList.remove('on'));
   openShelf=(id&&id!==was)?id:null;$('shveil').classList.toggle('open',!!openShelf);document.documentElement.classList.toggle('tvshelf',!!openShelf);if(!openShelf)return;
@@ -1925,10 +1889,10 @@ document.querySelector('.ico-echo').outerHTML=ico('echo');
 $('speedRow').innerHTML='<div class="fxecho" style="width:520px">'+ico('snail')+'<input type="range" id="tempo2" min="60" max="170" aria-label="Speed">'+ico('rocket')+'<b id="t2n" style="font:700 22px Fredoka;color:#3E2621;min-width:44px;text-align:center"></b></div>';
 $('tempo2').oninput=e=>{$('tempo').value=e.target.value;$('tempo').oninput({target:$('tempo')});tempoNum();$('t2n').textContent=e.target.value};
 $('fxEcho').oninput=e=>{ac();FX.echo=+e.target.value/100;applyFX()};$('fxEcho').onchange=()=>save();
-function show(t){cur=t;shelf(null);requestAnimationFrame(()=>tempoNum&&tempoNum());$('dkLib').classList.toggle('hide',t!=='record');if(LAYOUT.name.startsWith('phone'))$('dkSpeed').classList.toggle('hide',!['beats','tunes','drums','paint','dj'].includes(t));$('dkSound').classList.toggle('hide',t!=='piano');$('dkRec').classList.toggle('hide',t!=='piano');
-  ['record','beats','tunes','piano','drums','voices','copy','paint','song','dj'].forEach(x=>$('s-'+x).classList.toggle('hide',x!==t));
+function show(t){if(t==='voices')t='beats';cur=t;   /* Silly Voices was removed 18 Dec: an old saved 'voices' opens Beats */shelf(null);requestAnimationFrame(()=>tempoNum&&tempoNum());$('dkLib').classList.toggle('hide',t!=='record');if(LAYOUT.name.startsWith('phone'))$('dkSpeed').classList.toggle('hide',!['beats','tunes','drums','paint','dj'].includes(t));$('dkSound').classList.toggle('hide',t!=='piano');$('dkRec').classList.toggle('hide',t!=='piano');
+  ['record','beats','tunes','piano','drums','copy','paint','song','dj'].forEach(x=>$('s-'+x).classList.toggle('hide',x!==t));
   const night=t==='piano';$('stage').classList.toggle('night',night);$('stage').classList.toggle('glass',night||t==='drums');document.body.style.background=night?'#120D1F':'';
-  $('bar').classList.toggle('hide',['record','piano','voices','copy','song'].includes(t));if(t!=='song'&&songMode){songMode=false;stopTransport()}if(t==='voices')renderVoices();if(t==='copy'){renderJam()}if(t==='paint'){paintDirty=true;renderPaint()}if(t==='song')renderSong();if(t==='dj')renderDJ();if(t==='record'){stopTransport();drawWave()}if(FXHOST[t])startFX();if(t==='piano'){renderWheel();centerWheel(false);preloadRange();drawKbMap();renderChips()}}
+  $('bar').classList.toggle('hide',['record','piano','copy','song'].includes(t));if(t!=='song'&&songMode){songMode=false;stopTransport()}if(t==='copy'){renderJam()}if(t==='paint'){paintDirty=true;renderPaint()}if(t==='song')renderSong();if(t==='dj')renderDJ();if(t==='record'){stopTransport();drawWave()}if(FXHOST[t])startFX();if(t==='piano'){renderWheel();centerWheel(false);preloadRange();drawKbMap();renderChips()}}
 $('pplay').onclick=()=>{$('play').onclick()};
 
 // ---------- saving (stays on this iPad) ----------
