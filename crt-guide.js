@@ -18,6 +18,7 @@ const sw=document.createElement('div');sw.id='crtsw';sw.innerHTML='<div class="f
 const S=el.querySelector('#gdS'),svg=el.querySelector('svg');
 // the guide art was drawn for these ten channels, in this order; a channel that's no longer in MODES (Silly Voices,
 // removed 18 Dec) is skipped and the tiles after it slide up into the free slots
+const SOON=['song'];   // greyed out for now (user 21:55): shown, but can't be opened
 const ART=['record','beats','tunes','piano','drums','voices','copy','paint','song','dj'];
 const live=ART.map((id,j)=>({id,j})).filter(o=>MODES.some(m=>m.id===o.id));
 const ids=live.map(o=>o.id);
@@ -28,6 +29,7 @@ function widen(svg){return svg.replace(/rotate\(-28 101\.0 159\.0\)/g,'rotate(-1
 function draw(){const k=ids.indexOf(cur);
   const tiles=live.map((o,n)=>{const from=GD.pos[o.j],to=slot(n),dx=to[0]-from[0],dy=to[1]-from[1];
     let art=n===k?GD.on[o.j]:GD.off[o.j];if(WIDE&&n===0)art=widen(art);
+    if(SOON.includes(o.id)){const P=GD.pos[o.j];art=`<g opacity=".28">${art}</g><g transform="translate(${P[0]+P[2]/2} ${P[1]+P[3]/2}) rotate(-8)"><rect x="-62" y="-13" width="124" height="26" rx="4" fill="#1E1D20" stroke="#F6B41C" stroke-width="2"/><text y="6" text-anchor="middle" font-family="SP" font-size="14" fill="#F6B41C">COMING SOON</text></g>`}
     return `<g data-i="${n}" transform="translate(${dx} ${dy})">${art}</g>`}).join('');
   S.innerHTML=GD.title+tiles+`<g data-close="1">${GD.close}</g>`;
   // centre each picture on its own drawing (the mockups do the same)
@@ -57,7 +59,7 @@ function switchTo(id,tileEl){if(id===cur){closeG();return}tone(320,60,.28,.18,'s
   if(tileEl)tileEl.animate([{transform:'scale(1)'},{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:120,transformOrigin:'center'});
   coverClose(()=>{el.classList.add('hide');if(id!==cur)show(id);try{CRT.sync()}catch(e){}
     setTimeout(()=>{tone(80,140,.35,.12,'sine');noise(.2,.04,7000);coverOpen()},120)})}
-el.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c){closeG();return}const g=e.target.closest('[data-i]');if(!g)return;switchTo(ids[+g.dataset.i],g)});
+el.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c){closeG();return}const g=e.target.closest('[data-i]');if(!g)return;const id=ids[+g.dataset.i];if(SOON.includes(id)){tone(220,160,.12,.08,'square');g.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:180});return}switchTo(id,g)});
 // the channel tag opens the guide on every screen
 const dk=document.getElementById('dkMode');if(dk)dk.onclick=()=>{open()};
 window.CRTGUIDE={open,close:closeG,switchTo};
