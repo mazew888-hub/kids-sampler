@@ -23,3 +23,6 @@ Read before every design pass, along with approved-register.md. References are f
 11. **The top belongs to the music (app-wide rule).** Every page has the same dim pause button in the top-right corner, built exactly like Piano's, so it never obscures anything. The rest of the top of the screen stays clear of UI, kept free for taking in the visuals the music makes.
 
 12. **Unique fingerprints.** (user 22:10) The more a kid's play leaves a one-of-a-kind mark (shape, colour, pattern) the better. Every session should produce something that is clearly theirs.
+
+## Type spacing rule (user, 18 Dec 23:34)
+- Clear space around any text >= 1x its letter height from any edge, stripe or element above it; >= 0.5x under a title before the next element. Never cram text against a stripe or edge.
