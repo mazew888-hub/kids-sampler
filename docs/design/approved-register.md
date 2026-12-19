@@ -677,3 +677,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-19 09:26 (voice) After v57: 'a ton of slowdown'; moving a sound between the upper and lower rows (lift + drag) lags a lot. User sending a log.
 - 2026-12-19 09:27 (voice) Sound is PLAYING again after v57 (user confirmed). Drag between upper and lower rows: 'a ton of lag'. NOTE (user, agreed earlier but NOT in this register - my miss): after EDITING a sound it should run DOWN TO THE BUDDY, not hit the wall; live still hits the wall. To fix.
 - 2026-12-19 09:27 (voice) CORRECTION: after editing, the sound DOES reach the buddy and the buddy jumps - but then it KEEPS GOING and hits the wall too ('all the more confusing'). Required: it ends at the buddy; no wall hit after an edit.
+- 2026-12-19 09:28 (voice) PRIORITY AGREED: 1) slow opening, 2) drag lag between rows, 3) edited sound stops at the buddy (no wall hit). Waiting on user's log from v57.
