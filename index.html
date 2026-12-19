@@ -262,43 +262,6 @@ try{if(/[?&]perf\b/.test(location.search)){const d=document.createElement('div')
 </style>
 <section class="screen" id="s-beats"><canvas class="eqc" id="eq-beats"></canvas><div class="well board" id="beats"></div></section>
 
-
-<style>/* 19 Dec: BEATS approved look (v23, signed off 18 Dec 18:43) built into the app: night city plate (deep blue + magenta),
-   neon bars in each buddy's colour, cream-outlined buddy tiles, CRT scanlines. Function unchanged. */
-body.pg-beats,body.pg-beats #app,body.pg-beats .app,body.pg-beats main{background:#0b0d26 url(beats-bg-pad.jpg) center/cover no-repeat fixed!important}
-body.pg-beats #s-beats{background:transparent!important;position:relative}
-@media (max-aspect-ratio:3/5){body.pg-beats{background-image:url(beats-bg-phone.jpg)!important}}
-body.pg-beats::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:5;
-  background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.5) 100%);z-index:9999}
-body.pg-beats #beats.board{background:transparent!important;box-shadow:none!important;border:0!important;gap:10px;padding:18px 22px}
-body.pg-beats #beats .steps{gap:0;grid-template-columns:repeat(4,minmax(0,1fr)) 0 repeat(4,minmax(0,1fr))}
-body.pg-beats #beats .cell{border-radius:2px;box-shadow:none!important;outline:0;
-  background:color-mix(in srgb,var(--rc) 16%,rgba(14,12,40,.55))!important;border:1px solid color-mix(in srgb,var(--rc) 38%,transparent)}
-body.pg-beats #beats .cell.on{border-color:color-mix(in srgb,var(--rc) 70%,white);
-  background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 70%,white) 0%,color-mix(in srgb,var(--rc) 25%,white) 50%,color-mix(in srgb,var(--rc) 70%,white) 100%)!important;
-  box-shadow:0 0 14px color-mix(in srgb,var(--rc) 80%,transparent),0 0 3px white inset!important}
-body.pg-beats #beats .cell.now{border-color:rgba(255,246,225,.8)}
-body.pg-beats #beats .cell.on.now{transform:scaleY(1.03);filter:brightness(1.25)}
-body.pg-beats #beats .row .pad{background:#141022!important;border:3px solid #F3E6C8;border-radius:10px;box-shadow:0 0 10px color-mix(in srgb,var(--rc) 55%,transparent)!important;max-height:72px}
-body.pg-beats .eqc{opacity:.9;background:transparent!important}body.pg-beats #s-beats,body.pg-beats .screen{background:transparent!important;box-shadow:none!important}
-</style>
-
-<style>/* 19 Dec: BEATS bars from the approved v23 (slanted dark tag boxes with cream outline, LED speed meter, pixel readout). Function unchanged. */
-body.pg-beats .dk,body.pg-beats .bar .play,body.pg-beats .bar .clearb,body.pg-beats .bar .layers>*{border-radius:3px!important;background:#0E0A12!important;
-  box-shadow:0 0 0 2px #F3E6C8,0 0 12px rgba(255,80,160,.25)!important;color:#F3E6C8!important;transform:skewX(-10deg)}
-body.pg-beats .dk>*,body.pg-beats .bar .play>*,body.pg-beats .bar .clearb>*,body.pg-beats .bar .layers>*>*{transform:skewX(10deg)}
-body.pg-beats .bar .play{color:#78F0AA!important;width:110px;height:88px}
-body.pg-beats .bar .play .pring{display:none}
-body.pg-beats .bar .speed{border-radius:3px!important;background:#0E0A12!important;box-shadow:0 0 0 2px #F3E6C8!important;transform:skewX(-10deg)}
-body.pg-beats .bar .speed>*{transform:skewX(10deg)}
-body.pg-beats .bar .speed .ico{color:#F3E6C8;opacity:.8}
-body.pg-beats #tempo{-webkit-appearance:none;appearance:none;height:16px;border-radius:2px;
-  background:repeating-linear-gradient(90deg,transparent 0 3px,#0E0A12 3px 6px),linear-gradient(90deg,#6C63E0,#4B9BE8,#2FB6A8,#8CC63F,#F2B233,#F07B3F,#E5484D)}
-body.pg-beats #tempo::-webkit-slider-thumb{width:40px;height:40px;background:#9EE8E0;box-shadow:0 0 14px #9EE8E0,0 0 2px white inset}
-body.pg-beats .tnum{font:400 18px EPPixel!important;color:#7FF0E6!important;text-shadow:0 0 8px #3FD6C8;top:14px}
-body.pg-beats .bar .layers{background:none!important;box-shadow:none!important}
-body.pg-beats .well{background:transparent!important;box-shadow:none!important}
-</style>
 <!-- TUNES -->
 <section class="screen hide" id="s-tunes">
   <div class="padrow" id="tunepads"></div>
@@ -1063,7 +1026,7 @@ let beatCells=[],tuneCells=[],now=-1;
 function renderBeats(){
   const bd=$('beats');bd.innerHTML='';beatCells=[];
   S.pads.forEach((p,r)=>{const row=document.createElement('div');row.className='row';row.append(padEl(r));
-    row.style.setProperty('--rc',COLORS[colOf(r)][0]);const st=document.createElement('div');st.className='steps';beatCells[r]=[];
+    const st=document.createElement('div');st.className='steps';beatCells[r]=[];
     for(let s=0;s<STEPS;s++){const c=document.createElement('button');c.className='cell';c.dataset.c=COLORS[colOf(r)][0];
       c.onpointerdown=()=>{ac();p.beats[s]^=1;paint();if(p.beats[s]){hit(r);spring(c,.6);burst(c,COLORS[colOf(r)][0]);hop(c,r,52);ink(c,COLORS[colOf(r)][0],1)}else spring(c,.85);save()};st.append(c);beatCells[r][s]=c}
     row.append(st);bd.append(row)});
@@ -1931,7 +1894,7 @@ document.querySelector('.ico-echo').outerHTML=ico('echo');
 $('speedRow').innerHTML='<div class="fxecho" style="width:520px">'+ico('snail')+'<input type="range" id="tempo2" min="60" max="170" aria-label="Speed">'+ico('rocket')+'<b id="t2n" style="font:700 22px Fredoka;color:#3E2621;min-width:44px;text-align:center"></b></div>';
 $('tempo2').oninput=e=>{$('tempo').value=e.target.value;$('tempo').oninput({target:$('tempo')});tempoNum();$('t2n').textContent=e.target.value};
 $('fxEcho').oninput=e=>{ac();FX.echo=+e.target.value/100;applyFX()};$('fxEcho').onchange=()=>save();
-function show(t){if(t==='voices'||t==='song')t='beats';cur=t;newPage(t);document.body.className=document.body.className.replace(/\bpg-\S+/g,'').trim();document.body.classList.add('pg-'+t);   /* Song Maker is 'coming soon' (user 21:55) */   /* Silly Voices was removed 18 Dec: an old saved 'voices' opens Beats */shelf(null);requestAnimationFrame(()=>tempoNum&&tempoNum());$('dkLib').classList.toggle('hide',t!=='record');if(LAYOUT.name.startsWith('phone'))$('dkSpeed').classList.toggle('hide',!['beats','tunes','drums','paint','dj'].includes(t));$('dkSound').classList.toggle('hide',t!=='piano');$('dkRec').classList.toggle('hide',t!=='piano');
+function show(t){if(t==='voices'||t==='song')t='beats';cur=t;newPage(t);   /* Song Maker is 'coming soon' (user 21:55) */   /* Silly Voices was removed 18 Dec: an old saved 'voices' opens Beats */shelf(null);requestAnimationFrame(()=>tempoNum&&tempoNum());$('dkLib').classList.toggle('hide',t!=='record');if(LAYOUT.name.startsWith('phone'))$('dkSpeed').classList.toggle('hide',!['beats','tunes','drums','paint','dj'].includes(t));$('dkSound').classList.toggle('hide',t!=='piano');$('dkRec').classList.toggle('hide',t!=='piano');
   ['record','beats','tunes','piano','drums','copy','paint','song','dj'].forEach(x=>$('s-'+x).classList.toggle('hide',x!==t));
   const night=t==='piano';$('stage').classList.toggle('night',night);$('stage').classList.toggle('glass',night||t==='drums');document.body.style.background=night?'#120D1F':'';
   $('bar').classList.toggle('hide',['record','piano','copy','song'].includes(t));if(t!=='song'&&songMode){songMode=false;stopTransport()}if(t==='copy'){renderJam()}if(t==='paint'){paintDirty=true;renderPaint()}if(t==='song')renderSong();if(t==='dj')renderDJ();if(t==='record'){stopTransport();drawWave()}if(FXHOST[t]&&!(typeof NEWP!=='undefined'&&NEWP[t]))startFX();   /* old Drums kaleidoscope must not draw under the new page */if(t==='piano'){renderWheel();centerWheel(false);preloadRange();drawKbMap();renderChips()}}
