@@ -125,7 +125,7 @@ function drawRing(cx,cy,R,bars,t,ph,showHead,scale=1,alpha=1){
   g.restore()}
 // facing text: one copy for each kid
 function say(txt,y,colr,big){   // text sits right by each kid's buddies, facing them, in Record's chunky type
-  const L=layout(),rowA=L[0].y-26,rowB=L[4].y+L[4].s+26,sz=big?30:22,t=now(),bob=Math.sin(t/180)*2;
+  const L=layout(),rowA=L[0].y-44,rowB=L[4].y+L[4].s+44,sz=big?30:22,t=now(),bob=Math.sin(t/180)*2;
   for(const [py,rot,pp] of [[rowA,0,L[0].p],[rowB,Math.PI,L[4].p]]){let txt_=txt,col_=colr;
     // the waiting kid is told to WATCH (user 22:20), not GO
     if(S.st==='play'&&TURNS[S.turn].p!==pp){txt_='WATCH!';col_='#9FB3C8'}
@@ -164,7 +164,7 @@ function waveData(bars,side,t){const key=side+Math.round(t/16)+bars.length;if(WC
 function drawStrips(t,bars,mode){const L=layout();
   for(const p of [0,1]){const mine=TURNS.find(o=>o.p===p),other=TURNS.find(o=>o.p!==p),row=L.filter(o=>o.p===p),y0=Math.min(...row.map(o=>o.y)),y1=Math.max(...row.map(o=>o.y+o.s));
     const top=y0<H/2,sw=Math.min(W*.8,(row[row.length-1].x+row[row.length-1].s)-row[0].x);let sh=Math.min(46,H*.045);
-    const by=top?y1+62:y0-62;   // between the text and the ring, on the kid's side
+    const by=top?y1+76:y0-76;   /* (user 08:47) a full letter-height between the countdown/label and the burning line */   // between the text and the ring, on the kid's side
     /* (user 08:42) the strip's waves were crashing into the ring's outer wave: cap them to the room left before the ring's
        biggest reach (breathing + song pulse ~1.68R), so they can never meet */
     {const Rr=Math.min(W*.24,H*.15),reach=Rr*1.68+8,room=Math.abs(by-H/2)-reach-10;sh=Math.max(10,Math.min(sh,room))}
