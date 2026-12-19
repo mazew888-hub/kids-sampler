@@ -485,3 +485,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 20:00 (typed) BREEZE is a LEVEL, not a one-off gust: the further you swipe RIGHT the STRONGER the wind; swipe all the way LEFT = still/calm.
 - 2026-12-18 20:01 (typed) Wind wisps 'look like yarn' (procedural scribbles) -> rebuild wind from the wind/slash refs (fx-30 etc.).
 - 2026-12-18 20:01 (typed) Wind: the strings should NOT strum (no bending/wobbling strings in the wind).
+- 2026-12-18 20:05 (typed) Wind streaks 'feel like a picture sliding across the screen' - need a wind REF (and animate strokes properly, not slide static frames).
