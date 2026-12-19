@@ -483,3 +483,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 19:53 (typed) APPROVED layout A: no sliders; buddies stand lower (BUDY=440), water + strings run down to them (DIMY=470, STRFADE=380). epboard/dj_layout_gap.jpg middle.
 - 2026-12-18 19:59 (typed) FILTER IDEA: a BREEZE. Kid SWEEPS left or right across the screen -> a gust crosses the lake (sound filtered while it blows). Gestures: tap water = splash, drag record = scratch (pitch), sweep sideways = breeze (filter).
 - 2026-12-18 20:00 (typed) BREEZE is a LEVEL, not a one-off gust: the further you swipe RIGHT the STRONGER the wind; swipe all the way LEFT = still/calm.
+- 2026-12-18 20:01 (typed) Wind wisps 'look like yarn' (procedural scribbles) -> rebuild wind from the wind/slash refs (fx-30 etc.).
