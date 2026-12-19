@@ -414,3 +414,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 17:41 (voice) Wave: the LEAD row should SPIKE and come down, equalizer spikes like every viz ref — not the whole wave sagging in one broad dip and climbing back to the corners. Corners holding their place = good, keep.
 - 2026-12-18 17:42 (voice) APPROVED: every page's pause menu is identical (Piano's layout: CONTINUE + PHOTO MODE big, two-by-two small grid below). Beats' Modes and Effects go in that small grid.
 - 2026-12-18 17:43 (voice) Trying: spikes go BOTH up and down from each line (viz-26); front line moves a bit lower to make room above.
+- 2026-12-18 17:43 (voice) Spikes: bias DOWN more than up.
