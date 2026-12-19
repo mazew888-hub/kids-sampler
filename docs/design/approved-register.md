@@ -470,3 +470,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
   1 purple (139,127,232) / amber (255,170,60)   2 teal (47,182,168) / magenta (240,60,200)   3 orange (240,123,79) / electric blue (60,120,255)
   4 pink (232,103,154) / gold (255,196,70)      5 sky blue (93,169,233) / pink (255,110,200)  6 green world (30,110,70) / periwinkle (120,110,255)
   7 gold (242,178,51) / cyan (60,210,240)       8 violet (165,107,214) / gold (255,196,70). Board: epboard/dj_buddy_worlds.jpg
+- 2026-12-18 19:42 (voice) Splash pick from fx-22 (the sheet with the waterfall on the left): bottom row 2nd from left (twin arc splash) + the flatter one just above it (low skim) - try LAYERING both.
