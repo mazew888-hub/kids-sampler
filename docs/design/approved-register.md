@@ -450,3 +450,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 19:20 (voice) DJ liquid floor 'looking amazing already' but 'it's going the wrong way' (ambiguous: roll direction or peak direction) -> built both variants.
 - 2026-12-18 19:20 (voice) DJ floor CLARIFIED: rotate it 90 degrees - the equalizer LINES run toward you (along the grid lines from the horizon), swells travelling down them toward the viewer.
 - 2026-12-18 19:21 (voice) Rotated floor eq: 'yeah' - right idea. But it renders all the way to the bottom: too much -> stop it above the buddies. Buddies' layout still to figure out (open).
+- 2026-12-18 19:22 (voice) DJ floor: the toward-you 'guitar string' lines are wild/great, but reading hard: they come from ONE point and get reflected too. NEW: from EVERY vertical pink bar of the equalizer hills, run a line in perspective out toward the viewer (strings start at each bar's base, not one point).
