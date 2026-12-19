@@ -687,3 +687,13 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-19 09:41 (voice) User OK'd trying: hold the app's setup until after PRESS START (smooth CRT roll; record screen may take a beat longer). Finding: the stalls are the big crt-* scripts loading synchronously during the roll (index.html loads crt-data/crt-faces/crt.js/... as blocking scripts right after boot.js). Proper fix = load them after the tap; touches app start-up order -> NOT done blind today; queued, after sound is confirmed on iPad.
 - 2026-12-19 09:42 iPad log #6 (v60, home-screen app): STILL 'Failed to start the audio device' on the first tap, even with no mic check at PRESS START -> the mic check was NOT the cause. After the failure, every engine on the iPad stays stuck for the whole session (new engines too). Same audio code worked at 9:27 (v57) and last night -> intermittent, iPad-level. Rainbow: a single red line draws randomly (new today). Next step proposed: full iPad restart test; else roll back to v57 + v59 menu fix.
 - 2026-12-19 09:47 LIVE 901f606 (v62): audio code back to exactly the 9:27 (v57) version per user ('use the last time audio worked, roll back other audio fixes'); keeps menu-on-screen (v59). NOTE: v61 (09:45) claimed this but its revert had failed - v62 is the real one. Open: CHANNELS only appears after a recording, so when the mic fails there is no recording and no menu (user: 'even if we get sound working, the menus aren't there').
+- 2026-12-19 09:49 (voice, iPhone in Safari, live v62) BROKEN vs before - FIX FIRST ON TUESDAY, one at a time, each checked on the device:
+  1. Rainbow must run WALL TO WALL (now it stops short with empty space at the sides).
+  2. iPhone heart sits close to the wall (as approved 17 Dec 21:51), not floating inward.
+  3. The sound must visibly HIT THE WALL (it now hits empty air).
+  4. Rainbow drawing: a LIGHT at the head with the rainbow appearing behind it. NOT the full rainbow drawn faintly first and then run along it. (Note: 17 Dec 'C' unlit ghost conflicts - user's words today win.)
+  5. One red line of the rainbow draws early/randomly.
+  6. Sound: iPad intermittently refuses audio on the first tap ('Failed to start the audio device'); v62 = audio code as at 9:27 when it worked. Not solved.
+  7. CHANNELS only after a recording -> if the mic fails, kids are stuck. User to decide: show from the start?
+  8. Opening/PRESS START hitches (big scripts loading during the CRT roll); drag lag builds up over time; edited sound must stop at the buddy (no wall hit); coloured brackets when a buddy forms should be gone.
+  Live is v62 (901f606). Work branch v29-fixes has everything. Go live ONLY with tools/golive.sh.
