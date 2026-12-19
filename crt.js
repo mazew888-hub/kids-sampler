@@ -11,7 +11,7 @@ const NS='http://www.w3.org/2000/svg',G='filter="url(#glow)"',INK=D.INK,PK='#FF5
 const BL='#3BA7D3',YE='#F6B41C',OR='#E5571F',REC_MAX=15;
 let L=D.phone;
 const POOF={buds:{},circ:[]};
-let FRESHOPEN=false;   // 18 Dec (A, decided earlier): opening the app never shows last session's take; first recording draws the rainbow fresh   // 17 Dec draft: old take poofs away piece by piece
+let FRESHOPEN=true;   /* 19 Dec (user): EVERY open is clear - no old buddies or rainbow on any path - until the first new recording */   // 18 Dec (A, decided earlier): opening the app never shows last session's take; first recording draws the rainbow fresh   // 17 Dec draft: old take poofs away piece by piece
 const now=()=>performance.now()/1000;
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},eout=x=>{x=Math.max(0,Math.min(1,x));return 1-(1-x)**3},
   outback=(x,o=1.8)=>{x=Math.max(0,Math.min(1,x));const c=o+1;return 1+c*(x-1)**3+o*(x-1)**2},q12=t=>Math.floor(t*12)/12;
