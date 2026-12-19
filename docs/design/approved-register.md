@@ -378,3 +378,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 16:44 (voice) READOUT notes: number not centred; box is slanted so the NUMBER must be ITALIC (slanted) too, and the label strip/box should match; negative space between label strip and number box reads strange -> a thin, even strip gap so one shape feeds into the other without touching.
 - 2026-12-18 16:44 (voice) WAVEFORM: misread before. We are LOOKING UP at the wave -> show its UNDERSIDE (camera below). Looking down only works if it sat at the bottom of the screen.
 - 2026-12-18 16:45 (voice) Buddy RIM GLOW: more light — both on the INSIDE (body brightens) and a little more on the OUTSIDE (glow hugging the edge). Nothing leaves the body.
+- 2026-12-18 16:46 (voice) Readout label 'SPEED' doesn't read at all — must be legible.
