@@ -518,3 +518,6 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 20:57 (voice) TAP RIPPLE: not a ring of light ("doesn't feel very good"); softer, watery; rolls out MORE, ACROSS THE WATER, all the way to the horizon.
 - 2026-12-18 20:57 (voice) MOUNTAIN KICK: the jump gets smaller the taller the mountains already are (approved); mountain feet DEEP IN THE FOG.
 - 2026-12-18 20:57 (voice) PIANO MODES: still unconfirmed (the "yes, of course" answered the ripple).
+- 2026-12-18 20:58 (voice) STRINGS: the EQ waves are on the lines running toward us; make them EASIER TO SEE (brighter), vibrate with the music, and let them RIDE ALL THE WAY OUT (they stop short).
+- 2026-12-18 20:58 (voice) LIGHTNING: the record flashes BEFORE the bolt lands (wrong: rim/spark only on contact). The water reflection must MATCH: the bolt, the spark AND the sky flash all mirrored. The sky goes ACTUALLY WHITE for a frame, then tapers (sky only — not the horizon or the foreground). (voice-Claude also said: spark not across the record's face; right bolt not starting at the pause button.)
+- NOTE: Piano Modes still not confirmed by the user in their own words.
