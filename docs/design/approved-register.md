@@ -535,3 +535,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 21:15 (voice) LIGHTNING: DON'T darken the foreground (front) mountains in the flash ("feeling kind of bad").
 - 2026-12-18 21:15 (voice) DJ: "we're good overall" — move to the next area (Silly Voices). Open DJ items carried: strings-rise visibility (ribbon vs brighter/thicker peaks, unanswered), back mountains go flat grey in the flash, dark strip on the right edge at the horizon, splash parked, Piano Modes unconfirmed.
 - 2026-12-18 21:17 (voice) SILLY VOICES: "Let's get rid of it." Page to be removed (how — hide from the menu vs delete the code — to confirm). Next area after it: Jam.
+- 2026-12-18 21:18 (voice) SILLY VOICES -> fold into DJ (you alter the sound as it plays back), not Record (Record isn't for playback). Question raised: audit the DJ effects and see if they're all worth keeping.
