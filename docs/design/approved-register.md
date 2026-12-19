@@ -419,3 +419,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 17:47 (voice) Boop eyes: a squeeze compresses DOWN from where the rest eyes are (top lid comes down to the lower lid). Happy upturned/looped eyes are a HIGH expression, not a squeeze. Never fling features across the face — compress and expand in place.
 - 2026-12-18 18:18 (typed) Equalizer: 'awesome' — but 2 or 3 tones, NOT rainbow.
 - 2026-12-18 18:20 (typed) APPROVED equalizer tones: C — blue + orange + gold (Record tube colours). Back rows blue, tallest spikes push to gold. Now the default in beats_ripple.py.
+- 2026-12-18 18:32 (typed) Beats: (1) boop mouth opens LESS; (2) less inside glow on the buddy during the boop; (3) glitch kept OFF all text (readout, buttons); (4) bigger bubbles on the speed meter; (5) readout digit crowding: look at it; (6) Beats pause menu: look at it.
