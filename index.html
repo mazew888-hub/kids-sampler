@@ -1888,10 +1888,10 @@ document.querySelector('.ico-echo').outerHTML=ico('echo');
 $('speedRow').innerHTML='<div class="fxecho" style="width:520px">'+ico('snail')+'<input type="range" id="tempo2" min="60" max="170" aria-label="Speed">'+ico('rocket')+'<b id="t2n" style="font:700 22px Fredoka;color:#3E2621;min-width:44px;text-align:center"></b></div>';
 $('tempo2').oninput=e=>{$('tempo').value=e.target.value;$('tempo').oninput({target:$('tempo')});tempoNum();$('t2n').textContent=e.target.value};
 $('fxEcho').oninput=e=>{ac();FX.echo=+e.target.value/100;applyFX()};$('fxEcho').onchange=()=>save();
-function show(t){if(t==='voices'||t==='song')t='beats';cur=t;   /* Song Maker is 'coming soon' (user 21:55) */   /* Silly Voices was removed 18 Dec: an old saved 'voices' opens Beats */shelf(null);requestAnimationFrame(()=>tempoNum&&tempoNum());$('dkLib').classList.toggle('hide',t!=='record');if(LAYOUT.name.startsWith('phone'))$('dkSpeed').classList.toggle('hide',!['beats','tunes','drums','paint','dj'].includes(t));$('dkSound').classList.toggle('hide',t!=='piano');$('dkRec').classList.toggle('hide',t!=='piano');
+function show(t){if(t==='voices'||t==='song')t='beats';cur=t;newPage(t);   /* Song Maker is 'coming soon' (user 21:55) */   /* Silly Voices was removed 18 Dec: an old saved 'voices' opens Beats */shelf(null);requestAnimationFrame(()=>tempoNum&&tempoNum());$('dkLib').classList.toggle('hide',t!=='record');if(LAYOUT.name.startsWith('phone'))$('dkSpeed').classList.toggle('hide',!['beats','tunes','drums','paint','dj'].includes(t));$('dkSound').classList.toggle('hide',t!=='piano');$('dkRec').classList.toggle('hide',t!=='piano');
   ['record','beats','tunes','piano','drums','copy','paint','song','dj'].forEach(x=>$('s-'+x).classList.toggle('hide',x!==t));
   const night=t==='piano';$('stage').classList.toggle('night',night);$('stage').classList.toggle('glass',night||t==='drums');document.body.style.background=night?'#120D1F':'';
-  $('bar').classList.toggle('hide',['record','piano','copy','song'].includes(t));if(t!=='song'&&songMode){songMode=false;stopTransport()}if(t==='copy'){renderJam()}if(t==='paint'){paintDirty=true;renderPaint()}if(t==='song')renderSong();if(t==='dj')renderDJ();if(t==='record'){stopTransport();drawWave()}if(FXHOST[t])startFX();if(t==='piano'){renderWheel();centerWheel(false);preloadRange();drawKbMap();renderChips()}}
+  $('bar').classList.toggle('hide',['record','piano','copy','song'].includes(t));if(t!=='song'&&songMode){songMode=false;stopTransport()}if(t==='copy'){renderJam()}if(t==='paint'){paintDirty=true;renderPaint()}if(t==='song')renderSong();if(t==='dj')renderDJ();if(t==='record'){stopTransport();drawWave()}if(FXHOST[t]&&!(typeof NEWP!=='undefined'&&NEWP[t]))startFX();   /* old Drums kaleidoscope must not draw under the new page */if(t==='piano'){renderWheel();centerWheel(false);preloadRange();drawKbMap();renderChips()}}
 $('pplay').onclick=()=>{$('play').onclick()};
 
 // ---------- saving (stays on this iPad) ----------
@@ -1953,5 +1953,13 @@ addEventListener('resize',fit);fit();
 <script src="crt-lib.js"></script>
 <script src="crt-guide-data.js"></script>
 <script src="crt-guide.js"></script>
-</body>
+<style>body.np-on>*:not(#np):not(.npkeep):not(script):not(style){display:none!important}</style>
+<iframe id="np" title="" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;display:none;background:#07040C" allow="autoplay"></iframe>
+<script>/* 19 Dec: the new Drums and Jam looks run as their own approved pages on top of the app */
+const NEWP={drums:'drums.html',copy:'jam.html'};
+function newPage(t){const f=document.getElementById('np');if(!f)return;const u=NEWP[t];
+  if(u){try{stopTransport()}catch(e){}if(!f.src.endsWith(u))f.src=u;f.style.display='block';document.body.classList.add('np-on')}else{document.body.classList.remove('np-on');if(f.style.display!=='none'){f.style.display='none';f.src='about:blank'}}}
+/* the app underneath is hidden while a new page is up: drawing it cost Drums ~2/3 of its frame rate */
+function newPageChannels(){[...document.body.children].forEach(x=>{const z=getComputedStyle(x).zIndex;if(z==='70'||z==='80')x.classList.add('npkeep')});try{CRTGUIDE.open()}catch(e){}}   /* the Channels screen sits above the page (z 70/80 vs 60) */
+</script></body>
 </html>
