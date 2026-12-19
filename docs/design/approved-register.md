@@ -369,3 +369,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
   7. Pause menu home for Modes + Effects
   8. Playhead "thing that moves through" (open)
   9. Background two-colour fog (blue + magenta) in progress
+- 2026-12-18 16:38 (voice) Buddies: KEEP the water-balloon squash but add JUICE so it reads: light burst + little particles flung off (sparks/embers/bits), built from our refs (fx-31 radial spark burst / fx-15 burst into embers).
