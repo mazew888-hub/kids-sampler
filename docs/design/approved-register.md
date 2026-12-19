@@ -403,3 +403,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 17:26 (voice) Wave from below + pinned edges = 'BEST DIRECTION SO FAR'. Notes: doesn't hold the eye toward the MIDDLE; go BIGGER with the light; use the TRANSPARENCY idea (low = see-through, high = light) and FLARE the wave.
 - 2026-12-18 17:26 (voice) Confirmed: the earlier 'yes' was to DROP THE RAILS — playhead is the cap only.
 - 2026-12-18 17:27 (voice) Flare blobs make the wave UNREADABLE — cap the flare so the lines always show through. Also APPROVED: buddy BOOP FACE on the hit (eyes squeezed shut, mouth wide, only during the squash), not built yet.
+- 2026-12-18 17:28 (voice) Likes that the flare reads like CLOUDS — the SKY REACTING to the music. Keep that, but the lines must stay readable.
