@@ -703,3 +703,5 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-19 10:06 — v64 LIVE 3d5bedc (iPad bottom row moved up under the rainbow; CHANNELS still only after a recording). Pushed after the user sent the 10:04 iPad screenshot showing the row off screen on v63; no written yes for this push.
 
 - 2026-12-19 10:10 — v65 built (not live): Tunes, Piano, Paint Music and DJ marked Coming Soon in Channels (user was stuck on the old Tunes screen). Version label and cache now v65 (v64 had shipped still labelled v62).
+
+- 2026-12-19 10:29 — v65 LIVE 99cdd5f: Tunes, Piano, Paint Music, DJ shown as Coming Soon (user by voice: "it needs to be coming soon... a really important one"). A Beats reskin of the old layout was rejected ("This isn't what we mocked up") and reverted before this push.
