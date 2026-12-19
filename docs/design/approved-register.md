@@ -388,3 +388,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 16:50 (voice) CLEAR icon = a BIN (trash can) — already used elsewhere in the app, so it's consistent. Menu/play icons bigger and leaning with the button.
 - 2026-12-18 16:54 (voice) NO OUTLINES on buttons (decided). Row 3 slabs closest but user still dislikes all; asked for 10 OPTIONS for the buttons.
 - 2026-12-18 16:57 (typed) Button options picked: 9 (two-tone deep blue face + magenta light rising) and 10 (keycaps). Speed readout must be reworked to MATCH.
+- 2026-12-18 16:58 (typed) ALL button treatments rejected ('none of this works'). Core miss: they DON'T FEEL LIKE OUR WORLD and they're NOT PLAYFUL ENOUGH.
