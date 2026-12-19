@@ -415,3 +415,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 17:42 (voice) APPROVED: every page's pause menu is identical (Piano's layout: CONTINUE + PHOTO MODE big, two-by-two small grid below). Beats' Modes and Effects go in that small grid.
 - 2026-12-18 17:43 (voice) Trying: spikes go BOTH up and down from each line (viz-26); front line moves a bit lower to make room above.
 - 2026-12-18 17:43 (voice) Spikes: bias DOWN more than up.
+- 2026-12-18 17:47 (voice) APPROVED direction: biased-down spikes, the fade-out, the glow ('looking great'). NOTE: put the glow on the FRONT line; the other rows just taper back without glow.
