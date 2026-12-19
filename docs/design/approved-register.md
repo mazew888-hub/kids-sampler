@@ -507,3 +507,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 20:47 (typed) LIGHTNING: build from fx-35 (bolt lands on the horizon with a glow puddle). Cut its full white frame; soft fog lift instead (no strobe).
 - 2026-12-18 20:52 (voice) LIGHTNING NOTES: mis-scaled (foreground size in the background) — must be THIN and small/distant; possibly the wrong ref element; strike the MOUNTAINS (land on/behind them); ALTERNATE directions (flip each strike); the strike FLASHES THE ENTIRE ENVIRONMENT — whole scene blooms.
 - 2026-12-18 20:54 (voice) LIGHTNING: v2 (fx-36) looks terrible. Use the SECOND ref sent (fx-34) and break it into separate strikes: each tap plays a different one.
+- 2026-12-18 20:54 (voice) LIGHTNING: fx-34 is good because its bolts come out at nice 45-degree angles (not a vertical line). They FLASH THE SKY and bloom the space: lightning brightens the whole sky for a flash, then tapers away.
