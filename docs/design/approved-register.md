@@ -514,3 +514,7 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 20:57 (voice) TAP RIPPLE: yes, softer, and it travels all the way to the horizon.
 - 2026-12-18 20:57 (voice) PIANO MODES: voice-Claude said "Piano gets Modes too" right after a "yes" that answered the ripple question; CONFIRM before building.
 - 2026-12-18 20:57 (voice) LIGHTNING NOTES: only the SKY flashes (not the horizon, not the foreground); the WATER MIRRORS THE SKY (reflects the flash and the bolt); a HEAVY SPARK on contact where it hits the record; light only NEAR THE EDGE it hit, not the whole ground. Horizon fog still bad ("absurdly hard horizon").
+- 2026-12-18 20:57 (voice) STRINGS: each string IS an equalizer wave, undulating with the music ("really interesting undulation") — bring it back (not a wind strum; a music waveform per string).
+- 2026-12-18 20:57 (voice) TAP RIPPLE: not a ring of light ("doesn't feel very good"); softer, watery; rolls out MORE, ACROSS THE WATER, all the way to the horizon.
+- 2026-12-18 20:57 (voice) MOUNTAIN KICK: the jump gets smaller the taller the mountains already are (approved); mountain feet DEEP IN THE FOG.
+- 2026-12-18 20:57 (voice) PIANO MODES: still unconfirmed (the "yes, of course" answered the ripple).
