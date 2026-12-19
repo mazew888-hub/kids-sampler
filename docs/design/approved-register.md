@@ -443,3 +443,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 19:14 (voice) DJ: definitely wants fog. Mountains should FRAME the record; record BIGGER.
 - 2026-12-18 19:14 (voice) DJ: the mountains must NOT show through/behind the record (the record occludes them).
 - 2026-12-18 19:14 (voice) DJ: 'the equalizer is mostly behind the record' -> bring the equalizer mountains IN FRONT of the record's foot (like ref 2's mountains in front of the sun), framing it, not hidden behind it.
+- 2026-12-18 19:15 (voice) DJ LAYERS: BACKGROUND = a set of taller equalizer mountains BEHIND the record; MIDGROUND = the record, framed; FOREGROUND = a lower, smaller equalizer hill IN FRONT of the record.
