@@ -11,6 +11,7 @@ const NS='http://www.w3.org/2000/svg',G='filter="url(#glow)"',INK=D.INK,PK='#FF5
 const BL='#3BA7D3',YE='#F6B41C',OR='#E5571F',REC_MAX=15;
 let L=D.phone;
 const POOF={buds:{},circ:[]};
+let GOTTAKE=false;   /* 19 Dec: true once a recording finishes this session: CHANNELS shows from then on, whatever screen state */
 let FRESHOPEN=true;   /* 19 Dec (user): EVERY open is clear - no old buddies or rainbow on any path - until the first new recording */   // 18 Dec (A, decided earlier): opening the app never shows last session's take; first recording draws the rainbow fresh   // 17 Dec draft: old take poofs away piece by piece
 const now=()=>performance.now()/1000;
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},eout=x=>{x=Math.max(0,Math.min(1,x));return 1-(1-x)**3},
@@ -488,7 +489,8 @@ function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||FRESHOPEN||[
   // startup = only him + TAP ME! (and his dashed ring); the CHANNELS tag fades in faintly after a few seconds for anyone who came to play something else
   const rg='';
   const uiOn=M.mode==='rest'&&!FRESHOPEN&&!!S.pads.length;UIS.on=uiOn;
-  set('UI',hero?rg:uiOn?(UIS.tile?tileSVG():'')+L.ui+L.tag:(UIS.early&&!['count','leap','rec','intro','rewind'].includes(M.mode)?tileSVG():''));
+  const chanOn=GOTTAKE&&!['count','leap','rec','intro','rewind','hero','stopped'].includes(M.mode);UIS.chan=chanOn;
+  set('UI',hero?rg:uiOn?(UIS.tile?tileSVG():'')+L.ui+L.tag:(chanOn?L.tag:'')+(UIS.early&&!['count','leap','rec','intro','rewind'].includes(M.mode)?tileSVG():''));   /* 19 Dec: once the rainbow is built, CHANNELS is always there (it went missing on iPad) */
   if(BASE.tag){BASE.tag='';BASE.dirty=true}
   set('TOP',litSVG());drawBuddies();loop()}
 // ---------- buddies: built once, then only nudged (idle wiggles on 2s, reactions when tapped) ----------
@@ -893,7 +895,7 @@ function beginRec(stream){recStream=stream;recChunks=[];rec=new MediaRecorder(re
   const tick=()=>{if(M.mode!=='rec'){try{an.disconnect();mute.disconnect()}catch(e){}return}an.getFloatTimeDomainData(buf);let raw=0;for(const v of buf)raw=Math.max(raw,Math.abs(v));LIVE.peak=Math.max(LIVE.peak*.997,raw);const m=Math.min(1,raw/Math.max(.02,LIVE.peak));LIVE.level=m;const el=now()-LIVE.t0;LIVE.lev.push([el,m]);
     if(m>.45&&el-LIVE.last>.3){LIVE.last=el;const v=Math.min(1,m*1.8);LIVE.pulses.push({t:now(),v});echo(.45+.55*v);try{const hp=at(rbHead>0&&rbHead<1e8?rbHead:L.LA);sparks(hp[0],hp[1],[BL,YE,OR][LIVE.pulses.length%3])}catch(e){}}   // 17 Dec: loud bits spark
     if(el>=REC_MAX){stopRec();return}requestAnimationFrame(tick)};tick();loop()}
-function stopRec(){FRESHOPEN=false;if(M.mode!=='rec'||!rec)return;M.mode='stopped';const t=now();LIVE.stopAt=t-LIVE.t0;LIVE.stretch0=t;LIVE.head0=LIVE.rb||L.LA;face='happy';react('eee',600);bubble('');SFX.pop();try{rec.stop()}catch(e){}
+function stopRec(){FRESHOPEN=false;GOTTAKE=true;if(M.mode!=='rec'||!rec)return;M.mode='stopped';const t=now();LIVE.stopAt=t-LIVE.t0;LIVE.stretch0=t;LIVE.head0=LIVE.rb||L.LA;face='happy';react('eee',600);bubble('');SFX.pop();try{rec.stop()}catch(e){}
   // the light zips on to the end of the shelves, then the sound stretches to fill both rows (approved storyboard 9)
   const zip=Math.min(1.25,.7+(L.LEND-LIVE.head0)/2600);LIVE.zip=zip;LIVE.stretch=.7;PIANO.run(zip*.3,zip-.04);
   setTimeout(()=>{stopDoneRes&&stopDoneRes()},(zip+LIVE.stretch+.1)*1000)}
@@ -1036,7 +1038,7 @@ function magicSplit(){if(M.mode!=='rest')return;snap();react('thinking',700);bub
 // ---------- taps ----------
 function pt(e){const r=root.getBoundingClientRect();return {x:(e.clientX-r.left-FIT.ox)/FIT.s,y:(e.clientY-r.top-FIT.oy)/FIT.s}}
 function near(p,x,y,r){return Math.hypot(p.x-x,p.y-y)<r}
-function hitButton(p){if(!UIS.on)return null;for(const b of L.btn)if(Math.abs(p.x-b.x)<b.w/2+6&&Math.abs(p.y-b.y)<b.h/2+6)return b.id;return null}
+function hitButton(p){if(!UIS.on){if(!UIS.chan)return null;for(const b of L.btn)if(b.id==='chan'&&Math.abs(p.x-b.x)<b.w/2+6&&Math.abs(p.y-b.y)<b.h/2+6)return 'chan';return null}for(const b of L.btn)if(Math.abs(p.x-b.x)<b.w/2+6&&Math.abs(p.y-b.y)<b.h/2+6)return b.id;return null}
 const H={};  // extra handlers other parts plug in (editing, Library)
 root.addEventListener('pointerdown',e=>{ac();wake();const p=pt(e);
   if(window.CRTLIB&&CRTLIB.isOpen()){CRTLIB.down(p,e);return}
@@ -1123,7 +1125,7 @@ function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on
   if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';heroT0=now();bubble('TAP ME!')}wasBoot=false;drawStatic()}}
 // bake every face in the quiet moments so the first time he pulls one it's already there
 {const q=[...Object.keys(D.MICF).filter(k=>k.startsWith('p_bean')),...Object.keys(window.CRTFACES||{}),...Object.keys(D.MICF).filter(k=>/^p_(happy|dreamy)/.test(k))].slice(0,20);   /* 17 Dec: bake at most 20 ahead (memory) */addEventListener('pointerdown',()=>{window.__lastTouch=now()},true);const warm=()=>{if(!q.length)return;if(!root.classList.contains('hide')&&M.mode==='rest'&&!FRESHOPEN&&!document.getElementById('boot')&&!(window.CRTGUIDE&&document.querySelector('.crtg:not(.hide)'))&&now()-(window.__lastTouch||0)>4&&!BUL.held&&!BUL.rel&&!fx.length&&!PFX.length){const f=q[0];const a=micCrispSprite(f),b=micGlowSprite(f);if(a&&b)q.shift()}setTimeout(warm,1500)};setTimeout(warm,8000)}   /* 19 Dec iPad log: each bake blocked the screen ~0.5s and it ran during PRESS START, the opening and the menu (1-2 fps). Now only on the main screen after 4s untouched, one every 1.5s */
-window.CRT={_perf:()=>PERF,_pp:{partsPic,statSprite,BASE,SPR,RBG,STAT,pending:()=>Object.keys(sprWait).length,t0:()=>M.t0,now:()=>now(),pose:()=>{const p=micPose(now());return [p.x,p.y,p.s,p.sx,p.sy,p.rot].map(v=>+(+v).toFixed(3))}},faceId:()=>FXF.id,bulge,bulgeMap,bulgePt,BUL,unmapX,letGo,liftOn:()=>BUL.held&&LF.on,liftExtent,liftScale:()=>LF.on?LF.w[LF.N>>1]:1,safeTop,dbgPoof:()=>{const dv=visEnd(),e=at(dv),e2=at(dv-20),nl=Math.hypot(e[0]-e2[0],e[1]-e2[1])||1;poof(e[0],e[1],(e2[0]-e[0])/nl,(e2[1]-e[1])/nl)},dbgArrived:()=>arrived,PIANO,dbgHideUI:()=>{UIS.early=false;set('UI','');BASE.dirty=true},dbgRewind:()=>{M.mode='rewind';M.t0=now();arrived=S.pads.map(()=>true);REW.lastSlot=-1;REW.firstT=null;drawStatic();loop()},lipSync,dbgEnergy:(q,c)=>addFxB(3,k=>{const Lq=L.LA+(L.LEND-L.LA)*q;return energy(Lq,1,c||BL,5,130,1)+litBuddies(Lq,c||BL,-1)}),dbgLof:f=>[Lof(f),LofLin(f)],editPulse,startFlow,dbgLq:j=>(L.lslot[j]-L.LA)/(L.LEND-L.LA),faceSvg:id=>D.MICF[id],intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.dest=p.toMic?'mic':'hero';M.mode='intro';
+window.CRT={_ui:()=>({on:UIS.on,chan:UIS.chan}),_perf:()=>PERF,_pp:{partsPic,statSprite,BASE,SPR,RBG,STAT,pending:()=>Object.keys(sprWait).length,t0:()=>M.t0,now:()=>now(),pose:()=>{const p=micPose(now());return [p.x,p.y,p.s,p.sx,p.sy,p.rot].map(v=>+(+v).toFixed(3))}},faceId:()=>FXF.id,bulge,bulgeMap,bulgePt,BUL,unmapX,letGo,liftOn:()=>BUL.held&&LF.on,liftExtent,liftScale:()=>LF.on?LF.w[LF.N>>1]:1,safeTop,dbgPoof:()=>{const dv=visEnd(),e=at(dv),e2=at(dv-20),nl=Math.hypot(e[0]-e2[0],e[1]-e2[1])||1;poof(e[0],e[1],(e2[0]-e[0])/nl,(e2[1]-e[1])/nl)},dbgArrived:()=>arrived,PIANO,dbgHideUI:()=>{UIS.early=false;set('UI','');BASE.dirty=true},dbgRewind:()=>{M.mode='rewind';M.t0=now();arrived=S.pads.map(()=>true);REW.lastSlot=-1;REW.firstT=null;drawStatic();loop()},lipSync,dbgEnergy:(q,c)=>addFxB(3,k=>{const Lq=L.LA+(L.LEND-L.LA)*q;return energy(Lq,1,c||BL,5,130,1)+litBuddies(Lq,c||BL,-1)}),dbgLof:f=>[Lof(f),LofLin(f)],editPulse,startFlow,dbgLq:j=>(L.lslot[j]-L.LA)/(L.LEND-L.LA),faceSvg:id=>D.MICF[id],intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.dest=p.toMic?'mic':'hero';M.mode='intro';
     if(p.toMic){M.t0=now();CV.MICC.style.visibility='hidden';micLast='';bubble('');drawStatic();
       [523.25,587.33,659.25,698.46].forEach((f,j)=>tone(f,f,.22,.07,'triangle',.14+j*.09));   // 17 Dec sound flow: a run up C D E F as he takes off
       setTimeout(()=>{tone(392,392,.5,.08,'triangle');tone(784,784,.35,.03,'sine');shake={t:now(),a:1.2};sparks(L.mic.x,L.mic.y+40,INK)},JMP.f*1000);   // lands on G
