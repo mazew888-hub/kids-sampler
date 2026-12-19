@@ -359,3 +359,13 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 16:33 (voice) 'Not seeing any fog' — fog colour too close to the background; needs to read as actual luminous haze (Narita fog is lighter than the shapes).
 - 2026-12-18 16:34 (voice) Beats needs a DARK scene: darkness at the BOTTOM of the screen (not light). Fog and depth still, but it must never eat into readability of the foreground interactive elements. Light fog pass rejected (foreground stopped standing out).
 - 2026-12-18 16:35 (voice) Darker fade 'feeling better'. But we're seeing ONE colour + shadow, which kills depth and gives a cutout feel. Bring back the TWO-COLOUR rule (pillar 3, locked plate: Beats = DEEP BLUE + MAGENTA): add fog and texture with two hues, not just light/dark.
+- 2026-12-18 16:37 (voice) BEATS OPEN LIST (not figured out yet, don't skip ahead to DJ):
+  1. Speed readout (C + pixel font shown, not locked)
+  2. Eraser / Clear button look
+  3. Play button look
+  4. Menu (grid/beats) button look
+  5. Buddies (water-balloon bounce shown; face reaction still open)
+  6. Waveform: sits too low and close to the beats; we see UNDER the wave (good) -> add more depth and more height
+  7. Pause menu home for Modes + Effects
+  8. Playhead "thing that moves through" (open)
+  9. Background two-colour fog (blue + magenta) in progress
