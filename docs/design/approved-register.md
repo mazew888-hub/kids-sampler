@@ -407,3 +407,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 17:28 (voice) Clouds-behind-lines (C row) = yes. But the wave is too SINGLE-COLOURED vs our references, which are MULTICOLOURED (viz-18 orange+green, viz-19 white+blue, viz-20 rainbow neon, viz-23 red->purple).
 - 2026-12-18 17:30 (voice) Still BLOWING OUT too far — can barely see the waves. Pull the glow/white back so the coloured lines are what you see.
 - 2026-12-18 17:30 (voice) Wants EXPRESSIONS on the buddies (boop face on the hit).
+- 2026-12-18 17:32 (voice) Waveform: MORE waves, MORE colours, it fades too soon — we keep DIMINISHING it; it should be generous, the hero of the page. And expressions on the buddies (boop built).
