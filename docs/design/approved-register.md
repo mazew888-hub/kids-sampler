@@ -384,3 +384,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 16:48 (voice) BOTTOM BAR LAYOUT IDEA (user): speed readout moves right next to PLAY; MENU goes on the other side of the readout; ERASER all the way to the right. Play + menu use the 'bowed bar' idea and FRAME THE SIDES of the speed readout. (Shown both readings: shared slant vs bowed/curved brackets.)
 - 2026-12-18 16:49 (voice) APPROVED bar layout A 'by far': play | speed readout | menu (shared slant, framing the readout), eraser alone far right. Note: a bit more negative space between play/readout/menu (was ~1px look).
 - 2026-12-18 16:49 (voice) Play icon orientation doesn't match the slanted button — slant the play triangle to the button's angle.
+- 2026-12-18 16:50 (voice) Bar staging/orientation now good (v2). Refine the buttons: menu icon slanted too and too tiny inside its box; eraser icon unreadable to kids; evaluate whether the outline treatment is right.
