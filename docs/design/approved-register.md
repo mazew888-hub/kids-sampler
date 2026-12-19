@@ -391,3 +391,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 16:58 (typed) ALL button treatments rejected ('none of this works'). Core miss: they DON'T FEEL LIKE OUR WORLD and they're NOT PLAYFUL ENOUGH.
 - 2026-12-18 17:03 (typed) Buttons: keep exploring R1 (Record cream glowing tube tags), R2 (+ CHANNELS rainbow stripe through play), R4 (Record rainbow track, buttons sit on it). Riff on those.
 - 2026-12-18 17:04 (typed) Elements INSIDE the buttons are getting lost: icons/number must GLOW MORE THAN THE EDGE (edge quieter, contents brighter).
+- 2026-12-18 17:05 (typed) APPROVED bottom bar = riff 3: Record cream tags with QUIET edges + GLOWING insides, Record rainbow tube running BEHIND the tags (shows in the gaps). Layout play | readout | menu, bin far right. To fix: menu/bin icons blob out, play reads pale cyan not green.
