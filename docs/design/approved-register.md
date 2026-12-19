@@ -489,3 +489,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 20:06 (typed) WIND IDEA: the wind PUSHES THE FOG (wind shown through what it moves; no drawn wind lines).
 - 2026-12-18 20:11 (typed) MOUNTAINS UP/DOWN control: the mountains can't go away (floor stays visible), and max goes higher than the pulled-up test (1.45).
 - 2026-12-18 20:11 (typed) MOUNTAIN PULL: mountains can't go away at the bottom; max should go higher than the 1.45 mock.
+- 2026-12-18 20:13 (typed) MOUNTAIN PULL: max too high; gaps between peaks too deep (fill the valleys as they rise).
