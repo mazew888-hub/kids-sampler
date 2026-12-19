@@ -521,3 +521,8 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 20:58 (voice) STRINGS: the EQ waves are on the lines running toward us; make them EASIER TO SEE (brighter), vibrate with the music, and let them RIDE ALL THE WAY OUT (they stop short).
 - 2026-12-18 20:58 (voice) LIGHTNING: the record flashes BEFORE the bolt lands (wrong: rim/spark only on contact). The water reflection must MATCH: the bolt, the spark AND the sky flash all mirrored. The sky goes ACTUALLY WHITE for a frame, then tapers (sky only — not the horizon or the foreground). (voice-Claude also said: spark not across the record's face; right bolt not starting at the pause button.)
 - NOTE: Piano Modes still not confirmed by the user in their own words.
+- 2026-12-18 20:59 (voice) SKY FLASH: nearly white (very pale, bright) for a beat, NOT a pure white frame; once per tap with a cooldown (approved "that's fine").
+- 2026-12-18 20:59 (voice) STRINGS run ALL THE WAY FORWARD to the bottom edge, no fade before.
+- 2026-12-18 20:59 (voice) STRINGS = a TIMELINE equalizer (like the Beats waveform strip turned on its side), NOT random wiggles and not the pink bar they come from: the sound's undulation ROLLS TOWARD YOU over time, peaks travelling from the mountains down each string. Same music on every string, but the CENTRE arrives sooner so the wave front is an ARC (bows toward you, edges trailing). "Rolling waves while being music."
+- 2026-12-18 20:59 (voice) LIGHTNING: bolts start UP IN THE HIGH CORNERS; the pause button sitting there is fine (you tap anywhere above the water to make lightning, not that spot).
+- NOTE: Piano Modes — an "exactly" followed the question but likely answered the arc; still treat as unconfirmed.
