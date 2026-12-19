@@ -462,3 +462,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 19:30 (voice) DJ tap: the buddy must HIT THE WATER, using our real water VFX refs; user wants to look at the refs together and pick one.
 - 2026-12-18 19:31 (voice) DJ colour shift: hills KEEP their pink (agreed). Buddy colours set the scene palettes; there are MORE than 4 buddy colours (up to 8 buddies) -> one palette per buddy colour; user: 'show it'.
 - 2026-12-18 19:32 (voice) Auto-tint palettes went mono ('they're all single colour'). Agreed: HAND-BUILD a palette per buddy colour: sky/water/fog in the buddy's colour, hills a fixed contrast colour.
+- 2026-12-18 19:35 (voice) Palettes: 'quite pretty'. Contrasting colours look best. APPROVED: 4 PINK/gold hills, 5 SKY BLUE/pink hills, 8 VIOLET/gold hills (epboard/dj_buddy_palettes2.jpg). REDO with stronger contrast: 1 purple, 2 teal, 3 orange, 6 green, 7 gold.
