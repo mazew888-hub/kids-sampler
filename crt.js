@@ -488,7 +488,7 @@ function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||FRESHOPEN||[
   // startup = only him + TAP ME! (and his dashed ring); the CHANNELS tag fades in faintly after a few seconds for anyone who came to play something else
   const rg='';
   const uiOn=M.mode==='rest'&&!FRESHOPEN&&!!S.pads.length;UIS.on=uiOn;
-  set('UI',hero?rg:uiOn?(UIS.tile?tileSVG():'')+L.ui+L.tag:(FRESHOPEN&&M.mode==='rest'?L.tag:'')+(UIS.early&&!['count','leap','rec','intro','rewind'].includes(M.mode)?tileSVG():''));   /* 19 Dec: a clear open still shows the CHANNELS tag, so kids can reach the other pages */
+  set('UI',hero?rg:uiOn?(UIS.tile?tileSVG():'')+L.ui+L.tag:(UIS.early&&!['count','leap','rec','intro','rewind'].includes(M.mode)?tileSVG():''));
   if(BASE.tag){BASE.tag='';BASE.dirty=true}
   set('TOP',litSVG());drawBuddies();loop()}
 // ---------- buddies: built once, then only nudged (idle wiggles on 2s, reactions when tapped) ----------
