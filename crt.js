@@ -489,7 +489,7 @@ function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||FRESHOPEN||[
   // startup = only him + TAP ME! (and his dashed ring); the CHANNELS tag fades in faintly after a few seconds for anyone who came to play something else
   const rg='';
   const uiOn=M.mode==='rest'&&!FRESHOPEN&&!!S.pads.length;UIS.on=uiOn;
-  const chanOn=!['count','leap','rec','intro','rewind','hero','stopped'].includes(M.mode);   /* 19 Dec 09:54 (user: app is 'just the recorder'): CHANNELS always on the Record screen, never locked in */UIS.chan=chanOn;
+  const chanOn=GOTTAKE&&!['count','leap','rec','intro','rewind','hero','stopped'].includes(M.mode);UIS.chan=chanOn;
   set('UI',hero?rg:uiOn?(UIS.tile?tileSVG():'')+L.ui+L.tag:(chanOn?L.tag:'')+(UIS.early&&!['count','leap','rec','intro','rewind'].includes(M.mode)?tileSVG():''));   /* 19 Dec: once the rainbow is built, CHANNELS is always there (it went missing on iPad) */
   if(BASE.tag){BASE.tag='';BASE.dirty=true}
   set('TOP',litSVG());drawBuddies();loop()}
