@@ -491,3 +491,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 20:11 (typed) MOUNTAIN PULL: mountains can't go away at the bottom; max should go higher than the 1.45 mock.
 - 2026-12-18 20:13 (typed) MOUNTAIN PULL: max too high; gaps between peaks too deep (fill the valleys as they rise).
 - 2026-12-18 20:14 (typed) APPROVED mountain pull range: MIN = MTNH 0.6 (mountains never vanish); MAX = Max A (MTNH 1.3, valley fill back 150 / front 80), as rendered in dj_mountains_max_fill #3.
+- 2026-12-18 20:20 (typed) SPLASH ALIGNED (user, in the alignment tool), offsets from the buddy's feet at depth 1: arc x20 y-24 size1.00 in front delay10; skim x80 y43 size0.95 in front delay18; ripple x0 y8 size1.00 in front delay4. Elsewhere on the water the same group scales by depth.
