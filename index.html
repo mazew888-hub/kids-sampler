@@ -52,7 +52,7 @@ html{min-height:calc(100% + env(safe-area-inset-top))}
 html.fullh.fillb,html.fullh.fillb body{position:relative!important;inset:auto!important;height:var(--fullh)!important;overflow:hidden!important}
 html.fullh.fillb #crt,html.fullh.fillb #boot,html.fullh.fillb #bootTV{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:auto!important;height:var(--fullh)!important}</style>
 <script>/* v47: Fill B is the default (it removed the bottom bar on the phone, 17 Dec); the hitch meter can still switch to A */try{if(localStorage.getItem('ep_fill')!=='a')document.documentElement.classList.add('fillb')}catch(e){document.documentElement.classList.add('fillb')}</script>
-<script>(function(){const R=document.documentElement;window.fullH=()=>{const v=parseFloat(getComputedStyle(R).getPropertyValue('--fullh'));return R.classList.contains('fullh')&&v>0?v:innerHeight};function fit(){if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches))return;
+<script>(function(){const R=document.documentElement;window.fullH=()=>{const v=parseFloat(getComputedStyle(R).getPropertyValue('--fullh'));return R.classList.contains('fullh')&&v>0?v:innerHeight};function fit(){if(!(navigator.standalone||matchMedia('(display-mode: standalone)').matches))return;if(Math.min(screen.width,screen.height)>=600){R.classList.remove('fullh');return}   /* 19 Dec iPad log: full-screen height (1080) was taller than the iPad's visible area (1048), pushing CHANNELS below the screen. Phones only. */
   const port=innerHeight>=innerWidth,sh=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width),h=Math.max(innerHeight,sh);
   R.style.setProperty('--fullh',h+'px');R.classList.toggle('fullh',h>innerHeight+1)}fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300))})()</script>
 <style>html.booting #fit{visibility:hidden}</style>
@@ -85,7 +85,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>/* 19 Dec: with ?perf the build number shows bottom-left, so we know exactly which version the iPad is running */
-try{if(/[?&]perf\b/.test(location.search)){const d=document.createElement('div');d.textContent='v58';d.style.cssText='position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:2147483647;font:11px monospace;color:#9F9;opacity:.8;pointer-events:none';addEventListener('load',()=>{document.documentElement.appendChild(d);const bt=document.getElementById('boot');if(bt)bt.appendChild(d.cloneNode(true))})}}catch(e){}</script>
+try{if(/[?&]perf\b/.test(location.search)){const d=document.createElement('div');d.textContent='v59';d.style.cssText='position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:2147483647;font:11px monospace;color:#9F9;opacity:.8;pointer-events:none';addEventListener('load',()=>{document.documentElement.appendChild(d);const bt=document.getElementById('boot');if(bt)bt.appendChild(d.cloneNode(true))})}}catch(e){}</script>
 </head>
 <body>
 <!-- 18 Dec 01:23: the old cream "Echo Pop" splash is deleted (it flashed before the CRT start screen) -->
