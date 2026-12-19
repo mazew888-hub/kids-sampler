@@ -542,3 +542,5 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 21:19 (voice) SWEEP comes OFF DJ's reel (the mountains are the filter): reel = 7 effects. ("we lost one effect and a whole page — that's progress").
 - 2026-12-18 21:20 (voice) CHANNELS LAYOUT idea: RECORD becomes a WIDE button across the top, everything else drops down in the 2-column grid (no lone tile at the bottom). Mock it.
 - Jam: user hasn't really used it yet — show the current page before redesigning.
+- 2026-12-18 21:22 (voice) CHANNELS: redraw the rainbow stripe across the full width of the wide Record tile ("sounds good").
+- 2026-12-18 21:22 (voice) JAM: NOT the parrot — use the MIC (the mic character already designed for Record).
