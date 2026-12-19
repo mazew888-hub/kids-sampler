@@ -371,3 +371,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
   9. Background two-colour fog (blue + magenta) in progress
 - 2026-12-18 16:38 (voice) Buddies: KEEP the water-balloon squash but add JUICE so it reads: light burst + little particles flung off (sparks/embers/bits), built from our refs (fx-31 radial spark burst / fx-15 burst into embers).
 - 2026-12-18 16:39 (voice) Waveform still FLAT, no depth. Buddy juice 'right idea, can do better' (fountain proposed).
+- 2026-12-18 16:40 (voice) Buddy juice: flung particles read like cartoon SWEAT, moving in all directions — no. Keep a bit of light that goes UP. The light burst should EXTEND OUT OF THEIR SILHOUETTE (shape-following light). Expression change on the boop to come.
