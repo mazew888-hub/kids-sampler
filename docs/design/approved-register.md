@@ -448,3 +448,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 19:18 (voice) DJ floor: ellipse ripples don't follow the floor - 'nothing goes along the lines'. The sound should travel ALONG THE GRID LINES.
 - 2026-12-18 19:19 (voice) DJ floor: ripples interesting but too calm. Wants a LIQUID equalizer on the floor, like Beats' rolling waves but seen from ABOVE/across the top, rolling in and out toward us (refs: viz-21 wire mountain, viz-02, Beats wave).
 - 2026-12-18 19:20 (voice) DJ liquid floor 'looking amazing already' but 'it's going the wrong way' (ambiguous: roll direction or peak direction) -> built both variants.
+- 2026-12-18 19:20 (voice) DJ floor CLARIFIED: rotate it 90 degrees - the equalizer LINES run toward you (along the grid lines from the horizon), swells travelling down them toward the viewer.
