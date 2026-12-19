@@ -19,3 +19,5 @@ Read before every design pass, along with approved-register.md. References are f
 9. **Life, joy and fun: everything reacts.** Nothing just fades away: bubbles pop, fire throws embers and leaves a little singe and smoke, and the things an effect touches (bars, buttons, lines) light up or react to it.
 
 10. **Neon through fog (depth).** From our core reference, Narita Boy: neon pixel art seen through layered fog. The space has depth: far layers sink into haze, mist banks sit between layers, and only a few neon accents (rim lights, windows, flames) glow through. The background always stays back, behind the UI; it never comes forward as much as the foreground. Depth and complexity come from layering fog, not from adding more stuff.
+
+11. **The top belongs to the music (app-wide rule).** Every page has the same dim pause button in the top-right corner, built exactly like Piano's, so it never obscures anything. The rest of the top of the screen stays clear of UI, kept free for taking in the visuals the music makes.
