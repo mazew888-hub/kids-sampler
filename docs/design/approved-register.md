@@ -341,3 +341,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 15:56 (voice) Buddy reaction = heartbeat PULSE mixed with the light (soft bloom in the buddy's colour). Face must stay readable.
 - 2026-12-18 15:58 (voice) Buddy pulse too STIFF/rigid — it only scaled. Must squash and stretch and undulate: squash wide on the hit, stretch tall, then a little jiggle to rest (volume-preserving, springy).
 - 2026-12-18 15:58 (voice) Readout riffs A/B/C all too hard to read (segment digits mush under CRT). CHOSEN direction: C's stacked frame (label strip + level bar on top, number box below) with the number in the current blocky pixel font.
+- 2026-12-18 16:00 (voice) Beats: REMOVE the rooftop flames and the moon — they pull to the foreground. Also the dotted lamp row at the top (16 lamps) has had no visual design pass yet; it needs one.
