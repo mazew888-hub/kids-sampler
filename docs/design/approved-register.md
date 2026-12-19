@@ -454,3 +454,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 19:23 (voice) DJ: strings 'there it is, that's it'. BUT no CRT feel on DJ mocks - 'way too clean'. Buddies: stand on the water with reflections, picked one lights + ring takes its colour (voice take; user reaction positive but not explicit).
 - 2026-12-18 19:23 (voice) DJ: 'we need fog, we're missing all of the fog' (pillar 10 layered Narita fog).
 - 2026-12-18 19:24 (voice) DJ: a RIPPLE goes out across the water, travelling back toward the environment, and SHIFTS it (distorts the reflection, then wobbles the scene when it arrives) - pillar 8.
+- 2026-12-18 19:24 (voice) RULE: 'More, always more fog. Always lean more fog.' (applies to every page: when in doubt, thicker fog)
