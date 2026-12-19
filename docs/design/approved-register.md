@@ -425,3 +425,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 18:39 (typed) APPROVED: Beats pause = B (Piano's menu, panel sits a bit lower so it covers less of the grid). epboard/beats_pause.jpg column B.
 - 2026-12-18 18:42 (typed) APPROVED: readout B (same size 109, label strip thinner, divider up). Known: SPEED level bar is squashed thin. Built in bar10.riff (ty1=516).
 - 2026-12-18 18:43 (typed) APPROVED: BEATS SIGNED OFF (v23: epboard/beats_full_v23.gif, beats_v23_still.jpg; pause B; readout B; wave palette B; boop faces; bigger meter bubbles; text-safe glitch). Next page: DJ.
+- 2026-12-18 18:50 (typed) APPROVED DJ colours: D = midnight navy + acid green (ref nb-11). Plate: epboard/dj_colour_options.jpg column D. Palette d0=(4,8,22) d1=(12,30,70) light=(70,230,140) fog=(26,46,78) glow=(30,130,80).
