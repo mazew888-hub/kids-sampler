@@ -496,3 +496,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 20:29 (voice/typed) SPLASH: the twin arc goes BEHIND the buddy (skim + ripple stay in front).
 - 2026-12-18 20:31 (voice) SPLASH PARKED: alignment and render not right; behind-him hides it. Not critical to the experience; revisit later. (The 'arc behind' note is withdrawn with it.)
 - 2026-12-18 20:31 (typed) FILTER = PULL THE MOUNTAINS (option 1): drag up/down on the sky raises/lowers the mountains (min 0.6, max Max A). REPLACES the breeze; the left/right breeze sweep and the wind ideas are dropped.
+- 2026-12-18 20:33 (typed) MOUNTAIN GRAB (option 2): only a drag that STARTS ON THE MOUNTAIN BARS moves them; a drag on the record scratches.
