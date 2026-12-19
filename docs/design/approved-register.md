@@ -397,3 +397,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 17:18 (voice) From-below waveform: the dark underside fill makes it look like the TOP OF THE SCENE WAS CUT OFF and waves pasted on top. The sky must continue behind; the wave floats IN the sky.
 - 2026-12-18 17:18 (voice) Play must NOT flash/pulse — it reads as 'tap me' and steals attention. Steady 'on' while playing; the MUSIC is what calls attention.
 - 2026-12-18 17:19 (voice) Playhead as a vertical bar washing over everything makes it HARD TO SEE WHAT'S PLAYING. Keep it from covering the cells: the playing cells themselves light up; the column gets only a faint marker.
+- 2026-12-18 17:21 (voice) Playhead CAP liked (subtle is fine). APPROVED: hit bloom keeps the cell's core in its own colour (no whiteout, esp. pink bottom row); only the glow AROUND the cell goes hot. (Rails: drop suggested, not confirmed — kept for now.)
