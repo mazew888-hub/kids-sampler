@@ -697,3 +697,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
   7. CHANNELS only after a recording -> if the mic fails, kids are stuck. User to decide: show from the start?
   8. Opening/PRESS START hitches (big scripts loading during the CRT roll); drag lag builds up over time; edited sound must stop at the buddy (no wall hit); coloured brackets when a buddy forms should be gone.
   Live is v62 (901f606). Work branch v29-fixes has everything. Go live ONLY with tools/golive.sh.
+- 2026-12-19 09:55 (user: 'Yes, so that we can have a functioning app') v63 pushed via golive: CHANNELS always on the Record screen. iPad sound back after a full restart (iPad audio was stuck).
