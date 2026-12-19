@@ -480,3 +480,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 19:49 (typed) 'No to the ride' (read as: NO to the TIDE filter). Filter still open. Also built (pending review): hill glow fix (epboard/dj_worlds_hillfix.jpg - barely changes anything), layout gap fix options (epboard/dj_layout_gap.jpg).
 - 2026-12-18 19:49 (typed) Confirmed: 'Tide' = NO to the tide filter.
 - 2026-12-18 19:50 Tried thinner fog bank + deeper hill base (HILLFIX2) on orange/gold/purple/green: still almost no change (epboard/dj_hills_fogbank.jpg). The pale hills come from somewhere else (likely the glow/bloom stack + CRT steps on bright bars). Open item.
+- 2026-12-18 19:53 (typed) APPROVED layout A: no sliders; buddies stand lower (BUDY=440), water + strings run down to them (DIMY=470, STRFADE=380). epboard/dj_layout_gap.jpg middle.
