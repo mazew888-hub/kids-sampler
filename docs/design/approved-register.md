@@ -380,3 +380,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 16:45 (voice) Buddy RIM GLOW: more light — both on the INSIDE (body brightens) and a little more on the OUTSIDE (glow hugging the edge). Nothing leaves the body.
 - 2026-12-18 16:46 (voice) Readout label 'SPEED' doesn't read at all — must be legible.
 - 2026-12-18 16:46 (voice) Readout: label + number box need to be MORE TOGETHER; still too much negative space.
+- 2026-12-18 16:46 (voice) Readout: italic is great; 109 doesn't FILL the box (too much negative space either side) — number should fill it.
