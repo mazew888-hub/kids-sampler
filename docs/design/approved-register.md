@@ -504,3 +504,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 20:38 (typed) FOG DOES NOT RISE (rising pink fog rejected). Fog tint question still open.
 - 2026-12-18 20:39 (typed) IDEA: tap the SKY = a lightning strike in the distance.
 - 2026-12-18 20:46 REFS: user sent 5 lightning refs, saved as docs/vfx-refs/fx-33..37-lightning.gif (never commit).
+- 2026-12-18 20:47 (typed) LIGHTNING: build from fx-35 (bolt lands on the horizon with a glow puddle). Cut its full white frame; soft fog lift instead (no strobe).
