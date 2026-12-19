@@ -84,6 +84,8 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .screen{flex:1;display:flex;flex-direction:column;gap:18px;min-height:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>/* 19 Dec: with ?perf the build number shows bottom-left, so we know exactly which version the iPad is running */
+try{if(/[?&]perf\b/.test(location.search)){const d=document.createElement('div');d.textContent='v56';d.style.cssText='position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:99999;font:11px monospace;color:#9F9;opacity:.8;pointer-events:none';document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(d))}}catch(e){}</script>
 </head>
 <body>
 <!-- 18 Dec 01:23: the old cream "Echo Pop" splash is deleted (it flashed before the CRT start screen) -->
