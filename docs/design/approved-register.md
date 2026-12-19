@@ -500,3 +500,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 20:33 (typed) MOUNTAINS STAY PUT when let go (option 1): height is a level; no spring-back, no wobble.
 - 2026-12-18 20:35 (typed) MOUNTAIN PULL: as the mountains go lower, the FOG turns more pink (the hills' contrast colour).
 - 2026-12-18 20:36 (typed) yes: try half-pink fog that THICKENS UPWARD as it pinks (rising pink fog, not a stripe).
+- 2026-12-18 20:36 (typed) NOTE: the waves in the water need to be MORE REACTIVE TO THE MUSIC; same with the mountains (the eq bars should move with the beat).
