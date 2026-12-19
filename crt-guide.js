@@ -18,7 +18,7 @@ const sw=document.createElement('div');sw.id='crtsw';sw.innerHTML='<div class="f
 const S=el.querySelector('#gdS'),svg=el.querySelector('svg');
 // the guide art was drawn for these ten channels, in this order; a channel that's no longer in MODES (Silly Voices,
 // removed 18 Dec) is skipped and the tiles after it slide up into the free slots
-const SOON=['song'];   // greyed out for now (user 21:55): shown, but can't be opened
+const SOON=['song','tunes','piano','paint','dj'];   // greyed out for now (user 21:55): shown, but can't be opened
 const ART=['record','beats','tunes','piano','drums','voices','copy','paint','song','dj'];
 const live=ART.map((id,j)=>({id,j})).filter(o=>MODES.some(m=>m.id===o.id));
 const ids=live.map(o=>o.id);
