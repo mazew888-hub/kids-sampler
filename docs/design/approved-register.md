@@ -453,3 +453,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 19:22 (voice) DJ floor: the toward-you 'guitar string' lines are wild/great, but reading hard: they come from ONE point and get reflected too. NEW: from EVERY vertical pink bar of the equalizer hills, run a line in perspective out toward the viewer (strings start at each bar's base, not one point).
 - 2026-12-18 19:23 (voice) DJ: strings 'there it is, that's it'. BUT no CRT feel on DJ mocks - 'way too clean'. Buddies: stand on the water with reflections, picked one lights + ring takes its colour (voice take; user reaction positive but not explicit).
 - 2026-12-18 19:23 (voice) DJ: 'we need fog, we're missing all of the fog' (pillar 10 layered Narita fog).
+- 2026-12-18 19:24 (voice) DJ: a RIPPLE goes out across the water, travelling back toward the environment, and SHIFTS it (distorts the reflection, then wobbles the scene when it arrives) - pillar 8.
