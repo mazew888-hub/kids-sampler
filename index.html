@@ -1953,7 +1953,7 @@ addEventListener('resize',fit);fit();
 <script src="crt-lib.js"></script>
 <script src="crt-guide-data.js"></script>
 <script src="crt-guide.js"></script>
-<style>body.np-on>*:not(#np):not(.npkeep):not(script):not(style){display:none!important}</style>
+<style>body.np-on>*:not(#np):not(#rot):not(.npkeep):not(script):not(style){display:none!important}</style>
 <iframe id="np" title="" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;display:none;background:#07040C" allow="autoplay"></iframe>
 <script>/* 19 Dec: the new Drums and Jam looks run as their own approved pages on top of the app */
 const NEWP={drums:'drums.html',copy:'jam.html'};
@@ -1961,5 +1961,17 @@ function newPage(t){const f=document.getElementById('np');if(!f)return;const u=N
   if(u){try{stopTransport()}catch(e){}if(!f.src.endsWith(u))f.src=u;f.style.display='block';document.body.classList.add('np-on')}else{document.body.classList.remove('np-on');if(f.style.display!=='none'){f.style.display='none';f.src='about:blank'}}}
 /* the app underneath is hidden while a new page is up: drawing it cost Drums ~2/3 of its frame rate */
 function newPageChannels(){[...document.body.children].forEach(x=>{const z=getComputedStyle(x).zIndex;if(z==='70'||z==='80')x.classList.add('npkeep')});try{CRTGUIDE.open()}catch(e){}}   /* the Channels screen sits above the page (z 70/80 vs 60) */
-</script></body>
+</script><div id="rot"><div class="rl">TURN ME UP!</div><div class="rb"><img alt="" src="rotbud.svg" style="width:100%;height:100%"></div><div class="rs"></div></div>
+<style>@font-face{font-family:EPPixel;src:url(fonts/press-start-2p-400.woff2) format('woff2')}
+/* (user 19 Dec 08:32) 'Turn me back up should be everywhere for now': app-wide, above every page */
+#rot{position:fixed;inset:0;z-index:95;display:none;flex-direction:column;align-items:center;justify-content:center;gap:min(7vh,40px);background:radial-gradient(ellipse at 50% 60%,#1B1036,#07040C 70%)}
+@media (orientation:landscape){#rot{display:flex}}
+#rot .rl{font-family:EPPixel,monospace;font-weight:400;font-size:min(7vh,40px);letter-spacing:.08em;color:#FFF3DC;text-shadow:0 0 1px #FFF,0 0 3px rgba(255,231,194,.7),0 0 9px rgba(246,180,28,.4),0 2px 0 #1A0A26;animation:rlb 1.6s ease-in-out infinite}
+#rot .rb{width:min(38vh,240px);height:min(38vh,240px);animation:rtilt 1.6s cubic-bezier(.5,0,.3,1) infinite;transform-origin:50% 60%}
+#rot .rb img{width:100%;height:100%;filter:drop-shadow(0 0 14px rgba(59,167,211,.55))}
+#rot .rs{width:min(60vw,520px);height:max(4.8vh,20px);background:linear-gradient(180deg,#3BA7D3 0 33.3%,#F6B41C 33.3% 66.6%,#E5571F 66.6%);box-shadow:0 0 14px rgba(246,180,28,.45);transform:skewX(-14deg)}
+@keyframes rtilt{0%,15%{transform:rotate(-90deg)}45%,80%{transform:rotate(0)}100%{transform:rotate(-90deg)}}
+@keyframes rlb{0%,40%,100%{transform:none}55%{transform:translateY(-6px)}
+#rot .rb img{filter:drop-shadow(0 0 14px rgba(59,167,211,.55))}</style>
+</body>
 </html>
