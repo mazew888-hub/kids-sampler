@@ -459,3 +459,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 19:28 (voice) APPROVED: DJ fog sitting on the surface ('that feels great'), CRT ok. NEXT: integrate the buddies naturally - voice take: stand on the near water with reflections + mist at their feet, tap -> ripple from their feet; user: 'this is where we can use our liquid effects'.
 - 2026-12-18 19:28 (voice) DJ: NO ripple/wobble on the record - it isn't in water. The ripple only moves across the water; when it arrives it COLOUR-SHIFTS the whole scene to the tapped buddy's colour (per voice: 'a colour shift to the entire thing based on the buddy's colour').
 - 2026-12-18 19:29 (voice) DJ ripple slows down so much it never feels like it gets there; it needs to really ROLL OUT (reach the horizon with momentum).
+- 2026-12-18 19:30 (voice) DJ tap: the buddy must HIT THE WATER, using our real water VFX refs; user wants to look at the refs together and pick one.
