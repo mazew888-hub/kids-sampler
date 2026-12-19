@@ -660,11 +660,14 @@ const PERF={on:false,last:0,ph:{},log:[],n:0,sum:0,frames:0,t0:0,lastTouch:0,las
       rec.step='lift + drag a part';{const i=parts[0],g=segsOf(i)[0],x=Math.max(g.xa,g.xb),y=g.cy;ev('pointerdown',x,y);await sleep(500);for(let k=0;k<24;k++){ev('pointermove',x+Math.sin(k/3)*18,y);await sleep(50)}ev('pointerup',x,y);await sleep(700);letGo();await sleep(900)}
       rec.step='cloud burst';try{window.CRT.dbgPoof()}catch(e){}await sleep(2200);
       rec.step='idle';await sleep(800)};
-    const configs=[['Normal (3x)',()=>{}],['TV overlays off',()=>ov.forEach(e=>e.style.display='none')],['Effects off',()=>{this.noFx=true}],['Layers 2x',()=>this.setLayers(2)]];
+    const hideL=ids=>()=>ids.forEach(id=>{const e=document.getElementById(id);if(e){e._td=e.style.visibility;e.style.visibility='hidden';hid.push(e)}});const hid=[];
+    /* 19 Dec: find WHICH layer makes drag + cloud burst slow on iPad: each run hides one drawing layer */
+    const configs=[['Normal (3x)',()=>{}],['TV overlays off',()=>ov.forEach(e=>e.style.display='none')],['Effects off',()=>{this.noFx=true}],['Layers 2x',()=>this.setLayers(2)],
+      ['Drag layer hidden',hideL(['crtBUL'])],['Cloud layer hidden',hideL(['crtPF'])],['Base layer hidden',hideL(['crtBASE'])],['Live+mic layers hidden',hideL(['crtLV','crtMICC'])],['Glow blends hidden',hideL(['crtBKS','crtFRS'])],['Shapes layer hidden',hideL(['crtDYN','crtS'])]];
     const res=[];
     try{this.setLayers(3);await sleep(1200);
       for(let c=0;c<configs.length;c++){const [name,on]=configs[c];st(`Testing ${c+1}/${configs.length}: ${name} - don't touch`);on();await sleep(700);rec={step:'',gaps:[],last:0};await routine();
-        res.push([name,rec.gaps]);rec=null;ov.forEach(e=>e.style.display='');this.noFx=false;this.setLayers(3);
+        res.push([name,rec.gaps]);rec=null;ov.forEach(e=>e.style.display='');hid.splice(0).forEach(e=>e.style.visibility=e._td||'');this.noFx=false;this.setLayers(3);
         S.pads=JSON.parse(keepPads);try{rebuild();renderAll()}catch(e){}drawStatic();await sleep(900)}
     }catch(e){st('Test stopped: '+e.message)}
     finally{S.pads=JSON.parse(keepPads);if(typeof undoStack!=='undefined')undoStack.length=keepUndo;try{rebuild();renderAll()}catch(e){}window.save=realSave;this.setLayers(keepLayers);try{letGo()}catch(e){}drawStatic();this.testing=false}
