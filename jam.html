@@ -163,8 +163,11 @@ function waveData(bars,side,t){const key=side+Math.round(t/16)+bars.length;if(WC
 // In the song, both strips show the whole thing with a light sweeping across.
 function drawStrips(t,bars,mode){const L=layout();
   for(const p of [0,1]){const mine=TURNS.find(o=>o.p===p),other=TURNS.find(o=>o.p!==p),row=L.filter(o=>o.p===p),y0=Math.min(...row.map(o=>o.y)),y1=Math.max(...row.map(o=>o.y+o.s));
-    const top=y0<H/2,sw=Math.min(W*.8,(row[row.length-1].x+row[row.length-1].s)-row[0].x),sh=Math.min(46,H*.045);
+    const top=y0<H/2,sw=Math.min(W*.8,(row[row.length-1].x+row[row.length-1].s)-row[0].x);let sh=Math.min(46,H*.045);
     const by=top?y1+62:y0-62;   // between the text and the ring, on the kid's side
+    /* (user 08:42) the strip's waves were crashing into the ring's outer wave: cap them to the room left before the ring's
+       biggest reach (breathing + song pulse ~1.68R), so they can never meet */
+    {const Rr=Math.min(W*.24,H*.15),reach=Rr*1.68+8,room=Math.abs(by-H/2)-reach-10;sh=Math.max(10,Math.min(sh,room))}
     g.save();g.translate(W/2,by);if(top)g.rotate(Math.PI);g.globalCompositeOperation='lighter';
     const ph=phase(t),myTurn=S.st==='play'&&TURNS[S.turn].p===p,rec=myTurn&&!practising(t);
     const fill=mode==='song'?1:myTurn?(rec?1:0):(S.st==='play'&&S.turn>TURNS.indexOf(mine)?1:(S.st==='close'||mode==='song'?1:0));
@@ -233,7 +236,7 @@ document.getElementById('mode').addEventListener('pointerdown',e=>{const bt=e.ta
 window.__S=()=>S;
 </script>
 <button id="pz" aria-label="Pause"><i></i><i></i></button>
-<div id="pmenu"><div class="pin"><div class="ttl">PAUSED</div><div class="big2"><button class="big" id="pcont">CONTINUE</button><button class="big gold">PHOTO MODE</button></div><div class="sm2"><button class="sm">SOUNDS</button><button class="sm">CHANNELS</button></div></div></div>
+<div id="pmenu"><div class="pin"><div class="ttl">PAUSED</div><div class="big2"><button class="big" id="pcont">CONTINUE</button><button class="big gold">PHOTO MODE</button></div><div class="sm2"><button class="sm">CHANNELS</button></div></div></div>
 <style>
 @font-face{font-family:EPPixel;src:url(fonts/press-start-2p-400.woff2) format('woff2')}
 /* (user 23:39) Jam is two kids across a table -> pause lives on the SIDE, neutral to both. Same signed-off Drums pause menu, turned 90deg. */
@@ -265,4 +268,4 @@ document.querySelectorAll('#pmenu .sm,#pmenu .gold').forEach(b=>b.addEventListen
 #pmenu .big.gold::after{content:'COMING SOON';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) skewX(8deg) rotate(-8deg);padding:3px 8px;background:#1E1D20;border:2px solid #F6B41C;border-radius:4px;color:#F6B41C;font:12px SP,system-ui,sans-serif;font-weight:900;letter-spacing:.04em;white-space:nowrap;text-shadow:none}</style><script>/* frame-rate meter for the new pages: shows when the app is opened with ?perf (same switch as the app's hitch meter) */
 (function(){let on=false;try{on=/[?&]perf\b/.test(parent.location.search+location.search)||!!localStorage.getItem('ep_perf')}catch(e){}if(!on)return;
 const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99;font:12px/1.3 monospace;color:#9F9;background:rgba(0,0,0,.7);padding:4px 7px;border-radius:4px;pointer-events:none';document.body.appendChild(d);
-let n=0,worst=0,last=performance.now(),t0=last,slow=0;function f(t){const dt=t-last;last=t;n++;if(dt>worst)worst=dt;if(dt>34)slow++;if(t-t0>=1000){d.textContent=Math.round(n*1000/(t-t0))+' fps · worst '+Math.round(worst)+'ms · slow '+slow;n=0;worst=0;slow=0;t0=t}requestAnimationFrame(f)}requestAnimationFrame(f)})();</script></body></html>
+let n=0,worst=0,last=performance.now(),t0=last,slow=0;function f(t){const dt=t-last;last=t;n++;if(dt>worst)worst=dt;if(dt>34)slow++;if(t-t0>=1000){d.textContent=Math.round(n*1000/(t-t0))+' fps · worst '+Math.round(worst)+'ms · slow '+slow;n=0;worst=0;slow=0;t0=t}requestAnimationFrame(f)}requestAnimationFrame(f)})();</script><style>/* (user 08:4x) SOUNDS removed: CHANNELS sits alone, centred */#pmenu .sm2{grid-template-columns:1fr!important;width:50%!important;margin:0 auto}</style></body></html>
