@@ -356,3 +356,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 16:15 (voice) Background still has HARD PINK horizontal lines / dots (skyline rim lines + lit windows + embers) = noise. Use fog to break them up and create depth. Also the bottom beat row TANGENTS the horizon line (uncanny) — separate them.
 - 2026-12-18 16:28 Narita gameplay clips received (3 clips, 10s/64s/82s); contact sheets in docs/game-refs/narita-clip{1,2,3}-sheet.jpg (not committed).
 - 2026-12-18 16:32 (voice) HORIZON: no line, no band. Narita shows no horizon: the FOG eats the distance, and some DARK elements protrude up out of the fog. Drop our magenta horizon glow. (The thin pink line in Narita is a laser/narrative element, not a horizon — leave it alone.)
+- 2026-12-18 16:33 (voice) 'Not seeing any fog' — fog colour too close to the background; needs to read as actual luminous haze (Narita fog is lighter than the shapes).
