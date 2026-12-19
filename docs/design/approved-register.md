@@ -544,3 +544,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - Jam: user hasn't really used it yet — show the current page before redesigning.
 - 2026-12-18 21:22 (voice) CHANNELS: redraw the rainbow stripe across the full width of the wide Record tile ("sounds good").
 - 2026-12-18 21:22 (voice) JAM: NOT the parrot — use the MIC (the mic character already designed for Record).
+- 2026-12-18 21:23 (voice) JAM RETHINK (the user's design): the current Jam "feels kind of strange"; keep the FRIEND idea. Make it a "YES, AND": one kid taps out a rhythm, it loops, the other kid adds a layer on top, back and forth. Draw the line before it gets cacophonous: EACH KID GETS TWO TURNS (4 layers total). (Claude proposals, not yet confirmed: a turn = one loop around and it passes automatically, no button; at the end it plays the whole thing back as their song.) Parrot gone; mic idea parked with the old Jam.
