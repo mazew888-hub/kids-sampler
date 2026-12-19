@@ -446,7 +446,6 @@ button{font-family:inherit;color:inherit;cursor:pointer}
     <div class="djfx" id="djfx">
       <button class="djt" data-k="echo"><svg viewBox="0 0 40 40"><path d="M8 20a6 6 0 0 1 12 0M4 20a10 10 0 0 1 20 0M12 20a2 2 0 0 1 4 0"/><circle class="f" cx="30" cy="20" r="3"/></svg>Echo</button>
       <button class="djt" data-k="wobble"><svg viewBox="0 0 40 40"><path d="M4 20q4-10 8 0t8 0 8 0 8 0"/></svg>Wobble</button>
-      <button class="djt" data-k="sweep"><svg viewBox="0 0 40 40"><path d="M4 28c8 0 10-18 16-18s8 18 16 18"/></svg>Sweep</button>
       <button class="djt" data-k="robot"><svg viewBox="0 0 40 40"><rect x="9" y="12" width="22" height="18" rx="4"/><circle class="f" cx="16" cy="20" r="2.5"/><circle class="f" cx="24" cy="20" r="2.5"/><path d="M20 12V6M15 26h10"/></svg>Robot</button>
       <button class="djt" data-k="crunch"><svg viewBox="0 0 40 40"><path d="M5 28h6v-8h6v-8h6v8h6v8h6"/></svg>Crunch</button>
       <button class="djt" data-k="stutter"><svg viewBox="0 0 40 40"><path d="M7 12v16M14 12v16M21 12v16M28 12v16"/></svg>Stutter</button>
@@ -1804,7 +1803,7 @@ $('songplay').onclick=()=>{ac();if(songMode){songMode=false;stopTransport();retu
 
 // ================= DJ: a record that really plays as it spins, plus shifters that only touch the DJ deck =================
 let djPad=0,djAng=0,djVel=0,djTouch=null,djMoveT=0,djMotor=false,deck=null,deckBusy=null,djRing=null;
-const DJX={pitch:1,echo:false,wobble:false,sweep:false,robot:false,crunch:false,stutter:false,back:false};
+const DJX={pitch:1,echo:false,wobble:false,robot:false,crunch:false,stutter:false,back:false};
 const W0=Math.PI*2*.55; // normal record speed (radians a second)
 async function deckUp(){const a=ac();if(!a)return null;if(deck&&deck.context!==a){deck=null;deckBusy=null;djRing=null}if(deck)return deck;if(deckBusy)return deckBusy;
   deckBusy=(async()=>{try{await a.audioWorklet.addModule('scratch-worklet.js');const n=new AudioWorkletNode(a,'deck',{outputChannelCount:[1]});

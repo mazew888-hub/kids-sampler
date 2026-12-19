@@ -21,10 +21,13 @@ const S=el.querySelector('#gdS'),svg=el.querySelector('svg');
 const ART=['record','beats','tunes','piano','drums','voices','copy','paint','song','dj'];
 const live=ART.map((id,j)=>({id,j})).filter(o=>MODES.some(m=>m.id===o.id));
 const ids=live.map(o=>o.id);
-function slot(n){const P=GD.pos;if(n===live.length-1&&live.length%2===1){const a=P[n];return [(390-a[2])/2,a[1]]}return P[n]}   // a lone last tile sits centred
+const WIDE=live[0]&&live[0].id==='record'&&live.length%2===1;   // odd count: Record goes WIDE across the top, the rest drop down two by two (user 21:20)
+function slot(n){const P=GD.pos;if(WIDE)return n===0?P[0]:P[n+1];if(n===live.length-1&&live.length%2===1){const a=P[n];return [(390-a[2])/2,a[1]]}return P[n]}
+function widen(svg){return svg.replace(/width="174"/g,'width="362"').replace(/translate\(101\.0 /g,'translate(195.0 ').replace(/x="101\.0"/g,'x="195.0"')}
 function draw(){const k=ids.indexOf(cur);
   const tiles=live.map((o,n)=>{const from=GD.pos[o.j],to=slot(n),dx=to[0]-from[0],dy=to[1]-from[1];
-    return `<g data-i="${n}" transform="translate(${dx} ${dy})">${n===k?GD.on[o.j]:GD.off[o.j]}</g>`}).join('');
+    let art=n===k?GD.on[o.j]:GD.off[o.j];if(WIDE&&n===0)art=widen(art);
+    return `<g data-i="${n}" transform="translate(${dx} ${dy})">${art}</g>`}).join('');
   S.innerHTML=GD.title+tiles+`<g data-close="1">${GD.close}</g>`;
   // centre each picture on its own drawing (the mockups do the same)
   S.querySelectorAll('g[transform^="translate"]').forEach(g=>{const inner=g.firstElementChild;if(!inner||!(inner.getAttribute('transform')||'').startsWith('scale'))return;
