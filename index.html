@@ -18,7 +18,7 @@
      R.wire&&R.wire(c);return c};W.prototype=AC.prototype;try{Object.setPrototypeOf(W,AC)}catch(e){}window.AudioContext=W;if(window.webkitAudioContext)window.webkitAudioContext=W;
    /* 19 Dec iPad log: one sound engine sat 'suspended' at open -> silence some sessions. iPad only wakes sound inside a tap,
       so EVERY tap now wakes every engine that's asleep (cheap: a state check per engine) */
-   {const wakeAll=()=>{for(const c of R.ctx){try{if(c.state!=='running'&&c.state!=='closed')c.resume()}catch(e){}}};
+   {let rebuilt=0;const wakeAll=()=>{for(const c of R.ctx){try{if(c.state!=='running'&&c.state!=='closed'){const p=c.resume();if(p&&p.catch)p.catch(()=>{const n=performance.now();if(n-rebuilt>3000&&window.freshAudio){rebuilt=n;try{freshAudio('device failed to start')}catch(e){}}})}}catch(e){}}};   /* if the iPad refuses to start an engine, build a fresh one (at most every 3s) */
     ['pointerdown','touchend','click'].forEach(t=>addEventListener(t,wakeAll,true));document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeAll()})}
    const oc=AudioNode.prototype.connect;for(const c of R.ctx)if(c.__an&&!c.__an.__wired){c.__an.__wired=1;oc.call(c.__an,c.__an.__z);oc.call(c.__an.__z,c.destination)}R.wire=c=>{if(c.__an&&!c.__an.__wired){c.__an.__wired=1;oc.call(c.__an,c.__an.__z);oc.call(c.__an.__z,c.destination)}};AudioNode.prototype.connect=function(d,...r){const res=oc.call(this,d,...r);try{const c=this.context;if(d&&c&&d===c.destination&&c.__an&&this!==c.__an)oc.call(this,c.__an)}catch(e){}return res};
    const S=(window.AudioScheduledSourceNode||AudioBufferSourceNode).prototype,os=S.start;S.start=function(...a){R.starts++;R.startsWin++;return os.apply(this,a)};

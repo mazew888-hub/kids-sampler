@@ -265,7 +265,10 @@ function start(){
   async function primeMic(){try{if(window.__micOK||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
       try{const q=navigator.permissions&&await navigator.permissions.query({name:'microphone'});if(q&&q.state==='granted'){window.__micOK=true;return}}catch(e){}
       const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());window.__micOK=true}
-    catch(e){}finally{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}}
+    catch(e){}finally{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+      /* 19 Dec iPad log: the mic check here ran at the same moment the sound engine started -> 'Failed to start the audio device', every sound silent.
+         Once the mic check is done, if the engine didn't start, build it fresh */
+      setTimeout(()=>{try{if(typeof ctx!=='undefined'&&ctx&&ctx.state!=='running'&&window.freshAudio)freshAudio('after mic check')}catch(e){}},300)}}
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();go()});
   function off(){
     if(ended)return;ended=true;try{tv.width=tv.height=0;tv.remove()}catch(e){}   /* 17 Dec: free its 11 MB */try{if(src)src.stop(src.context.currentTime+1.0)}catch(e){}   /* 17 Dec: let the POP! hit ring out under his jump */
