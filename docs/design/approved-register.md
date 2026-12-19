@@ -680,3 +680,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-19 09:28 (voice) PRIORITY AGREED: 1) slow opening, 2) drag lag between rows, 3) edited sound stops at the buddy (no wall hit). Waiting on user's log from v57.
 - 2026-12-19 09:30 (user: 'absolutely') v58 version label pushed via golive.
 - 2026-12-19 09:32 ROOT CAUSE of 'locked out of the app' (user: whole bottom menu renders below the visible area): iPad home-screen app used the PHONE full-screen height (1080) while the iPad shows 1048, so CHANNELS sat off screen. Fix v59: full height on phones only. Committed; push blocked by auto mode, awaiting user yes. Also log: opening still 250-550ms frames in 'hero' with app work 0 (not baking) - open.
+- 2026-12-19 09:35 LIVE 3a5417d (golive.sh, user: 'Push V59 live'): iPad fits its visible screen, CHANNELS back in view.
