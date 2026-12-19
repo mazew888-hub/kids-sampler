@@ -405,3 +405,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 17:27 (voice) Flare blobs make the wave UNREADABLE — cap the flare so the lines always show through. Also APPROVED: buddy BOOP FACE on the hit (eyes squeezed shut, mouth wide, only during the squash), not built yet.
 - 2026-12-18 17:28 (voice) Likes that the flare reads like CLOUDS — the SKY REACTING to the music. Keep that, but the lines must stay readable.
 - 2026-12-18 17:28 (voice) Clouds-behind-lines (C row) = yes. But the wave is too SINGLE-COLOURED vs our references, which are MULTICOLOURED (viz-18 orange+green, viz-19 white+blue, viz-20 rainbow neon, viz-23 red->purple).
+- 2026-12-18 17:30 (voice) Still BLOWING OUT too far — can barely see the waves. Pull the glow/white back so the coloured lines are what you see.
