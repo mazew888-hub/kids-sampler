@@ -539,3 +539,6 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 21:19 AUDIT (Claude, for review) DJ reel: Echo, Wobble, Sweep, Robot, Crunch, Stutter, Back, Stop. Voices: Chipmunk (pitch up), Dino (pitch down + muffle), Robot, Alien (pitch wobble), Echo Cave, Backwards. Overlaps: Robot=Robot, Echo Cave=Echo, Backwards=Back, Alien~=Wobble; Chipmunk/Dino = pitch up/down, which DJ's record speed/scratch already does. Sweep is a filter sweep, which the mountain pull now does. Proposal: drop Sweep; voices add nothing new. Awaiting the user's call.
 - 2026-12-18 21:18 (voice) SILLY VOICES: DELETE it ("I don't think we need to bring it back").
 - 2026-12-18 21:19 DONE on v29-fixes (not pushed): Silly Voices deleted (page, styles, code); Channels menu skips its tile, the rest slide up and DJ sits centred at the bottom; an old saved 'voices' opens Beats. Tested every mode: no errors.
+- 2026-12-18 21:19 (voice) SWEEP comes OFF DJ's reel (the mountains are the filter): reel = 7 effects. ("we lost one effect and a whole page — that's progress").
+- 2026-12-18 21:20 (voice) CHANNELS LAYOUT idea: RECORD becomes a WIDE button across the top, everything else drops down in the 2-column grid (no lone tile at the bottom). Mock it.
+- Jam: user hasn't really used it yet — show the current page before redesigning.
