@@ -373,3 +373,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 16:39 (voice) Waveform still FLAT, no depth. Buddy juice 'right idea, can do better' (fountain proposed).
 - 2026-12-18 16:40 (voice) Buddy juice: flung particles read like cartoon SWEAT, moving in all directions — no. Keep a bit of light that goes UP. The light burst should EXTEND OUT OF THEIR SILHOUETTE (shape-following light). Expression change on the boop to come.
 - 2026-12-18 16:41 (voice) Buddy silhouette-outline echo ('square thing that goes out') REJECTED too. Still open: buddy light burst.
+- 2026-12-18 16:42 (voice) APPROVED bottom bar B: buttons cut into one dark recessed strip, play the only lit one (green), menu + eraser dim until touched; speed readout C (stacked slanted frame, label strip + level bar, number in blocky pixel font) beside it.
