@@ -495,3 +495,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 20:27 (typed) SPLASH PLACED (user, alignment tool): whole x-27 y-48 size1.00; arc x20 y-20 size1.00 in front delay10; skim x80 y43 size0.95 in front delay18; ripple x0 y22 size1.00 in front delay12. (supersedes the 20:20 piece values)
 - 2026-12-18 20:29 (voice/typed) SPLASH: the twin arc goes BEHIND the buddy (skim + ripple stay in front).
 - 2026-12-18 20:31 (voice) SPLASH PARKED: alignment and render not right; behind-him hides it. Not critical to the experience; revisit later. (The 'arc behind' note is withdrawn with it.)
+- 2026-12-18 20:31 (typed) FILTER = PULL THE MOUNTAINS (option 1): drag up/down on the sky raises/lowers the mountains (min 0.6, max Max A). REPLACES the breeze; the left/right breeze sweep and the wind ideas are dropped.
