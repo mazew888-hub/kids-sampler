@@ -478,3 +478,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 19:46 (voice) Tap-the-water is like Piano's sky painting: kids interact with the water. May need more water effects, e.g. a different splash when tapping very fast.
 - 2026-12-18 19:46 (voice) 'Mock all this stuff up' and keep going until we sync: (1) TIDE filter: drag up on the water = tide rises, swallows the hills, sound muffles; drag down = drains, bright. Tap = splash, drag = tide. (2) Gentle tap = small plip, hard/fast tap = big crown splash. (3) Full DJ page with no sliders (pitch = scratching, filter = tide), reel + ON switch in the bar.
 - 2026-12-18 19:49 (typed) 'No to the ride' (read as: NO to the TIDE filter). Filter still open. Also built (pending review): hill glow fix (epboard/dj_worlds_hillfix.jpg - barely changes anything), layout gap fix options (epboard/dj_layout_gap.jpg).
+- 2026-12-18 19:49 (typed) Confirmed: 'Tide' = NO to the tide filter.
