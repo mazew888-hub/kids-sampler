@@ -472,3 +472,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
   7 gold (242,178,51) / cyan (60,210,240)       8 violet (165,107,214) / gold (255,196,70). Board: epboard/dj_buddy_worlds.jpg
 - 2026-12-18 19:42 (voice) Splash pick from fx-22 (the sheet with the waterfall on the left): bottom row 2nd from left (twin arc splash) + the flatter one just above it (low skim) - try LAYERING both.
 - 2026-12-18 19:43 (voice) fx-22 BOTTOM-RIGHT corner: the white ripple spreading out - user loves it ('oh my God'). Candidate for the ripple when a buddy hits the water.
+- 2026-12-18 19:43 (voice) Splash: LAYER all three fx-22 pieces (twin arc splash + flat skim + bottom-right white ripple) and find something cool.
