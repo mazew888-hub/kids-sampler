@@ -705,3 +705,5 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-19 10:10 — v65 built (not live): Tunes, Piano, Paint Music and DJ marked Coming Soon in Channels (user was stuck on the old Tunes screen). Version label and cache now v65 (v64 had shipped still labelled v62).
 
 - 2026-12-19 10:29 — v65 LIVE 99cdd5f: Tunes, Piano, Paint Music, DJ shown as Coming Soon (user by voice: "it needs to be coming soon... a really important one"). A Beats reskin of the old layout was rejected ("This isn't what we mocked up") and reverted before this push.
+
+- 2026-12-19 10:40 — v66 built (not live): BEATS built as its own page (beats.html) from the approved v23 mockup code (nb/nbpage_beats2.py, bar10.py, meter): mockup grid/columns/colours, city plate, slanted bar with SPEED readout, LED meter, approved pause menu; drives the app's own beat engine. DRUMS now plays the buddies' recorded sounds (user 10:33: it was playing made-up sounds). Known gaps vs mockup: buddy faces faint, top wave only moves while playing, CRT bloom softer than the still.
