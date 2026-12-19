@@ -440,3 +440,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 19:12 (voice) DJ: misses the hill. Plan: ONE equalizer = the radial burst hugging the sun/ring; the hill becomes MOUNTAINS in the background (not an equalizer).
 - 2026-12-18 19:13 (voice) DJ mountains: 'with an added fold/fog' (read as FOG - Narita fog, pillar 10) and the mountains reflect in the water-like glossy floor.
 - 2026-12-18 19:13 (voice) Clarified: NOT the radial burst around the top. Bring back the equalizer hill like it was, shaped as MOUNTAINS hugging the sun, reflected in the water. (radial burst out)
+- 2026-12-18 19:14 (voice) DJ: definitely wants fog. Mountains should FRAME the record; record BIGGER.
