@@ -381,3 +381,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 16:46 (voice) Readout label 'SPEED' doesn't read at all — must be legible.
 - 2026-12-18 16:46 (voice) Readout: label + number box need to be MORE TOGETHER; still too much negative space.
 - 2026-12-18 16:46 (voice) Readout: italic is great; 109 doesn't FILL the box (too much negative space either side) — number should fill it.
+- 2026-12-18 16:48 (voice) BOTTOM BAR LAYOUT IDEA (user): speed readout moves right next to PLAY; MENU goes on the other side of the readout; ERASER all the way to the right. Play + menu use the 'bowed bar' idea and FRAME THE SIDES of the speed readout. (Shown both readings: shared slant vs bowed/curved brackets.)
