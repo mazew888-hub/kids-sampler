@@ -401,3 +401,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 17:23 (voice) Pink paleness: not worried. Waveform STILL reads as looking at it from ON TOP — fix: from below, the wave's swells hang DOWN toward us (underside bulging), nearer rows overlap the farther ones below.
 - 2026-12-18 17:25 (voice) Wave lines must SIT AT THE SCREEN EDGES (flat, pinned there) and the wave TAPERS TO ITS POINT at each edge, like an equalizer: energy comes out from the middle and tapers to nothing at the edge. Now it wanders off the side.
 - 2026-12-18 17:26 (voice) Wave from below + pinned edges = 'BEST DIRECTION SO FAR'. Notes: doesn't hold the eye toward the MIDDLE; go BIGGER with the light; use the TRANSPARENCY idea (low = see-through, high = light) and FLARE the wave.
+- 2026-12-18 17:26 (voice) Confirmed: the earlier 'yes' was to DROP THE RAILS — playhead is the cap only.
