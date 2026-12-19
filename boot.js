@@ -262,13 +262,14 @@ function start(){
       try{src=c.createBufferSource();src.buffer=buf;const gn=c.createGain();gn.gain.value=1;src.connect(gn);gn.connect((typeof master!=='undefined'&&master)||c.destination);src.start(0,Math.max(0,el))}catch(e){src=null}};
     if(c){if(c.state==='running')join();else{try{const p=c.resume();if(p&&p.then)p.then(join)}catch(e){}c.onstatechange=join;setTimeout(join,250);setTimeout(join,700)}}
   }
-  async function primeMic(){try{if(window.__micOK||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
+  async function primeMic(){return;   /* 19 Dec iPad logs: checking the mic at PRESS START collided with the sound engine starting ('Failed to start the audio device'). The mic is asked only when a recording starts. */
+    try{if(window.__micOK||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
       try{const q=navigator.permissions&&await navigator.permissions.query({name:'microphone'});if(q&&q.state==='granted'){window.__micOK=true;return}}catch(e){}
       const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());window.__micOK=true}
     catch(e){}finally{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
       /* 19 Dec iPad log: the mic check here ran at the same moment the sound engine started -> 'Failed to start the audio device', every sound silent.
          Once the mic check is done, if the engine didn't start, build it fresh */
-      setTimeout(()=>{try{if(typeof ctx!=='undefined'&&ctx&&ctx.state!=='running'&&window.freshAudio)freshAudio('after mic check')}catch(e){}},300)}}
+      }}
   b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();go()});
   function off(){
     if(ended)return;ended=true;try{tv.width=tv.height=0;tv.remove()}catch(e){}   /* 17 Dec: free its 11 MB */try{if(src)src.stop(src.context.currentTime+1.0)}catch(e){}   /* 17 Dec: let the POP! hit ring out under his jump */
