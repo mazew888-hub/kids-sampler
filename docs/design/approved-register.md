@@ -486,3 +486,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 20:01 (typed) Wind wisps 'look like yarn' (procedural scribbles) -> rebuild wind from the wind/slash refs (fx-30 etc.).
 - 2026-12-18 20:01 (typed) Wind: the strings should NOT strum (no bending/wobbling strings in the wind).
 - 2026-12-18 20:05 (typed) Wind streaks 'feel like a picture sliding across the screen' - need a wind REF (and animate strokes properly, not slide static frames).
+- 2026-12-18 20:06 (typed) WIND IDEA: the wind PUSHES THE FOG (wind shown through what it moves; no drawn wind lines).
