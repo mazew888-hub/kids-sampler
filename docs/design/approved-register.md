@@ -435,3 +435,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 19:05 (voice) DJ: maybe no buddy in the middle; the buddy doesn't hold up blown up that big.
 - 2026-12-18 19:07 (voice) DJ: the radial equalizer + the bar hill = TWO competing equalizers -> crashing noise. Need a better way (open).
 - 2026-12-18 19:07 (voice) REF viz-28 (two-tone bleed fan: each line copied down into a fan, colour bleeding from the line's colour into a second tone). IDEA for Beats' wave: the echo rows bleed out into the ENVIRONMENT's tone, so the wave subtly fades back into the scene.
+- 2026-12-18 19:09 (voice) Wave bleed-into-environment tried (epboard/wave_bleed.jpg): 'dying to black might be better' -> keep approved v23 fade to black (BLEED stays off). DJ (voice): empty ring centre reads as a hole; needs texture inside to read as interactable; voice proposed light grooves inside the ring (not an equalizer) that streak when scratched.
