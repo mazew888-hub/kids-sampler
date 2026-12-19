@@ -502,3 +502,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 20:36 (typed) yes: try half-pink fog that THICKENS UPWARD as it pinks (rising pink fog, not a stripe).
 - 2026-12-18 20:36 (typed) NOTE: the waves in the water need to be MORE REACTIVE TO THE MUSIC; same with the mountains (the eq bars should move with the beat).
 - 2026-12-18 20:38 (typed) FOG DOES NOT RISE (rising pink fog rejected). Fog tint question still open.
+- 2026-12-18 20:39 (typed) IDEA: tap the SKY = a lightning strike in the distance.
