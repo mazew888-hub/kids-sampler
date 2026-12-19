@@ -396,3 +396,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 17:16 (voice) Track lighting (playhead band) 'really cool'. WAVEFORM STILL WRONG: reads as looking down on it from above, which clashes with the eye-level cityscape. It's up in the SKY -> look UP at it, cascading out into the distance. NO TAPER: every line crosses the full screen, side to side.
 - 2026-12-18 17:18 (voice) From-below waveform: the dark underside fill makes it look like the TOP OF THE SCENE WAS CUT OFF and waves pasted on top. The sky must continue behind; the wave floats IN the sky.
 - 2026-12-18 17:18 (voice) Play must NOT flash/pulse — it reads as 'tap me' and steals attention. Steady 'on' while playing; the MUSIC is what calls attention.
+- 2026-12-18 17:19 (voice) Playhead as a vertical bar washing over everything makes it HARD TO SEE WHAT'S PLAYING. Keep it from covering the cells: the playing cells themselves light up; the column gets only a faint marker.
