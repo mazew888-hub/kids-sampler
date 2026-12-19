@@ -357,3 +357,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 16:28 Narita gameplay clips received (3 clips, 10s/64s/82s); contact sheets in docs/game-refs/narita-clip{1,2,3}-sheet.jpg (not committed).
 - 2026-12-18 16:32 (voice) HORIZON: no line, no band. Narita shows no horizon: the FOG eats the distance, and some DARK elements protrude up out of the fog. Drop our magenta horizon glow. (The thin pink line in Narita is a laser/narrative element, not a horizon — leave it alone.)
 - 2026-12-18 16:33 (voice) 'Not seeing any fog' — fog colour too close to the background; needs to read as actual luminous haze (Narita fog is lighter than the shapes).
+- 2026-12-18 16:34 (voice) Beats needs a DARK scene: darkness at the BOTTOM of the screen (not light). Fog and depth still, but it must never eat into readability of the foreground interactive elements. Light fog pass rejected (foreground stopped standing out).
