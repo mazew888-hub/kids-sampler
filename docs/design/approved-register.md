@@ -509,3 +509,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-18 20:54 (voice) LIGHTNING: v2 (fx-36) looks terrible. Use the SECOND ref sent (fx-34) and break it into separate strikes: each tap plays a different one.
 - 2026-12-18 20:54 (voice) LIGHTNING: fx-34 is good because its bolts come out at nice 45-degree angles (not a vertical line). They FLASH THE SKY and bloom the space: lightning brightens the whole sky for a flash, then tapers away.
 - 2026-12-18 20:54 (voice) WATER ON THE BEAT: a LIGHT PULSE down the strings (strings stay straight, no bend) AND a ripple.
+- 2026-12-18 20:56 (voice) LIGHTNING PATH: each bolt comes in at an angle from a TOP CORNER of the screen, through the gap between the mountains, and STRIKES THE RECORD ITSELF on that side (top-left corner -> record's left side; top-right corner -> record's right side), alternating. Where it hits, the record's EDGE LIGHTS WHITE. Keep the sky flash + bloom.
