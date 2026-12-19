@@ -712,3 +712,4 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-19 10:58 — DRUMS iPad (user 10:44: smaller pad area, more room for the kaleidoscope): pads capped at 30% of the screen height on iPad, buddies fit their cells; iPhone unchanged. Part of v66 (not live).
 - 2026-12-19 10:53 — v66 LIVE 8bd9697 (user typed "Yes"): Beats page from the v23 mockup; Drums plays buddies' sounds, clears the cloud, smaller iPad pad area, tap frame-rate fix.
 - 2026-12-19 10:54 (typed) FEATURE QUEUED for after the full app is up: PIANO record + export as sheet music. Not started.
+- 2026-12-19 10:55 (typed) STANDING APPROVAL: "stop pausing to ask if you should push and get all of our work live" -> push each page via golive.sh as soon as it passes its checks (mockup side-by-side + frame rate), no asking.
