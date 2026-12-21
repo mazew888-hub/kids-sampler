@@ -49,9 +49,10 @@ The goal is not simply to provide a collection of isolated mini-games. The modes
 
 ### Confirmed
 
+- The opening screen has three destinations: **New Game**, **Continue**, and **Gallery**.
 - **New Game** starts in the **Record** experience.
-- **Continue** restores the **entire creative environment exactly where it was left off**, including the active mode and the work/settings in that session.
-- There are **three save slots**. Starting a New Game must not overwrite the other saved sessions.
+- **Continue** restores the **entire creative environment exactly where it was left off**, including the active mode, musical material, unfinished work, artwork, and settings.
+- There are **three save slots**. The exact New Game slot-selection and overwrite behavior remains open; do not assume it without recovering the original decision.
 - A **compact mode selector remains visible** so the child can move between modes without having to return to a separate world or hub.
 - Record is the starting point for creating source material; the other modes are where children experiment with and play those sounds in different ways.
 
@@ -190,7 +191,7 @@ Echo Pop should feel like one continuous creative environment, not a sequence of
 - Individual audiovisual creations can be saved to a library without ending the current creative session.
 - Gallery is for personal, on-device viewing and audiovisual sharing/export. It is **not** a public community gallery or social network.
 - Sharing should preserve the relationship between the music and its visual artwork. The accepted direction is to share a complete audiovisual creation, not only an audio file or static image.
-- The creation experience should support multiple saved creations without requiring children to manage files manually.
+- Multiple creations should be saved automatically without requiring children to manage files manually.
 
 ### Gallery deletion interaction — Confirmed
 
@@ -282,7 +283,8 @@ Do not mistake a code workaround or placeholder for an approved product decision
 |---|---|
 | Product center | Music-making and experimentation, not world exploration |
 | Audience | Approximately ages 4 through adults |
-| New Game | Starts in Record |
+| Opening screen | New Game, Continue, Gallery |
+| New Game | Starts in Record; exact save-slot selection/overwrite behavior remains open |
 | Continue | Restores the entire creative environment exactly where it was left off |
 | Save slots | Three; New Game must preserve the other saved sessions |
 | Mode navigation | Compact selector remains visible |
@@ -291,7 +293,7 @@ Do not mistake a code workaround or placeholder for an approved product decision
 | Buddies | Manifest differently across areas/modes |
 | Creative continuity | Mode switching preserves shared creative state |
 | Saved artwork | Saving an individual audiovisual creation does not end the session |
-| Gallery | Personal on-device gallery plus audiovisual sharing/export; no public community gallery |
+| Gallery | One shared collection independent of save slots; personal on-device viewing plus audiovisual sharing/export; no public community gallery |
 | Gallery deletion | Drag to trash; pull back to cancel; close lid to confirm |
 | Channels | Existing Level Select function stays; name can change later |
 | Home World | Not confirmed; user considering cutting it |
@@ -303,7 +305,7 @@ Do not mistake a code workaround or placeholder for an approved product decision
 3. Define the shared creative state and mode-to-mode continuity contract.
 4. Reconcile the user-discussed destination set with the current mode tray, especially Library versus Gallery and Tunes versus Piano.
 5. Define how each mode uses Buddy audio and how transformations/layers are shared.
-6. Specify three save slots and exact Continue restoration, then compare against the single-state implementation.
+6. Specify the three-slot New Game flow, including slot selection/overwrite behavior, and exact Continue restoration; compare against the single-state implementation.
 7. Define audiovisual Gallery creation, retention, and export behavior.
 8. Define fallback behavior for microphone/recording failures.
 9. Complete the pause-menu and audio-state audit.
@@ -370,8 +372,18 @@ This section preserves answer evidence where the full original question wording 
 
 ### Round 3
 
-- Recorded selections: Q10 C, Q11 C, Q12 A, Q13 C, Q14 C.
-- Exact question wording and option meanings are not currently available in the recovered context. Preserve these as raw answer evidence only.
+- Q10 C, Q11 C, Q12 A.
+- Q13 C: multiple creations should be saved automatically without requiring children to manage files.
+- Q14 C: share/export the combined audiovisual creation.
+- Exact question wording and remaining option meanings are not currently available in the recovered context. Preserve raw answer evidence where interpretation is not grounded.
+
+### Gallery interview follow-up
+
+- The opening screen has three destinations: New Game, Continue, and Gallery.
+- Gallery is one shared collection, independent of save slots, showing creations across sessions.
+- Q15 answer A was recorded; the exact option wording is not available. The prior assistant interpreted it as a single chronological visual collection, so retain that interpretation as provisional until the original option text is recovered.
+- Gallery deletion interaction answer: B, favoring a playful physical interaction. The trash area appears when a creation is selected or dragged; dragging to it, pulling back to cancel, and closing the lid to confirm are the established interaction details.
+- Q16 and Q17–Q20 exact wording/answers have not been recovered.
 
 ### Additional interview direction recovered
 
