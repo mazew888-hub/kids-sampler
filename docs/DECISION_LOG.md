@@ -43,6 +43,10 @@ This log records product decisions and material changes to the Echo Pop baseline
 | D-032 | Transformation scope | Some transformations travel with the Buddy across modes; others remain specific to the mode where they were created. | Confirmed | Model transformation ownership explicitly; do not assume all effects are global or all are local. |
 | D-033 | Mode identity | Modes are distinct creative/listening experiences, not interchangeable interfaces for the same activity. | Confirmed | Define each mode's purpose and interaction identity while preserving shared Buddy source material. |
 
+## 2026-12-20 — Mode responsibility mapping
+
+A product-level responsibility map has been added to the outline, grounded in confirmed overall intent and clearly separated from current code evidence. It is a working architecture map, not approval of every interaction detail. The current code has nine tray entries (Record, Beats, Tunes, Piano, Drums, Jam, Paint Music, Song Maker, DJ) and a separate Buddy-sound Library. An earlier reconstruction grouped Tunes/Piano and counted Library among nine; the original interview wording is still needed to resolve this discrepancy. No destination is silently removed or renamed.
+
 ## 2026-12-20 — Shared source and transformation architecture
 
 The user's later clarification establishes that all modes use the current Buddy assignments; each mode remembers its own Buddy treatment; some transformations travel with the Buddy, while others remain mode-specific. This is the basis for an explicit source/state ownership model in the product outline. The exact transformation inventory and behavior when a Buddy source is re-recorded while transformed remain to be specified.
