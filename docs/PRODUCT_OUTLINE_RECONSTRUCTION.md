@@ -89,22 +89,26 @@ The shared musical foundation is the child's current Buddy assignments. Every mo
 
 The modes remain distinct creative and listening experiences. They are not merely different interfaces for one generic sound player.
 
+The child deliberately initiates transformations; the app should not unexpectedly alter a Buddy's sound.
+
 The transformation model has two scopes:
 
-- **Buddy-carried transformations:** selected sound treatments belong to the Buddy and travel with it when the child moves to another mode.
-- **Mode-specific treatments:** other treatments belong to the mode where they were created and do not automatically follow the Buddy elsewhere.
+- **Buddy-level edits:** changes that alter the Buddy's sound itself. These belong to the Buddy and travel with it when the child moves to another mode. The original Buddy identity and source remain recognizable/preserved.
+- **Mode-specific treatments:** instrument, performance, or environment treatments that belong to the mode where they were created. They do not automatically follow the Buddy elsewhere.
 
-Each mode remembers its own Buddy treatment. Returning to a mode should restore that mode's treatment rather than forcing the child to rebuild it.
+Each mode remembers its own Buddy settings/treatment. Returning to a mode should restore that mode's treatment rather than forcing the child to rebuild it.
+
+A discussed example is **Silly Voices**, which transforms the Buddy's recorded sound (not the child's live voice), with possible treatments such as Chipmunk, Dino, Robot, Alien, Echo Cave, and Backwards. These are examples from the discussion, not a final locked list or proof that the feature is currently implemented.
 
 This establishes the following state model:
 
 1. **Source identity:** the recorded and edited audio span assigned to each Buddy.
 2. **Buddy-level state:** transformations deliberately attached to that Buddy and intended to travel with it.
-3. **Mode-level state:** each mode's own treatment, arrangement, or performance state for the Buddy.
+3. **Mode-level state:** each mode's own instrument, performance, or environment treatment for the Buddy; it is remembered by that mode and does not automatically travel.
 4. **Session state:** the broader creative environment, including active mode and unfinished work, restored by Continue.
 5. **Gallery creation:** a saved audiovisual creation that remains in the shared Gallery independently of the active session and save slot.
 
-Re-recording or changing a Buddy's edited source must update the shared source identity consistently. It must not leave stale audio playing in another mode. The exact behavior when a source changes while mode-specific treatments exist still needs specification; do not silently discard or unpredictably carry those treatments.
+Re-recording or changing a Buddy's edited source must update the shared source identity consistently. It must not leave stale audio playing in another mode. The exact behavior when a source changes while mode-specific treatments exist still needs specification; do not silently discard or unpredictably carry those treatments. Buddy-level edits must be child-initiated, and the original Buddy identity must remain intact.
 
 ### Proposed cross-mode source contract — implementation target
 
@@ -239,7 +243,8 @@ Echo Pop should feel like one continuous creative environment, not a sequence of
 
 ### Open / needs definition
 
-- Which musical elements are global and which are mode-specific, including the exact list of Buddy-carried versus mode-specific transformations.
+- The exact list of Buddy-level edits that travel with the Buddy versus mode-specific instrument/environment treatments.
+- How the original Buddy identity is preserved and represented after child-initiated sound transformations.
 - How a Buddy source edit/re-record affects existing Buddy-carried and mode-specific treatments in every mode.
 - Which modes support deliberate Library assignment and which use only the current Buddy recording.
 - Whether mode changes preserve live playback, sequencer state, arrangement state, and temporary edits in every case.
@@ -456,8 +461,10 @@ This section preserves answer evidence where the full original question wording 
 ### Additional interview direction recovered
 
 - Every mode uses the child's current Buddy sound assignments.
-- Each mode remembers its own Buddy treatment.
-- Some sound transformations travel with the Buddy between modes; others remain specific to the mode where they were made.
+- Transformations are child-initiated; the app must not unexpectedly alter a Buddy's sound.
+- Buddy-level sound edits travel with the Buddy, while mode-specific instrument/environment treatments stay with their mode.
+- Each mode remembers its own Buddy settings/treatment; the original Buddy identity is preserved.
+- Silly Voices transforms recorded Buddy sounds rather than the child's live voice; discussed examples include Chipmunk, Dino, Robot, Alien, Echo Cave, and Backwards.
 - Modes are distinct listening/creative experiences rather than interchangeable views of one sound player.
 
 - Music is the playground, not the world.
