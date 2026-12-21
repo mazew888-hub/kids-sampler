@@ -83,3 +83,12 @@ The first reconstruction described Continue as opening only the last-opened mode
 
 The first reconstruction also left the nine-destination set unresolved and treated Gallery's scope too broadly. The recovered baseline now records the three opening-screen destinations, the shared Gallery independent of save slots, automatic audiovisual creation saving, and the explicit exclusion of a public community gallery.
 
+
+
+## 2026-12-20 — Tunes and Piano are separate modes
+
+| ID | Area | Decision | Status | Rationale / implications |
+|---|---|---|---|---|
+| D-038 | Mode identity / roster | Tunes and Piano are very different experiences and remain separate modes. | Confirmed | The earlier reconstruction that grouped them as “Tunes / Piano” was incorrect. Keep separate responsibilities, state, and navigation identities. Continue reconciling the separate Library utility against the mode roster without reopening this decision. |
+
+This correction supersedes the earlier grouped roster language in the reconstruction. Tunes is melodic pattern-building from Buddy sounds; Piano is direct instrument/keyboard play and includes the discussed singing/pitch-practice experience. Their exact cross-mode connections can be defined later without merging their identities.
