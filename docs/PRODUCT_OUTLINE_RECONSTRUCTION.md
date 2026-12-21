@@ -65,7 +65,7 @@ The goal is not simply to provide a collection of isolated mini-games. The modes
 ### Navigation follow-up
 
 - Preserve the distinction between starting a fresh game and continuing a previous one.
-- Verify how save slots relate to last-opened mode and session state in the implementation.
+- Verify how the active mode and full creative state are captured and restored for Continue.
 - Avoid adding navigation structure that competes with music-making.
 
 ---
@@ -185,9 +185,9 @@ Echo Pop should feel like one continuous creative environment, not a sequence of
 ### Confirmed
 
 - The experience has three save slots.
-- **New Game** begins in Record and must preserve the other saved sessions.
+- **New Game** begins in Record. The exact slot-selection and overwrite behavior is still open.
 - **Continue** restores the entire creative environment exactly where it was left off, including the active mode and work/settings.
-- The project discussion refers to a personal **Gallery** for saved creations; the repository's mode roster includes **Library**. Whether Library and Gallery are the same destination or related parts of the experience needs a code/product terminology check.
+- **Gallery** is one shared collection independent of save slots; it shows creations across sessions. The current code's **Library** is a separate Buddy-sound library.
 - Individual audiovisual creations can be saved to a library without ending the current creative session.
 - Gallery is for personal, on-device viewing and audiovisual sharing/export. It is **not** a public community gallery or social network.
 - Sharing should preserve the relationship between the music and its visual artwork. The accepted direction is to share a complete audiovisual creation, not only an audio file or static image.
@@ -203,7 +203,7 @@ Reuse the familiar Buddy drag-to-trash interaction:
 
 ### Needs verification / open
 
-- Exact distinction between save slots, the Buddy-sound Library, and the audiovisual Gallery.
+- Exact New Game slot-selection/overwrite behavior, plus the save triggers and retention policy for automatically saved Gallery creations.
 - Whether Gallery supports rename, duplicate, reorder, and preview.
 - Exact export/share format, quality, duration, and platform constraints.
 - Whether saved creations capture a snapshot of the music and artwork or remain linked to editable source material.
@@ -286,13 +286,13 @@ Do not mistake a code workaround or placeholder for an approved product decision
 | Opening screen | New Game, Continue, Gallery |
 | New Game | Starts in Record; exact save-slot selection/overwrite behavior remains open |
 | Continue | Restores the entire creative environment exactly where it was left off |
-| Save slots | Three; New Game must preserve the other saved sessions |
+| Save slots | Three; exact New Game slot-selection/overwrite behavior remains open |
 | Mode navigation | Compact selector remains visible |
 | Recording | Child edits the exact audio span assigned to each Buddy |
 | Re-recording | Must not leave stale prior audio |
 | Buddies | Manifest differently across areas/modes |
 | Creative continuity | Mode switching preserves shared creative state |
-| Saved artwork | Saving an individual audiovisual creation does not end the session |
+| Saved artwork | Multiple audiovisual creations are saved automatically without requiring child file management; saving does not end the session |
 | Gallery | One shared collection independent of save slots; personal on-device viewing plus audiovisual sharing/export; no public community gallery |
 | Gallery deletion | Drag to trash; pull back to cancel; close lid to confirm |
 | Channels | Existing Level Select function stays; name can change later |
