@@ -1,0 +1,309 @@
+# Echo Pop — Product Outline Reconstruction
+
+**Status:** Working product baseline reconstructed from conversations on December 19–20, 2026.  
+**Purpose:** Establish a durable source of truth for product direction, decisions, open questions, and implementation follow-up.  
+**Repository:** `mazew888-hub/kids-sampler`
+
+> **Documentation rule:** Do not silently turn an idea, inference, or code observation into a confirmed product decision. Keep the status labels below current. When a decision changes, record what changed and why rather than erasing the history.
+
+## Status key
+
+- **Confirmed** — explicitly established by the user.
+- **Proposed** — a direction under consideration, not yet approved.
+- **Open** — needs a product decision.
+- **Needs verification** — requires checking the current implementation or recovering missing discussion context.
+- **Superseded** — no longer the current direction; retain only as decision history.
+
+---
+
+## 1. Product vision
+
+### Confirmed
+
+Echo Pop is fundamentally about **music-making and experimentation**, not about exploring a world. It should feel like a creative musical playground that invites children to experiment, discover, compose, and play.
+
+The intended audience is approximately **ages 4 through adults**.
+
+Echo Pop should be excellent at enabling people to:
+- Make melodies.
+- Build compositions and songs, from short ideas to longer-form pieces.
+- Create rhythms and beats.
+- Combine and manipulate sounds.
+- Improvise and jam.
+- Record and transform everyday sounds.
+- Discover unusual musical textures and unexpected combinations.
+
+The goal is not simply to provide a collection of isolated mini-games. The modes should offer different ways to create and experiment with music, with meaningful connections between them.
+
+### Product principles
+
+- The music and creative activity are the center of the experience.
+- The core experience should be rewarding without requiring progression or unlocking.
+- Discoveries and additional possibilities can emerge over time, but should not obscure the immediate creative experience.
+- Unexpected responses and playful experimentation are valuable when they support musical discovery.
+- Keep the experience accessible to a broad age range without making it feel limited to very young children.
+
+---
+
+## 2. Overall experience and navigation
+
+### Confirmed
+
+- **New Game** starts in the **Record** experience.
+- **Continue** opens the **last-opened mode**.
+- There are **three save slots**.
+- A **compact mode selector remains visible** so the child can move between modes without having to return to a separate world or hub.
+- Record is the starting point for creating source material; the other modes are where children experiment with and play those sounds in different ways.
+
+### Proposed / unresolved
+
+- The earlier Home World concept included an explorable hub, fast-travel Stage Select, full-screen modes, and transitions or exits that reconnected modes to the world.
+- The user later said the Home World was becoming a distraction and was considering cutting it.
+- **Current status: Open.** Do not treat the Home World as part of the committed design. The music-first direction and always-visible compact mode selector reduce the need for a world hub, but the final cut decision should be recorded explicitly.
+
+### Navigation follow-up
+
+- Preserve the distinction between starting a fresh game and continuing a previous one.
+- Verify how save slots relate to last-opened mode and session state in the implementation.
+- Avoid adding navigation structure that competes with music-making.
+
+---
+
+## 3. Record, sound editing, and Buddies
+
+### Confirmed
+
+- Recording is the entry point for making source material.
+- After recording, there is an editing step where the child cuts each part to the **exact audio span** they want assigned to an individual Buddy.
+- The selected edit is authoritative: the Buddy should use the chosen audio span.
+- Replacing a recording must not leave stale audio from the previous recording playing or attached to a Buddy.
+- Buddies are the child's sound sources and should manifest differently in different areas or modes.
+- Buddy behavior should support musical experimentation rather than become a distraction from it.
+- The Record screen is where the experience starts; the other modes should let children experiment and play with the sounds in distinct ways.
+- Generic or substitute sounds must not silently replace the child's recorded material.
+
+### Design implications to preserve
+
+- Treat each Buddy as a meaningful representation of a sound source, not merely a decorative character.
+- Make the relationship between the recorded/edited sound and the Buddy's behavior understandable.
+- When a mode transforms, layers, or processes a Buddy's sound, preserve a clear connection to the child's original material.
+- Any fallback behavior (for example, when a microphone or recording is unavailable) must be explicit and must not misrepresent substitute audio as the child's recording.
+
+### Needs verification
+
+- Exact Buddy count, assignment rules, and whether a Buddy can hold multiple clips.
+- What happens when a child re-records, re-edits, deletes, or replaces a Buddy's sound.
+- Microphone permission-denied and unavailable-device behavior.
+- Whether all modes currently consume the edited Buddy audio consistently.
+
+---
+
+## 4. Modes and musical capabilities
+
+The product should be organized around modes that provide distinct ways to work with the child's sounds. The list below reflects modes discussed or known to exist; it is not a claim that the final mode roster is closed.
+
+### Record and edit — Confirmed
+
+Capture sounds, then edit each part to the precise span assigned to a Buddy. This is the starting point for creating source material.
+
+### Beats — Existing mode; behavior needs verification
+
+A rhythm/beat-making space. The implementation has previously been observed to share audio buffers with Record; verify the current code and intended interaction before changing it.
+
+### Drums — Existing mode; behavior needs verification
+
+A percussion-focused space. A prior code inspection suggested synthesized fallback sounds may be used; verify whether and when those sounds are used, and ensure they do not silently substitute for user-created Buddy material.
+
+### Jam — Existing mode; behavior needs verification
+
+An improvisational/jamming space. A prior code inspection suggested hard-coded oscillators and a weak connection to recorded Buddy material. Verify the current implementation and define how Jam should use the child's sounds.
+
+### Piano — Existing mode; behavior needs verification
+
+A piano-oriented musical space. Preserve its distinct musical purpose while ensuring it fits the shared creative environment.
+
+### Singing / pitch practice — Discussed experience; implementation status needs verification
+
+A practice flow was described:
+1. The child taps a button to begin.
+2. A countdown gives them time to get ready.
+3. The child sings the musical phrase.
+4. The app plays back the phrase on piano.
+5. The child can retry or continue through a sequence represented by falling notes, with a familiar rhythm-game readability.
+6. A speed slider lets the child slow the material to a manageable pace.
+7. The intended top speed is the tempo at which the child originally sang the phrase. The slider allows them to slow it down; the experience may also begin slowly and increase as they demonstrate success.
+8. Visual feedback should build on the visual language already established in the app.
+
+**Open details:** exact scoring/feedback model, retry versus continue behavior, how the sung tempo is measured, and how speed adapts.
+
+### Mode roster — Open
+
+Recover the complete list of the nine destinations/modes discussed in the interview before treating this as a complete inventory. Do not invent missing mode names or assume that every discussed capability must be a separate mode.
+
+---
+
+## 5. Creative continuity and shared musical material
+
+### Confirmed
+
+Echo Pop should feel like one continuous creative environment, not a sequence of unrelated sessions.
+
+- Moving between modes should preserve the shared creative state.
+- Children should be able to build new music, move between modes, and continue experimenting without losing their work.
+- Sounds and musical material created in one place should be reusable or layerable elsewhere where that connection makes musical sense.
+- Each mode may create its own audiovisual artwork.
+- A child can deliberately save an individual artwork/creation to a library.
+- Saving an artwork does **not** end the broader creative session.
+- Children can continue moving between modes after saving and continue building on their music.
+
+### Open / needs definition
+
+- Which musical elements are global and which are mode-specific.
+- Whether mode changes preserve live playback, sequencer state, arrangement state, and temporary edits in every case.
+- How conflicts are handled when a source sound is edited after it has been used in another mode.
+- The exact boundary between a saved, named creation and the ongoing unsaved session.
+
+---
+
+## 6. Saving, Gallery, and sharing
+
+### Confirmed
+
+- The experience has three save slots.
+- Gallery is a distinct destination in the startup/navigation concept.
+- Individual audiovisual creations can be saved to a library without ending the current creative session.
+- Sharing should preserve the relationship between the music and its visual artwork. The discussed direction was to share a complete audiovisual creation as a video, rather than only an audio file or a static image.
+
+### Gallery deletion interaction — Confirmed
+
+Reuse the familiar Buddy drag-to-trash interaction:
+- Drag the item to the trash.
+- Pull it back to cancel.
+- Close the lid to finalize deletion.
+- The interaction should not require reading instructions.
+
+### Needs verification / open
+
+- Exact distinction between save slots and Gallery/library items.
+- Whether Gallery supports rename, duplicate, reorder, and preview.
+- Exact export/share format, quality, duration, and platform constraints.
+- Whether saved creations capture a snapshot of the music and artwork or remain linked to editable source material.
+
+---
+
+## 7. Visual and audio identity
+
+### Confirmed direction
+
+- Build on the visual language already established in the app.
+- Music-generated or music-responsive artwork is a central part of the experience, not an unrelated decoration.
+- Modes may have their own visual personality while still feeling like parts of the same product.
+- Visual feedback should make musical actions and changes feel legible and rewarding.
+- Avoid world-building or visual spectacle that distracts from making and experimenting with music.
+
+### Reference / open
+
+A Narita Boy reference was discussed in relation to visual direction. Recover the exact intended qualities from the original discussion before turning it into a prescriptive art direction. Do not assume the reference means copying its aesthetic.
+
+---
+
+## 8. Pause, level selection, and terminology
+
+### Confirmed
+
+- The screen currently called **Channels** functions as the **Level Select**.
+- “Channels” is leftover television language from an earlier concept.
+- The functionality should remain; the wording should eventually move toward an arcade-style term.
+- The user is not in a rush to make this wording change.
+
+### Needs verification
+
+- Inspect the current pause menu and actual behavior in each mode before documenting it as fact.
+- Verify the current menu options, navigation destinations, and audio pause/resume behavior.
+- A prior discussion mentioned Continue and Photo Mode (Coming Soon) in some contexts, but these should be checked against the current code rather than assumed to be universal.
+
+---
+
+## 9. Existing implementation — audit, not product decisions
+
+The following are preliminary observations from a prior code review. They are **not** confirmed product behavior and must be rechecked against the current default branch before implementation planning:
+
+- Startup appeared to trigger recording automatically.
+- A demo take appeared to be seeded but hidden until a recording action.
+- Record and Beats appeared to share audio buffers.
+- Drums appeared to have synthesized fallback audio.
+- Jam appeared to use hard-coded oscillators and to be disconnected from recorded Buddy material.
+- Piano was present in the codebase.
+
+For each observation, determine:
+1. What the code does now.
+2. Whether that behavior is intentional.
+3. What the intended product behavior is.
+4. What changes are required, if any.
+
+Do not mistake a code workaround or placeholder for an approved product decision.
+
+---
+
+## 10. Product decisions and unresolved questions
+
+### Confirmed decision register
+
+| Area | Decision |
+|---|---|
+| Product center | Music-making and experimentation, not world exploration |
+| Audience | Approximately ages 4 through adults |
+| New Game | Starts in Record |
+| Continue | Opens the last-opened mode |
+| Save slots | Three |
+| Mode navigation | Compact selector remains visible |
+| Recording | Child edits the exact audio span assigned to each Buddy |
+| Re-recording | Must not leave stale prior audio |
+| Buddies | Manifest differently across areas/modes |
+| Creative continuity | Mode switching preserves shared creative state |
+| Saved artwork | Saving an individual artwork does not end the session |
+| Gallery deletion | Drag to trash; pull back to cancel; close lid to confirm |
+| Channels | Existing Level Select function stays; name can change later |
+| Home World | Not confirmed; user considering cutting it |
+
+### Open decisions / recovery targets
+
+1. Recover the complete nine-mode/destination list from the original interview.
+2. Recover the missing question text and exact answers from the multi-part interview; do not infer option meanings from answer letters alone.
+3. Decide whether Home World is removed entirely.
+4. Define the shared creative state and mode-to-mode continuity contract.
+5. Define how each mode uses Buddy audio and how transformations/layers are shared.
+6. Confirm the save-slot, Gallery, and saved-creation relationship.
+7. Define fallback behavior for microphone/recording failures.
+8. Complete the pause-menu and audio-state audit.
+9. Confirm the full visual and audio direction, including the intended use of references.
+10. Audit each existing mode against the product intent and identify missing or placeholder functionality.
+
+---
+
+## 11. Working process and change control
+
+This document is the product-level baseline, not a substitute for detailed design specs or implementation tickets.
+
+For future work:
+- Read this document before proposing changes to Echo Pop.
+- Maintain a separate decision log when decisions are made or changed.
+- Use the status labels consistently.
+- Keep confirmed decisions intact unless the user explicitly changes them.
+- When a new decision has knock-on effects, identify the affected sections, modes, data/state contracts, and implementation areas.
+- Work in coherent product-level passes. Avoid turning every detail into a separate interview question.
+- Ask only when a decision materially blocks progress or when the source discussions do not establish the answer.
+- After a substantial discussion, update the outline and decision log before moving to an unrelated area.
+- Keep the outline, decision log, and implementation audit consistent with one another.
+
+## 12. Immediate next steps
+
+1. Recover and reconcile the full December 19–20 interview, especially the missing question wording and complete mode roster.
+2. Expand this reconstruction into the canonical product outline, preserving confirmed decisions and clearly marking unresolved ones.
+3. Create a dated decision log with the source conversation/date and rationale for each decision.
+4. Audit the current repository implementation against the outline, beginning with startup/navigation, Record/edit/Buddy audio, mode transitions, save slots, Gallery, and pause behavior.
+5. Review the resulting outline at the product level before turning it into implementation tasks.
+
+---
+
+**Baseline integrity note:** This reconstruction is intentionally conservative. Where the exact discussion or implementation evidence is unavailable, it says so rather than filling gaps with assumptions.
