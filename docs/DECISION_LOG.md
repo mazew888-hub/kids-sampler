@@ -225,3 +225,7 @@ The latest source comparison changes the priority of the investigation. The earl
 **Decision:** Stop adding Buddy diagnostics and compensating visibility patches. Reassess the intended fresh-open behaviour first, then decide whether the global gate is too broad or whether the startup/playback contract needs a different state transition. Do not change runtime code until that decision is clear and the intended behaviour is compared with the earlier checkpoint. `POOF.buds` and `arrived[i]` remain distinct lifecycle mechanisms, not reasons to patch the current symptom independently.
 
 **Evidence status:** source-discovered mechanism; strong hypothesis; device state not yet verified. No runtime changes made.
+
+## 2026-12-21 — Decision log reconciliation
+
+Compared the complete decision logs on `cleanup/record-legacy-removal` in `kids-sampler` and `sampler-preview`. Restored the December 20 Record cleanup, preview deployment incident/resolution, and CRT recording-start failure history that was present in the `kids-sampler` log but absent from `sampler-preview`. Retained the existing Buddy-visibility entries; the comparison found no additional preview-only decision-log entries. Both repositories now carry the same chronological decision record. This documentation reconciliation changes no product decisions and no runtime code.
