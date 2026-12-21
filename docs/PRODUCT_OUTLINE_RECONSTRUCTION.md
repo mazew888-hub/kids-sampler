@@ -138,10 +138,10 @@ A practice flow was described:
 
 ### Current nine-mode roster — recovered
 
-The nine destinations/modes identified in the project discussion and repository review are:
+The nine destinations/modes recovered from the product discussion are:
 
 1. **Record** — capture and edit source sounds.
-2. **Library** — saved material/creations; exact relationship to the Gallery concept needs confirmation.
+2. **Library** — a place for saved/favorited Buddy sounds; the current implementation uses it this way. It is not yet established as the Gallery for audiovisual creations.
 3. **Beats** — rhythm and beat creation.
 4. **Tunes / Piano** — instrument-based musical creation and piano play.
 5. **Drums** — percussion-focused creation.
@@ -150,7 +150,9 @@ The nine destinations/modes identified in the project discussion and repository 
 8. **Paint** — visual creation/response; clarify its relationship to music-generated artwork.
 9. **Songs** — longer-form composition and song-building; exact arrangement model needs definition.
 
-This is the recovered nine-destination roster, not a claim that every mode's detailed design is finished. Keep the names visible in the outline and resolve their purpose and connections at the product level rather than reopening the roster as a blank-slate interview.
+This is the **user-discussed destination set**, not an assertion that the current code's mode tray matches it one-for-one. The current code tray actually lists Record, Beats, Tunes, Piano, Drums, Jam, Paint Music, Song Maker, and DJ; Library is accessed as a shelf/destination outside that tray. The product roster groups Tunes/Piano together and includes Library. This discrepancy needs a deliberate product/terminology reconciliation, not a silent rename or deletion.
+
+The nine destinations' detailed designs are not all finished. Keep the recovered set visible and resolve purpose and connections at the product level rather than reopening the roster as a blank-slate interview.
 
 ---
 
@@ -200,7 +202,7 @@ Reuse the familiar Buddy drag-to-trash interaction:
 
 ### Needs verification / open
 
-- Exact distinction between save slots and Gallery/Library items.
+- Exact distinction between save slots, the Buddy-sound Library, and the audiovisual Gallery.
 - Whether Gallery supports rename, duplicate, reorder, and preview.
 - Exact export/share format, quality, duration, and platform constraints.
 - Whether saved creations capture a snapshot of the music and artwork or remain linked to editable source material.
@@ -243,6 +245,15 @@ Musical inspiration references discussed include **Mr Wobbles, Reggie Watts, and
 ---
 
 ## 9. Existing implementation — audit, not product decisions
+
+The initial repository review has now established several concrete implementation facts; see `docs/IMPLEMENTATION_AUDIT.md` for source paths and implications. Key gaps against the product direction:
+
+- The current app stores one creative state in IndexedDB, not three independently selectable save slots.
+- The current startup code loads that one saved state automatically (or seeds a demo take if none exists); the visible startup/Continue/New Game flow needs to be reconciled with the agreed session model.
+- The current mode variable initializes to Record; the saved state does not visibly include the active mode. Exact Continue restoration is therefore not implemented by the inspected state-save path.
+- The current Library stores favorite/reusable Buddy sounds. A separate audiovisual Gallery experience was not found in the inspected code.
+- Beats and Drums can access the parent app's Buddy/pad state; Jam is currently a standalone two-player prototype using generated tones and stand-in Buddy envelopes.
+- The user-discussed nine-destination set differs from the current nine-item mode tray (see Section 4).
 
 The following are preliminary observations from a prior code review. They are **not** confirmed product behavior and must be rechecked against the current default branch before implementation planning:
 
@@ -290,11 +301,12 @@ Do not mistake a code workaround or placeholder for an approved product decision
 1. Recover the remaining interview question wording and option meanings; preserve raw answer fragments without guessing what missing options meant.
 2. Decide whether Home World is removed entirely; it remains under consideration, not a committed feature.
 3. Define the shared creative state and mode-to-mode continuity contract.
-4. Define how each of the nine modes uses Buddy audio and how transformations/layers are shared.
-5. Resolve whether Library and Gallery are the same destination, separate destinations, or a naming mismatch.
-6. Define fallback behavior for microphone/recording failures.
-7. Complete the pause-menu and audio-state audit.
-8. Audit each existing mode against the product intent and identify missing or placeholder functionality.
+4. Reconcile the user-discussed destination set with the current mode tray, especially Library versus Gallery and Tunes versus Piano.
+5. Define how each mode uses Buddy audio and how transformations/layers are shared.
+6. Specify three save slots and exact Continue restoration, then compare against the single-state implementation.
+7. Define audiovisual Gallery creation, retention, and export behavior.
+8. Define fallback behavior for microphone/recording failures.
+9. Complete the pause-menu and audio-state audit.
 
 ---
 
