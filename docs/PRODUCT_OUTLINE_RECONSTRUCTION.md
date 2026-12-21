@@ -192,6 +192,37 @@ The nine destinations' detailed designs are not all finished. Keep the recovered
 
 ---
 
+## 4A. Mode architecture — responsibility map
+
+This is a product-level working map that separates each experience's intended creative role from what the current code already does. It is not a final interaction specification. The purpose is to prevent modes from collapsing into variations of the same activity while making their shared Buddy source material consistent.
+
+| Destination / experience | Intended creative responsibility | Current implementation evidence | Product status / unresolved boundary |
+|---|---|---|---|
+| **Record** | Capture sounds and edit the exact source span assigned to each Buddy. | Microphone recording, take editing, Buddy pads, trim handles, and auto-chopping exist. | Core responsibility confirmed. Verify the first-use experience, re-recording replacement, and source-buffer refresh across modes. |
+| **Library** | Keep and reuse favorite Buddy sounds as a source palette. | Separate Library stores reusable Buddy audio and metadata; it can preview, rename, reuse, and share/import audio. | Distinct from the audiovisual Gallery. Confirm whether Library is a mode destination, a dock/shelf utility, or both. |
+| **Beats** | Build and perform rhythmic patterns using the child's Buddy sounds. | Step sequencer uses the parent app's Buddy pads, beat patterns, tempo, and hit/save functions. | Core responsibility supported by current code. Define whether patterns are mode-specific state and how they are carried into Songs. |
+| **Tunes** | Build melodic patterns from Buddy sounds, using a visual note grid and selected Buddy source. | Eight-row melodic step grid; selecting a Buddy and placing notes triggers that pad at the selected pitch. | Core responsibility supported. Clarify how Tunes relates to Piano and whether they are separate destinations or one family of experiences. |
+| **Piano** | Play notes directly as an instrument, explore timbres, and use the keyboard as a musical surface. Singing a melody into the app and playing it back as falling notes is an additional practice/discovery path. | Keyboard, instrument/sound wheel, and microphone pitch-detection / hum-along flow exist. | Core role supported. The full practice flow (countdown, retry/continue, target tempo and adaptive speed) needs comparison with the agreed concept. |
+| **Drums** | Play Buddy sounds as a hands-on percussion instrument and create rhythmic performances. | Drum-pad performance and repeated rolls exist; it uses Buddy audio when available and contains synthesized fallback sounds. | Preserve the Buddy-first requirement. Any intentional synthesized instruments must be distinct and clearly presented, not silent substitutes for a child's recording. |
+| **Jam** | Improvise, experiment, and make music spontaneously, potentially with another player. | Current implementation is a two-player, turn-based ring prototype with generated tones and stand-in Buddy envelopes. | The prototype's two-player mechanic is an existing capability, not yet a fully reconciled product decision. Define whether Jam is free improvisation, turn-taking, collaborative composition, or supports more than one of these. |
+| **DJ** | Perform and transform recorded Buddy sounds through hands-on manipulation, playback, and effects. | Buddy-buffer playback, turntable/scratch interaction, pitch/reverse controls, and effects exist. | Strong fit with Buddy-source model. Define which transformations are attached to the Buddy and which remain local to DJ. |
+| **Paint Music / Paint** | Draw gestures that become musical events, connecting visual expression directly to sound. | Drawn strokes are converted into notes and played using a selected Buddy source. | Core interaction exists. Define what is saved as mode state and how the visual drawing contributes to an audiovisual Gallery creation. |
+| **Songs / Song Maker** | Assemble and revisit longer-form musical ideas using material created in other modes. | Stores up to eight tape/chapter snapshots of Beats and Tunes patterns; loading a tape restores those patterns into Beats and Tunes. | Strong foundation for composition. Define whether this is the primary long-form arrangement space, how it incorporates Piano/Jam/DJ/Paint material, and how complete audiovisual creations are captured. |
+
+### Navigation and roster reconciliation — Open
+
+The code currently exposes nine items in its mode tray: Record, Beats, Tunes, Piano, Drums, Jam, Paint Music, Song Maker, and DJ. The Buddy-sound Library is accessed separately from the dock.
+
+An earlier product-level reconstruction grouped **Tunes / Piano** together and counted **Library** among the nine destinations. We do not yet have the original interview wording that proves whether this was the intended final grouping. Do not silently force the current code's tray into the earlier reconstructed list, or vice versa.
+
+For now, keep these concepts separate in the architecture:
+- **Opening destinations:** New Game, Continue, Gallery.
+- **Creative modes in the current code:** the nine-item tray listed above.
+- **Buddy-sound Library:** a separate reusable-sound utility.
+- **Audiovisual Gallery:** the shared collection of saved complete creations.
+
+The remaining product decision is whether the final user-facing mode selector should retain all nine current tray items, combine Tunes and Piano, or make another deliberate grouping. This should be resolved after reviewing the mode responsibilities as a whole, not through isolated naming questions.
+
 ## 5. Creative continuity and shared musical material
 
 ### Confirmed
