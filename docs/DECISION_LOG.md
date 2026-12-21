@@ -42,6 +42,10 @@ This log records product decisions and material changes to the Echo Pop baseline
 | D-031 | Mode-specific Buddy treatment | Each mode remembers its own treatment of a Buddy. | Confirmed | Returning to a mode should restore that mode's treatment. |
 | D-032 | Transformation scope | Some transformations travel with the Buddy across modes; others remain specific to the mode where they were created. | Confirmed | Model transformation ownership explicitly; do not assume all effects are global or all are local. |
 | D-033 | Mode identity | Modes are distinct creative/listening experiences, not interchangeable interfaces for the same activity. | Confirmed | Define each mode's purpose and interaction identity while preserving shared Buddy source material. |
+| D-034 | Transformation initiation | The child initiates sound transformations; the app must not unexpectedly alter Buddy sounds. | Confirmed | No automatic/unexpected sound alterations. |
+| D-035 | Buddy-level edits | Edits that change the Buddy's sound travel with that Buddy across modes; original Buddy identity is preserved. | Confirmed | These are distinct from mode-specific instrument/environment treatments. |
+| D-036 | Mode-specific treatments | Instrument, performance, and environment treatments remain local to their mode; each mode remembers its own Buddy settings. | Confirmed | Returning to a mode restores its own treatment rather than requiring re-creation. |
+| D-037 | Silly Voices | Silly Voices transforms recorded Buddy sounds, not the child's live voice; examples discussed include Chipmunk, Dino, Robot, Alien, Echo Cave, and Backwards. | Confirmed concept; exact set and implementation open | Keep it distinct from live microphone/pitch practice; examples are not a locked final list. |
 
 ## 2026-12-20 — Mode responsibility mapping
 
@@ -49,7 +53,7 @@ A product-level responsibility map has been added to the outline, grounded in co
 
 ## 2026-12-20 — Shared source and transformation architecture
 
-The user's later clarification establishes that all modes use the current Buddy assignments; each mode remembers its own Buddy treatment; some transformations travel with the Buddy, while others remain mode-specific. This is the basis for an explicit source/state ownership model in the product outline. The exact transformation inventory and behavior when a Buddy source is re-recorded while transformed remain to be specified.
+The user's later clarification establishes that transformations are child-initiated; Buddy-level sound edits travel with the Buddy while mode-specific instrument/environment treatments stay local; each mode remembers its own Buddy settings; and original Buddy identity is preserved. Silly Voices transforms recorded Buddy audio rather than the child's live voice. The exact transformation inventory and behavior when a Buddy source is re-recorded while transformed remain to be specified.
 
 ## 2026-12-20 — Interview evidence requiring source recovery
 
