@@ -330,3 +330,22 @@ This explains how the CRT can remain visually idle with no permission prompt or 
 **Next:** Deploy the preview branch, open the newly versioned preview URL, and make one CRT recording attempt. Report the complete bubble text. If it still says only `TRY AGAIN!`, inspect whether another failure path is rendering that text before changing the recorder again.
 
 **Safety:** No changes to `main` or `release`; PR remains unmerged.
+
+### 17. Maintainability and hidden dependency review (2026-12-21)
+
+**User concern:** The user asked whether it is normal for individual code elements to be this fragile, whether the code should be structured to make dependencies and failures easier to understand, and whether this concern should be tracked.
+
+**Assessment:** Some browser-audio complexity is expected, particularly around iOS Safari microphone permissions, MediaRecorder lifecycle, AudioContext activation, and media-stream routing. However, the cleanup and recording investigation exposed avoidable maintainability risks: shared behavior was not clearly separated from the retired Record UI, dependencies were not obvious from the code boundaries, and a multi-step recording startup could fail without identifying which operation failed. These are not standards we should simply accept as normal.
+
+**Direction:** Treat this as a maintainability work item, not as permission for an immediate broad rewrite. After the current recording failure is diagnosed and the functional regression pass is complete, review the audio/recording architecture with these goals:
+
+- Make feature-specific UI and shared audio services clearly distinct.
+- Make dependencies between CRT, shared microphone capture, audio context, recorder lifecycle, and other modes explicit.
+- Give startup, failure, retry, and cleanup well-defined ownership and state transitions.
+- Preserve original errors and provide stage-specific diagnostics; avoid generic failure handling that hides the cause.
+- Identify shared functions and state before deleting or moving code; document why retained hooks/order dependencies exist.
+- Add focused regression checks for shared behavior before and after changes, especially recording, trim audition, undo, Buddy audio, mode switching, and Piano singing when that mode is available.
+
+**Current diagnostic status:** The cache-busting preview deployment for commit `a57f07837745be2f32ab60e0523555e21d81175d` completed successfully (GitHub Actions run `50752843401`, conclusion `success`). This confirms deployment only; it does not confirm the CRT recording issue is fixed. The next device test must establish whether the visible stage-specific diagnostic is now running and whether recording starts.
+
+**Priority:** Track as a P1 maintainability / regression-risk item. Do not undertake a broad refactor while the current recording failure is unresolved. Keep `main` and `release` untouched and the cleanup PR unmerged until the device regression checklist passes.
