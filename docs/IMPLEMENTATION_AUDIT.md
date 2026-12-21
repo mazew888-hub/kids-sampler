@@ -390,3 +390,18 @@ This explains how the CRT can remain visually idle with no permission prompt or 
 **Cache handling:** Bumped the CRT script URL to `crt.js?v=recerr2` in both the canonical cleanup branch and the Pages preview branch so Safari requests the updated diagnostic asset.
 
 **Next:** Confirm the preview deployment, then ask for one recording attempt and the compact bubble text. Do not change recorder configuration until this distinguishes a missing API from another constructor error.
+
+
+### 21. Restore CRT recording finalization after Record-screen removal (2026-12-21)
+
+**Root cause:** The CRT recorder assigns `rec.onstop = finishRec` in `crt.js`, but the `finishRec()` implementation had lived in the retired Record-screen section of `index.html`. Removing that screen also removed the finalizer while leaving the CRT reference intact. The callback lookup therefore throws a `ReferenceError` during recorder setup, before `rec.start()`. This matches the user's iPhone Safari result, `REF ERROR`, and the source history confirms the previous finalizer's role.
+
+**Restored ownership:** Moved the required finalization behavior into the CRT module: collect the MediaRecorder Blob, decode it to an AudioBuffer, downmix to mono Float32 audio, normalize the peak, snapshot the previous take, assign the new `S.take`, rebuild Buddy spans with `applyChop(false)`, refresh playback audio with `freshAudio()`, and start the CRT's own `crtSingBack()` sequence. The microphone tracks are stopped after capture. The retired Record screen remains removed; no old DOM or UI was restored.
+
+**Defensive handling:** The CRT now owns its recorder variables locally and checks that its finalizer exists before constructing the recorder. Finalization errors are logged and return the CRT to a retryable state rather than leaving it stuck in the stopped/recording flow.
+
+**Cache handling:** Bumped the CRT script URL to `crt.js?v=recfix1` in both cleanup branches.
+
+**Scope:** Targeted restoration of the existing recording-to-take pipeline. No MIME type or recorder options changed. No changes to `main` or `release`; the cleanup PR remains unmerged. Runtime recording and playback still require the user's device retest.
+
+**Next verification:** Confirm the Pages workflow succeeds, then test a fresh recording through the rainbow, Buddy creation, sing-back playback, and trim audition on iPhone Safari.
