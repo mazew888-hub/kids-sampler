@@ -50,8 +50,8 @@ The goal is not simply to provide a collection of isolated mini-games. The modes
 ### Confirmed
 
 - **New Game** starts in the **Record** experience.
-- **Continue** opens the **last-opened mode**.
-- There are **three save slots**.
+- **Continue** restores the **entire creative environment exactly where it was left off**, including the active mode and the work/settings in that session.
+- There are **three save slots**. Starting a New Game must not overwrite the other saved sessions.
 - A **compact mode selector remains visible** so the child can move between modes without having to return to a separate world or hub.
 - Record is the starting point for creating source material; the other modes are where children experiment with and play those sounds in different ways.
 
@@ -136,9 +136,21 @@ A practice flow was described:
 
 **Open details:** exact scoring/feedback model, retry versus continue behavior, how the sung tempo is measured, and how speed adapts.
 
-### Mode roster — Open
+### Current nine-mode roster — recovered
 
-Recover the complete list of the nine destinations/modes discussed in the interview before treating this as a complete inventory. Do not invent missing mode names or assume that every discussed capability must be a separate mode.
+The nine destinations/modes identified in the project discussion and repository review are:
+
+1. **Record** — capture and edit source sounds.
+2. **Library** — saved material/creations; exact relationship to the Gallery concept needs confirmation.
+3. **Beats** — rhythm and beat creation.
+4. **Tunes / Piano** — instrument-based musical creation and piano play.
+5. **Drums** — percussion-focused creation.
+6. **Jam** — improvisation and spontaneous musical exploration.
+7. **DJ** — sound manipulation and performance; exact intended interaction needs product-level definition.
+8. **Paint** — visual creation/response; clarify its relationship to music-generated artwork.
+9. **Songs** — longer-form composition and song-building; exact arrangement model needs definition.
+
+This is the recovered nine-destination roster, not a claim that every mode's detailed design is finished. Keep the names visible in the outline and resolve their purpose and connections at the product level rather than reopening the roster as a blank-slate interview.
 
 ---
 
@@ -170,9 +182,13 @@ Echo Pop should feel like one continuous creative environment, not a sequence of
 ### Confirmed
 
 - The experience has three save slots.
-- Gallery is a distinct destination in the startup/navigation concept.
+- **New Game** begins in Record and must preserve the other saved sessions.
+- **Continue** restores the entire creative environment exactly where it was left off, including the active mode and work/settings.
+- The project discussion refers to a personal **Gallery** for saved creations; the repository's mode roster includes **Library**. Whether Library and Gallery are the same destination or related parts of the experience needs a code/product terminology check.
 - Individual audiovisual creations can be saved to a library without ending the current creative session.
-- Sharing should preserve the relationship between the music and its visual artwork. The discussed direction was to share a complete audiovisual creation as a video, rather than only an audio file or a static image.
+- Gallery is for personal, on-device viewing and audiovisual sharing/export. It is **not** a public community gallery or social network.
+- Sharing should preserve the relationship between the music and its visual artwork. The accepted direction is to share a complete audiovisual creation, not only an audio file or static image.
+- The creation experience should support multiple saved creations without requiring children to manage files manually.
 
 ### Gallery deletion interaction — Confirmed
 
@@ -184,7 +200,7 @@ Reuse the familiar Buddy drag-to-trash interaction:
 
 ### Needs verification / open
 
-- Exact distinction between save slots and Gallery/library items.
+- Exact distinction between save slots and Gallery/Library items.
 - Whether Gallery supports rename, duplicate, reorder, and preview.
 - Exact export/share format, quality, duration, and platform constraints.
 - Whether saved creations capture a snapshot of the music and artwork or remain linked to editable source material.
@@ -203,7 +219,9 @@ Reuse the familiar Buddy drag-to-trash interaction:
 
 ### Reference / open
 
-A Narita Boy reference was discussed in relation to visual direction. Recover the exact intended qualities from the original discussion before turning it into a prescriptive art direction. Do not assume the reference means copying its aesthetic.
+The art direction is strongly tied to **Narita Boy** as a reference. This is an influence for the visual language, not an instruction to copy its aesthetic. The shared Echo Pop identity should hold across the product while each mode has its own visual personality. The artwork is created by the music: it reacts live, moving, shifting, and forming as the music develops into a distinctive audiovisual piece.
+
+Musical inspiration references discussed include **Mr Wobbles, Reggie Watts, and Aaron Batzdorff**, particularly for unexpected combinations, improvisation/spontaneous discovery, and rich, unusual textures.
 
 ---
 
@@ -254,30 +272,29 @@ Do not mistake a code workaround or placeholder for an approved product decision
 | Product center | Music-making and experimentation, not world exploration |
 | Audience | Approximately ages 4 through adults |
 | New Game | Starts in Record |
-| Continue | Opens the last-opened mode |
-| Save slots | Three |
+| Continue | Restores the entire creative environment exactly where it was left off |
+| Save slots | Three; New Game must preserve the other saved sessions |
 | Mode navigation | Compact selector remains visible |
 | Recording | Child edits the exact audio span assigned to each Buddy |
 | Re-recording | Must not leave stale prior audio |
 | Buddies | Manifest differently across areas/modes |
 | Creative continuity | Mode switching preserves shared creative state |
-| Saved artwork | Saving an individual artwork does not end the session |
+| Saved artwork | Saving an individual audiovisual creation does not end the session |
+| Gallery | Personal on-device gallery plus audiovisual sharing/export; no public community gallery |
 | Gallery deletion | Drag to trash; pull back to cancel; close lid to confirm |
 | Channels | Existing Level Select function stays; name can change later |
 | Home World | Not confirmed; user considering cutting it |
 
 ### Open decisions / recovery targets
 
-1. Recover the complete nine-mode/destination list from the original interview.
-2. Recover the missing question text and exact answers from the multi-part interview; do not infer option meanings from answer letters alone.
-3. Decide whether Home World is removed entirely.
-4. Define the shared creative state and mode-to-mode continuity contract.
-5. Define how each mode uses Buddy audio and how transformations/layers are shared.
-6. Confirm the save-slot, Gallery, and saved-creation relationship.
-7. Define fallback behavior for microphone/recording failures.
-8. Complete the pause-menu and audio-state audit.
-9. Confirm the full visual and audio direction, including the intended use of references.
-10. Audit each existing mode against the product intent and identify missing or placeholder functionality.
+1. Recover the remaining interview question wording and option meanings; preserve raw answer fragments without guessing what missing options meant.
+2. Decide whether Home World is removed entirely; it remains under consideration, not a committed feature.
+3. Define the shared creative state and mode-to-mode continuity contract.
+4. Define how each of the nine modes uses Buddy audio and how transformations/layers are shared.
+5. Resolve whether Library and Gallery are the same destination, separate destinations, or a naming mismatch.
+6. Define fallback behavior for microphone/recording failures.
+7. Complete the pause-menu and audio-state audit.
+8. Audit each existing mode against the product intent and identify missing or placeholder functionality.
 
 ---
 
@@ -307,3 +324,51 @@ For future work:
 ---
 
 **Baseline integrity note:** This reconstruction is intentionally conservative. Where the exact discussion or implementation evidence is unavailable, it says so rather than filling gaps with assumptions.
+
+
+## 13. Recovered interview evidence (partial)
+
+This section preserves answer evidence where the full original question wording has not yet been recovered. Letter answers are not interpreted without their corresponding option text.
+
+### Round 1
+
+- Audience: “Probably 4 through adults.”
+- Answers recorded: Q1 A, Q2 B, Q3 A. The exact question wording and option meanings are not currently available in the recovered context.
+
+### Round 2
+
+**Q1 — capabilities to excel at (multiple selections):**
+- Making melodies.
+- Building compositions and songs.
+- Creating rhythms and beats.
+- Combining sounds.
+- Unexpected sounds and combinations.
+- Manipulating sounds.
+- Improvising and jamming.
+- Recording and transforming everyday sounds.
+- Unusual musical textures.
+
+**Q2 — desired musical character:**
+- Selected **D**, meaning the music should be able to move among all three qualities: playful/surprising/chaotic; musical/harmonious; and strange/unconventional.
+
+**Q8 — recovered answer fragment:**
+- Answer: “Not always.”
+- Related clarification: Piano is a musical-instrument mode; Buddies are one way to manipulate piano sounds. The art is created by the music and moves, shifts, and forms with it.
+- The original Q8 wording is not currently available, so do not infer the precise proposition to which “Not always” referred.
+
+### Round 3
+
+- Recorded selections: Q10 C, Q11 C, Q12 A, Q13 C, Q14 C.
+- Exact question wording and option meanings are not currently available in the recovered context. Preserve these as raw answer evidence only.
+
+### Additional interview direction recovered
+
+- Music is the playground, not the world.
+- Mode capabilities should be apparent and immediately usable; hidden discoveries can deepen the experience over time.
+- The core experience should be excellent without requiring the child to discover hidden features first.
+- Modes should be distinct, with connections between them where those connections make sense.
+- Real-time musical play, editing/arranging, saving, sharing, cross-mode development, and responsive visual reactions all matter.
+- Visuals should amplify the music, not compete with it.
+- Musical inspirations: Mr Wobbles, Reggie Watts, and Aaron Batzdorff.
+
+**Recovery limitation:** The available conversation summaries do not currently contain the exact wording for every interview question or all answer options. This is intentionally recorded as missing evidence rather than reconstructed from letter selections.
