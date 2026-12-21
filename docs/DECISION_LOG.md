@@ -135,3 +135,14 @@ The user reports that the CRT Record stage reaches the microphone interaction bu
 Source comparison between the original checkpoint and cleanup branch found no changes to the CRT `startFlow()` sequence, shared `getMic()`, or startup `primeMic()`. The recording flow awaits `getUserMedia()` before showing its countdown; a pending permission request would therefore leave the CRT apparently idle without reaching the normal rejection message. This is a diagnostic hypothesis, not a confirmed root cause.
 
 The recording-start manual test is now marked failed. The cleanup PR must remain unmerged until this is diagnosed and the full recording path passes on device.
+
+
+## 2026-12-21 — CRT Buddy visibility restored; sing-back travel animation still unresolved
+
+The user retested the deployed `buddycheck6` preview and reports that Buddies now appear after a delay, but do not visibly animate into their positions. This is a real improvement over the prior empty/hidden state: Buddy rendering eventually occurs. It does **not** yet prove that the intended travel animation is running.
+
+Code inspection identified a direct-reveal fallback in `ride(i, run)`: when the first sound segment is missing, or when the sing-back run token is no longer current, the function marks the Buddy as arrived and redraws it immediately instead of creating the pop-up / rainbow-travel / landing effects. These two causes currently share one condition and are not yet distinguished by the visible diagnostic. This is a leading investigation path, not a confirmed root cause.
+
+Next investigation: record the fallback reason per Buddy and trace the scheduled `ride()` call, its source segment geometry, and the animation effect lifecycle. Do not change the intended motion or simply force an animation until the cause is established. The next device test should follow a meaningful code/diagnostic change and report the full diagnostic result.
+
+Maintain a chronological progress record for every material user-observed improvement, code finding, diagnostic change, deployment, and regression. Keep `kids-sampler` and `sampler-preview` synchronized on `cleanup/record-legacy-removal`; keep `main` and `release` untouched.
