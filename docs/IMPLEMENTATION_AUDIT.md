@@ -374,4 +374,6 @@ This explains how the CRT can remain visually idle with no permission prompt or 
 
 **Commits:** kids-sampler `crt.js`: `2ff7c8781d3d38558aa8aecd6a18cb4454378736`; kids-sampler `index.html`: `d4a09fde47929cf640ec814d479649bfb478b3ac`; sampler-preview `crt.js`: `d4bcf83f38626d980392a8ab6daadcfa96e56c49`; sampler-preview `index.html`: `ede9a76d2a950973f5b33c9a475b8df2ab578c81`.
 
-**Next:** Deploy the Pages branch and ask the user to make one recording attempt. The exact exception name should determine the next investigation; do not select a MIME type or alter the recorder pipeline before that result is known.
+**Deployment:** The sampler-preview Pages build and deploy completed successfully in workflow run `50755787560` (all three jobs succeeded). The deployed preview uses the fresh script URL `crt.js?v=recerr1`. Preview URL: `https://mazew888-hub.github.io/sampler-preview/?v=recerr1`.
+
+**Next:** Ask the user to make one recording attempt and report the exact exception text. That name should determine the next investigation; do not select a MIME type or alter the recorder pipeline before that result is known.
