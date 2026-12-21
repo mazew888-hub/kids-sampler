@@ -98,7 +98,7 @@ The transformation model has two scopes:
 
 Each mode remembers its own Buddy settings/treatment. Returning to a mode should restore that mode's treatment rather than forcing the child to rebuild it.
 
-A discussed example is **Silly Voices**, which transforms the Buddy's recorded sound (not the child's live voice), with possible treatments such as Chipmunk, Dino, Robot, Alien, Echo Cave, and Backwards. These are examples from the discussion, not a final locked list or proof that the feature is currently implemented.
+A prior assistant summary described a **Silly Voices** concept for transforming recorded Buddy sound rather than the child's live voice, with examples such as Chipmunk, Dino, Robot, Alien, Echo Cave, and Backwards. However, the current code explicitly comments that Silly Voices was removed on December 18. Treat its return and exact transformation set as **unresolved**, not as a confirmed feature requirement. Do not conflate it with Piano's instrument choices or the current app-wide Cave/Radio/Underwater effects.
 
 This establishes the following state model:
 
@@ -464,7 +464,7 @@ This section preserves answer evidence where the full original question wording 
 - Transformations are child-initiated; the app must not unexpectedly alter a Buddy's sound.
 - Buddy-level sound edits travel with the Buddy, while mode-specific instrument/environment treatments stay with their mode.
 - Each mode remembers its own Buddy settings/treatment; the original Buddy identity is preserved.
-- Silly Voices transforms recorded Buddy sounds rather than the child's live voice; discussed examples include Chipmunk, Dino, Robot, Alien, Echo Cave, and Backwards.
+- A prior summary described Silly Voices as transforming recorded Buddy sounds, not live voice; current code comments say Silly Voices was removed December 18. Whether to restore it is unresolved.
 - Modes are distinct listening/creative experiences rather than interchangeable views of one sound player.
 
 - Music is the playground, not the world.
