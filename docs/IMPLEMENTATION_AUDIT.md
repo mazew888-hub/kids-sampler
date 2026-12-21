@@ -229,3 +229,18 @@ The user's statement that the preview “Works!” refers to the page loading, n
 Compared the preview repository's working `index.html` with the canonical `kids-sampler` cleanup branch. The preview contained one additional `</style>` immediately before `<div id="fx"></div>`; this was the confirmed markup difference associated with the black-page fix. Ported that exact correction to `kids-sampler` branch `cleanup/record-legacy-removal` in commit `69b74746fc5757a257cbccf0e433c1948551b3f5`. No changes were made to `main` or `release`.
 
 The preview loading confirmation validates the preview deployment only. The canonical cleanup branch still requires a fresh Pages deployment or equivalent preview and device regression. Do not mark functional Record tests as passed until the user tests them.
+
+
+### 9. CRT recording-start failure observed on device (2026-12-20)
+
+**User-observed result:** The preview reaches the CRT Record stage, but the microphone remains idle when recording should begin. No rainbow appears and no on-screen error is shown. This is recorded as a failed manual test, not a pass.
+
+**Source trace:**
+- CRT tap handling calls `startFlow()`.
+- `startFlow()` awaits the shared `getMic()` / `getUserMedia()` request before it schedules the 3-2-1-GO countdown and calls `beginRec(stream)`.
+- If the microphone request rejects, the code should show “I NEED EARS!”; if the request remains pending, the countdown and recording never begin and no catch message is shown.
+- The corresponding `startFlow()`, `getMic()`, and startup `primeMic()` implementations were compared between `checkpoint/record-before-cleanup-2026-12-20` and `cleanup/record-legacy-removal`; these sections are unchanged. The legacy Record removal did not directly alter this path.
+
+**Leading hypothesis (not confirmed):** The browser microphone request is remaining pending or being blocked during the startup/permission handoff. The startup screen also calls `primeMic()` shortly after the initial press; that permission-preflight interaction should be investigated alongside the later CRT recording request.
+
+**Status:** Recording-start regression reproduced by user. Root cause not yet established. Do not merge. Next diagnostic is to establish whether the browser presents a microphone permission prompt at the point of failure, then instrument or correct the permission handoff without masking errors.
