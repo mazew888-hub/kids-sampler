@@ -1,3 +1,26 @@
+# Core Working Principle — Reconsider the Change Before Repairing Its Fallout
+
+When a change causes broad regressions, do not automatically treat each symptom as a separate defect to patch. A growing chain of fixes is evidence that the original change, its scope, or its assumptions may be wrong.
+
+**Stop and reconsider the initiating change before adding more repairs.** Use the saved known-good baseline as the comparison point. Reconstruct the original intent, identify the first change after the baseline, and compare its actual scope and dependencies with the intended outcome. Separate the essential goal from behaviors that were bundled into the implementation. If the approach is unsound, return to the baseline (or a clean branch from it) and design a smaller, different change.
+
+Working rules:
+
+1. **Protect the baseline.** Treat the saved live version as the known-good reference. Never overwrite it or use it as an experimental workspace.
+2. **Find the first divergence.** Trace the actual commit history from the baseline forward. Do not assume the latest visible symptom or a later patch is the root cause.
+3. **Question the design, not just the symptoms.** Ask whether the initiating edit was too broad, coupled unrelated behaviors, changed ownership/lifecycle assumptions, or relied on an unsafe premise.
+4. **Do not accumulate compensating patches.** Pause runtime fixes while the original change is under review. A patch is justified only when evidence shows it addresses an independent defect or is part of a deliberately redesigned solution.
+5. **Preserve the goal; be willing to replace the implementation.** Define the smallest behavior change that achieves the original intent with the fewest dependencies and side effects.
+6. **Validate in stages.** Make one coherent, isolated change; review its diff; run focused checks; deploy to preview; then test on the target device. Do not stack another change on an unverified one.
+7. **Keep evidence explicit.** Label findings as user-observed, source-discovered, hypothesis, implemented, deployed, or device-verified. Never promote a hypothesis to a root cause without evidence.
+8. **Record the reasoning as we go.** Update this audit and the decision log at each meaningful milestone, including rejected approaches and why they were rejected.
+
+**Decision test:** If returning to a working state requires a growing number of repairs, stop. Revisit the earliest relevant change and redesign it instead of digging deeper into the consequences.
+
+This principle governs cleanup and regression work on cleanup/record-legacy-removal. Keep the known-good baseline and main/release untouched.
+
+---
+
 # Echo Pop — Initial Implementation Audit
 
 **Audit date:** 2026-12-20  
@@ -171,3 +194,420 @@ The current app uses an iframe for Beats, Drums, and Jam. The parent app hides w
 ---
 
 **Audit integrity note:** Findings above are based on source inspection of the current default branch, not runtime/device testing. Absence in the inspected paths is recorded as “not found,” not proof that no related implementation exists elsewhere.
+
+
+## 8. Record legacy-removal cleanup — branch-specific audit (2026-12-20)
+
+**Scope:** Isolated branch `cleanup/record-legacy-removal`; not the original default or release branch.
+
+### Changes made
+
+- Removed the retired standalone Record screen markup, its hidden compatibility controls, Record-only CSS, legacy microphone/MediaRecorder pipeline, waveform rendering, and drag-to-bin editing code from `index.html`.
+- Removed the empty legacy screen from routing and the old Record-route waveform draw call.
+- Retained the CRT as the Record experience; the CRT's `cur === 'record'` visibility contract and `recHero` startup behavior remain.
+- Retained shared microphone/audio helpers required by CRT recording and Piano singing practice: `getMic()`, `primeSpareAudio()`, and `freshAudio()`.
+- Retained CRT sound segmentation/editing and undo dependencies: `autoChop()`, `applyChop()`, `undoStack`, `snap()`, and `undoTake()`.
+- Retained the `renderRecord()` no-op refresh hook and its original position in `renderAll()`. The CRT render wrapper still uses this hook to redraw at the established point in the render sequence.
+- Changed the CRT undo pointer path to call `undoTake()` directly instead of invoking the removed hidden `#undo` control.
+- Updated trim audition behavior in `crt-edit.js`: on release after moving a trim edge, audition the selected span once; tapping the highlighted range auditions it once; tapping the Buddy continues to audition once. This is not continuous looping.
+
+### Source-level verification performed
+
+- Retired Record DOM IDs and old Record-only CSS selectors were checked for removal.
+- Legacy recorder/waveform/drag-edit code paths were checked for removal.
+- Shared microphone helpers, CRT chop/edit, undo state, startup flags, routing, render hook ordering, and CRT redraw wrapper were checked for preservation.
+- References to removed hidden controls were checked; the CRT undo path was updated to avoid the removed button.
+- JavaScript syntax compilation passed for the seven inline scripts inspected across `index.html`, `crt.js`, `boot.js`, `crt-edit.js`, and `crt-lib.js`.
+- No automated test suite or browser-test configuration was found in the inspected repository.
+
+### Preview-only startup correction
+
+The separate Pages preview initially showed a black screen. A missing closing `</style>` tag was found and corrected in the preview repository's `index.html` immediately before the `#fx` element. The preview commit `9ab5032fa6bf1eadedc663affe10c93d22bef6ed` deployed successfully (Actions run `50747430613`). The user then confirmed that the preview loads on their phone.
+
+**Important boundary:** This HTML correction was made in `mazew888-hub/sampler-preview`, not yet in this canonical repository branch. Compare the exact markup and tag order before porting it; do not infer that balanced tag counts alone prove correct placement.
+
+### Test status and remaining work
+
+| Test / check | Status |
+|---|---|
+| Preview deploy completed | Passed |
+| Preview loads on user's phone | Passed — user confirmed |
+| Source-level cleanup checks | Passed |
+| JavaScript syntax compilation | Passed |
+| CRT startup and opening interaction | Not yet functionally regression-tested |
+| Record a new take | Not yet regression-tested |
+| Trim-edge release plays selected span once | Not yet regression-tested on device |
+| Tap highlighted span plays once | Not yet regression-tested on device |
+| Tap Buddy plays once | Existing behavior; recheck in regression pass |
+| Buddy audio across other modes | Not yet regression-tested |
+| Save/reopen creations | Not yet regression-tested |
+| Preview-only style correction reconciled into canonical cleanup branch | Pending |
+| Final PR review / merge | Pending; do not merge yet |
+
+The user's statement that the preview “Works!” refers to the page loading, not completion of the functional checklist above. Keep source inspection, deployment status, and device-tested behavior clearly distinguished.
+
+
+### Follow-up: canonical cleanup branch startup fix (2026-12-20)
+
+Compared the preview repository's working `index.html` with the canonical `kids-sampler` cleanup branch. The preview contained one additional `</style>` immediately before `<div id="fx"></div>`; this was the confirmed markup difference associated with the black-page fix. Ported that exact correction to `kids-sampler` branch `cleanup/record-legacy-removal` in commit `69b74746fc5757a257cbccf0e433c1948551b3f5`. No changes were made to `main` or `release`.
+
+The preview loading confirmation validates the preview deployment only. The canonical cleanup branch still requires a fresh Pages deployment or equivalent preview and device regression. Do not mark functional Record tests as passed until the user tests them.
+
+
+### 9. CRT recording-start failure observed on device (2026-12-20)
+
+**User-observed result:** The preview reaches the CRT Record stage, but the microphone remains idle when recording should begin. No rainbow appears and no on-screen error is shown. This is recorded as a failed manual test, not a pass.
+
+**Source trace:**
+- CRT tap handling calls `startFlow()`.
+- `startFlow()` awaits the shared `getMic()` / `getUserMedia()` request before it schedules the 3-2-1-GO countdown and calls `beginRec(stream)`.
+- If the microphone request rejects, the code should show “I NEED EARS!”; if the request remains pending, the countdown and recording never begin and no catch message is shown.
+- The corresponding `startFlow()`, `getMic()`, and startup `primeMic()` implementations were compared between `checkpoint/record-before-cleanup-2026-12-20` and `cleanup/record-legacy-removal`; these sections are unchanged. The legacy Record removal did not directly alter this path.
+
+**Leading hypothesis (not confirmed):** The browser microphone request is remaining pending or being blocked during the startup/permission handoff. The startup screen also calls `primeMic()` shortly after the initial press; that permission-preflight interaction should be investigated alongside the later CRT recording request.
+
+**Status:** Recording-start regression reproduced by user. Root cause not yet established. Do not merge. Next diagnostic is to establish whether the browser presents a microphone permission prompt at the point of failure, then instrument or correct the permission handoff without masking errors.
+
+
+### 10. Follow-up: no microphone permission prompt (2026-12-20)
+
+**Additional user observation:** At the failed CRT recording interaction, iOS shows no microphone permission prompt.
+
+**More precise source finding:**
+- The startup `primeMic()` in `boot.js` may set `window.__micOK=true` solely because `navigator.permissions.query({name:'microphone'})` reports `granted`; that path returns without acquiring a live microphone stream.
+- Later, `startFlow()` copies that flag into `MICOK=true` before requesting a stream.
+- The 650 ms “TAP ALLOW!” waiting indicator is conditional on `!MICOK`, so this preflight flag suppresses the only visible waiting feedback even if the subsequent `getUserMedia()` call has not resolved.
+- The actual countdown and `beginRec(stream)` are scheduled only after `getUserMedia()` resolves.
+
+This explains how the CRT can remain visually idle with no permission prompt or waiting message while the stream request is unresolved. It does not yet prove why the request is unresolved on the user's device. The cleanup branch and checkpoint share this same code, so this behavior predates the legacy-screen removal.
+
+**Next diagnostic:** Verify whether the shared microphone capture works from Piano singing practice. That separates a general browser/device microphone problem from the CRT recording flow. No code change has been made pending this check.
+
+
+### 11. Follow-up: live app microphone works; Piano unavailable (2026-12-20)
+
+**Additional user clarification:** The microphone works in the current live app. Piano is temporarily unavailable because it is marked “coming soon” during ongoing updates, so Piano singing practice cannot be used as a diagnostic at this time.
+
+**Diagnostic consequence:** A general microphone hardware failure is unlikely. The remaining comparison is between the live app's working browser context and the preview's failing CRT flow. The earlier stale-readiness-flag finding remains a valid explanation for missing feedback, but it is not by itself proof of the stream-request root cause.
+
+**Next diagnostic:** Establish whether the preview was opened in Safari or in an in-app browser. Browser/webview permission behavior and origin-specific microphone permission can differ even when the application code is identical. No code change has been made; do not merge.
+
+
+### 12. Follow-up: preview opened in Safari (2026-12-20)
+
+**Additional user clarification:** The failing preview was opened in Safari on iPhone, not ChatGPT's in-app browser.
+
+**Diagnostic consequence:** An in-app webview limitation is not the explanation. The live app's microphone works in Safari, but the preview is a different web origin, so its site-specific microphone permission may differ. The unresolved microphone stream request and stale readiness-flag feedback suppression remain the leading code-level concerns; neither is confirmed as the root cause.
+
+**Next diagnostic:** Check Safari's microphone permission for the preview site itself (Safari address-bar aA menu → Website Settings → Microphone). Record whether it is Ask, Allow, or Deny before changing code.
+
+### 13. Follow-up: countdown completes but recording state never appears (2026-12-20)
+
+**Additional user observation:** With Safari's microphone permission for the preview set to **Allow**, the user retested. The CRT displays the full **3-2-1-GO** countdown, but after GO the screen remains unchanged: the microphone sits alone, with no rainbow or recording animation and no visible error.
+
+**Diagnostic correction:** This observation supersedes the earlier leading hypothesis that the preview's getUserMedia() request is still pending before the countdown. The countdown is scheduled only after getMic() resolves, so the stream request has progressed far enough for the flow to reach the post-countdown handoff. The current failure boundary is therefore immediately after GO, at or within beginRec(stream), rather than the initial permission request.
+
+**Source trace / leading hypothesis (not confirmed):**
+- beginRec(stream) creates and starts the MediaRecorder, creates the analyser used for microphone-level/rainbow feedback, connects audio nodes, and only then changes the CRT mode to rec.
+- The inspected sequence has no encompassing error handling around those operations. If an operation throws before the mode change, the countdown can finish while the UI remains on the idle microphone state, with no useful visible error.
+- This sequence is a strong match for the reported symptom, but the exact failing operation has not been identified. The absence of a rainbow alone does not establish whether the recorder, analyser, audio graph, or state transition is failing.
+
+**Status:** Manual device test failed after countdown. Safari microphone permission is confirmed Allow. Initial permission-prompt / pending-request theory is no longer the leading explanation for this specific attempt. Root cause remains unconfirmed. No code has been changed.
+
+**Next action:** On cleanup/record-legacy-removal only, add targeted error handling and diagnostic feedback around the post-GO beginRec(stream) startup sequence. Capture which operation fails and ensure the user sees a clear failure state rather than a silent idle screen. If adding a timeout or handling late asynchronous results, stop any stream tracks that arrive after the attempt has been abandoned. Then deploy a fresh preview and retest on the user's iPhone. Keep main and release untouched; keep the PR unmerged until the full device regression passes.
+
+### 14. Targeted post-GO failure containment added (2026-12-20)
+
+**Change:** Added a try/catch around the GO-to-beginRec(stream) handoff in crt.js on cleanup/record-legacy-removal. If synchronous recorder/audio-graph/initialization work throws, the code now logs the exception with a [CRT] recording-start prefix, stops an active partial MediaRecorder without invoking normal take finalization, stops the acquired stream tracks, clears recorder references, returns the CRT to its resting state, and shows a visible TRY AGAIN! message.
+
+**Scope boundary:** This is diagnostic containment, not a confirmed root-cause fix. It does not yet identify which browser API operation fails; the browser console error will identify the thrown exception on a device with remote inspection available. The normal recording path is unchanged when beginRec() succeeds.
+
+**Commits:** kids-sampler cleanup branch: 1d16448abdedb480bc89961afe99cfa6afe76250. The same handoff guard was copied to the separate sampler-preview repository main branch: d1110dd7da4e38d42bef0bfbb7886b2ab92d7923.
+
+**Verification status:** Source change is present in both branches. Device behavior and JavaScript runtime execution are not yet verified. Preview deployment status is pending confirmation. Do not mark recording as fixed or merge the cleanup PR until the user retests the deployed preview and the remaining regression checklist passes.
+
+**Next:** Confirm the sampler-preview Pages deployment for commit d1110dd7da4e38d42bef0bfbb7886b2ab92d7923, then ask the user to retry one recording. If it still fails, the visible TRY AGAIN! message confirms the guarded startup threw; retrieve the Safari console exception if possible and fix the specific failing operation rather than broadening the workaround.
+
+**Preview branch correction:** The Pages source is `sampler-preview` branch `cleanup/record-legacy-removal`, not `main`. The guard is present on the Pages source branch in commit `3e2f849b2a2b539ffc2aea931aed18ca70be113e`. A temporary copy made on the non-Pages `main` branch was reverted in commit `2626bd0711d8ce7264c718772a4a57991e9a0579`; `sampler-preview` main is back to its prior `crt.js` content. No deployment run was returned for the Pages-branch commit, so deployment is not yet confirmed.
+
+
+### 15. Post-GO startup stage instrumentation (2026-12-20)
+
+**User retest:** After the visible TRY AGAIN! containment was deployed to the preview, the user reports the countdown runs, then the microphone returns to its idle angry-face state with TRY AGAIN!. Tapping the microphone repeats the countdown and returns to the same failure state. This confirms the guarded synchronous `beginRec(stream)` call is throwing on the tested preview; retry is re-entering the same failing startup path.
+
+**Change:** Added a lightweight stage marker immediately before each startup operation. On failure, the Safari-visible bubble now identifies the failing stage: `RECORDER`, `RECORDER START`, `AUDIO CONTEXT`, `MIC SOURCE`, `AUDIO ROUTE`, or `RECORD UI`. The console error also includes the stage and original exception. Existing cleanup of partial recorder state and microphone tracks remains in place. Normal successful recording behavior is unchanged.
+
+**Scope:** This is diagnostic instrumentation, not a root-cause fix. It narrows the failing operation without requiring the user to access Safari's remote console. No root cause is claimed until the stage is reported. Only `cleanup/record-legacy-removal` is changed; `main` and `release` remain untouched. Do not merge until recording and the remaining regression checks pass.
+
+**Next:** Confirm the Pages deployment of the instrumented preview branch, then ask the user to make one attempt and report the exact text after `TRY AGAIN:`.
+
+
+### 16. Safari cache-busting for stage diagnostics (2026-12-21)
+
+**User retest:** After the instrumented preview deployment, the user still reports the original plain `TRY AGAIN!` text rather than `TRY AGAIN: <stage>`. The deployed `crt.js` source contains the stage-specific bubble, so the plain message is inconsistent with the instrumented file being executed.
+
+**Finding:** The HTML loaded `crt.js` from an unversioned URL (`crt.js`). A page-level query string does not guarantee that Safari will re-fetch that separate JavaScript asset. A cached pre-instrumentation `crt.js` is therefore a plausible explanation; it is not yet proven.
+
+**Change:** Add a commit-specific query string to the CRT script URL in both the cleanup source branch and the Pages preview branch: `crt.js?v=3341cdf`. This forces a distinct asset URL for the diagnostic build without changing recording logic.
+
+**Next:** Deploy the preview branch, open the newly versioned preview URL, and make one CRT recording attempt. Report the complete bubble text. If it still says only `TRY AGAIN!`, inspect whether another failure path is rendering that text before changing the recorder again.
+
+**Safety:** No changes to `main` or `release`; PR remains unmerged.
+
+### 17. Maintainability and hidden dependency review (2026-12-21)
+
+**User concern:** The user asked whether it is normal for individual code elements to be this fragile, whether the code should be structured to make dependencies and failures easier to understand, and whether this concern should be tracked.
+
+**Assessment:** Some browser-audio complexity is expected, particularly around iOS Safari microphone permissions, MediaRecorder lifecycle, AudioContext activation, and media-stream routing. However, the cleanup and recording investigation exposed avoidable maintainability risks: shared behavior was not clearly separated from the retired Record UI, dependencies were not obvious from the code boundaries, and a multi-step recording startup could fail without identifying which operation failed. These are not standards we should simply accept as normal.
+
+**Direction:** Treat this as a maintainability work item, not as permission for an immediate broad rewrite. After the current recording failure is diagnosed and the functional regression pass is complete, review the audio/recording architecture with these goals:
+
+- Make feature-specific UI and shared audio services clearly distinct.
+- Make dependencies between CRT, shared microphone capture, audio context, recorder lifecycle, and other modes explicit.
+- Give startup, failure, retry, and cleanup well-defined ownership and state transitions.
+- Preserve original errors and provide stage-specific diagnostics; avoid generic failure handling that hides the cause.
+- Identify shared functions and state before deleting or moving code; document why retained hooks/order dependencies exist.
+- Add focused regression checks for shared behavior before and after changes, especially recording, trim audition, undo, Buddy audio, mode switching, and Piano singing when that mode is available.
+
+**Current diagnostic status:** The cache-busting preview deployment for commit `a57f07837745be2f32ab60e0523555e21d81175d` completed successfully (GitHub Actions run `50752843401`, conclusion `success`). This confirms deployment only; it does not confirm the CRT recording issue is fixed. The next device test must establish whether the visible stage-specific diagnostic is now running and whether recording starts.
+
+**Priority:** Track as a P1 maintainability / regression-risk item. Do not undertake a broad refactor while the current recording failure is unresolved. Keep `main` and `release` untouched and the cleanup PR unmerged until the device regression checklist passes.
+
+
+### 18. CRT failure isolated to MediaRecorder construction (2026-12-21)
+
+**User retest:** On the newly deployed cache-busted preview, the visible error is exactly `TRY AGAIN: RECORDER`.
+
+**Source trace:** The diagnostic marker is set immediately before `new MediaRecorder(recStream)` in `beginRec(stream)`. The marker remains `RECORDER` until after that constructor returns and the recorder event handlers are assigned. Therefore the failure is occurring in this constructor-stage block, before `rec.start()`, AudioContext/analyser creation, microphone-source connection, audio routing, or the recording UI transition. The stage also covers the preceding simple assignments to `recStream` and `recChunks`, although the MediaRecorder constructor is the substantive operation in that block.
+
+**Diagnostic conclusion:** Microphone acquisition has succeeded far enough for the countdown to run and pass a stream into `beginRec`. This is not evidence of a microphone-permission failure. The current leading suspect is construction of `MediaRecorder` with the acquired stream in iOS Safari, but the exact exception and cause are not yet known.
+
+**Next diagnostic:** Surface the caught exception's `name` in the CRT bubble (and retain the full `name` and `message` in the console log), then deploy a fresh cache-busted preview. Do not guess at a MIME type or alter the recording pipeline until the exception is known. If the exception points to stream state/track validity, inspect the acquired stream's audio tracks; if it points to unsupported recorder configuration, check Safari's supported MIME types and choose a compatible format deliberately.
+
+**Status:** Failure boundary narrowed to MediaRecorder construction; root cause still unconfirmed. No production behavior change or broad refactor authorized by this diagnostic. Keep `main` and `release` untouched and the PR unmerged.
+
+
+### 19. MediaRecorder exception-name diagnostic (2026-12-21)
+
+**Change:** Extended the existing post-GO recording-start catch block to show the caught exception name in the CRT bubble, for example `TRY AGAIN: RECORDER (NotSupportedError)`. The console now records the startup stage plus the exception name and message explicitly, while retaining the original exception object. The existing partial-recorder and microphone-track cleanup remains unchanged.
+
+**Cache handling:** Updated the CRT script URL in `index.html` to `crt.js?v=recerr1` on both `cleanup/record-legacy-removal` branches (the source repository and the Pages preview repository), ensuring Safari requests this diagnostic asset under a fresh URL.
+
+**Scope:** Diagnostic-only. No MIME type, recorder configuration, microphone acquisition, audio graph, or recording behavior was changed. No changes to `main` or `release`; the cleanup PR remains unmerged.
+
+**Commits:** kids-sampler `crt.js`: `2ff7c8781d3d38558aa8aecd6a18cb4454378736`; kids-sampler `index.html`: `d4a09fde47929cf640ec814d479649bfb478b3ac`; sampler-preview `crt.js`: `d4bcf83f38626d980392a8ab6daadcfa96e56c49`; sampler-preview `index.html`: `ede9a76d2a950973f5b33c9a475b8df2ab578c81`.
+
+**Deployment:** The sampler-preview Pages build and deploy completed successfully in workflow run `50755787560` (all three jobs succeeded). The deployed preview uses the fresh script URL `crt.js?v=recerr1`. Preview URL: `https://mazew888-hub.github.io/sampler-preview/?v=recerr1`.
+
+**Next:** Ask the user to make one recording attempt and report the exact exception text. That name should determine the next investigation; do not select a MIME type or alter the recorder pipeline before that result is known.
+
+
+### 20. Compact MediaRecorder availability diagnostic (2026-12-21)
+
+**User retest:** The exception-name bubble was clipped by the fixed-width CRT speech bubble. The visible text began `TRY AGAIN: RECORDER (Refere...`, strongly suggesting a ReferenceError but not confirming the full exception name or message.
+
+**Change:** Added a safe availability check using `typeof MediaRecorder !== 'undefined'` (expressed as a boolean) to the existing catch diagnostic. The browser console now records the startup stage, exception name, exception message, MediaRecorder availability, and original exception object. The CRT bubble now displays a short, legible diagnostic: `NO RECORDER API` when the global is absent, `REF ERROR` for a ReferenceError, the exception name when short enough, or `REC ERROR` otherwise. This avoids changing the fixed bubble geometry.
+
+**Scope:** Diagnostic-only. No MIME type, recorder options, recording behavior, audio routing, or permission handling changed. Keep `main` and `release` untouched and the cleanup PR unmerged.
+
+**Cache handling:** Bumped the CRT script URL to `crt.js?v=recerr2` in both the canonical cleanup branch and the Pages preview branch so Safari requests the updated diagnostic asset.
+
+**Next:** Confirm the preview deployment, then ask for one recording attempt and the compact bubble text. Do not change recorder configuration until this distinguishes a missing API from another constructor error.
+
+
+### 21. Restore CRT recording finalization after Record-screen removal (2026-12-21)
+
+**Root cause:** The CRT recorder assigns `rec.onstop = finishRec` in `crt.js`, but the `finishRec()` implementation had lived in the retired Record-screen section of `index.html`. Removing that screen also removed the finalizer while leaving the CRT reference intact. The callback lookup therefore throws a `ReferenceError` during recorder setup, before `rec.start()`. This matches the user's iPhone Safari result, `REF ERROR`, and the source history confirms the previous finalizer's role.
+
+**Restored ownership:** Moved the required finalization behavior into the CRT module: collect the MediaRecorder Blob, decode it to an AudioBuffer, downmix to mono Float32 audio, normalize the peak, snapshot the previous take, assign the new `S.take`, rebuild Buddy spans with `applyChop(false)`, refresh playback audio with `freshAudio()`, and start the CRT's own `crtSingBack()` sequence. The microphone tracks are stopped after capture. The retired Record screen remains removed; no old DOM or UI was restored.
+
+**Defensive handling:** The CRT now owns its recorder variables locally and checks that its finalizer exists before constructing the recorder. Finalization errors are logged and return the CRT to a retryable state rather than leaving it stuck in the stopped/recording flow.
+
+**Cache handling:** Bumped the CRT script URL to `crt.js?v=recfix1` in both cleanup branches.
+
+**Scope:** Targeted restoration of the existing recording-to-take pipeline. No MIME type or recorder options changed. No changes to `main` or `release`; the cleanup PR remains unmerged. Runtime recording and playback still require the user's device retest.
+
+**Next verification:** Confirm the Pages workflow succeeds, then test a fresh recording through the rainbow, Buddy creation, sing-back playback, and trim audition on iPhone Safari.
+
+## 22. Temporary CRT Buddy visibility diagnostic
+- Added a temporary, post-sing-back diagnostic only; recording, decoding, chopping, and playback behavior are unchanged.
+- If the Buddy display remains empty, the CRT bubble reports a compact pad / decoded-buffer / geometry count plus hidden and rendered Buddy counts (`B#/#/# H# V#`); the structured console object also captures arrival readiness. A matching structured object is also logged as `[CRT Buddy diagnostic]` for browser inspection.
+- Remove this diagnostic after the visibility failure is identified; it is not intended as a permanent player-facing feature.
+
+## 23. Unconditional CRT sing-back watchdog state diagnostic (2026-12-21)
+- The earlier `TICK` watchdog only displayed when the sing-back run was still current and `M.mode === 'sing'`; if either condition failed, it produced no visible result and concealed the state transition being investigated.
+- Replaced that conditional with an unconditional three-second report. It records whether the timer fired, the run token, whether that run is still active, the current mode, recorder state, pad count, and the current arrival flags. The bubble reports a compact state code: `D=...` when the run remains active or `D!...` when it has been cancelled, followed by the current mode and an `R` suffix if recording is active.
+- Diagnostic-only. No recording, audio, Buddy visibility, timing, or state-transition behavior is intentionally changed. The diagnostic bubble may temporarily replace the existing `LISTEN!` message.
+- Cache-busted the CRT script URL to `crt.js?v=buddycheck4` in both cleanup branches.
+- **Deployment status:** Source and preview commits were created; the latest preview Pages deployment has not yet been confirmed. Do not ask the user to retest until the Pages deployment for the new preview commit completes successfully.
+- Keep `main` and `release` untouched; keep the cleanup PR draft and unmerged.
+
+
+## 24. CRT Buddy sing-back landing visibility fix (2026-12-21)
+- The `D=SIN` watchdog result confirmed the sing-back timer fired while its original run remained active in `sing` mode; the recorder was no longer active. This ruled out a cancelled run or a stuck recording state as the immediate explanation.
+- Code inspection found that `drawBuddies()` intentionally hides every Buddy whose `arrived[i]` flag is false. The sing-back `ride()` landing callback animated the Buddy back to its slot but never changed that flag to true. As a result, the stationary Buddy could remain hidden after the ride animation.
+- The landing callback now marks that Buddy as arrived and redraws the Buddy layer after its landing animation completes. This is limited to the sing-back arrival handoff; recording, decoding, chopping, and audio scheduling are unchanged.
+- Bumped the CRT script cache key to `buddycheck5` in both cleanup branches.
+- **Deployment status:** Source and preview changes are committed; the new preview deployment must complete successfully before another device test. The previous `D=SIN` result applies to the prior deployed diagnostic build, not this fix.
+- Keep `main` and `release` untouched; keep the cleanup PR draft and unmerged.
+
+
+## 25. CRT Buddy delayed visibility; arrival animation not observed (2026-12-21)
+
+**User retest after successful `buddycheck6` deployment:** Buddies now appear after a period of time, but the user does not see them animate into their positions. This confirms eventual Buddy visibility/rendering has improved; it does not establish that the intended travel animation is playing.
+
+**Relevant lifecycle found in source:**
+1. `crtSingBack()` switches to `sing`, resets `arrived` to false for every pad, and schedules one `ride(i, run, ...)` call per usable recorded buffer.
+2. `drawBuddies()` excludes any Buddy whose `arrived[i]` flag is false. This is the visibility gate.
+3. `ride(i, run)` obtains the first segment from `segsOf(i)[0]`. With geometry and a current run, it creates the Buddy pop-up, rainbow-travel energy, and landing effects; the landing callback marks the Buddy arrived and redraws it.
+4. If the segment is missing **or** the run token is stale, `ride()` currently takes a shared fallback branch: mark arrived, rebuild the Buddy list, and draw directly at the final slot. That path intentionally bypasses the travel animation. The two reasons are conflated in the current condition.
+
+**Leading hypothesis:** The reported delayed stationary appearance is consistent with the direct-reveal fallback, especially if the per-Buddy first segment is absent. This is not confirmed. The existing aggregate `geo` diagnostic counts pads with any segment; it does not prove that each individual Buddy has the specific first segment needed by `ride()`, nor does it identify which fallback reason was taken.
+
+**Next diagnostic work:** Split and log the fallback reasons per Buddy (missing segment versus stale run), and capture the per-pad first-segment availability alongside the scheduled ride and effect timing. Inspect whether the effects are created and remain active through the render loop. Only then decide whether the fault is geometry, scheduling/run cancellation, or effect rendering.
+
+**Maintainability action:** Add source comments and a focused Buddy-flow note documenting the lifecycle, the visibility gate, the direct-reveal fallback, and the distinction between intended animated arrival and fallback reveal. Comments are explanatory only; no runtime behavior is changed in this documentation pass.
+
+**Status:** Buddy visibility has improved; animated arrival remains unresolved. No new user test is requested until a meaningful diagnostic/code change is deployed. Keep source and preview synchronized on `cleanup/record-legacy-removal`; do not touch `main` or `release`.
+
+
+## 26. Buddy images absent while audio and click VFX remain active (2026-12-21)
+
+**Observed (user/device):** On the latest test, no Buddies render. Tapping either the rainbow audio or the expected Buddy positions still produces a small VFX effect at the corresponding position and plays the audio. This differs from the previous test, where Buddies eventually appeared but did not travel into place.
+
+**Discovered (source):** The seated Buddy image path is separate from the click/VFX/audio path. `drawBuddies()` first applies `budsHidden()`, then populates `BUD.list` for eligible pads and calls `animBuddies()`. That function places each Buddy with `imgAt()`. Buddy sprite creation uses `sprite()`, which returns `null` while an image is pending and also clears its pending marker on image load error. `imgAt()` hides the image element when no sprite is available. The current diagnostic's `visible` value is only `BUD.list.length`; it does not prove that an image loaded or that the corresponding DOM image is displayed. `POOF.buds[i]` is also an explicit per-Buddy hide gate. The VFX effects are drawn through the independent `fx` layer.
+
+**Interpretation:** Audio playback and tap VFX working show that the sound and interaction paths are alive. They do not establish that the Buddy sprite image has loaded or that the seated Buddy image element is visible.
+
+**Hypotheses (unconfirmed):** The current blank state could be caused by a global visibility gate (`FRESHOPEN` / mode), per-Buddy poof state, empty render-list membership, sprite generation/load failure, or image-element placement/visibility. Do not select one without the expanded diagnostic.
+
+**Next diagnostic:** For each Buddy, record: `budsHidden()` result and reason; `arrived[i]`; `POOF.buds[i]`; render-list membership; sprite key and whether it is cached, pending, loaded, or errored; and the corresponding image element's `display`, `src`, and geometry/transform state. Keep the existing audio/VFX evidence separate. Update the technical flow note and decision log when the cause is established. No device retest until a diagnostic change is committed to both branches and preview deployment succeeds.
+
+**Status:** Regression observed; audio and click VFX still work; Buddy image rendering unresolved. No runtime fix has been made for this new observation.
+
+
+## 27. Buddy image-render instrumentation implemented (2026-12-21)
+
+**Implemented:** Added sprite lifecycle tracking (loaded, pending, error, font-blocked) and a per-Buddy render snapshot. It records the global visibility gate, mode, FRESHOPEN, arrival and poof flags, render-list membership, sprite state, and the corresponding image element's completion, natural width, computed visibility/display, and layout bounds.
+
+**Diagnostic output:** The end-of-sing-back bubble now reports render-list count, visible image count, loaded/pending/error sprite counts, global gate state, and poof-hidden count. The console diagnostic includes per-Buddy detail. The cache key was bumped to buddycheck7.
+
+**Scope:** Diagnostic-only. No Buddy visibility, sprite-generation, click, audio, or animation behavior was intentionally changed. This instrumentation is intended to identify which stage is failing before any runtime fix is attempted.
+
+**Verification status:** Commits were made to both cleanup/record-legacy-removal branches. Preview deployment and device behavior are not yet verified. Do not ask for a device retest until the Pages workflow succeeds.
+
+
+## 28. Additional rainbow, lift, audio-sync, and countdown observations (2026-12-21)
+
+**Observed (user/device):** The user reports lifted audio segments leave the original waveform, brackets, and rainbow visible underneath; rainbow formation audio appears ahead of the light; isolated bracket/wave shapes appear to drift downward while the mic wiggles; preview rainbow/VFX/heart geometry is narrower and more inward than live on iPhone; and a beep occurs after mic landing but before countdown.
+
+**Source findings (not yet causal proof):**
+- renderBulge() composes the lifted-row presentation from CV.BASE, optional CV.LV, cut-out row strips, and a separate lifted-row canvas. composeBase() draws the rainbow and the full parts image to the base canvas. The report that the original rainbow/waveform/brackets remain beneath the lifted strip is consistent with a missing/incorrect cutout or layer composition, but the exact cause needs visual comparison and inspection of BASE.ptClip / BUL.noRB and live-layer state.
+- Sing-back scheduling places the Buddy bracket/tone at t0, ride at t0+.08, and Buddy sound/visible singing at t0+LEAD (LEAD=.3). This is a separate sequence from initial rainbow formation; inspect initial reveal/audio head timing separately.
+- Layout construction derives the screen-space path and slots from D.phone plus the responsive transforms (wideLayout() / tallPhone()). The base rainbow path has edge-bleed handling in rbBox(), but VFX/heart/slots use transformed layout coordinates. The live-vs-preview mismatch needs an exact same-device comparison before adjusting geometry.
+- The landed old-take poof path emits a short tone for each poof item using tone(520-i*18,180,.22,.045,'sine') before the countdown schedule. This is a plausible source of the pre-countdown beep if the observed test took that path. Sing-back separately emits tone(660,990,.09,.05,'sine') at each Buddy turn. Confirm the exact flow before changing either cue.
+
+**Priority:** Buddy rendering and audio/light synchronization remain core correctness. Lift masking and live geometry parity are important presentation regressions. Falling bracket fragments are logged as lower-priority polish. Pre-countdown beep requires flow-specific confirmation.
+
+**Status:** Observations logged; no runtime fixes for these five issues have been made. The Buddy render diagnostic (buddycheck7) remains the next device diagnostic after deployment is confirmed.
+
+
+## 29. buddycheck7 deployment status (2026-12-21)
+
+**Deployed:** Preview Pages workflow 50766581649 completed successfully for commit a2b5b67327fa1791e114e8f8c2d1601c0eb5a8d9. This includes the Buddy sprite lifecycle tracking, per-Buddy render snapshot, concise on-screen diagnostic, and buddycheck7 cache key. **Not yet verified:** No device diagnostic output has yet been captured to establish which render stage is failing. A later documentation-only workflow was still in progress; it does not alter the runtime diagnostic.
+
+
+### 30. Pre-countdown beep — exact startup sequence clarified (2026-12-21)
+
+**Observed (user/device):** The sequence is: title screen → Buddy jumps from the title logo to the top-left position → Buddy lands → Buddy sits briefly → isolated beep → countdown begins. The beep has no visible/action association and therefore feels detached from the interaction.
+
+**Correction to the investigation framing:** Do not treat this primarily as an old-take poof symptom. The earlier source inspection found a tone in the landed old-take poof path before countdown scheduling, but that is only a candidate until it is matched to this exact title-to-recording flow. The new observation specifically identifies the startup sequence after the title screen.
+
+**Next source trace:** Follow the title-screen exit, Buddy launch/landing callback, post-landing pause, beep/tone invocation, and countdown timer in execution order. Determine whether the tone is part of the startup sequence, a leftover poof/confirmation cue, or a separate scheduled sound. Record the call site and timing before making a targeted change.
+
+**Status:** User observation clarified; no runtime change made. Do not remove the tone based on the earlier hypothesis alone. Keep source and preview synchronized on `cleanup/record-legacy-removal`; do not touch `main` or `release`.
+
+
+### 31. Record screen removal — baseline and ownership boundary reconstructed (2026-12-21)
+
+**History discovered (source repository):**
+
+- `c3ba76201c0802f1e575c9880c78abacb37f0f7e` (17 Dec, 04:20 local) is the last commit immediately before the removal chain. Its `index.html` still contains the complete standalone Record screen: the illustrated mic, recording controls, waveform, Buddy pads, and editing/bin controls. Treat it as the **pre-removal checkpoint candidate**, not yet as a device-verified known-good release.
+- `ca5f783ca10551712315141306f34e295a2021bc` (17 Dec, 07:57 local) is the removal change. The comparison from `c3ba762` to `ca5f783` spans two commits; the runtime removal itself changes `index.html`, with a small prebuild-check adjustment and removal of reference images. A second commit, `d26d8e96643ee2967016bd3ace71a25c879a68b4`, carries the same removal patch in the later history that leads to v48.
+- **`crt.js` is unchanged across the actual `c3ba762` → `ca5f783` removal boundary.** In particular, the Buddy drawing/animation functions and CRT recording-start sequence were already present before the old screen was removed.
+
+**What the removal actually did:**
+
+1. Deleted the visible standalone Record screen markup.
+2. Replaced the removed DOM with hidden stand-ins for legacy IDs (`recbtn`, `recring`, `recico`, `recsay`, `mysounds`, `wave`, `undo`, `autochop`, `recpads`, and `bin`).
+3. Added an early return in `renderRecord()` when `window.CRT` exists, preventing the legacy screen from rebuilding its Buddy pads.
+
+It did **not** remove the legacy `finishRec()` in `index.html`, nor the old event wiring attached to the now-hidden Record controls. The CRT's `beginRec()` still assigns the shared `finishRec` callback, while CRT already replaces the legacy `singBack()` with `crtSingBack()`. The resulting design is a **visual replacement with a compatibility bridge**, not a complete migration of recording ownership: CRT starts/stops capture and owns the visible sequence, while the legacy app finalizer still decodes and normalizes audio, updates `S.take`, applies chopping, and refreshes playback. Hidden DOM stand-ins keep old references from failing.
+
+**Causal assessment:**
+
+- The removal commit itself does not change `crt.js` or the Buddy renderer. Therefore it is **not direct source evidence** for the later missing-Buddy rendering regression.
+- It does leave a fragile ownership seam: CRT capture depends on legacy finalization and hidden DOM compatibility. This remains worth redesigning, but it must not be treated as the cause of every later symptom without evidence.
+- Later, separate changes introduced additional Buddy visibility state: `1da5483` added the per-Buddy `POOF.buds` hide gate for the old-take clearing sequence; `61fc549` added the `FRESHOPEN` gate to keep previous-session Buddies hidden until a new recording. The current source has both gates and the arrival/sprite/image diagnostics. These are investigation leads, not confirmed causes. Current code resets `POOF.buds` at the end of the old-take clearing sequence and clears `FRESHOPEN` as recording starts/finalizes.
+- The `buddycheck7` device diagnostic records global visibility state, per-Buddy arrival/poof state, render-list membership, sprite status, and actual image-element visibility. Its output is still needed to identify which stage fails on the device.
+
+**Status:** History and the removal's actual scope are reconstructed. No runtime code, branch pointer, or deployment was changed. Do not roll back to `c3ba762` yet: first establish whether the retained compatibility bridge is implicated, and distinguish that from later Buddy visibility/rendering changes. The pre-removal checkpoint remains a candidate pending confirmation of its device state.
+
+
+### 32. Cleanup branch — legacy recorder removal and later migration (2026-12-21)
+
+The earlier section records the first, 17 Dec visual removal (`ca5f783`). The cleanup branch then made a **second, materially different change**: it removed the remaining legacy Record DOM and recorder implementation.
+
+**Immediate pre-cleanup checkpoint:** `6beb6401c2d4daf01185af40ef2822507cfd6755` (v60) is an ancestor of the cleanup removal. It still contains the hidden compatibility DOM and the global `finishRec()` in `index.html`. The compare from this checkpoint to the cleanup removal is 44 commits; it is the immediate pre-cleanup comparison point, not a claim that v60 is the original pre-screen-removal baseline.
+
+**Cleanup sequence:**
+
+1. **`4ca8e26b2b2a` — “Remove retired Record screen and legacy recorder.”** This deletes the hidden Record stand-ins, the old Record screen CSS/markup, old recorder variables and event handlers, and the global `finishRec()` from `index.html`. It also removes the old `renderRecord()` hook from `renderAll()`.
+2. At this commit, **`crt.js` still has `rec.onstop=finishRec` in `beginRec()`, but no local `finishRec()` exists.** The function that recording completion depends on has been deleted before its replacement is added. This is a concrete broken dependency, not merely a possible architectural concern.
+3. **`e9e3eab59835` — “Reconnect CRT redraw and undo without legacy Record DOM.”** Changes the CRT redraw wrapper from `renderRecord` to `renderAll`, so CRT redraw still follows app-level updates after the old hook is removed.
+4. **`7a312e5b2aff` — “Preserve Record redraw hook without legacy screen.”** Restores a no-op `renderRecord()` in `index.html` and calls it from `renderAll()`. This preserves the shared refresh contract without restoring the old screen.
+5. **`e39114827e78` — “Restore CRT recording finalization.”** Adds CRT-owned recorder state (`rec`, `recStream`, `recChunks`) and a local `async finishRec()`. The finalizer stops microphone tracks, builds and decodes the recording, downmixes and normalizes it, snapshots the prior take, updates `S.take`, applies chopping, refreshes audio, and starts `crtSingBack()`. `beginRec()` now checks that the finalizer exists before starting the recorder.
+
+The compare from `4ca8e26` to `e391148` spans **32 commits**. The intervening history includes several recording-start diagnostics and error-reporting changes before the finalizer is restored. Those diagnostics should not all be assumed to share one cause; the missing finalizer itself is directly established by the source diff.
+
+**Current architecture verified on `cleanup/record-legacy-removal`:**
+
+- `index.html` no longer contains `s-record`, `recbtn`, `recpads`, `wave`, the old global `finishRec()`, or the old Record-button handler.
+- `crt.js` now owns `beginRec()`, `finishRec()`, `stopRec()`, and the CRT sing-back callback.
+- The no-op `renderRecord()` remains as a shared refresh hook; `renderAll()` calls it, and CRT wraps `renderAll()` to redraw its surface.
+- The CRT still calls the shared app-level `undoTake()`; this is an explicit code-level dependency, not a hidden DOM placeholder.
+- Runtime files `index.html`, `crt.js`, `boot.js`, `crt-edit.js`, and `crt-lib.js` have matching blob hashes in source and preview repositories.
+
+**Revised causal assessment:** The product decision to make CRT the only visible Record experience is not itself the defect. The first removal (`ca5f783`) kept a compatibility bridge. The later cleanup (`4ca8e26`) removed the legacy implementation before moving its finalizer into CRT, creating a demonstrably broken intermediate state. The later migration repaired that specific ownership gap. Do not roll back the entire CRT-only direction on this evidence alone.
+
+**Separate Buddy issue:** The Buddy arrival change (`286633a`) and subsequent `buddycheck7` diagnostics concern the seated Buddy visibility lifecycle. They are not the same defect as the missing recording finalizer. Continue to use the deployed per-Buddy diagnostic to identify the actual visibility failure; do not conflate the two.
+
+**Status:** Source history and the current recorder ownership are now established. No runtime code or branch pointer was changed during this investigation; only the audit/decision documentation is being updated. The exact device state at the immediate pre-cleanup v60 checkpoint has not been independently verified.
+
+
+## 2026-12-21 — Buddy visibility: reassessing the earliest state gates
+
+The current Buddy symptom is: seated Buddy images are absent, while tapping the corresponding sound/slot still plays audio and produces local VFX. The source shows that playback and VFX are independent of the seated Buddy image layer, so this symptom does not by itself indicate a sprite-load failure.
+
+**A concrete global-gate candidate is now identified.** In the earlier `61fc549` checkpoint, `FRESHOPEN` was initialized to `false`. In the current cleanup branch it is initialized to `true` (19 Dec change). `budsHidden()` returns true whenever `FRESHOPEN` is true, and `drawBuddies()` then hides every seated Buddy image before sprite placement. The flag is cleared only by `stopRec()` / `finishRec()` after a new recording. Meanwhile `poke()` calls `hit()` and emits its local reaction/VFX without checking `FRESHOPEN`. Therefore, a session with an existing take but no new recording since page load can produce exactly the reported pattern: audio and VFX work while every Buddy image remains hidden.
+
+This is a **source-proven mechanism and strong hypothesis**, not yet a confirmed explanation of the user's exact device state. The next assessment should establish the intended startup contract: whether existing saved audio should remain playable while its Buddies are hidden, and when the fresh-open gate should end. Do not add another diagnostic, force Buddy visibility, or patch individual rendering stages before resolving that product/state decision.
+
+The earlier `POOF.buds` change (`1da5483`) is a separate temporary old-take-clearing mechanism. Its reset is scheduled when the clearing sequence transitions to countdown; it is not currently the strongest explanation for persistent invisibility. The later arrival gate (`arrived[i]`) is also separate and should not be treated as the initiating change without evidence.
+
+**Status:** source-discovered; strong hypothesis; not device-verified. No runtime code changed.
+
+
+## 2026-12-21 — Recovered pre-removal rendering investigation evidence
+
+Inspected the pre-removal checkpoint `c3ba76201c0802f1e575c9880c78abacb37f0f7e`.
+
+At the top of `index.html`, a source comment explicitly documents that the old screens underneath the CRT “were still drawing every frame under the TV, and showed through at startup.” The associated rule hides `#fit` while `html.tv` is active and pauses CSS animations in that subtree. This is evidence of an underlying screen-layer rendering/lifecycle problem, not merely an obsolete Record screen.
+
+At that checkpoint, the hidden `#fit` layer contains `s-record`, `s-beats`, `s-tunes`, `s-drums`, `s-piano`, `s-voices`, `s-copy`, `s-paint`, `s-song`, and `s-dj`. These correspond to then-existing app screens/modes. Do not label all of them obsolete or delete them based on this evidence: the comment proves continued drawing beneath the CRT, not that their features were unused. Trace their rendering loops and ownership separately from their CSS visibility.
+
+The same checkpoint contains a separate cream `#splash` / `#splashimg` / `#splashname` startup overlay. A later source comment says the old cream “Echo Pop” splash was deleted because it flashed before the CRT start screen. This is distinct from both the underlying mode-screen layer and the retired standalone Record UI.
+
+**Recovered distinction:** (1) old cream startup splash; (2) underlying app screen layer continuing to draw beneath the CRT; (3) retired standalone Record screen. Treat these as separate findings. “Hidden” does not mean “unused,” and “still drawing” does not mean “safe to delete.” The original cleanup scope must be reconstructed before choosing removal boundaries.
+
+Evidence: checkpoint `c3ba76201c0802f1e575c9880c78abacb37f0f7e`, `index.html` line 16 and lines 53–55; Record-screen removal commit `ca5f783ca10551712315141306f34e295a2021bc`.
