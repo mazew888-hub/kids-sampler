@@ -306,3 +306,14 @@ This explains how the CRT can remain visually idle with no permission prompt or 
 **Next:** Confirm the sampler-preview Pages deployment for commit d1110dd7da4e38d42bef0bfbb7886b2ab92d7923, then ask the user to retry one recording. If it still fails, the visible TRY AGAIN! message confirms the guarded startup threw; retrieve the Safari console exception if possible and fix the specific failing operation rather than broadening the workaround.
 
 **Preview branch correction:** The Pages source is `sampler-preview` branch `cleanup/record-legacy-removal`, not `main`. The guard is present on the Pages source branch in commit `3e2f849b2a2b539ffc2aea931aed18ca70be113e`. A temporary copy made on the non-Pages `main` branch was reverted in commit `2626bd0711d8ce7264c718772a4a57991e9a0579`; `sampler-preview` main is back to its prior `crt.js` content. No deployment run was returned for the Pages-branch commit, so deployment is not yet confirmed.
+
+
+### 15. Post-GO startup stage instrumentation (2026-12-20)
+
+**User retest:** After the visible TRY AGAIN! containment was deployed to the preview, the user reports the countdown runs, then the microphone returns to its idle angry-face state with TRY AGAIN!. Tapping the microphone repeats the countdown and returns to the same failure state. This confirms the guarded synchronous `beginRec(stream)` call is throwing on the tested preview; retry is re-entering the same failing startup path.
+
+**Change:** Added a lightweight stage marker immediately before each startup operation. On failure, the Safari-visible bubble now identifies the failing stage: `RECORDER`, `RECORDER START`, `AUDIO CONTEXT`, `MIC SOURCE`, `AUDIO ROUTE`, or `RECORD UI`. The console error also includes the stage and original exception. Existing cleanup of partial recorder state and microphone tracks remains in place. Normal successful recording behavior is unchanged.
+
+**Scope:** This is diagnostic instrumentation, not a root-cause fix. It narrows the failing operation without requiring the user to access Safari's remote console. No root cause is claimed until the stage is reported. Only `cleanup/record-legacy-removal` is changed; `main` and `release` remain untouched. Do not merge until recording and the remaining regression checks pass.
+
+**Next:** Confirm the Pages deployment of the instrumented preview branch, then ask the user to make one attempt and report the exact text after `TRY AGAIN:`.
