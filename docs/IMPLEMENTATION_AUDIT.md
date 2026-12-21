@@ -222,3 +222,10 @@ The separate Pages preview initially showed a black screen. A missing closing `<
 | Final PR review / merge | Pending; do not merge yet |
 
 The user's statement that the preview “Works!” refers to the page loading, not completion of the functional checklist above. Keep source inspection, deployment status, and device-tested behavior clearly distinguished.
+
+
+### Follow-up: canonical cleanup branch startup fix (2026-12-20)
+
+Compared the preview repository's working `index.html` with the canonical `kids-sampler` cleanup branch. The preview contained one additional `</style>` immediately before `<div id="fx"></div>`; this was the confirmed markup difference associated with the black-page fix. Ported that exact correction to `kids-sampler` branch `cleanup/record-legacy-removal` in commit `69b74746fc5757a257cbccf0e433c1948551b3f5`. No changes were made to `main` or `release`.
+
+The preview loading confirmation validates the preview deployment only. The canonical cleanup branch still requires a fresh Pages deployment or equivalent preview and device regression. Do not mark functional Record tests as passed until the user tests them.
