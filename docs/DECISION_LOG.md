@@ -15,7 +15,7 @@ This log records product decisions and material changes to the Echo Pop baseline
 | D-004 | Musical character | The music may be playful/surprising/chaotic, harmonious, or strange/unconventional; all three are desired. | Confirmed | Do not constrain the product to one musical mood or style. |
 | D-005 | Navigation | New Game starts in Record. | Confirmed | Record is the entry point for creating source material. |
 | D-006 | Session continuity | Continue restores the entire creative environment exactly where it was left off, including active mode and work/settings. | Confirmed | Continue is session restoration, not merely a shortcut to the last mode. Preserve the full creative state. |
-| D-007 | Save slots | Provide three save slots; starting a New Game must preserve the other saved sessions. | Confirmed | New Game must not overwrite a prior session without an explicit save-slot choice. |
+| D-007 | Save slots | Provide three save slots. | Confirmed | The exact New Game slot-selection and overwrite behavior remains open; do not assume it. |
 | D-008 | Mode navigation | A compact mode selector remains visible. | Confirmed | Children can move between modes without returning to a world hub. |
 | D-009 | Mode roster | The nine destinations are Record, Library, Beats, Tunes/Piano, Drums, Jam, DJ, Paint, and Songs. | Confirmed roster; detailed designs open | Keep the complete set visible while defining each mode's purpose and cross-mode connections. |
 | D-010 | Recording | After recording, the child edits each sound to the exact audio span assigned to a Buddy. | Confirmed | The edited span is the authoritative source for that Buddy. |
@@ -28,12 +28,16 @@ This log records product decisions and material changes to the Echo Pop baseline
 | D-017 | Creation saving | A child can save an individual audiovisual creation without ending the broader creative session. | Confirmed | Saving a piece must not terminate the ongoing musical playground. |
 | D-018 | Gallery scope | Gallery is for personal on-device viewing and audiovisual sharing/export; no public community/social gallery. | Confirmed | Do not introduce public profiles, feeds, or community publishing as part of Gallery. |
 | D-019 | Sharing | Share the complete audiovisual creation, preserving the relationship between music and artwork. | Confirmed direction | Do not reduce sharing to audio-only or a static image. Exact export format/platform behavior remains to be specified. |
-| D-020 | Gallery deletion | Drag an item to the trash; pulling it back cancels; closing the lid confirms deletion. | Confirmed | The interaction should be understandable without reading instructions. |
+| D-020 | Gallery deletion | Drag an item to the trash; pulling it back cancels; closing the lid confirms deletion. The trash appears when a creation is selected or dragged. | Confirmed | A playful physical interaction; the interaction should be understandable without reading instructions. |
 | D-021 | Home World | Earlier explorable Home World concept is under reconsideration and may be cut. | Open | Do not build further world-hub dependencies until the user explicitly resolves this. |
 | D-022 | Library / Gallery naming | Repository roster contains Library; product discussion describes Gallery. Their exact relationship is not yet resolved. | Needs verification | Inspect the current app and reconcile product terminology before changing navigation or persistence. |
 | D-023 | Level Select naming | “Channels” currently functions as Level Select; keep functionality but eventually use an arcade-style name. | Confirmed direction; wording open | “Channels” is legacy television terminology; the user is not in a rush to rename it. |
 | D-024 | Piano / singing practice | Singing flow includes a start button, countdown, singing capture, playback using current Piano-mode sounds, and retry or continue through falling-note feedback. | Confirmed concept; implementation open | Integrate with existing Piano sounds and established visuals. |
 | D-025 | Practice tempo | Include a tempo slider; sung tempo is the top goal, with slower practice and possible adaptive speed increases/decreases based on performance. | Confirmed concept; details open | Preserve the child's original tempo as the target while allowing accessible practice. |
+| D-026 | Opening screen | Present three destinations: New Game, Continue, and Gallery. | Confirmed | Gallery is a primary destination, not hidden inside a save slot. |
+| D-027 | Gallery organization | Use one shared Gallery independent of save slots, showing creations across sessions. | Confirmed | Do not create a separate Gallery per save slot. |
+| D-028 | Automatic creation saving | Save multiple audiovisual creations automatically without requiring children to manage files. | Confirmed direction (Q13=C) | The child should be able to create and revisit work without file-management chores. Exact save triggers/retention need definition. |
+| D-029 | Gallery presentation | Q15 answer A; prior interpretation was one chronological visual collection. | Provisional interpretation | Exact option wording is not available; verify before treating chronology as locked. |
 
 ## 2026-12-20 — Interview evidence requiring source recovery
 
@@ -41,9 +45,11 @@ The following answer fragments are preserved without interpreting missing questi
 
 - Round 1: Q1 A, Q2 B, Q3 A.
 - Round 2: Q8 “Not always.”
-- Round 3: Q10 C, Q11 C, Q12 A, Q13 C, Q14 C.
+- Round 3: Q10 C, Q11 C, Q12 A; Q13 C and Q14 C have recovered meanings recorded above.
+- Gallery follow-up: Q15 A; exact option wording is missing, and the prior interpretation (one chronological visual collection) remains provisional. Gallery deletion Q answer B; trash appears on selection/drag.
+- Q16 and Q17–Q20: exact wording and answers not recovered.
 
-Do not infer the meaning of these letters until the original question and option text is recovered.
+Do not infer the meaning of letters where the original question and option text is missing.
 
 ## Change history
 
@@ -51,5 +57,5 @@ Do not infer the meaning of these letters until the original question and option
 
 The first reconstruction described Continue as opening only the last-opened mode. This was incomplete and is superseded by D-006: Continue restores the entire creative environment exactly where it was left off, including active mode and work/settings.
 
-The first reconstruction also left the nine-mode roster unresolved and treated Gallery's scope too broadly. The recovered baseline now records the nine destinations and explicitly excludes a public community gallery.
+The first reconstruction also left the nine-destination set unresolved and treated Gallery's scope too broadly. The recovered baseline now records the three opening-screen destinations, the shared Gallery independent of save slots, automatic audiovisual creation saving, and the explicit exclusion of a public community gallery.
 
