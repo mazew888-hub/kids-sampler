@@ -83,6 +83,41 @@ The goal is not simply to provide a collection of isolated mini-games. The modes
 - The Record screen is where the experience starts; the other modes should let children experiment and play with the sounds in distinct ways.
 - Generic or substitute sounds must not silently replace the child's recorded material.
 
+### Shared Buddy source and mode-specific treatment — Confirmed architecture
+
+The shared musical foundation is the child's current Buddy assignments. Every mode should use those current source sounds rather than silently substituting generic material.
+
+The modes remain distinct creative and listening experiences. They are not merely different interfaces for one generic sound player.
+
+The transformation model has two scopes:
+
+- **Buddy-carried transformations:** selected sound treatments belong to the Buddy and travel with it when the child moves to another mode.
+- **Mode-specific treatments:** other treatments belong to the mode where they were created and do not automatically follow the Buddy elsewhere.
+
+Each mode remembers its own Buddy treatment. Returning to a mode should restore that mode's treatment rather than forcing the child to rebuild it.
+
+This establishes the following state model:
+
+1. **Source identity:** the recorded and edited audio span assigned to each Buddy.
+2. **Buddy-level state:** transformations deliberately attached to that Buddy and intended to travel with it.
+3. **Mode-level state:** each mode's own treatment, arrangement, or performance state for the Buddy.
+4. **Session state:** the broader creative environment, including active mode and unfinished work, restored by Continue.
+5. **Gallery creation:** a saved audiovisual creation that remains in the shared Gallery independently of the active session and save slot.
+
+Re-recording or changing a Buddy's edited source must update the shared source identity consistently. It must not leave stale audio playing in another mode. The exact behavior when a source changes while mode-specific treatments exist still needs specification; do not silently discard or unpredictably carry those treatments.
+
+### Proposed cross-mode source contract — implementation target
+
+For any mode that plays a Buddy, its source should resolve in this order:
+
+1. The Buddy's current recorded and edited audio span.
+2. A sound the child has deliberately selected from the Buddy-sound Library, where that mode supports Library assignment.
+3. An explicit unavailable/empty state if neither source exists.
+
+A synthesized or generic sound must not silently impersonate the child's Buddy recording. If a mode intentionally offers synthesis as a separate instrument or creative source, it should be presented as such rather than as a fallback recording.
+
+**Status:** The source hierarchy is a proposed implementation contract derived from the confirmed user constraints. Confirm mode-specific exceptions during the product-level mode pass.
+
 ### Design implications to preserve
 
 - Treat each Buddy as a meaningful representation of a sound source, not merely a decorative character.
@@ -173,7 +208,9 @@ Echo Pop should feel like one continuous creative environment, not a sequence of
 
 ### Open / needs definition
 
-- Which musical elements are global and which are mode-specific.
+- Which musical elements are global and which are mode-specific, including the exact list of Buddy-carried versus mode-specific transformations.
+- How a Buddy source edit/re-record affects existing Buddy-carried and mode-specific treatments in every mode.
+- Which modes support deliberate Library assignment and which use only the current Buddy recording.
 - Whether mode changes preserve live playback, sequencer state, arrangement state, and temporary edits in every case.
 - How conflicts are handled when a source sound is edited after it has been used in another mode.
 - The exact boundary between a saved, named creation and the ongoing unsaved session.
@@ -304,7 +341,7 @@ Do not mistake a code workaround or placeholder for an approved product decision
 2. Decide whether Home World is removed entirely; it remains under consideration, not a committed feature.
 3. Define the shared creative state and mode-to-mode continuity contract.
 4. Reconcile the user-discussed destination set with the current mode tray, especially Library versus Gallery and Tunes versus Piano.
-5. Define how each mode uses Buddy audio and how transformations/layers are shared.
+5. Define each mode's creative purpose and map its Buddy-carried versus mode-specific transformations; preserve each mode's own Buddy treatment.
 6. Specify the three-slot New Game flow, including slot selection/overwrite behavior, and exact Continue restoration; compare against the single-state implementation.
 7. Define audiovisual Gallery creation, retention, and export behavior.
 8. Define fallback behavior for microphone/recording failures.
@@ -386,6 +423,11 @@ This section preserves answer evidence where the full original question wording 
 - Q16 and Q17–Q20 exact wording/answers have not been recovered.
 
 ### Additional interview direction recovered
+
+- Every mode uses the child's current Buddy sound assignments.
+- Each mode remembers its own Buddy treatment.
+- Some sound transformations travel with the Buddy between modes; others remain specific to the mode where they were made.
+- Modes are distinct listening/creative experiences rather than interchangeable views of one sound player.
 
 - Music is the playground, not the world.
 - Mode capabilities should be apparent and immediately usable; hidden discoveries can deepen the experience over time.
