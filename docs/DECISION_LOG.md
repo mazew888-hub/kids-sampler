@@ -126,3 +126,12 @@ The user confirmed on 2026-12-20 that the cache-busted preview now loads (“Wor
 ## 2026-12-20 — Preview fix reconciled into cleanup branch
 
 After the user confirmed that the cache-busted GitHub Pages preview loaded successfully, the exact missing `</style>` closure was compared between the preview and canonical cleanup branch. The only difference in the relevant location was the missing closing tag immediately before `<div id="fx"></div>`. The same correction has now been applied to `kids-sampler` on `cleanup/record-legacy-removal` in commit `69b74746fc5757a257cbccf0e433c1948551b3f5`. This remains isolated from `main` and `release`.
+
+
+## 2026-12-20 — CRT recording-start failure found during preview test
+
+The user reports that the CRT Record stage reaches the microphone interaction but recording does not start: the microphone remains idle, no rainbow appears, and no on-screen error is shown.
+
+Source comparison between the original checkpoint and cleanup branch found no changes to the CRT `startFlow()` sequence, shared `getMic()`, or startup `primeMic()`. The recording flow awaits `getUserMedia()` before showing its countdown; a pending permission request would therefore leave the CRT apparently idle without reaching the normal rejection message. This is a diagnostic hypothesis, not a confirmed root cause.
+
+The recording-start manual test is now marked failed. The cleanup PR must remain unmerged until this is diagnosed and the full recording path passes on device.
