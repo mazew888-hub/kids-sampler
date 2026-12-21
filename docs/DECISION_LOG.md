@@ -92,3 +92,32 @@ The first reconstruction also left the nine-destination set unresolved and treat
 | D-038 | Mode identity / roster | Tunes and Piano are very different experiences and remain separate modes. | Confirmed | The earlier reconstruction that grouped them as “Tunes / Piano” was incorrect. Keep separate responsibilities, state, and navigation identities. Continue reconciling the separate Library utility against the mode roster without reopening this decision. |
 
 This correction supersedes the earlier grouped roster language in the reconstruction. Tunes is melodic pattern-building from Buddy sounds; Piano is direct instrument/keyboard play and includes the discussed singing/pitch-practice experience. Their exact cross-mode connections can be defined later without merging their identities.
+
+
+## 2026-12-20 — Record cleanup and preview validation
+
+The retired standalone Record screen and legacy recorder/editing path have been removed on the isolated `cleanup/record-legacy-removal` branch. The CRT remains the Record experience and continues to use shared microphone/audio helpers needed by CRT recording and Piano singing practice.
+
+Preserved dependencies include `getMic()`, `primeSpareAudio()`, `freshAudio()`, CRT `autoChop/applyChop`, undo state and `undoTake()`, the `renderRecord()` refresh hook and its original position in `renderAll()`, and the CRT wrapper that redraws through that hook. The CRT undo pointer now calls `undoTake()` directly rather than invoking the removed hidden Record-screen button.
+
+A trim interaction refinement was also made in `crt-edit.js`: releasing a trim-edge drag plays the newly selected span once; tapping the highlighted span plays it once; Buddy taps continue to play their sound once. This is a one-shot audition, not continuous looping. The user clarified that the expected behavior is playback once after release and on tapping either the highlighted range or Buddy.
+
+### Preview deployment incident and resolution
+
+A separate repository, `mazew888-hub/sampler-preview`, was used to host a safe GitHub Pages preview. Its Pages source is the `cleanup/record-legacy-removal` branch at the repository root. The first deployed preview displayed a black page on the user's phone. Inspection found a missing closing `</style>` tag in `index.html`; the preview-only correction was committed as:
+
+- Repository: `mazew888-hub/sampler-preview`
+- Branch: `cleanup/record-legacy-removal`
+- Commit: `9ab5032fa6bf1eadedc663affe10c93d22bef6ed`
+- Message: `Restore missing style closure in cleanup preview`
+- GitHub Actions Pages deployment run: `50747430613` (completed successfully)
+- Preview: https://mazew888-hub.github.io/sampler-preview/?v=9ab5032
+
+The user confirmed on 2026-12-20 that the cache-busted preview now loads (“Works!”). This confirms page startup/rendering on the user's phone, but does **not** yet constitute a full functional regression pass. The style-tag correction currently exists in the separate preview repository; do not assume it has been ported to `kids-sampler` cleanup branch.
+
+### Current change-control position
+
+- Original `kids-sampler/main` and `release` remain untouched at the original checkpoint.
+- The cleanup work remains isolated on `cleanup/record-legacy-removal`; its draft PR is not merged.
+- The separate preview repository is for validation only and is not the source of truth.
+- Do not merge or port changes to the live/default branch until the focused device regression pass is complete and the preview-only HTML correction has been reconciled against the canonical cleanup branch.
