@@ -259,3 +259,12 @@ The preview loading confirmation validates the preview deployment only. The cano
 This explains how the CRT can remain visually idle with no permission prompt or waiting message while the stream request is unresolved. It does not yet prove why the request is unresolved on the user's device. The cleanup branch and checkpoint share this same code, so this behavior predates the legacy-screen removal.
 
 **Next diagnostic:** Verify whether the shared microphone capture works from Piano singing practice. That separates a general browser/device microphone problem from the CRT recording flow. No code change has been made pending this check.
+
+
+### 11. Follow-up: live app microphone works; Piano unavailable (2026-12-20)
+
+**Additional user clarification:** The microphone works in the current live app. Piano is temporarily unavailable because it is marked “coming soon” during ongoing updates, so Piano singing practice cannot be used as a diagnostic at this time.
+
+**Diagnostic consequence:** A general microphone hardware failure is unlikely. The remaining comparison is between the live app's working browser context and the preview's failing CRT flow. The earlier stale-readiness-flag finding remains a valid explanation for missing feedback, but it is not by itself proof of the stream-request root cause.
+
+**Next diagnostic:** Establish whether the preview was opened in Safari or in an in-app browser. Browser/webview permission behavior and origin-specific microphone permission can differ even when the application code is identical. No code change has been made; do not merge.
