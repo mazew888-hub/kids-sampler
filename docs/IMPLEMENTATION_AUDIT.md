@@ -277,3 +277,18 @@ This explains how the CRT can remain visually idle with no permission prompt or 
 **Diagnostic consequence:** An in-app webview limitation is not the explanation. The live app's microphone works in Safari, but the preview is a different web origin, so its site-specific microphone permission may differ. The unresolved microphone stream request and stale readiness-flag feedback suppression remain the leading code-level concerns; neither is confirmed as the root cause.
 
 **Next diagnostic:** Check Safari's microphone permission for the preview site itself (Safari address-bar aA menu → Website Settings → Microphone). Record whether it is Ask, Allow, or Deny before changing code.
+
+### 13. Follow-up: countdown completes but recording state never appears (2026-12-20)
+
+**Additional user observation:** With Safari's microphone permission for the preview set to **Allow**, the user retested. The CRT displays the full **3-2-1-GO** countdown, but after GO the screen remains unchanged: the microphone sits alone, with no rainbow or recording animation and no visible error.
+
+**Diagnostic correction:** This observation supersedes the earlier leading hypothesis that the preview's getUserMedia() request is still pending before the countdown. The countdown is scheduled only after getMic() resolves, so the stream request has progressed far enough for the flow to reach the post-countdown handoff. The current failure boundary is therefore immediately after GO, at or within beginRec(stream), rather than the initial permission request.
+
+**Source trace / leading hypothesis (not confirmed):**
+- beginRec(stream) creates and starts the MediaRecorder, creates the analyser used for microphone-level/rainbow feedback, connects audio nodes, and only then changes the CRT mode to rec.
+- The inspected sequence has no encompassing error handling around those operations. If an operation throws before the mode change, the countdown can finish while the UI remains on the idle microphone state, with no useful visible error.
+- This sequence is a strong match for the reported symptom, but the exact failing operation has not been identified. The absence of a rainbow alone does not establish whether the recorder, analyser, audio graph, or state transition is failing.
+
+**Status:** Manual device test failed after countdown. Safari microphone permission is confirmed Allow. Initial permission-prompt / pending-request theory is no longer the leading explanation for this specific attempt. Root cause remains unconfirmed. No code has been changed.
+
+**Next action:** On cleanup/record-legacy-removal only, add targeted error handling and diagnostic feedback around the post-GO beginRec(stream) startup sequence. Capture which operation fails and ensure the user sees a clear failure state rather than a silent idle screen. If adding a timeout or handling late asynchronous results, stop any stream tracks that arrive after the attempt has been abandoned. Then deploy a fresh preview and retest on the user's iPhone. Keep main and release untouched; keep the PR unmerged until the full device regression passes.
