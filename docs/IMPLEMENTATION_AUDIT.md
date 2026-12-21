@@ -317,3 +317,16 @@ This explains how the CRT can remain visually idle with no permission prompt or 
 **Scope:** This is diagnostic instrumentation, not a root-cause fix. It narrows the failing operation without requiring the user to access Safari's remote console. No root cause is claimed until the stage is reported. Only `cleanup/record-legacy-removal` is changed; `main` and `release` remain untouched. Do not merge until recording and the remaining regression checks pass.
 
 **Next:** Confirm the Pages deployment of the instrumented preview branch, then ask the user to make one attempt and report the exact text after `TRY AGAIN:`.
+
+
+### 16. Safari cache-busting for stage diagnostics (2026-12-21)
+
+**User retest:** After the instrumented preview deployment, the user still reports the original plain `TRY AGAIN!` text rather than `TRY AGAIN: <stage>`. The deployed `crt.js` source contains the stage-specific bubble, so the plain message is inconsistent with the instrumented file being executed.
+
+**Finding:** The HTML loaded `crt.js` from an unversioned URL (`crt.js`). A page-level query string does not guarantee that Safari will re-fetch that separate JavaScript asset. A cached pre-instrumentation `crt.js` is therefore a plausible explanation; it is not yet proven.
+
+**Change:** Add a commit-specific query string to the CRT script URL in both the cleanup source branch and the Pages preview branch: `crt.js?v=3341cdf`. This forces a distinct asset URL for the diagnostic build without changing recording logic.
+
+**Next:** Deploy the preview branch, open the newly versioned preview URL, and make one CRT recording attempt. Report the complete bubble text. If it still says only `TRY AGAIN!`, inspect whether another failure path is rendering that text before changing the recorder again.
+
+**Safety:** No changes to `main` or `release`; PR remains unmerged.
