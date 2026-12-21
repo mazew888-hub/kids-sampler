@@ -1048,7 +1048,7 @@ root.addEventListener('pointerdown',e=>{ac();wake();const p=pt(e);
   const b=hitButton(p);
   if(M.mode==='hero')return;
   if(b==='wand'){if(S.take)magicSplit();return}
-  if(b==='undo'){$('undo').onclick();return}
+  if(b==='undo'){undoTake();return}
   if(b==='fx'){$('dkFx').click();return}
   if(b==='chan'){$('dkMode').click();return}
   if(b==='tile'){window.CRTLIB&&CRTLIB.open();return}
@@ -1134,7 +1134,7 @@ window.CRT={_ui:()=>({on:UIS.on,chan:UIS.chan}),_perf:()=>PERF,_pp:{partsPic,sta
     setTimeout(()=>{SFX.land();shake={t:now(),a:1.5}},500);
     setTimeout(()=>{M.mode='hero';heroT0=now();BASE.tag='';drawStatic();SFX.pop();if(p.go){react('ready',600);setTimeout(()=>{if(M.mode==='hero')startFlow()},380)}else bubble('TAP ME!')},1000)},shock,sprite,imgAt,imgHide,budSpriteSp,react:(i,side,amp)=>{BUD.react[i]={t0:now(),side:side||1,amp:amp??1};loop()},micHop:(amp)=>{M.hop=q12(now());M.hopA=1;M.hopA=amp??1;loop()},BASEel:CV.BASE,setFace:f=>{face=f;loop()},popBadge,poke,tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies:()=>{budsBuilt='';drawBuddies()},M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,budSprite,heartSVG,tileSVG,ring,orb,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,FIT:()=>FIT,lit:()=>lit,dbgLive:()=>LIVE,react,dbgSwell:(a,b,v)=>swell(a,b,v),tileHide:h=>{if(UIS.tile===!h)return;UIS.tile=!h;drawStatic()},arrivedSet:v=>{arrived=v;budsBuilt=''},slide,rideNew:(i,moves)=>{arrived=S.pads.map((_,j)=>j!==i&&!moves.some(m=>m[0]===j));budsBuilt='';drawBuddies();slide(moves);ride(i,singCancel);setTimeout(()=>{if(arrived&&arrived.every(Boolean)){arrived=null;budsBuilt='';drawBuddies()}},2600)},lightOrb};
 const wrap=(n,after)=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const r=f.apply(this,arguments);try{after()}catch(e){console.warn(e)}return r}};
-wrap('show',sync);wrap('renderRecord',()=>{if(M.mode!=='rec'&&M.mode!=='stopped')drawStatic()});
+wrap('show',sync);wrap('renderAll',()=>{if(M.mode!=='rec'&&M.mode!=='stopped')drawStatic()});
 window.singBack=crtSingBack;
 prep();setTimeout(sync,0);addEventListener('resize',()=>setTimeout(sync,60));setInterval(()=>{if(!root.classList.contains('hide')!==visible()){if(document.getElementById('boot'))wasBoot=true;sync()}},250);
 })();
