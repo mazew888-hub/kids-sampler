@@ -38,6 +38,14 @@ This log records product decisions and material changes to the Echo Pop baseline
 | D-027 | Gallery organization | Use one shared Gallery independent of save slots, showing creations across sessions. | Confirmed | Do not create a separate Gallery per save slot. |
 | D-028 | Automatic creation saving | Save multiple audiovisual creations automatically without requiring children to manage files. | Confirmed direction (Q13=C) | The child should be able to create and revisit work without file-management chores. Exact save triggers/retention need definition. |
 | D-029 | Gallery presentation | Q15 answer A; prior interpretation was one chronological visual collection. | Provisional interpretation | Exact option wording is not available; verify before treating chronology as locked. |
+| D-030 | Shared Buddy sources | Every mode uses the child's current Buddy sound assignments. | Confirmed | Do not silently substitute generic sounds for the child's source material. |
+| D-031 | Mode-specific Buddy treatment | Each mode remembers its own treatment of a Buddy. | Confirmed | Returning to a mode should restore that mode's treatment. |
+| D-032 | Transformation scope | Some transformations travel with the Buddy across modes; others remain specific to the mode where they were created. | Confirmed | Model transformation ownership explicitly; do not assume all effects are global or all are local. |
+| D-033 | Mode identity | Modes are distinct creative/listening experiences, not interchangeable interfaces for the same activity. | Confirmed | Define each mode's purpose and interaction identity while preserving shared Buddy source material. |
+
+## 2026-12-20 — Shared source and transformation architecture
+
+The user's later clarification establishes that all modes use the current Buddy assignments; each mode remembers its own Buddy treatment; some transformations travel with the Buddy, while others remain mode-specific. This is the basis for an explicit source/state ownership model in the product outline. The exact transformation inventory and behavior when a Buddy source is re-recorded while transformed remain to be specified.
 
 ## 2026-12-20 — Interview evidence requiring source recovery
 
