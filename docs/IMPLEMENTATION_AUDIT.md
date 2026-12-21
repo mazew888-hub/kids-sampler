@@ -349,3 +349,16 @@ This explains how the CRT can remain visually idle with no permission prompt or 
 **Current diagnostic status:** The cache-busting preview deployment for commit `a57f07837745be2f32ab60e0523555e21d81175d` completed successfully (GitHub Actions run `50752843401`, conclusion `success`). This confirms deployment only; it does not confirm the CRT recording issue is fixed. The next device test must establish whether the visible stage-specific diagnostic is now running and whether recording starts.
 
 **Priority:** Track as a P1 maintainability / regression-risk item. Do not undertake a broad refactor while the current recording failure is unresolved. Keep `main` and `release` untouched and the cleanup PR unmerged until the device regression checklist passes.
+
+
+### 18. CRT failure isolated to MediaRecorder construction (2026-12-21)
+
+**User retest:** On the newly deployed cache-busted preview, the visible error is exactly `TRY AGAIN: RECORDER`.
+
+**Source trace:** The diagnostic marker is set immediately before `new MediaRecorder(recStream)` in `beginRec(stream)`. The marker remains `RECORDER` until after that constructor returns and the recorder event handlers are assigned. Therefore the failure is occurring in this constructor-stage block, before `rec.start()`, AudioContext/analyser creation, microphone-source connection, audio routing, or the recording UI transition. The stage also covers the preceding simple assignments to `recStream` and `recChunks`, although the MediaRecorder constructor is the substantive operation in that block.
+
+**Diagnostic conclusion:** Microphone acquisition has succeeded far enough for the countdown to run and pass a stream into `beginRec`. This is not evidence of a microphone-permission failure. The current leading suspect is construction of `MediaRecorder` with the acquired stream in iOS Safari, but the exact exception and cause are not yet known.
+
+**Next diagnostic:** Surface the caught exception's `name` in the CRT bubble (and retain the full `name` and `message` in the console log), then deploy a fresh cache-busted preview. Do not guess at a MIME type or alter the recording pipeline until the exception is known. If the exception points to stream state/track validity, inspect the acquired stream's audio tracks; if it points to unsupported recorder configuration, check Safari's supported MIME types and choose a compatible format deliberately.
+
+**Status:** Failure boundary narrowed to MediaRecorder construction; root cause still unconfirmed. No production behavior change or broad refactor authorized by this diagnostic. Keep `main` and `release` untouched and the PR unmerged.
