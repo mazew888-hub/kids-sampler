@@ -30,7 +30,7 @@ This log records product decisions and material changes to the Echo Pop baseline
 | D-019 | Sharing | Share the complete audiovisual creation, preserving the relationship between music and artwork. | Confirmed direction | Do not reduce sharing to audio-only or a static image. Exact export format/platform behavior remains to be specified. |
 | D-020 | Gallery deletion | Drag an item to the trash; pulling it back cancels; closing the lid confirms deletion. The trash appears when a creation is selected or dragged. | Confirmed | A playful physical interaction; the interaction should be understandable without reading instructions. |
 | D-021 | Home World | Earlier explorable Home World concept is under reconsideration and may be cut. | Open | Do not build further world-hub dependencies until the user explicitly resolves this. |
-| D-022 | Library / Gallery naming | Repository roster contains Library; product discussion describes Gallery. Their exact relationship is not yet resolved. | Needs verification | Inspect the current app and reconcile product terminology before changing navigation or persistence. |
+| D-022 | Library / Gallery distinction | Library is for favorited/reusable Buddy sounds; Gallery is the shared collection of audiovisual creations. | Confirmed product distinction; implementation verified for Library | Do not collapse the two concepts. The current code implements the Buddy-sound Library; a dedicated audiovisual Gallery was not found in the inspected paths. |
 | D-023 | Level Select naming | “Channels” currently functions as Level Select; keep functionality but eventually use an arcade-style name. | Confirmed direction; wording open | “Channels” is legacy television terminology; the user is not in a rush to rename it. |
 | D-024 | Piano / singing practice | Singing flow includes a start button, countdown, singing capture, playback using current Piano-mode sounds, and retry or continue through falling-note feedback. | Confirmed concept; implementation open | Integrate with existing Piano sounds and established visuals. |
 | D-025 | Practice tempo | Include a tempo slider; sung tempo is the top goal, with slower practice and possible adaptive speed increases/decreases based on performance. | Confirmed concept; details open | Preserve the child's original tempo as the target while allowing accessible practice. |
@@ -50,6 +50,10 @@ The following answer fragments are preserved without interpreting missing questi
 - Q16 and Q17–Q20: exact wording and answers not recovered.
 
 Do not infer the meaning of letters where the original question and option text is missing.
+
+## 2026-12-20 — Initial implementation audit
+
+Read-only inspection of the current default branch found a single IndexedDB creative-state record rather than three save slots; the active mode is initialized separately to Record and was not found in the saved state. The current Library stores reusable Buddy audio. Beats and Drums connect to parent Buddy/pad data; Drums has synthesized fallback sounds. Jam is a standalone two-player ring prototype using stand-in Buddy envelopes and generated tones. These are implementation findings, not product decisions. See [Implementation Audit](./IMPLEMENTATION_AUDIT.md).
 
 ## Change history
 
