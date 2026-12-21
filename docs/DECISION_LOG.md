@@ -45,7 +45,11 @@ This log records product decisions and material changes to the Echo Pop baseline
 | D-034 | Transformation initiation | The child initiates sound transformations; the app must not unexpectedly alter Buddy sounds. | Confirmed | No automatic/unexpected sound alterations. |
 | D-035 | Buddy-level edits | Edits that change the Buddy's sound travel with that Buddy across modes; original Buddy identity is preserved. | Confirmed | These are distinct from mode-specific instrument/environment treatments. |
 | D-036 | Mode-specific treatments | Instrument, performance, and environment treatments remain local to their mode; each mode remembers its own Buddy settings. | Confirmed | Returning to a mode restores its own treatment rather than requiring re-creation. |
-| D-037 | Silly Voices | Silly Voices transforms recorded Buddy sounds, not the child's live voice; examples discussed include Chipmunk, Dino, Robot, Alien, Echo Cave, and Backwards. | Confirmed concept; exact set and implementation open | Keep it distinct from live microphone/pitch practice; examples are not a locked final list. |
+| D-037 | Silly Voices | A prior summary described a recorded-Buddy transformation concept, but current code explicitly says Silly Voices was removed on December 18. | Unresolved / not currently implemented | Do not treat it as a committed feature or conflate it with Piano instruments or app-wide effects. Decide separately whether it should return. |
+
+## 2026-12-20 — Effects ownership audit
+
+The current main app has an app-wide FX object (Echo, Cave, Radio, Underwater) applied across modes and persisted in the shared state. DJ has separate local turntable effects. The code comments that Silly Voices was removed December 18. This implementation does not yet demonstrate the confirmed product model of Buddy-carried edits versus per-mode treatments remembered independently. Map effect ownership before refactoring.
 
 ## 2026-12-20 — Mode responsibility mapping
 
