@@ -377,3 +377,16 @@ This explains how the CRT can remain visually idle with no permission prompt or 
 **Deployment:** The sampler-preview Pages build and deploy completed successfully in workflow run `50755787560` (all three jobs succeeded). The deployed preview uses the fresh script URL `crt.js?v=recerr1`. Preview URL: `https://mazew888-hub.github.io/sampler-preview/?v=recerr1`.
 
 **Next:** Ask the user to make one recording attempt and report the exact exception text. That name should determine the next investigation; do not select a MIME type or alter the recorder pipeline before that result is known.
+
+
+### 20. Compact MediaRecorder availability diagnostic (2026-12-21)
+
+**User retest:** The exception-name bubble was clipped by the fixed-width CRT speech bubble. The visible text began `TRY AGAIN: RECORDER (Refere...`, strongly suggesting a ReferenceError but not confirming the full exception name or message.
+
+**Change:** Added a safe availability check using `typeof MediaRecorder !== 'undefined'` (expressed as a boolean) to the existing catch diagnostic. The browser console now records the startup stage, exception name, exception message, MediaRecorder availability, and original exception object. The CRT bubble now displays a short, legible diagnostic: `NO RECORDER API` when the global is absent, `REF ERROR` for a ReferenceError, the exception name when short enough, or `REC ERROR` otherwise. This avoids changing the fixed bubble geometry.
+
+**Scope:** Diagnostic-only. No MIME type, recorder options, recording behavior, audio routing, or permission handling changed. Keep `main` and `release` untouched and the cleanup PR unmerged.
+
+**Cache handling:** Bumped the CRT script URL to `crt.js?v=recerr2` in both the canonical cleanup branch and the Pages preview branch so Safari requests the updated diagnostic asset.
+
+**Next:** Confirm the preview deployment, then ask for one recording attempt and the compact bubble text. Do not change recorder configuration until this distinguishes a missing API from another constructor error.
