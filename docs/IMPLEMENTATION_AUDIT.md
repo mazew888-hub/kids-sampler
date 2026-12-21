@@ -171,3 +171,54 @@ The current app uses an iframe for Beats, Drums, and Jam. The parent app hides w
 ---
 
 **Audit integrity note:** Findings above are based on source inspection of the current default branch, not runtime/device testing. Absence in the inspected paths is recorded as “not found,” not proof that no related implementation exists elsewhere.
+
+
+## 8. Record legacy-removal cleanup — branch-specific audit (2026-12-20)
+
+**Scope:** Isolated branch `cleanup/record-legacy-removal`; not the original default or release branch.
+
+### Changes made
+
+- Removed the retired standalone Record screen markup, its hidden compatibility controls, Record-only CSS, legacy microphone/MediaRecorder pipeline, waveform rendering, and drag-to-bin editing code from `index.html`.
+- Removed the empty legacy screen from routing and the old Record-route waveform draw call.
+- Retained the CRT as the Record experience; the CRT's `cur === 'record'` visibility contract and `recHero` startup behavior remain.
+- Retained shared microphone/audio helpers required by CRT recording and Piano singing practice: `getMic()`, `primeSpareAudio()`, and `freshAudio()`.
+- Retained CRT sound segmentation/editing and undo dependencies: `autoChop()`, `applyChop()`, `undoStack`, `snap()`, and `undoTake()`.
+- Retained the `renderRecord()` no-op refresh hook and its original position in `renderAll()`. The CRT render wrapper still uses this hook to redraw at the established point in the render sequence.
+- Changed the CRT undo pointer path to call `undoTake()` directly instead of invoking the removed hidden `#undo` control.
+- Updated trim audition behavior in `crt-edit.js`: on release after moving a trim edge, audition the selected span once; tapping the highlighted range auditions it once; tapping the Buddy continues to audition once. This is not continuous looping.
+
+### Source-level verification performed
+
+- Retired Record DOM IDs and old Record-only CSS selectors were checked for removal.
+- Legacy recorder/waveform/drag-edit code paths were checked for removal.
+- Shared microphone helpers, CRT chop/edit, undo state, startup flags, routing, render hook ordering, and CRT redraw wrapper were checked for preservation.
+- References to removed hidden controls were checked; the CRT undo path was updated to avoid the removed button.
+- JavaScript syntax compilation passed for the seven inline scripts inspected across `index.html`, `crt.js`, `boot.js`, `crt-edit.js`, and `crt-lib.js`.
+- No automated test suite or browser-test configuration was found in the inspected repository.
+
+### Preview-only startup correction
+
+The separate Pages preview initially showed a black screen. A missing closing `</style>` tag was found and corrected in the preview repository's `index.html` immediately before the `#fx` element. The preview commit `9ab5032fa6bf1eadedc663affe10c93d22bef6ed` deployed successfully (Actions run `50747430613`). The user then confirmed that the preview loads on their phone.
+
+**Important boundary:** This HTML correction was made in `mazew888-hub/sampler-preview`, not yet in this canonical repository branch. Compare the exact markup and tag order before porting it; do not infer that balanced tag counts alone prove correct placement.
+
+### Test status and remaining work
+
+| Test / check | Status |
+|---|---|
+| Preview deploy completed | Passed |
+| Preview loads on user's phone | Passed — user confirmed |
+| Source-level cleanup checks | Passed |
+| JavaScript syntax compilation | Passed |
+| CRT startup and opening interaction | Not yet functionally regression-tested |
+| Record a new take | Not yet regression-tested |
+| Trim-edge release plays selected span once | Not yet regression-tested on device |
+| Tap highlighted span plays once | Not yet regression-tested on device |
+| Tap Buddy plays once | Existing behavior; recheck in regression pass |
+| Buddy audio across other modes | Not yet regression-tested |
+| Save/reopen creations | Not yet regression-tested |
+| Preview-only style correction reconciled into canonical cleanup branch | Pending |
+| Final PR review / merge | Pending; do not merge yet |
+
+The user's statement that the preview “Works!” refers to the page loading, not completion of the functional checklist above. Keep source inspection, deployment status, and device-tested behavior clearly distinguished.
