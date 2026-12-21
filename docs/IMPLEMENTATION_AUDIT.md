@@ -22,7 +22,7 @@ The current app has a substantial working music-making foundation, but several r
 - The inspected state save serializes the main state object `S`; the active mode variable `cur` is separate and was not seen being included in that saved object.
 
 **Product comparison:**
-- The product requirement is three save slots, New Game starting in Record without overwriting other sessions, and Continue restoring the entire creative environment exactly where it was left off.
+- The product requirement is three save slots, New Game starting in Record, and Continue restoring the entire creative environment exactly where it was left off. The exact New Game slot-selection and overwrite behavior remains open.
 - The inspected implementation currently has one persisted creative state and defaults the active mode to Record. Three slots and exact active-mode restoration were not found.
 
 **Status:** Material product/implementation gap; verify against any other branch or uninspected persistence layer before implementation.
@@ -56,7 +56,7 @@ The current app has a substantial working music-making foundation, but several r
 **Product comparison:**
 - This is a **Buddy-sound Library**, not evidence of a complete audiovisual Gallery.
 - The product direction includes a personal on-device Gallery for complete audiovisual creations and audiovisual sharing/export, with no public community/social gallery. That dedicated creation-saving/export workflow was not identified in the inspected Library code.
-- The three-slot session system is not present in the inspected persistence model.
+- The three-slot session system is not present in the inspected persistence model. Gallery is intended to be one shared collection independent of save slots, with automatic creation saving; that collection/export flow was not found in the inspected code.
 
 **Status:** Library exists; save-slot and audiovisual Gallery requirements remain gaps or require further code discovery.
 
@@ -132,8 +132,8 @@ The current app uses an iframe for Beats, Drums, and Jam. The parent app hides w
 |---|---|---|---|
 | P0 | Three save slots | One IndexedDB `state` record | No slot model/UI found |
 | P0 | Continue restores full creative environment exactly | Active mode defaults to Record; mode not found in saved state | Exact session restoration not found |
-| P0 | New Game starts fresh without overwriting other sessions | One persisted state; no explicit New Game slot flow found | Slot-safe new-session flow missing |
-| P1 | Audiovisual Gallery for personal creations | Library stores reusable Buddy audio; Song Maker stores beat/tune patterns | Dedicated audiovisual creation gallery/export not found |
+| P0 | New Game starts in Record; slot-selection/overwrite behavior is still open | One persisted state; no explicit New Game slot flow found | New Game and slot-selection flow needs product definition and implementation |
+| P1 | Shared Gallery independent of save slots; automatic audiovisual creation saving and external audiovisual sharing | Library stores reusable Buddy audio; Song Maker stores beat/tune patterns | Dedicated audiovisual creation gallery/export not found |
 | P1 | Consistent Buddy audio across modes | Beats/Drums connect to parent; Jam uses stand-ins | Cross-mode source integration inconsistent |
 | P1 | No silent substitute audio | Drums has generated fallback | Fallback presentation/labeling needs explicit design |
 | P1 | Complete nine-destination product structure | Code tray and user-discussed destination set differ | Resolve Library vs Gallery and Tunes vs Piano |
