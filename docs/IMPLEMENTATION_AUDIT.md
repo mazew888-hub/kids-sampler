@@ -292,3 +292,15 @@ This explains how the CRT can remain visually idle with no permission prompt or 
 **Status:** Manual device test failed after countdown. Safari microphone permission is confirmed Allow. Initial permission-prompt / pending-request theory is no longer the leading explanation for this specific attempt. Root cause remains unconfirmed. No code has been changed.
 
 **Next action:** On cleanup/record-legacy-removal only, add targeted error handling and diagnostic feedback around the post-GO beginRec(stream) startup sequence. Capture which operation fails and ensure the user sees a clear failure state rather than a silent idle screen. If adding a timeout or handling late asynchronous results, stop any stream tracks that arrive after the attempt has been abandoned. Then deploy a fresh preview and retest on the user's iPhone. Keep main and release untouched; keep the PR unmerged until the full device regression passes.
+
+### 14. Targeted post-GO failure containment added (2026-12-20)
+
+**Change:** Added a try/catch around the GO-to-beginRec(stream) handoff in crt.js on cleanup/record-legacy-removal. If synchronous recorder/audio-graph/initialization work throws, the code now logs the exception with a [CRT] recording-start prefix, stops an active partial MediaRecorder without invoking normal take finalization, stops the acquired stream tracks, clears recorder references, returns the CRT to its resting state, and shows a visible TRY AGAIN! message.
+
+**Scope boundary:** This is diagnostic containment, not a confirmed root-cause fix. It does not yet identify which browser API operation fails; the browser console error will identify the thrown exception on a device with remote inspection available. The normal recording path is unchanged when beginRec() succeeds.
+
+**Commits:** kids-sampler cleanup branch: 1d16448abdedb480bc89961afe99cfa6afe76250. The same handoff guard was copied to the separate sampler-preview repository main branch: d1110dd7da4e38d42bef0bfbb7886b2ab92d7923.
+
+**Verification status:** Source change is present in both branches. Device behavior and JavaScript runtime execution are not yet verified. Preview deployment status is pending confirmation. Do not mark recording as fixed or merge the cleanup PR until the user retests the deployed preview and the remaining regression checklist passes.
+
+**Next:** Confirm the sampler-preview Pages deployment for commit d1110dd7da4e38d42bef0bfbb7886b2ab92d7923, then ask the user to retry one recording. If it still fails, the visible TRY AGAIN! message confirms the guarded startup threw; retrieve the Safari console exception if possible and fix the specific failing operation rather than broadening the workaround.
