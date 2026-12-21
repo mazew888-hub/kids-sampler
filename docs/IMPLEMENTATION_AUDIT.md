@@ -244,3 +244,18 @@ The preview loading confirmation validates the preview deployment only. The cano
 **Leading hypothesis (not confirmed):** The browser microphone request is remaining pending or being blocked during the startup/permission handoff. The startup screen also calls `primeMic()` shortly after the initial press; that permission-preflight interaction should be investigated alongside the later CRT recording request.
 
 **Status:** Recording-start regression reproduced by user. Root cause not yet established. Do not merge. Next diagnostic is to establish whether the browser presents a microphone permission prompt at the point of failure, then instrument or correct the permission handoff without masking errors.
+
+
+### 10. Follow-up: no microphone permission prompt (2026-12-20)
+
+**Additional user observation:** At the failed CRT recording interaction, iOS shows no microphone permission prompt.
+
+**More precise source finding:**
+- The startup `primeMic()` in `boot.js` may set `window.__micOK=true` solely because `navigator.permissions.query({name:'microphone'})` reports `granted`; that path returns without acquiring a live microphone stream.
+- Later, `startFlow()` copies that flag into `MICOK=true` before requesting a stream.
+- The 650 ms “TAP ALLOW!” waiting indicator is conditional on `!MICOK`, so this preflight flag suppresses the only visible waiting feedback even if the subsequent `getUserMedia()` call has not resolved.
+- The actual countdown and `beginRec(stream)` are scheduled only after `getUserMedia()` resolves.
+
+This explains how the CRT can remain visually idle with no permission prompt or waiting message while the stream request is unresolved. It does not yet prove why the request is unresolved on the user's device. The cleanup branch and checkpoint share this same code, so this behavior predates the legacy-screen removal.
+
+**Next diagnostic:** Verify whether the shared microphone capture works from Piano singing practice. That separates a general browser/device microphone problem from the CRT recording flow. No code change has been made pending this check.
