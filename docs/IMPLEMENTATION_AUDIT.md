@@ -126,6 +126,23 @@ The current app uses an iframe for Beats, Drums, and Jam. The parent app hides w
 
 **Status:** Functional destination is present; terminology and behavior need a full mode-by-mode audit.
 
+### 7. Transformation and effects ownership
+
+**Inspected:** `index.html`
+
+- The main app defines a shared `FX` object with Echo, Cave, Radio, and Underwater controls. The code comment says these effects shape every mode; they are applied through the main output chain and saved in `S.fx`.
+- Piano has a sound/instrument wheel with many built-in instruments and the child's Buddy sounds as selectable sources.
+- DJ has its own local turntable controls and effects (including pitch, reverse/Backwards, Echo, Robot, Crunch, Stutter, and related controls).
+- The source includes an explicit comment: “Silly Voices itself was removed 18 Dec.” A prior conversation summary described a Silly Voices concept that transformed recorded Buddy sounds rather than the child's live voice, but the current code does not establish it as an active feature.
+
+**Product comparison:**
+- The user's confirmed model distinguishes Buddy-level sound edits (which travel with the Buddy) from mode-specific instrument/environment treatments (which stay with the mode). Each mode should remember its own Buddy settings, and the child initiates transformations; the app must not unexpectedly alter a Buddy.
+- The current shared `FX` object is global across modes, not visibly scoped per mode. DJ has its own local treatment controls. This does not yet demonstrate the intended transformation ownership model or per-mode memory.
+- The code's app-wide effects may be intended as a global listening/environment treatment rather than Buddy-level edits. Their ownership needs explicit product mapping before refactoring.
+- Silly Voices should remain unresolved unless the user explicitly decides to restore it.
+
+**Status:** Material state-ownership question. Map each existing effect to Buddy-level, mode-level, or global/session-level state before implementation changes.
+
 ## Priority gaps against confirmed product decisions
 
 | Priority | Product requirement | Current evidence | Gap |
@@ -135,6 +152,7 @@ The current app uses an iframe for Beats, Drums, and Jam. The parent app hides w
 | P0 | New Game starts in Record; slot-selection/overwrite behavior is still open | One persisted state; no explicit New Game slot flow found | New Game and slot-selection flow needs product definition and implementation |
 | P1 | Shared Gallery independent of save slots; automatic audiovisual creation saving and external audiovisual sharing | Library stores reusable Buddy audio; Song Maker stores beat/tune patterns | Dedicated audiovisual creation gallery/export not found |
 | P1 | Consistent Buddy audio across modes | Beats/Drums connect to parent; Jam uses stand-ins | Cross-mode source integration inconsistent |
+| P1 | Buddy edits travel; mode treatments stay local and are remembered per mode | Main FX object is global across modes; DJ has local effects; Silly Voices removed | Effect ownership and per-mode persistence do not yet match the intended model clearly |
 | P1 | No silent substitute audio | Drums has generated fallback | Fallback presentation/labeling needs explicit design |
 | P1 | Complete nine-destination product structure | Code tray and user-discussed destination set differ | Resolve Library vs Gallery and Tunes vs Piano |
 | P2 | Rename Channels with arcade-style language | Channels/CRTGUIDE is present | Wording change deferred by user |
