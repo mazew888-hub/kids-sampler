@@ -183,14 +183,15 @@ The nine destinations/modes recovered from the product discussion are:
 1. **Record** — capture and edit source sounds.
 2. **Library** — a place for saved/favorited Buddy sounds; the current implementation uses it this way. It is not yet established as the Gallery for audiovisual creations.
 3. **Beats** — rhythm and beat creation.
-4. **Tunes / Piano** — instrument-based musical creation and piano play.
-5. **Drums** — percussion-focused creation.
-6. **Jam** — improvisation and spontaneous musical exploration.
-7. **DJ** — sound manipulation and performance; exact intended interaction needs product-level definition.
-8. **Paint** — visual creation/response; clarify its relationship to music-generated artwork.
-9. **Songs** — longer-form composition and song-building; exact arrangement model needs definition.
+4. **Tunes** — melodic pattern creation from Buddy sounds.
+5. **Piano** — direct instrument play, timbre exploration, and singing/pitch practice.
+6. **Drums** — percussion-focused creation.
+7. **Jam** — improvisation and spontaneous musical exploration.
+8. **DJ** — sound manipulation and performance; exact intended interaction needs product-level definition.
+9. **Paint** — visual creation/response; clarify its relationship to music-generated artwork.
+10. **Songs** — longer-form composition and song-building; exact arrangement model needs definition.
 
-This is the **user-discussed destination set**, not an assertion that the current code's mode tray matches it one-for-one. The current code tray actually lists Record, Beats, Tunes, Piano, Drums, Jam, Paint Music, Song Maker, and DJ; Library is accessed as a shelf/destination outside that tray. The product roster groups Tunes/Piano together and includes Library. This discrepancy needs a deliberate product/terminology reconciliation, not a silent rename or deletion.
+This is the **user-discussed destination set**, not an assertion that the current code's mode tray matches it one-for-one. The current code tray actually lists Record, Beats, Tunes, Piano, Drums, Jam, Paint Music, Song Maker, and DJ; Library is accessed as a shelf/destination outside that tray. The earlier reconstruction incorrectly grouped Tunes and Piano together. The user has clarified that they are very different experiences and must remain separate modes. The remaining roster discrepancy is Library: it is a Buddy-sound utility outside the current nine-item mode tray, not a replacement for either Tunes or Piano.
 
 The nine destinations' detailed designs are not all finished. Keep the recovered set visible and resolve purpose and connections at the product level rather than reopening the roster as a blank-slate interview.
 
@@ -205,7 +206,7 @@ This is a product-level working map that separates each experience's intended cr
 | **Record** | Capture sounds and edit the exact source span assigned to each Buddy. | Microphone recording, take editing, Buddy pads, trim handles, and auto-chopping exist. | Core responsibility confirmed. Verify the first-use experience, re-recording replacement, and source-buffer refresh across modes. |
 | **Library** | Keep and reuse favorite Buddy sounds as a source palette. | Separate Library stores reusable Buddy audio and metadata; it can preview, rename, reuse, and share/import audio. | Distinct from the audiovisual Gallery. Confirm whether Library is a mode destination, a dock/shelf utility, or both. |
 | **Beats** | Build and perform rhythmic patterns using the child's Buddy sounds. | Step sequencer uses the parent app's Buddy pads, beat patterns, tempo, and hit/save functions. | Core responsibility supported by current code. Define whether patterns are mode-specific state and how they are carried into Songs. |
-| **Tunes** | Build melodic patterns from Buddy sounds, using a visual note grid and selected Buddy source. | Eight-row melodic step grid; selecting a Buddy and placing notes triggers that pad at the selected pitch. | Core responsibility supported. Clarify how Tunes relates to Piano and whether they are separate destinations or one family of experiences. |
+| **Tunes** | Build melodic patterns from Buddy sounds, using a visual note grid and selected Buddy source. | Eight-row melodic step grid; selecting a Buddy and placing notes triggers that pad at the selected pitch. | Separate mode from Piano. Its pattern-building interaction is distinct from direct keyboard/instrument play. |
 | **Piano** | Play notes directly as an instrument, explore timbres, and use the keyboard as a musical surface. Singing a melody into the app and playing it back as falling notes is an additional practice/discovery path. | Keyboard, instrument/sound wheel, and microphone pitch-detection / hum-along flow exist. | Core role supported. The full practice flow (countdown, retry/continue, target tempo and adaptive speed) needs comparison with the agreed concept. |
 | **Drums** | Play Buddy sounds as a hands-on percussion instrument and create rhythmic performances. | Drum-pad performance and repeated rolls exist; it uses Buddy audio when available and contains synthesized fallback sounds. | Preserve the Buddy-first requirement. Any intentional synthesized instruments must be distinct and clearly presented, not silent substitutes for a child's recording. |
 | **Jam** | Improvise, experiment, and make music spontaneously, potentially with another player. | Current implementation is a two-player, turn-based ring prototype with generated tones and stand-in Buddy envelopes. | The prototype's two-player mechanic is an existing capability, not yet a fully reconciled product decision. Define whether Jam is free improvisation, turn-taking, collaborative composition, or supports more than one of these. |
@@ -217,7 +218,7 @@ This is a product-level working map that separates each experience's intended cr
 
 The code currently exposes nine items in its mode tray: Record, Beats, Tunes, Piano, Drums, Jam, Paint Music, Song Maker, and DJ. The Buddy-sound Library is accessed separately from the dock.
 
-An earlier product-level reconstruction grouped **Tunes / Piano** together and counted **Library** among the nine destinations. We do not yet have the original interview wording that proves whether this was the intended final grouping. Do not silently force the current code's tray into the earlier reconstructed list, or vice versa.
+An earlier product-level reconstruction incorrectly grouped **Tunes and Piano** together and counted **Library** among the nine destinations. The user has now explicitly clarified that Tunes and Piano are very different and must remain separate modes. Do not merge them. The remaining discrepancy is whether Library was ever intended to be counted as a mode destination; current code accesses it separately from the dock.
 
 For now, keep these concepts separate in the architecture:
 - **Opening destinations:** New Game, Continue, Gallery.
@@ -225,7 +226,7 @@ For now, keep these concepts separate in the architecture:
 - **Buddy-sound Library:** a separate reusable-sound utility.
 - **Audiovisual Gallery:** the shared collection of saved complete creations.
 
-The remaining product decision is whether the final user-facing mode selector should retain all nine current tray items, combine Tunes and Piano, or make another deliberate grouping. This should be resolved after reviewing the mode responsibilities as a whole, not through isolated naming questions.
+The Tunes/Piano question is resolved: they are separate modes. The remaining roster reconciliation concerns Library's navigation status and the relationship between the recovered destination list and the current nine-item tray. Resolve that from the broader product architecture, not by reopening the distinction between Tunes and Piano.
 
 ## 5. Creative continuity and shared musical material
 
