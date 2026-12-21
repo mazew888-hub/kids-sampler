@@ -362,3 +362,16 @@ This explains how the CRT can remain visually idle with no permission prompt or 
 **Next diagnostic:** Surface the caught exception's `name` in the CRT bubble (and retain the full `name` and `message` in the console log), then deploy a fresh cache-busted preview. Do not guess at a MIME type or alter the recording pipeline until the exception is known. If the exception points to stream state/track validity, inspect the acquired stream's audio tracks; if it points to unsupported recorder configuration, check Safari's supported MIME types and choose a compatible format deliberately.
 
 **Status:** Failure boundary narrowed to MediaRecorder construction; root cause still unconfirmed. No production behavior change or broad refactor authorized by this diagnostic. Keep `main` and `release` untouched and the PR unmerged.
+
+
+### 19. MediaRecorder exception-name diagnostic (2026-12-21)
+
+**Change:** Extended the existing post-GO recording-start catch block to show the caught exception name in the CRT bubble, for example `TRY AGAIN: RECORDER (NotSupportedError)`. The console now records the startup stage plus the exception name and message explicitly, while retaining the original exception object. The existing partial-recorder and microphone-track cleanup remains unchanged.
+
+**Cache handling:** Updated the CRT script URL in `index.html` to `crt.js?v=recerr1` on both `cleanup/record-legacy-removal` branches (the source repository and the Pages preview repository), ensuring Safari requests this diagnostic asset under a fresh URL.
+
+**Scope:** Diagnostic-only. No MIME type, recorder configuration, microphone acquisition, audio graph, or recording behavior was changed. No changes to `main` or `release`; the cleanup PR remains unmerged.
+
+**Commits:** kids-sampler `crt.js`: `2ff7c8781d3d38558aa8aecd6a18cb4454378736`; kids-sampler `index.html`: `d4a09fde47929cf640ec814d479649bfb478b3ac`; sampler-preview `crt.js`: `d4bcf83f38626d980392a8ab6daadcfa96e56c49`; sampler-preview `index.html`: `ede9a76d2a950973f5b33c9a475b8df2ab578c81`.
+
+**Next:** Deploy the Pages branch and ask the user to make one recording attempt. The exact exception name should determine the next investigation; do not select a MIME type or alter the recorder pipeline before that result is known.
