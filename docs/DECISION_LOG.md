@@ -121,3 +121,8 @@ The user confirmed on 2026-12-20 that the cache-busted preview now loads (“Wor
 - The cleanup work remains isolated on `cleanup/record-legacy-removal`; its draft PR is not merged.
 - The separate preview repository is for validation only and is not the source of truth.
 - Do not merge or port changes to the live/default branch until the focused device regression pass is complete and the preview-only HTML correction has been reconciled against the canonical cleanup branch.
+
+
+## 2026-12-20 — Preview fix reconciled into cleanup branch
+
+After the user confirmed that the cache-busted GitHub Pages preview loaded successfully, the exact missing `</style>` closure was compared between the preview and canonical cleanup branch. The only difference in the relevant location was the missing closing tag immediately before `<div id="fx"></div>`. The same correction has now been applied to `kids-sampler` on `cleanup/record-legacy-removal` in commit `69b74746fc5757a257cbccf0e433c1948551b3f5`. This remains isolated from `main` and `release`.
