@@ -268,3 +268,12 @@ This explains how the CRT can remain visually idle with no permission prompt or 
 **Diagnostic consequence:** A general microphone hardware failure is unlikely. The remaining comparison is between the live app's working browser context and the preview's failing CRT flow. The earlier stale-readiness-flag finding remains a valid explanation for missing feedback, but it is not by itself proof of the stream-request root cause.
 
 **Next diagnostic:** Establish whether the preview was opened in Safari or in an in-app browser. Browser/webview permission behavior and origin-specific microphone permission can differ even when the application code is identical. No code change has been made; do not merge.
+
+
+### 12. Follow-up: preview opened in Safari (2026-12-20)
+
+**Additional user clarification:** The failing preview was opened in Safari on iPhone, not ChatGPT's in-app browser.
+
+**Diagnostic consequence:** An in-app webview limitation is not the explanation. The live app's microphone works in Safari, but the preview is a different web origin, so its site-specific microphone permission may differ. The unresolved microphone stream request and stale readiness-flag feedback suppression remain the leading code-level concerns; neither is confirmed as the root cause.
+
+**Next diagnostic:** Check Safari's microphone permission for the preview site itself (Safari address-bar aA menu → Website Settings → Microphone). Record whether it is Ask, Allow, or Deny before changing code.
