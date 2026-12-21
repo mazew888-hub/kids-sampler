@@ -1088,7 +1088,8 @@ function startRoll(i,b){const a=ac();if(!a||rolls[i])return;const half=stepDur()
   let next=timer?origin+Math.ceil((a.currentTime+.03-origin)/half)*half:a.currentTime+.03;
   rolls[i]={t:setInterval(()=>{const h=stepDur()/2;while(next<a.currentTime+.1){drumHit(i,b,next);next+=h}},20)}}
 function stopRoll(i){if(rolls[i]){clearInterval(rolls[i].t);delete rolls[i]}}
-function renderAll(){renderBeats();renderTunes();renderPiano();renderDrums();paint();attachFX()}
+function renderRecord(){/* Record is rendered by the CRT; retain this shared refresh hook. */}
+function renderAll(){renderRecord();renderBeats();renderTunes();renderPiano();renderDrums();paint();attachFX()}
 
 // ---------- transport ----------
 let timer=null,next=0,step=0,origin=0;
