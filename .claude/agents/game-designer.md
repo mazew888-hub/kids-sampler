@@ -1,7 +1,7 @@
 ---
 name: game-designer
 description: Investigates Echo Pop's product model, modes, interaction design, creative journeys, and requirements. Use for feature concepts, mode boundaries, onboarding, shared-state behavior, and design specifications.
-model: opus
+model: sonnet
 skills: project-orientation, design-investigation
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
