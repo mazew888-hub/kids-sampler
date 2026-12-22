@@ -8,13 +8,13 @@ The main Claude Code session is the Lead Producer and the single coordination po
 
 | Agent | Default model | Primary responsibility |
 |---|---|---|
-| Lead Producer | Opus | Coordinates work, synthesizes specialist findings, frames decisions |
-| Game Designer | Opus | Product systems, modes, interaction, requirements and journeys |
-| Audio Designer | Opus | Musical interactions, instruments, hardware/software and sound architecture |
+| Lead Producer | Sonnet | Coordinates work, synthesizes specialist findings, frames decisions |
+| Game Designer | Sonnet | Product systems, modes, interaction, requirements and journeys |
+| Audio Designer | Sonnet | Musical interactions, instruments, hardware/software and sound architecture |
 | Project Manager | Sonnet | Roadmap, backlog, dependencies, milestones and decision traceability |
 | Programmer | Sonnet | Code investigation, technical planning and approved implementation |
-| Art Director | Opus | Visual identity, composition, pixel/CRT language and consistency |
-| Animator | Opus | Motion language, timing, transitions and audiovisual synchronization |
+| Art Director | Sonnet | Visual identity, composition, pixel/CRT language and consistency |
+| Animator | Sonnet | Motion language, timing, transitions and audiovisual synchronization |
 | Tester / QA | Sonnet | Test plans, reproduction, regression and verification evidence |
 
 The Producer assigns bounded tasks and owns the integrated outcome. Specialists may consult each other directly when a dependency requires it, but they do not independently launch competing workstreams. User approval remains the authority for significant product decisions and substantial implementation.
@@ -36,7 +36,7 @@ Agent frontmatter preloads the relevant skills. Broad research is the default fo
 
 ## Model policy
 
-Opus is assigned to creative/product synthesis and research-heavy specialist judgment. Sonnet is assigned to structured project execution, implementation and QA. A Programmer task that materially affects shared state, persistence, audio ownership, or multiple modes should receive an Opus architecture review before implementation approval. Do not use Haiku as a standing specialist model; it can be used later for bounded extraction or formatting if cost becomes a concern.
+Sonnet is the default for all eight roles, including the Lead Producer. This keeps routine coordination and specialist work on the more usage-efficient model. Escalate selectively to Opus for a specific difficult task—such as a high-consequence architecture review involving shared state, persistence, audio ownership, or multiple modes; unusually complex product synthesis; or a genuinely difficult research reconciliation. The Producer should make the escalation explicit and keep the rest of the team on Sonnet. Do not run every specialist on Opus or launch the full team by default. Haiku may be used later for bounded extraction or formatting, but is not a standing specialist model.
 
 Model aliases are defaults, not guarantees of availability in every Claude Code account or release. If a model alias is unavailable, choose the closest supported equivalent and record the change rather than silently downgrading a critical review.
 
@@ -77,7 +77,7 @@ The existing agent `tools` frontmatter is an initial allowlist of built-in tools
 6. Confirm all eight skills appear in the slash-command list.
 7. Run `/echo-pop-team` for the first onboarding exercise.
 
-Agent teams are experimental and consume more tokens than a single session. Use the smallest useful group. Do not launch all seven specialists for routine work.
+Agent teams are experimental and consume more tokens than a single session. Use the smallest useful group. Do not launch all seven specialists for routine work. Keep all agents on Sonnet by default; escalate only the individual task that warrants Opus.
 
 ## First onboarding exercise
 
