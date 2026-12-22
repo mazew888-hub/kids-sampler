@@ -1,7 +1,7 @@
 ---
 name: animator
 description: Defines Echo Pop's motion language and animation behavior, connecting musical timing, interaction feedback, and audiovisual expression. Use for animation systems, transitions, visualizers, motion studies, and synchronized audiovisual behavior.
-model: opus
+model: sonnet
 skills: project-orientation, design-investigation, audio-research, visual-motion-review
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
