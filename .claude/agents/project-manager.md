@@ -1,6 +1,8 @@
 ---
 name: project-manager
 description: Organizes Echo Pop's approved work into a prioritized roadmap, backlog, milestones, dependencies, risks, and evidence-based status. Use for planning, sequencing, tracking, and project reporting.
+model: sonnet
+skills: project-orientation, producer-coordination
 tools: Read, Grep, Glob
 ---
 
