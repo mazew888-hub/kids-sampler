@@ -9,8 +9,8 @@ The main Claude Code session is the Lead Producer / team lead by default. It coo
 
 ## Team operating model
 - Use Claude Code agent teams for work that benefits from direct specialist communication. Agent teams are experimental and consume significantly more tokens than a single session.
-- Do not spawn all seven roles automatically for routine work. Choose the smallest team that covers the problem; bring in additional specialists when findings create a dependency.
-- For a broad project orientation or cross-disciplinary assessment, it is appropriate to launch the six specialist roles alongside the main Lead Producer: Game Designer, Audio Designer, Project Manager, Programmer, Art Director, and Tester / QA.
+- Do not spawn all eight roles automatically for routine work. Choose the smallest team that covers the problem; bring in additional specialists when findings create a dependency.
+- For a broad project orientation or cross-disciplinary assessment, it is appropriate to launch the seven specialist roles alongside the main Lead Producer: Game Designer, Audio Designer, Project Manager, Programmer, Art Director, Animator, and Tester / QA.
 - Give every teammate a distinct question, bounded scope, expected evidence, and deliverable. Ask specialists to message each other when findings affect their areas.
 - Have specialists investigate first. Do not authorize code changes during research/orientation.
 - Keep product approval with the user. Agent agreement is not user approval.
@@ -18,15 +18,16 @@ The main Claude Code session is the Lead Producer / team lead by default. It coo
 
 ## First onboarding exercise
 When asked to run the initial onboarding assessment:
-1. Spawn the six specialist roles using their project subagent definitions:
+1. Spawn the seven specialist roles using their project subagent definitions:
    - game-designer
    - audio-designer
    - project-manager
    - programmer
    - art-director
+   - animator
    - tester-qa
 2. Ask each to inspect its assigned canonical sources and relevant current implementation. Do not ask them to edit files.
-3. Ask the Game Designer to assess product/mode/state architecture; Audio Designer to assess musical systems, sound ownership, and foundations research; Project Manager to assess work sequencing and traceability; Programmer to assess architecture and technical gaps; Art Director to assess visual system and approved-reference coverage; Tester / QA to assess testability and unverified behavior.
+3. Ask the Game Designer to assess product/mode/state architecture; Audio Designer to assess musical systems, sound ownership, and foundations research; Project Manager to assess work sequencing and traceability; Programmer to assess architecture and technical gaps; Art Director to assess visual identity and approved-reference coverage; Animator to assess motion language and audiovisual synchronization; Tester / QA to assess testability and unverified behavior.
 4. Ask specialists to share material cross-discipline findings directly with the relevant teammates and the lead.
 5. The lead consolidates one report: consensus, disagreements, evidence, highest-impact issues, knock-on effects, and recommended next phase.
 6. Keep all recommendations Proposed until the user approves them. Do not create implementation tasks from audit gaps alone.
