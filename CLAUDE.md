@@ -97,3 +97,7 @@ For meaningful work, report:
 
 ## Permissions and safety
 Default to read-only investigation. Editing application code requires an explicitly approved, scoped task. Do not alter product documentation, decision records, or approved visual registers merely to make them agree with code. Propose corrections and identify owners first. Do not access, expose, or commit credentials, tokens, private recordings, or personal data.
+
+
+## Claude Code team configuration
+The main Claude Code session is the default Lead Producer and team lead. Reusable specialist roles live in `.claude/agents/`; on-demand procedures live in `.claude/skills/`. Use `/echo-pop-team` for cross-disciplinary work that benefits from direct teammate communication, and choose the smallest useful team to control cost. The project opts into Claude Code's experimental agent-team feature in `.claude/settings.json`; this feature may change and should be treated as experimental. See `docs/CLAUDE_CODE_TEAM_SETUP.md` for desktop setup and the first onboarding exercise.
