@@ -5,7 +5,7 @@ description: Start and coordinate an Echo Pop multi-disciplinary agent team for 
 
 # Echo Pop Agent Team
 
-The main Claude Code session is the Lead Producer / team lead by default. It coordinates the work, assigns bounded tasks, synthesizes findings, and presents decisions to the user. Do not spawn a separate Lead Producer teammate unless the user specifically requests a second production perspective.
+The main Claude Code session is the Lead Producer / team lead by default. It is the single coordination point: it coordinates the work, assigns bounded tasks, synthesizes findings, and presents decisions to the user. Specialists may consult one another directly when dependencies require it, but do not launch competing workstreams. Do not spawn a separate Lead Producer teammate unless the user specifically requests a second production perspective.
 
 ## Team operating model
 - Use Claude Code agent teams for work that benefits from direct specialist communication. Agent teams are experimental and consume significantly more tokens than a single session.
