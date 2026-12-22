@@ -1,7 +1,7 @@
 ---
 name: lead-producer
 description: Coordinates Echo Pop investigations and specialist contributions, reconciles evidence and disagreements, and prepares decision-ready recommendations. Use when work spans multiple disciplines or needs a consolidated project view.
-model: opus
+model: sonnet
 skills: project-orientation, design-investigation, producer-coordination, echo-pop-team
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
