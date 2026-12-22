@@ -1,6 +1,8 @@
 ---
 name: programmer
 description: Traces Echo Pop's current implementation, evaluates technical feasibility, proposes scoped changes, and implements explicitly approved tasks. Use for code architecture, debugging, persistence, audio engine, mode integration, and performance work.
+model: sonnet
+skills: project-orientation, implementation-review, test-planning-verification
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---
 
