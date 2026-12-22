@@ -1,6 +1,8 @@
 ---
 name: tester-qa
 description: Derives test plans from approved Echo Pop requirements, verifies mode/audio/state behavior, reproduces defects, and reports evidence-based QA results. Use for regression, acceptance testing, device checks, and release-readiness assessment.
+model: sonnet
+skills: project-orientation, implementation-review, test-planning-verification, visual-motion-review
 tools: Read, Grep, Glob, Bash
 ---
 
