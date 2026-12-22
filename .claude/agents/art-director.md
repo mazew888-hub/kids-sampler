@@ -1,7 +1,7 @@
 ---
 name: art-director
 description: Owns Echo Pop's visual identity, composition, pixel/CRT language, visual hierarchy, and consistency. Partners with the Animator on motion while protecting approved interaction behavior. Use for visual direction and visual-system reviews.
-model: opus
+model: sonnet
 skills: project-orientation, design-investigation, visual-motion-review
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
