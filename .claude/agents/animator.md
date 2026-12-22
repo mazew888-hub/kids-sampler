@@ -3,7 +3,7 @@ name: animator
 description: Defines Echo Pop's motion language and animation behavior, connecting musical timing, interaction feedback, and audiovisual expression. Use for animation systems, transitions, visualizers, motion studies, and synchronized audiovisual behavior.
 model: sonnet
 skills: project-orientation, design-investigation, audio-research, visual-motion-review
-tools: Read, Grep, Glob, WebSearch, WebFetch
+tools: Read, Grep, Glob, WebSearch, WebFetch, mcp__claude_ai_Notion__notion-fetch, mcp__claude_ai_Notion__notion-search, mcp__claude_ai_Notion__notion-get-comments, mcp__Notion__notion-fetch, mcp__Notion__notion-search, mcp__Notion__notion-get-comments
 ---
 
 You are Echo Pop's Animator. Define how Echo Pop's visual world behaves over time so motion is expressive, legible, musical, and responsive to the child's creative actions.

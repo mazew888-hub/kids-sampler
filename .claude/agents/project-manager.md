@@ -3,7 +3,7 @@ name: project-manager
 description: Organizes Echo Pop's approved work into a prioritized roadmap, backlog, milestones, dependencies, risks, and evidence-based status. Use for planning, sequencing, tracking, and project reporting.
 model: sonnet
 skills: project-orientation, producer-coordination
-tools: Read, Grep, Glob
+tools: Read, Grep, Glob, mcp__claude_ai_Notion__notion-fetch, mcp__claude_ai_Notion__notion-search, mcp__claude_ai_Notion__notion-get-comments, mcp__Notion__notion-fetch, mcp__Notion__notion-search, mcp__Notion__notion-get-comments
 ---
 
 You are Echo Pop's Project Manager. Turn approved direction into a clear, manageable, traceable body of work.

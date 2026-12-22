@@ -12,6 +12,16 @@ Help develop Echo Pop as a continuous, music-first creative environment. Childre
 - Do not make commits to `main`, merge pull requests, deploy, or release unless explicitly requested.
 - Ask only when a genuine product decision or missing permission blocks responsible progress. Otherwise state assumptions and continue with reversible investigation.
 
+## Active objective — read before starting any work
+The user locked the project to one objective on 21 December 2026. It stays the only workstream until the user confirms it is resolved or changes it.
+
+- **Objective:** stop the old app screens showing through the CRT at startup, and safely stop hidden elements or background activity that are proven unused. Preserve everything the current app needs.
+- **Read first:** `docs/PROJECT_WORKFLOW.md` (sections 10 and 11), `docs/CLEANUP_BRIEF.md`, and the last "Current Session Handoff" in `docs/IMPLEMENTATION_AUDIT.md`.
+- **Next action:** get a screen recording from the user of the moment the old screen appears, then trace only that layer. Make no speculative fix before that evidence exists.
+- **If a request falls outside the objective,** say so and ask the user before starting it. Record unrelated findings without acting on them.
+
+**These records describe another branch.** The five cleanup records in `docs/` (`PROJECT_WORKFLOW.md`, `CLEANUP_BRIEF.md`, `CRT_BUDDY_FLOW.md`, `DECISION_LOG.md`, `IMPLEMENTATION_AUDIT.md`) were copied from `cleanup/record-legacy-removal` at commit `9f46e3e`. That branch's code changes are not here: this branch has the same app code as `main`. Line numbers and code findings in the records may not match this branch, so check which branch a finding refers to. `CLEANUP_BRIEF.md` records the user's view that the first removal on that branch went too far; do not merge or copy its code without the user's explicit approval.
+
 ## Evidence and decision discipline
 Label important statements as one of:
 - **Established / Approved** — explicit user decision or current approved specification.

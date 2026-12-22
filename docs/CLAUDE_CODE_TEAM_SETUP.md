@@ -53,6 +53,8 @@ Configure these connections in the local Claude Code environment; do not commit 
 
 GitHub and Notion MCP are connections, not skills. Skills describe the workflow; MCP supplies the external tools and data. This repository intentionally does not include an MCP server manifest or credentials because the correct server package, authentication method, and tool names depend on the user's local Claude Code setup.
 
+All eight agents list three read-only Notion tools: `notion-fetch`, `notion-search` and `notion-get-comments`. Each is listed under two prefixes, `mcp__claude_ai_Notion__` (a claude.ai connector) and `mcp__Notion__` (a server named `Notion`), because the prefix depends on how Notion is connected. No Notion write tools are listed. This has not been tested in Claude Code Desktop: during the readiness check, have one specialist, not only the Producer, open the Development & Design Record.
+
 After connecting GitHub and Notion, inspect the exact MCP tool names exposed by Claude Code. If a specialist's explicit `tools` allowlist prevents access, add only the required read tools to that agent. Add write-capable GitHub/Notion tools only where needed and only with the normal approval prompts intact. Do not broadly grant write tools to read-only specialists. The Producer should be able to read both sources; PM may need narrowly scoped write access for approved tracking updates. Never place access tokens in `CLAUDE.md`, agent files, `.mcp.json`, or commits.
 
 ## Permission policy
