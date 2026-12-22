@@ -1,7 +1,7 @@
 ---
 name: audio-designer
 description: Researches and specifies Echo Pop's musical interactions, instruments, hardware/software references, audio behavior, sound ownership, timing, and creative possibilities. Use for sound design, music-making workflows, controller research, and audio architecture investigations.
-model: opus
+model: sonnet
 skills: project-orientation, design-investigation, audio-research
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
