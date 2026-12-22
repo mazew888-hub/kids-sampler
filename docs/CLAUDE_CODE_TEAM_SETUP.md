@@ -69,29 +69,229 @@ The existing agent `tools` frontmatter is an initial allowlist of built-in tools
 
 ## Desktop installation
 
-1. Check out branch `setup/echo-pop-agent-team` from `mazew888-hub/kids-sampler`.
-2. Open the repository folder in Claude Code Desktop.
-3. Review the project instructions and configuration before trusting the folder.
-4. Connect GitHub and Notion in Claude Code using the supported MCP/connector setup for your installed version. Confirm each connection can read the intended repository/pages.
-5. Start a fresh project session and run `/agents`. Confirm all eight roles appear, including Animator.
-6. Confirm all eight skills appear in the slash-command list.
-7. Run `/echo-pop-team` for the first onboarding exercise.
+The complete ordered installation procedure, verification steps, copy-ready prompts, usage guidance and completion checklist are in the **Step-by-step desktop runbook** below.
 
-Agent teams are experimental and consume more tokens than a single session. Use the smallest useful group. Do not launch all seven specialists for routine work. Keep all agents on Sonnet by default; escalate only the individual task that warrants Opus.
 
-## First onboarding exercise
 
-Ask the main session:
+---
 
-> Act as Lead Producer. Coordinate a broad, read-only onboarding assessment of Echo Pop. Assign distinct investigations to Game Designer, Audio Designer, Project Manager, Programmer, Art Director, Animator, and Tester / QA. Research beyond the current implementation and the examples already in the project where broader references could reveal better approaches. Have specialists share material dependencies and disagreements with you. Assess the product direction, musical foundations, instruments and hardware/software landscape, visual identity, motion language, audio/visual synchronization, architecture, production risks, and test coverage. Do not edit application code, create implementation tasks from audit gaps alone, or treat recommendations as approved. Return one integrated report with evidence, consensus, disagreements, risks, knock-on effects, recommended priorities, and decisions that genuinely require user input.
+## Step-by-step desktop runbook
 
-## Acceptance check
+Follow these steps in order. The first goal is to prove the team works with a small pilot, not to launch every specialist immediately.
 
-The setup is ready for a pilot when:
-- Eight roles and eight skills are discoverable.
-- The Lead Producer coordinates specialist assignments and synthesis.
-- Broad research is represented across product, audio, visual and motion disciplines.
-- GitHub and Notion connections are verified in the local Claude Code environment, or limitations are disclosed.
-- The Animator and Art Director have distinct responsibilities and collaborate on motion/visual identity.
-- Specialists cite sources they actually inspected and preserve uncertainty/disagreement.
-- Onboarding is read-only and no app code changes occur.
+### 1. Open the correct project
+
+1. Open Claude Code Desktop.
+2. Open the local checkout of `mazew888-hub/kids-sampler`.
+3. Check out `setup/echo-pop-agent-team`.
+4. Confirm the active branch is `setup/echo-pop-agent-team`, not `main`.
+5. Review `CLAUDE.md`, `.claude/agents/`, `.claude/skills/`, `.claude/settings.json`, and this document.
+
+Do not edit application code during setup.
+
+### 2. Connect the project sources
+
+Connect GitHub and Notion using the connection flow supported by your installed Claude Code version.
+
+- GitHub: begin with read access. Use write access only for an approved, scoped task.
+- Notion: connect the workspace containing the Echo Pop Development & Design Record, Multi-Agent Development Studio, Project Audit & Onboarding Brief, and agent charters.
+- Web research: confirm the Producer and research specialists can use WebSearch and WebFetch.
+- Local browser/testing: configure only when a task needs it; do not treat it as a prerequisite for the first read-only pilot.
+
+Do not add tokens or credentials to repository files. MCP connections are local environment configuration; this repository intentionally does not prescribe server package names or authentication details.
+
+### 3. Run the readiness check
+
+Paste this into the main Claude Code session:
+
+```text
+Act as Lead Producer for Echo Pop.
+
+Before starting any project work, verify the connected tools and project configuration.
+
+1. Confirm the current repository and branch.
+2. Confirm you can read CLAUDE.md and all eight agent definitions.
+3. Confirm all eight project skills are available.
+4. Confirm GitHub access and identify which read/write operations are available.
+5. Confirm Notion access and whether you can read the canonical Echo Pop project pages.
+6. Confirm web research tools are available to the appropriate roles.
+7. Identify missing permissions, unavailable tools, or configuration conflicts.
+
+Do not modify files, create tasks, or change project settings.
+
+Return a concise readiness report. Separate verified capabilities from anything that still needs testing. Do not claim a connection works unless you actually tested it.
+```
+
+Resolve blockers before continuing. A connection being listed is not proof that the agents can use it.
+
+### 4. Verify agents and skills
+
+Run:
+
+`/agents`
+
+Confirm these eight roles appear:
+
+- Lead Producer (the main session)
+- Game Designer
+- Audio Designer
+- Project Manager
+- Programmer
+- Art Director
+- Animator
+- Tester / QA
+
+Then confirm these eight skills are available:
+
+- `/project-orientation`
+- `/design-investigation`
+- `/audio-research`
+- `/visual-motion-review`
+- `/implementation-review`
+- `/test-planning-verification`
+- `/producer-coordination`
+- `/echo-pop-team`
+
+If an agent or skill is missing, stop and fix the configuration before running the pilot.
+
+### 5. Run the three-role pilot
+
+Start with the Producer, Game Designer and Audio Designer. Paste:
+
+```text
+Act as Lead Producer. Run a small, read-only Echo Pop investigation with the Game Designer and Audio Designer.
+
+The objective is to test the team's ability to:
+- Read and understand the existing project context.
+- Investigate a shared question from different disciplines.
+- Exchange relevant findings and dependencies.
+- Distinguish established decisions from proposals.
+- Return one coherent, evidence-supported report.
+
+Focus on Echo Pop's musical foundations and the relationship between its modes, Buddy sounds, instruments, and creative possibilities.
+
+Do not edit application code, create tasks, or change canonical documentation.
+
+Keep the investigation bounded. Use Sonnet by default and do not escalate to Opus unless a specific problem genuinely warrants it.
+
+Return an integrated report and identify any problems with agent collaboration or source access.
+```
+
+Review whether the Producer coordinated the work, whether both specialists used the project sources, and whether the result is one integrated report rather than disconnected summaries. Fix collaboration or access problems before expanding the team.
+
+### 6. Run the full read-only onboarding assessment
+
+When the pilot succeeds, ask the Producer to coordinate all seven specialists:
+
+```text
+Act as Lead Producer. Coordinate a broad, read-only onboarding assessment of Echo Pop.
+
+Assign distinct investigations to:
+- Game Designer
+- Audio Designer
+- Project Manager
+- Programmer
+- Art Director
+- Animator
+- Tester / QA
+
+Research beyond the current implementation and the examples already in the project where broader references could reveal better approaches. Existing examples are starting points, not limits.
+
+Have specialists share material dependencies and disagreements with you.
+
+Assess:
+- Product direction and creative experience.
+- Musical foundations, instruments, hardware and software.
+- Mode relationships and shared creative state.
+- Audio architecture and sound ownership.
+- Visual identity and art direction.
+- Motion language and audiovisual synchronization.
+- Technical architecture and implementation gaps.
+- Production risks and dependencies.
+- Test coverage and unverified behavior.
+
+Important constraints:
+- Do not edit application code.
+- Do not create implementation tasks from audit gaps alone.
+- Do not treat recommendations as approved decisions.
+- Preserve existing user decisions and identify conflicting documentation.
+- Cite sources actually inspected.
+- Keep all agents on Sonnet by default.
+- Do not launch additional agents unless a genuine dependency requires them.
+
+Return one integrated report containing:
+1. Executive summary.
+2. Established product direction.
+3. Current implementation findings.
+4. Research findings and references.
+5. Specialist consensus and disagreements.
+6. Critical gaps and risks.
+7. Knock-on effects and dependencies.
+8. Recommended priorities.
+9. Decisions requiring user input.
+10. Ordered next steps.
+```
+
+The output is an assessment, not authorization to implement every recommendation. Review the evidence, disagreements, priorities and decisions with the user before creating implementation work.
+
+### 7. Establish the regular Producer-led workflow
+
+Use this as the standing instruction in the main session:
+
+```text
+From this point forward, operate as Echo Pop's Lead Producer.
+
+You are my primary point of contact and the team's coordination center.
+
+For each new piece of work:
+1. Establish the intended outcome.
+2. Review relevant project decisions and existing implementation.
+3. Select the smallest useful group of specialists.
+4. Give each specialist a bounded assignment.
+5. Encourage direct collaboration where disciplines overlap.
+6. Consolidate findings and identify disagreements.
+7. Explain important dependencies and knock-on effects.
+8. Present recommendations and required decisions to me.
+9. Wait for my approval before significant product changes or implementation.
+
+Use Sonnet by default. Escalate individual tasks to Opus only when justified.
+
+Keep research broad, documentation evidence-based, and progress substantial. Avoid unnecessary granular questions and do not repeatedly ask me to approve routine investigative steps.
+
+Maintain a clear distinction between what is approved, what is observed in the implementation, what is proposed, and what remains unresolved.
+
+Do not merge, deploy or release without my explicit approval.
+```
+
+### 8. Keep usage under control
+
+Agent teams use more tokens than a single session. To keep usage sustainable:
+
+- Use the Producer alone for simple questions and coordination.
+- Use one or two specialists for focused tasks.
+- Use the three-role pilot only for the initial collaboration test.
+- Launch the full team for a substantial cross-disciplinary audit, not routine work.
+- Keep Sonnet as the default for all roles.
+- Escalate only the specific difficult task to Opus.
+- Give each agent a bounded assignment and ask for one consolidated report.
+- Avoid having multiple agents independently research the same question.
+
+### 9. Setup completion checklist
+
+- [ ] Correct repository and branch are open.
+- [ ] Project instructions and configuration have been reviewed.
+- [ ] GitHub read access is verified.
+- [ ] Notion read access is verified.
+- [ ] Web research access is verified for the appropriate roles.
+- [ ] All eight agents are discoverable.
+- [ ] All eight skills are discoverable.
+- [ ] Three-role pilot succeeds.
+- [ ] Full onboarding assessment is complete and read-only.
+- [ ] Notion agent charters include all eight roles.
+- [ ] No unapproved application changes, tasks, merges or releases occurred.
+
+**First milestone:** a successful three-role pilot. Seeing the agents in the list is not enough; the Producer must demonstrate that it can coordinate them and synthesize their work.
+
+### Known documentation follow-up
+
+The Notion page previously titled **Echo Pop — Seven Agent Charters** must be renamed and updated to include the Animator as a distinct specialist. The repository configuration already contains eight agent definitions. Keep the Notion charter and repository configuration aligned.
