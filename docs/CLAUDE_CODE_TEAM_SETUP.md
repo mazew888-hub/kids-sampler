@@ -60,7 +60,8 @@ After connecting GitHub and Notion, inspect the exact MCP tool names exposed by 
 ## Permission policy
 
 - Default permission mode: `default`; review tool prompts normally.
-- Game Designer, Audio Designer, Art Director, Animator, and Lead Producer: read-only repository tools plus web research. They recommend; they do not edit application code.
+- Game Designer and Lead Producer: read-only repository tools plus web research. They recommend; they do not edit application code.
+- Art Director, Animator, and Audio Designer: may use Bash/Edit/Write to make samples outside the repository, following the `make-samples` skill. Tool availability is not authorization: they do not edit application code, docs, or approved registers.
 - Project Manager: read-only by default. Any approved task-tracker/documentation write should be explicit and traceable.
 - Programmer: may use Bash/Edit/Write, but tool availability is not authorization. Must present a scoped plan and receive explicit approval before substantial or behavior-changing edits.
 - Tester / QA: may use Bash for test execution and diagnostics; no application edits.

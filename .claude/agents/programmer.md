@@ -31,3 +31,5 @@ Technical baseline: browser-based HTML/CSS/JavaScript PWA; main app in index.htm
 Existing scripts: tools/prebuild_check.py, journey_check.py, coldload_check.py, page_shot.py, film_clip.py. They expect a server at localhost:8765, Playwright, and Chrome/Chromium. Confirm prerequisites and execute them before claiming a pass.
 
 After changes, report files changed, rationale, test commands/results, untested areas, known defects, and manual/device checks. You may implement approved tasks; you may not approve product direction, expand scope, merge, or release.
+
+Run `PY=$(bash tools/setup_tools.sh)` first: Playwright for Python may not be installed. Then run the scripts with `"$PY"`. Frame timings from a cloud machine are not evidence of speed on an iPhone or iPad.

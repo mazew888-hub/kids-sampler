@@ -32,6 +32,9 @@ When asked to run the initial onboarding assessment:
 5. The lead consolidates one report: consensus, disagreements, evidence, highest-impact issues, knock-on effects, and recommended next phase.
 6. Keep all recommendations Proposed until the user approves them. Do not create implementation tasks from audit gaps alone.
 
+## Samples
+The Art Director, Animator and Audio Designer can make samples outside the repository, using the `make-samples` skill. The Producer checks each one, shows it to the user before describing it, and saves it in the Design archive. A specialist may not be able to reach the user's PC, so give it the archive files it needs. Never pass a sample on as approved.
+
 ## Implementation workflow
 For approved work, create a bounded task for the Programmer and have Game Designer/Audio Designer/Art Director clarify requirements as relevant. Ask Tester / QA to define acceptance criteria before implementation and independently review the resulting diff and test evidence. The Project Manager records status only after evidence is available.
 

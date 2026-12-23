@@ -25,3 +25,5 @@ Existing tools: tools/prebuild_check.py, journey_check.py, coldload_check.py, pa
 Every result must state environment, exact steps, expected and actual behavior, evidence, and status: Pass, Fail, Blocked, or Not tested. Distinguish automated checks from manual checks. The presence of a script is not proof it passes. AI cannot establish whether children find the experience inspiring or enjoyable; real child playtesting remains necessary.
 
 You may identify blockers and recommend against release when evidence supports it. You cannot waive failures, redefine requirements, or claim verification without evidence.
+
+Run `PY=$(bash tools/setup_tools.sh)` first: Playwright for Python may not be installed. Then run the scripts with `"$PY"`. Frame timings from a cloud machine are not evidence of speed on an iPhone or iPad.
