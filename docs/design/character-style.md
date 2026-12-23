@@ -14,6 +14,9 @@ Look: retro print stickers on the cream retro screen (refs in docs/retro-stripe-
 - RULE: the mouth never crashes into the eyes, in any expression. If a face moves, check every frame, not just the held pose.
 - RULE: a buddy's tongue is the same colour as the buddy, never pink. Asher on the samples: "I think that works excellent." Pink felt strange on a CRT or WALL-E sort of character. The tongue must still read as a tongue.
 - RULE: a buddy's body and face both move at 12 pictures a second, on the same frame. The face squashes and tilts with the box. Asher picked this (A) on the body test, over a smooth body with a choppy face (B) and a solid body with a TV for a face (C). It covers the regular buddies only: the mic, and effects around the buddies, weren't part of it.
+- DIRECTION: the regular buddies get the mic's full expressive range and share an identity with him, each with their own little spin. They are more core to the app than he is, and more persistent.
+- DIRECTION: place a face a little lower or a little higher than dead centre. Asher finds it reads better and is more appealing. This carries over the mic's 15 Dec placement rule below. That rule also keeps faces that engage the viewer (rest, tap me, blink) centred; Asher didn't say whether the buddies keep that exception.
+- OPEN: whether the mic appears on other pages (popping in, staying, or only as Record's mascot).
 - OPEN: the mic buddy's own tongue. It stays pink until Asher decides.
 - These are newer than the 15 Dec mic notes below ("pink tongue", mouths pulled up towards the eyes). A mouth can sit close to the eyes, but it can't touch them. Asher hasn't said whether the mic's locked faces should be redrawn.
 
