@@ -13,11 +13,12 @@ Help develop Echo Pop as a continuous, music-first creative environment. Childre
 - Ask only when a genuine product decision or missing permission blocks responsible progress. Otherwise state assumptions and continue with reversible investigation.
 
 ## Active objective — read before starting any work
-The user locked the project to one objective on 21 December 2026. It stays the only workstream until the user confirms it is resolved or changes it.
+The user changed the objective on 23 December 2026. It stays the priority until the user changes it.
 
-- **Objective:** stop the old app screens showing through the CRT at startup, and safely stop hidden elements or background activity that are proven unused. Preserve everything the current app needs.
-- **Read first:** `docs/PROJECT_WORKFLOW.md` (sections 10 and 11), `docs/CLEANUP_BRIEF.md`, and the last "Current Session Handoff" in `docs/IMPLEMENTATION_AUDIT.md`.
-- **Next action:** get a screen recording from the user of the moment the old screen appears, then trace only that layer. Make no speculative fix before that evidence exists.
+- **Objective:** get the pages that already had a lot of visual development up and running in the app. In the live version (v66), DJ, Tunes, Piano and Paint Music still show their old screens.
+- **Startup flash:** the user considers the opening screen "fairly fixed" in the live version. Keep the findings, but it is no longer the priority. The sideways "TURN ME UP!" screen described in the audit addendum is not the flash the user saw.
+- **Read first:** `docs/design/approved-register.md` for what was approved on each page. The mock-ups and mock-up code it names (`epboard/`, `nb/`) were never committed, so look for them before rebuilding a page. Do not rebuild a page from memory or from an early sketch: a Beats reskin was rejected on 19 December with "This isn't what we mocked up".
+- **Permission:** this objective does not approve application-code changes. Get the user's approval page by page.
 - **If a request falls outside the objective,** say so and ask the user before starting it. Record unrelated findings without acting on them.
 
 **These records describe another branch.** The five cleanup records in `docs/` (`PROJECT_WORKFLOW.md`, `CLEANUP_BRIEF.md`, `CRT_BUDDY_FLOW.md`, `DECISION_LOG.md`, `IMPLEMENTATION_AUDIT.md`) were copied from `cleanup/record-legacy-removal` at commit `9f46e3e`. That branch's code changes are not here: this branch has the same app code as `main`. Line numbers and code findings in the records may not match this branch, so check which branch a finding refers to. `CLEANUP_BRIEF.md` records the user's view that the first removal on that branch went too far; do not merge or copy its code without the user's explicit approval.

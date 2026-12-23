@@ -9,7 +9,7 @@ Page readers may not show the pictures. If you could not see them, say so and as
 
 ## What is on them
 
-Seen in about 65 pins from each board, as still images. Many pins may move, and the rest were not seen. This describes the pictures. It does not say why the user saved them, so ask before assuming.
+**Many of these pins are animated, and the movement is often the point.** These notes come from still images of about 65 pins from each board, so they miss it. The rest were not seen. This describes the pictures. It does not say why the user saved them, so ask before assuming.
 
 **UI board**
 - Soft, raised panels in cream, sage and grey, with switches, sliders and buttons shown as a set
@@ -34,6 +34,7 @@ Seen in about 65 pins from each board, as still images. Many pins may move, and 
 
 - Look here before proposing the look of a tool or app. Name the pin you are working from.
 - Put it through that project's own style first. Don't copy it.
+- If the pin moves, work from the movement. Ask the user for the clip and look at it as a sequence of frames. Don't guess the motion from a still.
 - If nothing fits, say so. Don't invent a reference.
 - Approved decisions in a project win over anything here.
 - The pictures belong to the people who made them. Don't put them in a public place or use them in a product.

@@ -888,3 +888,5 @@ Runtime check on a local copy of `origin/release` (`8bd9697`, v66) in desktop Ch
 - **Needs verification:** whether this is the flash the user saw. They described legacy visuals, and this screen is not legacy.
 
 **Next single action:** show the user the captured flash and ask if it is the one they saw.
+
+**Update, later on 23 December 2026.** The user confirmed the "TURN ME UP!" screen is not the flash they saw, and considers the opening screen fairly fixed in the live version. The objective is now getting the visually developed pages running in the app: see "Active objective" in `CLAUDE.md`. This replaces the next action above.
