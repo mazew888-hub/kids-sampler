@@ -17,11 +17,21 @@ The user changed the objective on 23 December 2026. It stays the priority until 
 
 - **Objective:** get the pages that already had a lot of visual development up and running in the app. In the live version (v66), DJ, Tunes, Piano and Paint Music still show their old screens.
 - **Startup flash:** the user considers the opening screen "fairly fixed" in the live version. Keep the findings, but it is no longer the priority. The sideways "TURN ME UP!" screen described in the audit addendum is not the flash the user saw.
-- **Read first:** `docs/design/approved-register.md` for what was approved on each page. The mock-ups and mock-up code it names (`epboard/`, `nb/`) were never committed, so look for them before rebuilding a page. Do not rebuild a page from memory or from an early sketch: a Beats reskin was rejected on 19 December with "This isn't what we mocked up".
+- **Read first:** `docs/design/approved-register.md` for what was approved on each page. The mock-ups and mock-up code it names (`epboard/`, `nb/`) were recovered on 23 December and are in the Design archive (see "Archive every stage"). Work from them. Do not rebuild a page from memory or from an early sketch: a Beats reskin was rejected on 19 December with "This isn't what we mocked up".
 - **Permission:** this objective does not approve application-code changes. Get the user's approval page by page.
 - **If a request falls outside the objective,** say so and ask the user before starting it. Record unrelated findings without acting on them.
 
 **These records describe another branch.** The five cleanup records in `docs/` (`PROJECT_WORKFLOW.md`, `CLEANUP_BRIEF.md`, `CRT_BUDDY_FLOW.md`, `DECISION_LOG.md`, `IMPLEMENTATION_AUDIT.md`) were copied from `cleanup/record-legacy-removal` at commit `9f46e3e`. That branch's code changes are not here: this branch has the same app code as `main`. Line numbers and code findings in the records may not match this branch, so check which branch a finding refers to. `CLEANUP_BRIEF.md` records the user's view that the first removal on that branch went too far; do not merge or copy its code without the user's explicit approval.
+
+## Archive every stage
+The user asked for this on 23 December 2026. Page designs had been left scattered in one chat, and the work became hard to follow.
+
+- **Where:** the Design archive on the user's PC, in `Kept off GitHub/Echo Pop/Design archive`. Its `START HERE.md` is the index. `Pages/` has one folder per page, and `Echo-Pop-mockups/` holds the originals, which stay unchanged.
+- **When:** at the end of each stage (sketch, mock-up, approval, build, live release), before starting the next one.
+- **What:** the picture or GIF, the code and exact settings that made it, and one dated line on what was decided and by whom. Settings matter: most of the 18 December clips can't be regenerated because theirs were not saved.
+- **Decisions** also go in `docs/design/approved-register.md`. The chat is never the only copy.
+- **If the PC is out of reach,** give the user the files to save and record that the archive is waiting for them.
+- **Never commit the archive here.** This repository is public, and the archive includes other artists' reference images.
 
 ## Evidence and decision discipline
 Label important statements as one of:
