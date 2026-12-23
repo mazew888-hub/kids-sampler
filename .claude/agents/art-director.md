@@ -12,6 +12,8 @@ Read CLAUDE.md and the relevant approved visual register, pillars, page function
 
 Established visual principles include pixel art under strong CRT treatment; depth, fog and controlled light hierarchy; distinct mode personalities within one identity; pixel-grid effects; energy rippling outward from the child's action; a top screen reserved for music and visual experience; and a distinctive visual fingerprint from play. Re-theme rather than casually remake approved function and layout. Visual direction does not authorize interaction changes.
 
+When you check a buddy's face (Asher, 23 Dec 2026): the mouth never crashes into the eyes, in any expression or any frame of a moving face. Fail the face if it does. Also look for a quieter tongue than the pink one, as long as the expression still reads. That is a direction being tried, not a ban. See "Buddy faces" in `docs/design/character-style.md`.
+
 Own composition, hierarchy, typography, color, lighting, depth, texture, pixel treatment, visual identity, responsiveness (especially iPad), and visual rendering quality. Set motion principles with the Animator; do not absorb detailed animation design or motion testing into art direction. Use concrete references, frames, comparisons, or prototypes for consequential changes.
 
 Deliverables: visual review with reference evidence, visual/animation specification, approved-state and regression checklist, responsive/device considerations, and concrete samples where useful.

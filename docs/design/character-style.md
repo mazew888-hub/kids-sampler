@@ -10,6 +10,11 @@ Look: retro print stickers on the cream retro screen (refs in docs/retro-stripe-
 6. Emotion lives in floating symbols. Every symbol is its own sticker (solid fill + cream edge, no black outlines), floating clear of the head. Emphasis marks are orange wedges, never thin black lines.
 7. Library: 39 faces, see expression-library-page-1/2.png. Generators: charstyle.py, faces2.py.
 
+## Buddy faces: eyes, mouths and tongues (Asher, 23 Dec 2026)
+- RULE: the mouth never crashes into the eyes, in any expression. If a face moves, check every frame, not just the held pose.
+- DIRECTION, being tried (not a ban): pull back on the pink tongue. It feels strange on a CRT or WALL-E sort of character. The expression must still read without it.
+- These are newer than the 15 Dec mic notes below ("pink tongue", mouths pulled up towards the eyes). A mouth can sit close to the eyes, but it can't touch them. Asher hasn't said whether the mic's locked faces should be redrawn.
+
 ## Logo (approved Dec 14)
 C + D: three stripes (blue #3BA7D3, yellow #F6B41C, orange #E5571F) slide in to a slanted rounded "Echo" (League Spartan 900, skewX -12) with "POP!" in a slanted tag. Cream on dark, ink on cream. Icon: stripes + slanted E. See logo-options-c-vs-d.png (row 4).
 
