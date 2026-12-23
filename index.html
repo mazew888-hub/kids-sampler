@@ -608,6 +608,7 @@ html #s-record .rec-top .recbtn.mbud.mbud.mbud{height:auto!important;max-height:
 
 </div></div>
 
+<script src="ear-guard.js"></script>
 <script src="icons.js"></script>
 <script src="kaleido.js"></script>
 <script>
@@ -648,10 +649,9 @@ function buildOut(){const a=ctx,o={};o.uw=a.createBiquadFilter();o.uw.type='lowp
     const cs=a.createBufferSource();cs.buffer=cb;cs.loop=true;const cbp=a.createBiquadFilter();cbp.type='bandpass';cbp.frequency.value=3200;cbp.Q.value=.5;
     o.crk=a.createGain();o.crk.gain.value=0;cs.connect(cbp);cbp.connect(o.crk);o.crk.connect(o.wet);cs.start();o.crs=cs}
   o.sum=a.createGain();o.dry.connect(o.sum);o.wet.connect(o.sum);
-  // safety: a fast limiter and a hard ceiling on the final output, so nothing from any mode or effect can ever come out painfully loud
-  o.lim=a.createDynamicsCompressor();o.lim.threshold.value=-6;o.lim.knee.value=0;o.lim.ratio.value=20;o.lim.attack.value=.001;o.lim.release.value=.12;
-  o.ceil=a.createWaveShaper();{const n=2048,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.max(-.85,Math.min(.85,x))}o.ceil.curve=c}
-  o.sum.connect(o.lim);o.lim.connect(o.ceil);o.ceil.connect(a.destination);o.an=a.createAnalyser();o.an.fftSize=512;o.ceil.connect(o.an);
+  // safety: every sound and every effect ends in the ear guard (ear-guard.js), so no stack of them can come out harsh or painfully loud
+  const eg=earGuard(a);o.ceil=eg.out;
+  o.sum.connect(eg.in);o.ceil.connect(a.destination);o.an=a.createAnalyser();o.an.fftSize=512;o.ceil.connect(o.an);
   o.eSend=a.createGain();o.eSend.gain.value=0;const dl=a.createDelay(1);dl.delayTime.value=.32;const fb=a.createGain();fb.gain.value=.15;o.efb=fb;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;
   master.connect(o.eSend);o.eSend.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(o.uw);
   o.cSend=a.createGain();o.cSend.gain.value=0;const cv=a.createConvolver(),n=Math.floor(a.sampleRate*3.2),ir=a.createBuffer(2,n,a.sampleRate);
@@ -1436,12 +1436,12 @@ function vidVisual(preview){const seed=songSeed(),r=k=>((seed>>>(k*3))&255)/255;
 function vidHit(i){const col=COLORS[colOf(i)][0];if(VID.look==='kaleido'&&VID.K)VID.K.hit(col,(VID.n=(VID.n||0)+1)%9);
   if(VID.look==='smoke'&&VID.F){const c=rgb(col).map(v=>v*.35),x=.12+.76*((i*.37+(songSeed()%97)/97)%1);for(let k=0;k<3;k++)VID.F.splat(x+(Math.random()-.5)*.05,.05,(Math.random()-.5)*60,260,c,.004)}}
 async function vidMake(){const a=ac();if(!a||VID.rec)return;const loopS=STEPS*stepDur()*Math.max(1,(S.chapters||[]).length),loops=Math.max(1,Math.round(VID.len/loopS)),dur=loops*loopS+.6;
-  const comp=document.createElement('canvas');comp.width=960;comp.height=540;VID.comp=comp;const dest=a.createMediaStreamDestination();OUT.sum.connect(dest);
+  const comp=document.createElement('canvas');comp.width=960;comp.height=540;VID.comp=comp;const dest=a.createMediaStreamDestination();OUT.ceil.connect(dest);
   const stream=new MediaStream([...comp.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
   const mime=['video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m));
-  if(!mime){toast('This device can\'t make videos yet');OUT.sum.disconnect(dest);return}
+  if(!mime){toast('This device can\'t make videos yet');OUT.ceil.disconnect(dest);return}
   const chunks=[],rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4e6});VID.rec=rec;rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-  rec.onstop=()=>{VID.on=false;VID.rec=null;VID.comp=null;try{OUT.sum.disconnect(dest)}catch(e){}stopTransport();const ext=mime.includes('mp4')?'mp4':'webm';
+  rec.onstop=()=>{VID.on=false;VID.rec=null;VID.comp=null;try{OUT.ceil.disconnect(dest)}catch(e){}stopTransport();const ext=mime.includes('mp4')?'mp4':'webm';
     const f=new File(chunks,'My Echo Pop song.'+ext,{type:mime.split(';')[0]});$('vidprog').textContent='Done! ✨';$('vidgo').disabled=false;$('vidgo').innerHTML=ico('share')+'Share again';$('vidgo').onclick=()=>shareFile(f,'My Echo Pop song');shareFile(f,'My Echo Pop song')};
   VID.on=true;VID.n=0;$('vidgo').disabled=true;$('vidgo').innerHTML=ico('video')+'Recording…';$('vidprog').classList.remove('hide');rec.start(500);
   if((S.chapters||[]).length){songMode=true;songPos=0;songStarted=false;loadChapter(0)}startTransport();
