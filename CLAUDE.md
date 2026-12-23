@@ -52,6 +52,7 @@ Primary project knowledge:
 - Approved visual register: `docs/design/approved-register.md`
 - Page functions: `docs/design/page-functions.md`
 - Character style: `docs/design/character-style.md`
+- UI motion reference (inspiration, not approved direction): `docs/design/ui-motion-reference.md`, with the fuller library in Notion: https://app.notion.com/p/43d413d7852481849ebac69fce9c34ff
 
 If Notion MCP is available in the active Claude Code environment, use it to retrieve current canonical pages. If it is not configured, use the links and repository sources available, clearly disclose what could not be read, and do not claim the Notion content was freshly checked. Never copy secrets or credentials into project instructions.
 
