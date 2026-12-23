@@ -874,3 +874,17 @@ Obtain a screenshot or short screen recording of the exact moment the old screen
 - Do not revisit Buddy visibility, save/Continue/Gallery, audio/presentation polish, unrelated mode issues, or broad refactoring.
 - Do not edit runtime code, deploy, merge, or touch protected branches without explicit authorization.
 - Do not claim the objective is solved until the user verifies both visual bleed and safe cleanup in the preview/device.
+
+## Addendum, 23 December 2026: one startup flash reproduced
+
+Runtime check on a local copy of `origin/release` (`8bd9697`, v66) in desktop Chromium. It was not run on an iPad or in Safari. No application code was changed.
+
+- **Observed:** with the screen sideways, the "TURN ME UP!" screen (`#rot`, `index.html` lines 1970 to 1981) sometimes shows during startup before the boot screen covers it. It appeared in 3 of 8 timed launches, for about 0.13 to 0.28 seconds.
+- **Observed:** it did not appear in 8 launches with the screen upright, on tablet and phone sizes. The rule that shows it only applies sideways.
+- **Observed:** `#fit`, which holds the old screens, stayed hidden in all 4 launches where it was tracked.
+- **Source:** `#rot` was added in `152ed0e` on 19 December, after the 18 December fix for the earlier cream splash.
+- **Tested in a throwaway copy only:** hiding `#rot` while `html.booting` is set removed it in 4 of 4 sideways launches.
+- **Also seen once:** `newPage is not defined` on a slowed second launch. `show()` can call `newPage` before the script near the end of `index.html` defines it. Effect on the user: Needs verification.
+- **Needs verification:** whether this is the flash the user saw. They described legacy visuals, and this screen is not legacy.
+
+**Next single action:** show the user the captured flash and ask if it is the one they saw.

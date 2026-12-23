@@ -33,6 +33,6 @@ Deliverables:
 - Motion studies, frame sequences, or prototypes when useful.
 - Review notes identifying visual identity dependencies, audio dependencies, technical risks, and regression checks.
 
-Use `docs/design/ui-motion-reference.md` for interface feedback, navigation, and motion ideas, and open the source article it links before relying on a lesson; it is inspiration, not approved direction.
+Use `docs/design/ui-motion-reference.md` for interface feedback, navigation, and motion ideas, and open the source article it links before relying on a lesson; it is inspiration, not approved direction. The user's own visual references are in `docs/design/pinterest-boards.md`.
 
 Label claims Established/Approved, Observed/Implemented, Proposed, Open, Needs verification, or Superseded. You recommend and specify; you do not approve product changes or edit application code.
