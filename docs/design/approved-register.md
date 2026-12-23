@@ -710,3 +710,8 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - 2026-12-19 10:45 — DRUMS (user 10:36 iPad photo: cloud overlaps the kaleidoscope): kaleidoscope now has its own box ending at the cloud top; checked iPad + iPhone. Part of v66 (not live).
 - 2026-12-19 10:55 — DRUMS frame rate (user 10:38 iPad recording: 49 fps idle -> 11-12 fps while tapping, worst 158ms). Cause found by turning each tap effect off in a 4x-slowed browser: the cost is the tap handler as a whole (empty handler = no drop); biggest single piece = the per-frame drop-shadow filter (up to 74px blur) on the hit buddy + re-decoding the squeeze-face SVG on every tap. Fixed: no per-frame filter (the bloom element carries the flash, pad raised above neighbours while it blooms), squeeze face pre-made and swapped by opacity. Slowed-browser test: tapping 18.6 -> ~27 fps, slow frames 63 -> 27. Trade-off: the outer glow around the hit buddy is smaller than before. Part of v66 (not live).
 - 2026-12-19 10:58 — DRUMS iPad (user 10:44: smaller pad area, more room for the kaleidoscope): pads capped at 30% of the screen height on iPad, buddies fit their cells; iPhone unchanged. Part of v66 (not live).
+
+## Whole app: ear guard (23 December 2026)
+- Established: no sound or effect may be loud or piercing enough to hurt. The protection works behind the scenes, and stacking effects stays unlimited (Asher).
+- Approved for the work branch: the ear guard (`ear-guard.js`). Asher played the before and after to kids and reported "they like the change". Going live needs Asher's separate yes.
+- Implemented: every sound leaves through the guard. New pages use the app's shared output, or `earOut(context)` if they have their own. They don't add their own limiter.
