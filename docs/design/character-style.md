@@ -12,7 +12,8 @@ Look: retro print stickers on the cream retro screen (refs in docs/retro-stripe-
 
 ## Buddy faces: eyes, mouths and tongues (Asher, 23 Dec 2026)
 - RULE: the mouth never crashes into the eyes, in any expression. If a face moves, check every frame, not just the held pose.
-- DIRECTION, being tried (not a ban): pull back on the pink tongue. It feels strange on a CRT or WALL-E sort of character. The expression must still read without it.
+- RULE: a buddy's tongue is the same colour as the buddy, never pink. Asher on the samples: "I think that works excellent." Pink felt strange on a CRT or WALL-E sort of character. The tongue must still read as a tongue.
+- OPEN: the mic buddy's own tongue. It stays pink until Asher decides.
 - These are newer than the 15 Dec mic notes below ("pink tongue", mouths pulled up towards the eyes). A mouth can sit close to the eyes, but it can't touch them. Asher hasn't said whether the mic's locked faces should be redrawn.
 
 ## Logo (approved Dec 14)
