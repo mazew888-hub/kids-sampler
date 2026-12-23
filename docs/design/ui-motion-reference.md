@@ -11,9 +11,13 @@ Written notes on the animated examples in a series of articles about game interf
 ## How to use this
 
 1. Say in one sentence why something should move. If you can't, don't move it.
-2. Find the closest clip below and name it in your proposal, such as "like `health-loss`".
-3. Say what you are taking from it and what you are changing.
-4. Show a moving sample before describing it.
+2. Find the closest clip below.
+3. **Open that section's source article and read it.** It has the author's reasoning, which these notes only touch on. It is in Japanese, so translate as you go. Page readers drop the videos, so use the article for why and these notes for what is on screen.
+4. In your proposal, name the clip, such as "like `health-loss`", link the article, and give the author's point in a sentence.
+5. Say what you are taking from it and what you are changing.
+6. Show a moving sample before describing it. If you can't make one, say what the sample needs to show and ask the Lead Producer to arrange it.
+
+If you couldn't open the article, say so. Don't fill in what it probably says. If the article and these notes disagree, trust the article and report the difference.
 
 This is inspiration, not a rulebook. Approved decisions in a project always win over it.
 
@@ -22,7 +26,7 @@ This is inspiration, not a rulebook. Approved decisions in a project always win 
 - **React first, explain second.** The press answers at once. The bigger change follows in order: old leaves, background, content. See `full-order`.
 - **Whatever moves last gets the eye.** See `main-button-last` and `all-at-once`.
 - **Show the change before removing the evidence.** See `health-loss`.
-- **Arrive in order, leave together and faster.** The author suggests 6 to 15 frames to appear and 4 to 8 to disappear. The article gives no frame rate. Its videos run at 60 a second, which would make that about 0.1 to 0.25 and 0.07 to 0.13 seconds.
+- **Arrive in order, leave together and faster.** An approved staggered exit still wins. The author suggests 6 to 15 frames to appear and 4 to 8 to disappear. The article gives no frame rate. Its videos run at 60 a second, which would make that about 0.1 to 0.25 and 0.07 to 0.13 seconds.
 - **Bigger things need more time.** See `size-small` and `size-large`.
 - **Speed up briefly, slow down for longer.** See `fast-short-slow-long`.
 - **Direction means something.** Same level goes sideways, deeper goes inward. See `sideways-vs-deeper`.
@@ -30,7 +34,23 @@ This is inspiration, not a rulebook. Approved decisions in a project always win 
 - **Save the big moment.** See `surprise` and `weed-grand`.
 - **Make it move like what it is.** See `book-turn` and `scan-opens`.
 
+## Find it by situation
+
+- **Someone presses something:** `press`, `press-only`, `press-late`, `full-order`
+- **Something travels to its home:** `coins-home`, `drag`, `stamp-then-dialog`
+- **A value changes:** `health-loss`, `level-up`
+- **Changing screen or mode:** `sideways-vs-deeper`, `full-order`, `right-order`, `page-as-object`
+- **A panel opens or closes:** `out-dialog`, `in-dialog`, `size-small`, `size-large`, `exit-reversed`
+- **A list appears:** `list-in`, `out-list`, `with-fade`
+- **Pointing at one thing:** `main-button-last`, `one-hero`, `dim-and-point`, `blink-slow`
+- **Waiting:** `with-loading`, `looping-progress`, `a-or-b`
+- **Resting screen:** `alive-idle`
+- **Making it feel like part of the world:** `book-turn`, `scroll-opens`, `scan-opens`
+- **Moving in time with sound:** nothing here covers it, and these notes don't record whether the clips have sound. Use the project's own audio rules.
+
 ## What to be careful with (proposed, not yet approved)
+
+Follow these until the user decides otherwise.
 
 The articles are about mobile games that sell random prizes. Some of the advice exists to build anticipation and keep people coming back.
 
@@ -42,7 +62,7 @@ The articles are about mobile games that sell random prizes. Some of the advice 
 
 Source: https://gameanimation.info/archives/4578
 
-- **`press`** ([clip](https://grow-ui-guild.gameanimation.info/wp-content/uploads/2025/07/fe5ab8755e9f0991a47ac733a968d46a.mp4)): Button press. It shrinks and dims on touch, then pops back slightly bigger and brighter before settling. The dim says "held", the bright pop says "accepted".
+- **`press`** ([clip](https://grow-ui-guild.gameanimation.info/wp-content/uploads/2025/07/fe5ab8755e9f0991a47ac733a968d46a.mp4)): Button press. It shrinks and dims on touch, then pops back slightly bigger and brighter before settling. The dim says "held", the bright pop says "accepted". Pressing takes about 0.15 seconds and the pop and settle about 0.17.
 - **`list-in`** ([clip](https://grow-ui-guild.gameanimation.info/wp-content/uploads/2025/07/8898b061825d0de4b84e66c7c35f5810.mp4)): List rows slide in from the right, top row first, each a beat behind the one above. The stagger tells you to read from the top. They leave together, sliding off to the left in a quick fade.
 - **`stamp-then-dialog`** ([clip](https://grow-ui-guild.gameanimation.info/wp-content/uploads/2025/07/89795687e9b96ea1235aef773f95973f.mp4)): A tick lands big and shrinks onto today's box. Only after that does the dialog open and show the item. One event finishes before the next starts.
 - **`drag`** ([clip](https://grow-ui-guild.gameanimation.info/wp-content/uploads/2025/07/84e27b615b4c1810cd6571afb40539b7.mp4)): A dragged card lifts, tilts and leaves an empty outline where it came from. When it lands, a ring confirms the slot took it.
@@ -51,7 +71,7 @@ Source: https://gameanimation.info/archives/4578
 - **`coins-home`** ([clip](https://grow-ui-guild.gameanimation.info/wp-content/uploads/2025/07/d846c58b88d123562876b7bd1f84e027.mp4)): Collected coins burst out of the button and fly to the counter, and the number climbs as they arrive. It shows where the thing went.
 - **`main-button-last`** ([clip](https://grow-ui-guild.gameanimation.info/wp-content/uploads/2025/07/aff724d039b5bd843c1bd7ec4f89d906-2.mp4)): Same screen as the next clip, but the footer sweeps in left to right and the big button arrives last. The eye follows it there. It settles only about 0.13 seconds later than the version without the delay.
 - **`all-at-once`** ([clip](https://grow-ui-guild.gameanimation.info/wp-content/uploads/2025/07/7191203b0b718b23587bafa53b0d681c-1.mp4)): The comparison: everything arrives together. It is faster, and nothing is more important than anything else.
-- **`health-loss`** ([clip](https://grow-ui-guild.gameanimation.info/wp-content/uploads/2025/07/44c6a657557797482c550dba0a64234c.mp4)): The lost part turns red and the bar shakes. The red holds for a moment, then drains away. You see how much was lost before it is gone.
+- **`health-loss`** ([clip](https://grow-ui-guild.gameanimation.info/wp-content/uploads/2025/07/44c6a657557797482c550dba0a64234c.mp4)): The bar jolts and the lost part flashes from dark to bright red, once. It holds for a moment, then drains away. The author describes this flash as a blink, so take care with it in anything for children. You see how much was lost before it is gone.
 - **`level-up`** ([clip](https://grow-ui-guild.gameanimation.info/wp-content/uploads/2025/07/Lv-up.mp4)): Title, then old number, then new number, then a flash of light that uncovers the stats with the new values in gold. One fact at a time.
 
 ## The five purposes, part 2: emotion and world
