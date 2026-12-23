@@ -1,4 +1,4 @@
-const C='echo-pop-v66';
+const C='echo-pop-v67';
 // (19 Dec) sounds live in their OWN cache that never changes name: before, every update re-downloaded all 436 sounds on the next open
 // (19 Dec) 3 at a time, not 436 at once: the all-at-once download choked the opening screen on iPad
 // every instrument sound, saved on first open so the app plays fully with NO internet (user 19 Dec)
