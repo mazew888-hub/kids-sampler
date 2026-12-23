@@ -55,7 +55,7 @@ Primary project knowledge:
 - Notion Development & Design Record: https://app.notion.com/p/43d413d7852481c08927dd6757a78c4f
 - Notion Multi-Agent Development Studio: https://app.notion.com/p/43e413d78524815d9b05ccb9f906dd2c
 - Notion Project Audit & Onboarding Brief: https://app.notion.com/p/43e413d7852481899ab5ff67c7b3c229
-- Notion Seven Agent Charters: https://app.notion.com/p/43e413d78524815b8f89e88adfe3286d
+- Notion Eight Agent Charters: https://app.notion.com/p/43e413d78524815b8f89e88adfe3286d
 - GitHub Decision Log: `docs/DECISION_LOG.md`
 - Product outline: `docs/PRODUCT_OUTLINE_RECONSTRUCTION.md`
 - Implementation audit: `docs/IMPLEMENTATION_AUDIT.md`
