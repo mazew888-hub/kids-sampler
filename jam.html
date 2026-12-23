@@ -14,6 +14,7 @@ html,body{margin:0;height:100%;background:#1A1714;overflow:hidden;touch-action:n
 </style></head><body>
 <canvas id="c"></canvas><div class="scan"></div><div class="vig"></div>
 <div id="mode" style="display:none"><button data-c="player">Player colour</button><button data-c="buddy" class="on">Buddy colour</button><button data-g="scope" class="on">Grid</button><button data-m="restart">Restart</button></div>
+<script src="ear-guard.js"></script>
 <script>
 // Jam table prototype v3 (user 21:36): the double-sided circular equalizer, played in ROUNDS.
 // (21:44) One turn each: kid A inside, kid B outside, practice lap first, then the ring is done and plays back.
@@ -51,9 +52,9 @@ const ENV=[0,1,2,3].map(i=>{const n=28,a=[];for(let k=0;k<n;k++){const x=k/(n-1)
 let ac=null;function A(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)()}if(ac.state==='suspended')ac.resume();return ac}
 function pluck(i,vol=1,oct=1){if(!ac)return;const a=ac,t=a.currentTime,o=a.createOscillator(),o2=a.createOscillator(),gn=a.createGain(),f=a.createBiquadFilter();
   o.type='triangle';o2.type='square';o.frequency.value=NOTE[i]*oct;o2.frequency.value=NOTE[i]*2*oct;f.type='lowpass';f.frequency.setValueAtTime(3000,t);f.frequency.exponentialRampToValueAtTime(500,t+.4);
-  const g2=a.createGain();g2.gain.value=.1;o2.connect(g2);g2.connect(f);o.connect(f);f.connect(gn);gn.connect(a.destination);
+  const g2=a.createGain();g2.gain.value=.1;o2.connect(g2);g2.connect(f);o.connect(f);f.connect(gn);gn.connect(earOut(a));
   gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.28*vol,t+.008);gn.gain.exponentialRampToValueAtTime(.001,t+DUR[i]);o.start(t);o2.start(t);o.stop(t+DUR[i]+.05);o2.stop(t+DUR[i]+.05)}
-function tick(v){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),gn=ac.createGain();o.frequency.value=1600;o.connect(gn);gn.connect(ac.destination);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+.04);o.start(t);o.stop(t+.05)}
+function tick(v){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),gn=ac.createGain();o.frequency.value=1600;o.connect(gn);gn.connect(earOut(ac));gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+.04);o.start(t);o.stop(t+.05)}
 // ---- game state (user 21:44): ONE TURN EACH. Kid A makes the inside, kid B the outside, and the ring is done.
 // Each turn: a PRACTICE LAP first (taps play, nothing is written), then 3-2-1, then two loops that record.
 let S;function reset(){S={st:'ready',turn:0,t0:0,bars:[],done:[],songT:0,closeT:0,turnT:0}}reset();
