@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Echo Pop Piano</title>
+<!-- 23 Dec: the new Piano (sky, smoke and keys), a page of its own on top of the app, like Beats, Drums and Jam. Step 1 of the move:
+     the look and the playing. The sounds blind and the recording buttons come in the next steps.
+     Ripple "Reacts" and smoke "Dry ice" were picked by Asher on 22 Dec. All sound is the app's own (index.html). -->
+<style>
+@font-face{font-family:EPPixel;src:url(fonts/press-start-2p-400.woff2) format('woff2')}
+@font-face{font-family:SP;src:url(fonts/league-spartan-900.woff2) format('woff2')}
+*{-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#04040c;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#err{position:fixed;inset:0;display:none;place-content:center;padding:30px;text-align:center;color:#f3ddb4;font:17px/1.5 system-ui}
+/* pause: the same bars and menu as Beats */
+#pz{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:6px;width:56px;height:56px;border:0;background:none;z-index:7;-webkit-tap-highlight-color:transparent}
+#pz::before,#pz::after{content:'';position:absolute;top:18px;width:6px;height:20px;border-radius:2px;background:rgba(255,243,220,.28)}
+#pz::before{right:24px}#pz::after{right:14px}
+#pmenu{position:fixed;left:0;right:0;bottom:0;min-height:42vh;z-index:8;background:linear-gradient(180deg,rgba(14,8,28,.9),rgba(10,6,20,.97));display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:2.4vmin;padding:calc(max(3.6vmin,24px) + min(6.4vw,36px)) 4vw calc(env(safe-area-inset-bottom,0px) + 16px);--tc:min(6.4vw,36px);box-sizing:border-box}
+#pmenu::before{content:'';position:absolute;left:0;right:0;top:0;height:max(3.6vmin,24px);background:linear-gradient(180deg,#3BA7D3 0 33.3%,#F6B41C 33.3% 66.6%,#E5571F 66.6%);box-shadow:0 0 14px rgba(246,180,28,.45)}
+#pmenu.on{display:flex;animation:pmUp .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes pmUp{from{transform:translateY(100%)}to{transform:none}}
+#pmenu .ttl{margin-bottom:calc(var(--tc)*.3);font:min(6.4vw,36px) EPPixel;color:#F6F0D8;letter-spacing:.08em;text-shadow:0 0 8px rgba(246,240,216,.55)}
+#pmenu .big2{display:grid;grid-template-columns:1fr 1fr;gap:2.4vmin;width:100%;max-width:720px}
+#pmenu .big{font:min(3.4vw,20px) EPPixel;color:#BFF2E6;background:none;padding:2.6vmin 0;min-height:52px;border:3px solid #3FD9B5;transform:skewX(-8deg);box-shadow:0 0 10px rgba(63,217,181,.45),inset 0 0 10px rgba(63,217,181,.25);text-shadow:0 0 1px currentColor,0 0 6px currentColor}
+#pmenu .big.gold{position:relative;color:rgba(255,231,176,.28);border-color:rgba(232,181,58,.28);box-shadow:none;text-shadow:none}
+#pmenu .big.gold::after{content:'COMING SOON';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) skewX(8deg) rotate(-8deg);padding:3px 8px;background:#1E1D20;border:2px solid #F6B41C;border-radius:4px;color:#F6B41C;font:12px SP,system-ui,sans-serif;font-weight:900;letter-spacing:.04em;white-space:nowrap}
+#pmenu .sm2{display:grid;grid-template-columns:1fr 1fr;gap:1.6vmin 3vmin;width:84%;max-width:600px}
+#pmenu .sm{font:min(2.8vw,16px) EPPixel;color:#EDE3CF;background:none;padding:0;min-height:48px;border:2px solid rgba(237,227,207,.7);transform:skewX(-8deg);text-shadow:0 0 1px currentColor,0 0 6px currentColor}
+#pmenu{min-height:var(--ph,32vh)}   /* covers the keys and the keyboard map; the sky above stays at full brightness */
+#pmenu .sm2{grid-template-columns:1fr;width:50%}
+</style></head><body>
+<canvas id="c" aria-label="Piano"></canvas>
+<button id="pz" aria-label="Pause"></button>
+<div id="pmenu"><div class="ttl">PAUSED</div><div class="big2"><button class="big" id="pcont">CONTINUE</button><button class="big gold">PHOTO MODE</button></div><div class="sm2"><button class="sm" id="pchan">CHANNELS</button></div></div>
+<div id="err">This device can't draw the smoke (it needs WebGL 2).</div>
+<script src="piano-fluid.js"></script>
+<script>
+'use strict';
+{
+const $=i=>document.getElementById(i),cv=$('c');
+// ---------- layout: the app's own Piano proportions, on the approved pixel grid ----------
+const L={};           // everything here is in "logical" (big) pixels
+let clock=0,paused=false;
+function layout(){
+  const w=innerWidth,h=innerHeight,phone=Math.min(w,h)<600,dpr=Math.min(devicePixelRatio||1,phone?3:2);
+  L.cell=Math.max(1,Math.round((phone?1.5:2)*dpr));L.p=L.cell/dpr;           // device pixels / CSS pixels per big pixel
+  L.W=Math.ceil(w/L.p);L.H=Math.ceil(h/L.p);L.phone=phone;
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  L.kt=Math.round(L.H*(phone?.745:.683));                                     // the piano is the horizon
+  L.mx=Math.round(L.W*(phone?.056:.0415));L.kw=L.W-2*L.mx;
+  L.sy=L.kt+2;L.sh=phone?8:12;L.ky=L.sy+L.sh+4;L.kh=L.H-L.ky-(phone?10:12);L.n=(phone&&w<h)?8:15;
+  document.documentElement.style.setProperty('--ph',Math.round(h-L.kt*L.p)+'px');
+}
+// ---------- notes ----------
+const NOTE_COL=['#E5484D',null,'#F07B3F',null,'#F2B233','#8CC63F',null,'#2FB6A8',null,'#6C63E0',null,'#E8679A'],LET=['C','','D','','E','F','','G','','A','','B'];
+const RAINBOW=['#E5484D','#F07B3F','#F2B233','#8CC63F','#2FB6A8','#4B9BE8','#6C63E0','#A35BD6'];
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),black=m=>[1,3,6,8,10].includes(m%12);
+const css=c=>`rgb(${c.map(v=>Math.round(v*255))})`,mixc=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+const col=m=>{const p=m%12;return NOTE_COL[p]?rgb(NOTE_COL[p]):mixc(rgb(NOTE_COL[p-1]),rgb(NOTE_COL[(p+1)%12]),.5)};
+const BG=[18/255,13/255,31/255],WHITE=[1,1,1];
+let base=60,keys=[];const allW=[];for(let m=21;m<=108;m++)if(!black(m))allW.push(m);
+function buildKeys(){keys=[];const i0=Math.min(allW.indexOf(base),52-L.n),ww=L.kw/L.n;
+  for(let i=0;i<L.n;i++){const m=allW[i0+i];keys.push({m,x:Math.round(L.mx+i*ww)+1,w:Math.round(ww)-2,y:L.ky,h:L.kh,c:col(m)});
+    if(i<L.n-1&&black(m+1))keys.push({m:m+1,b:1,x:Math.round(L.mx+(i+1)*ww-ww*.31),w:Math.round(ww*.62),y:L.ky,h:Math.round(L.kh*.6),c:col(m+1)})}
+  keys.sort((a,b)=>(a.b||0)-(b.b||0));drawKeys()}
+// ---------- overlay: a small canvas on the pixel grid (keys, bars, buttons) ----------
+const ov=document.createElement('canvas'),x=ov.getContext('2d'),kc=document.createElement('canvas'),kx=kc.getContext('2d');
+function keyShape(g,k,dy){g.beginPath();g.roundRect(k.x,k.y+dy,k.w,k.h,[0,0,L.phone?6:7,L.phone?6:7])}
+function drawKeys(){kc.width=L.W;kc.height=L.H;const g=kx;g.fillStyle=css(BG.map(v=>v*.55));g.fillRect(0,L.kt,L.W,L.H-L.kt);
+  // the thin map of the whole keyboard
+  const ww=L.kw/52,i0=allW.indexOf(keys[0].m);allW.forEach((m,i)=>{g.globalAlpha=i>=i0&&i<i0+L.n?1:.33;g.fillStyle=css(col(m));g.fillRect(L.mx+i*ww,L.sy+2,Math.max(1,ww-1),L.sh-4)});g.globalAlpha=1;
+  g.strokeStyle='#fff';g.lineWidth=1;g.strokeRect(Math.round(L.mx+i0*ww)-.5,L.sy+.5,Math.round(L.n*ww),L.sh-1);
+  g.font='8px EPPixel,monospace';g.textAlign='center';for(const k of keys)drawKey(g,k,0)}
+function drawKey(g,k,lit){const dy=lit?2:Math.round((k.dip||0)*3),c=k.c;
+  if(k.b){g.fillStyle='#07060e';g.beginPath();g.roundRect(k.x-1,k.y,k.w+2,k.h+3,[0,0,6,6]);g.fill()}
+  const gr=g.createLinearGradient(0,k.y,0,k.y+k.h);
+  if(k.b){gr.addColorStop(0,'#07050D');gr.addColorStop(.7,'#0E0A18');gr.addColorStop(1,css(mixc([.055,.04,.094],c,.45)))}
+  else{gr.addColorStop(0,css(BG.map((v,i)=>v*.706+.16*c[i]+.134)));gr.addColorStop(1,css(BG.map((v,i)=>v*.484+.38*c[i]+.136)))}
+  g.fillStyle=gr;keyShape(g,k,dy);g.fill();
+  if(k.b){g.strokeStyle=css(mixc(BG,c,.6));g.lineWidth=1;g.stroke()}
+  if(lit){g.globalAlpha=lit;const q=g.createLinearGradient(0,k.y,0,k.y+k.h);q.addColorStop(0,'#fff');q.addColorStop(.25,css(mixc(c,WHITE,.6)));q.addColorStop(1,css(mixc(c,WHITE,.12)));g.fillStyle=q;keyShape(g,k,dy);g.fill();g.globalAlpha=1}
+  if(!k.b){g.fillStyle=lit>.5?'#2a1a20':'rgba(255,255,255,.72)';g.fillText(LET[k.m%12],k.x+k.w/2+.5,k.y+k.h-8+dy);if(k.m===60)g.fillRect(k.x+(k.w>>1)-1,k.y+k.h-22+dy,2,2)}}
+// ---------- the app's own bars and smoke ----------
+let bars=[],held={},events=[],shards=[],hits=[],ripples=[],FL=null;
+function noteOn(id,k){if(held[id])noteOff(id);const b={c:k.c,x:(k.x+k.w/2)/L.W,w:k.w/L.W,top:0,bot:0,held:true,blk:!!k.b};bars.push(b);held[id]=b;
+  FL.splat(b.x,.02,0,120*SM.push,b.c.map(v=>v*.16),.0022);addRip(b)}
+function addRip(b){ripples.push({x:b.x,t:clock,c:b.c});if(ripples.length>12)ripples.shift()}
+function noteOff(id){if(held[id]){held[id].held=false;delete held[id]}}
+// how the smoke behaves. push: sideways shove off the bars; drag: how fast its momentum dies; swirl: curl; hit: crash force; amt: how much smoke
+const SM={push:.25,drag:3,swirl:6,hit:.5,amt:1.05,fade:.45,heavy:45};   // Dry ice, picked by Asher
+const R=Math.random,RD=1.5,ringR=a=>1.15*(1-Math.pow(1-a/RD,1.7));   // in stage heights; rolls out, no fast-forward
+const crest=(X,Y,own)=>{let k=0;for(const q of ripples){const a=clock-q.t;if(a<.05||(own&&q.x===own.x&&a<.25))continue;const d=(Math.hypot((X-q.x)*L.W,Y*L.kt)-ringR(a)*L.kt)/16;k=Math.max(k,Math.exp(-d*d)*Math.pow(1-a/RD,.6))}return k};
+function react(dt){for(const b of bars){const t=crest(b.x,(Math.min(b.top,1)+b.bot)/2,b);b.k=Math.max(t,(b.k||0)-dt/.3)}
+  for(const k of keys){let t=0;for(const q of ripples){const a=clock-q.t;if(a<.08)continue;const d=(Math.abs(k.x+k.w/2-q.x*L.W)-ringR(a)*L.kt)/(k.w*.7);t=Math.max(t,Math.exp(-d*d)*Math.pow(1-a/RD,.6))}k.dip=Math.max(t,(k.dip||0)-dt/.18)}}
+function stepFX(dt){react(dt);const V=.2,k60=dt*60,asp=L.W/L.kt;
+  for(const b of bars){b.top=Math.min(b.top+V*dt,1.4);if(!b.held)b.bot+=V*dt;
+    if(!b.bloomed&&b.top>=.985){b.bloomed=1;crash(b)}}
+  bars=bars.filter(b=>b.bot<1.05);if(bars.length>40)bars=bars.slice(-40);
+  for(const b of bars){const lo=Math.max(b.bot,.01),hi=Math.min(b.top,.99);if(hi<=lo)continue;const len=hi-lo,n=2+Math.min(4,Math.round(len*10)),amt=.034/n;
+    for(let q=0;q<n;q++){const s=R()<.5?-1:1,ax=R();FL.splat(b.x+s*ax*b.w*.55,lo+R()*len,s*(6+ax*16)*SM.push*k60,(R()-.6)*8*SM.push*k60,b.c.map(v=>v*amt*SM.amt*k60),.0016+R()*.0008)}
+    if(hi<.98)FL.splat(b.x+(R()-.5)*b.w*.7,hi,(R()-.5)*14*SM.push*k60,6*SM.push*k60,b.c.map(v=>v*.008*SM.amt*k60),.0018)}
+  // 2 RIPPLE: a push with no colour of its own travels out from the key and moves the smoke it meets
+  ripples=ripples.filter(r=>clock-r.t<RD);
+  for(const r of ripples){const a=clock-r.t,s=1-a/RD,rr=ringR(a),q=(frame%2);for(let k=1+q;k<8;k+=2){const an=Math.PI*k/8,px=r.x+Math.cos(an)*rr/asp,py=Math.sin(an)*rr;if(py>0&&px>0&&px<1&&py<1)FL.splat(px,py,Math.cos(an)*24*s*k60,Math.sin(an)*24*s*k60,[0,0,0],.004)}}
+  for(const s of shards){s.t+=dt;s.vy+=150*dt;s.x+=s.vx*dt*(1-.22*s.t);s.y+=s.vy*dt}shards=shards.filter(s=>s.t<s.life&&s.y<L.kt-6);
+  hits=hits.filter(h=>clock-h.t<1.6)}
+// 3 CRASH: the bar hits the top, breaks into chunks of itself and pushes its smoke sideways
+function crash(b){hits.push({x:b.x*L.W,t:clock,c:b.c});if(hits.length>6)hits.shift();
+  for(let k=0;k<13;k++){const an=Math.PI*(k/12);FL.splat(b.x+Math.cos(an)*.02,.955,Math.cos(an)*330*SM.hit,(-Math.sin(an)*210-20)*SM.hit,b.c.map(v=>v*.13),.0022)}
+  const n=L.phone?9:14;for(let j=0;j<n;j++){const an=(12+R()*156)*Math.PI/180,sp=45+R()*(L.phone?80:110);shards.push({x:b.x*L.W+(R()-.5)*b.w*L.W*.8,y:8,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp*.35,t:0,life:.8+R()*.8,z:3+(R()*3|0),c:b.c})}
+  if(shards.length>150)shards=shards.slice(-150)}
+function drawBars(){const W=L.W,H=L.kt,u=1/L.p;
+  for(const b of bars){const fade=Math.max(0,Math.min(1,(1.05-b.bot)/.25));if(fade<=0)continue;
+    const kk=b.k||0,hop=kk*6,bw=b.w*W*(b.blk?.68:.72)*(1+kk*.16),cx=b.x*W,y0=H*(1-b.bot)-(b.held?0:hop),y1=H*(1-b.top)-hop,h=Math.max(6*u,y0-y1),rr=Math.min(b.blk?bw/2:7*u,bw/2),l=cx-bw/2,c=css(b.c);
+    x.fillStyle=c;for(const [k,a] of b.blk?[[7,.12],[3,.18]]:[[14,.1],[7,.16]]){x.globalAlpha=a;x.beginPath();x.roundRect(l-k*u,y1-k*u,bw+2*k*u,h+2*k*u,rr+k*u);x.fill()}
+    const g=x.createLinearGradient(0,y1,0,y1+h);g.addColorStop(0,css(mixc(b.c,WHITE,.8)));g.addColorStop(Math.min(.4,10*u/h),css(mixc(b.c,WHITE,.25)));g.addColorStop(Math.min(.8,40*u/h),c);g.addColorStop(1,c);
+    x.globalAlpha=fade;x.fillStyle=g;x.beginPath();x.roundRect(l,y1,bw,h,rr);x.fill();x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=1;x.beginPath();x.roundRect(l+.5,y1+.5,bw-1,Math.max(1,h-1),rr);x.stroke();
+    if(kk>.03){x.globalAlpha=kk*.6*fade;x.fillStyle='#fff';x.beginPath();x.roundRect(l,y1,bw,h,rr);x.fill()}
+    if(b.held){x.globalAlpha=1;x.globalCompositeOperation='lighter';const top=Math.max(y1,H*.55),s=x.createLinearGradient(0,H,0,top),z=b.c.map(v=>Math.round(v*255));s.addColorStop(0,'rgba(255,255,255,.85)');s.addColorStop(.25,css(mixc(b.c,WHITE,.45)));s.addColorStop(1,`rgba(${z},0)`);
+      x.fillStyle=s;x.beginPath();x.roundRect(cx-bw*.5,top,bw,H-top,bw*.4);x.fill();x.globalCompositeOperation='source-over'}
+    x.globalAlpha=1}}
+function drawOverlay(){x.clearRect(0,0,L.W,L.H);
+  if(hits.length){for(const h of hits){const q=clock-h.t,k=Math.pow(1-q/1.6,2.2)*.8,r=26+190*Math.min(1,q/.5),z=h.c.map(v=>Math.round(v*255)),g=x.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,`rgba(${z},${k})`);g.addColorStop(.5,`rgba(${z},${k*.4})`);g.addColorStop(1,`rgba(${z},0)`);
+    x.save();x.translate(h.x,0);x.scale(r,40+26*q);x.fillStyle=g;x.fillRect(-1,0,2,1);x.restore()}}
+  x.save();x.beginPath();x.rect(0,0,L.W,L.kt);x.clip();drawBars();
+  for(const s of shards){const f=s.t/s.life,z=Math.max(1,Math.round(s.z*(1-.55*f)));x.globalAlpha=Math.pow(1-f,.6);x.fillStyle=css(mixc(s.c,WHITE,.55*Math.max(0,1-s.t/.4)));x.fillRect(s.x|0,s.y|0,z,z)}x.globalAlpha=1;x.restore();
+  x.drawImage(kc,0,0);x.font='8px EPPixel,monospace';x.textAlign='center';
+  const redo=new Set();for(const k of keys)if(k.lit>0){drawKey(x,k,k.lit);if(!k.b)for(const o of keys)if(o.b&&Math.abs(o.m-k.m)===1)redo.add(o)}{const mv=keys.filter(k=>!k.lit&&(k.dip||0)>.15);for(const k of mv)if(!k.b){x.fillStyle=css(BG.map(v=>v*.55));x.fillRect(k.x-1,k.y,k.w+2,k.h+4);drawKey(x,k,0);for(const o of keys)if(o.b&&Math.abs(o.m-k.m)===1)redo.add(o)}for(const k of mv)if(k.b)redo.add(k)}
+  for(const o of redo)drawKey(x,o,o.lit||0);
+  if(ripples.length){const bl=new Set();x.globalCompositeOperation='lighter';for(const r of ripples){const a=clock-r.t,rr=ringR(a)*L.kt,s=1-a/RD;for(const k of keys){if(k.b)continue;const d=(Math.abs(k.x+k.w/2-r.x*L.W)-rr)/(k.w*.8),v=Math.exp(-d*d)*s*.5;if(v>.02){x.globalAlpha=v;x.fillStyle=css(mixc(k.c,WHITE,.3));keyShape(x,k,0);x.fill();for(const o of keys)if(o.b&&Math.abs(o.m-k.m)===1)bl.add(o)}}}x.globalAlpha=1;x.globalCompositeOperation='source-over';for(const o of bl)drawKey(x,o,o.lit||0)}
+}
+// ---------- drawing: sky + stars + smoke + overlay on the pixel grid, then the approved TV treatment ----------
+let gl,P={},T={},FB={};
+function setupGL(){FL=window.Fluid&&Fluid(cv,{box:()=>[L.W,L.kt],curl:SM.swirl,velFade:SM.drag,dyeFade:SM.fade,heavy:SM.heavy});if(!FL)return false;gl=FL.gl;
+  const H='precision highp float;varying vec2 vUv;',sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
+  const mk=f=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,FL.VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,H+f));gl.bindAttribLocation(p,0,'aPos');gl.linkProgram(p);const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name;u[n.replace('[0]','')]=gl.getUniformLocation(p,n)}return {p,u}};
+  P.scene=mk(`uniform sampler2D uDye,uOver,uStar;uniform vec2 size;uniform float kt;uniform vec4 rip[12];uniform vec3 rc[12];uniform int rn;
+    void main(){vec2 px=floor(vec2(vUv.x,1.-vUv.y)*size)+.5;float t=min(1.,px.y/kt);
+      vec3 s=mix(vec3(2.,3.,12.),vec3(12.,14.,40.),pow(t,1.8));float near=clamp((px.y-(kt-48.))/48.,0.,1.);s=mix(s,vec3(40.,34.,90.),near*near*.8)/255.;
+      float w=0.,gl=0.;vec3 tint=vec3(0.),gt=vec3(0.);vec2 bend=vec2(0.);
+      for(int i=0;i<12;i++){if(i>=rn)break;vec2 v=vec2(px.x-rip[i].x,px.y-rip[i].w);float d=length(v),wd=9.+rip[i].y*.05,q=(d-rip[i].y)/wd,k=exp(-q*q);
+        q=(d-rip[i].y*.78+4.)/(wd*1.2);k+=.3*exp(-q*q);                       // a second, softer wave follows the first
+          float g=exp(-d*d/1500.)*pow(max(0.,1.-rip[i].y/(kt*.6)),2.);gl+=g;gt+=g*rc[i];  // and the key pulses with light as it leaves
+        k*=rip[i].z;w+=k;tint+=k*rc[i];bend+=v/max(d,1.)*k;}
+      float m=clamp(w,0.,1.);vec3 hue=tint/max(w,.001);bend*=7.;if(px.y>=kt)bend=vec2(0.);
+      vec3 st=texture2D(uStar,(px+vec2(0.,floor(m*9.)))/size).rgb;s+=st*(1.+m*3.)+hue*(min(w,1.3)*.2+step(.08,st.r)*m*1.);
+      vec2 pb=px-bend;pb.y=min(pb.y,px.y<kt?kt-1.:size.y);
+      if(px.y<kt){vec3 c=texture2D(uDye,vec2(pb.x/size.x,1.-pb.y/kt)).rgb;float mx=max(c.r,max(c.g,c.b)),l=1.-exp(-mx*1.8);vec3 bg=vec3(18.,13.,31.)/255.,a=bg*(1.-l)+c/max(mx,.0001)*l*.92,df=abs(a-bg);
+        s=mix(s,a,clamp((max(df.r,max(df.g,df.b))*255.-10.)/40.,0.,1.));}
+      if(px.y<kt)s+=hue*min(w,1.)*.05+gt/max(gl,.001)*min(gl,1.)*.6;vec4 o=texture2D(uOver,px/size);gl_FragColor=vec4(s*(1.-o.a)+o.rgb,1.);}`);
+  P.blur=mk(`uniform sampler2D uT;uniform vec2 d;void main(){vec3 c=texture2D(uT,vUv).rgb*.2270;c+=(texture2D(uT,vUv+d*1.3846).rgb+texture2D(uT,vUv-d*1.3846).rgb)*.3162;c+=(texture2D(uT,vUv+d*3.2308).rgb+texture2D(uT,vUv-d*3.2308).rgb)*.0703;gl_FragColor=vec4(c,1.);}`);
+  P.crt=mk(`uniform sampler2D uT,uA,uB;uniform vec2 size,res;uniform float cell;
+    void main(){vec2 n=vUv*2.-1.;vec2 f=n*(1.+.018*dot(n,n));vec2 uv=f*.5+.5;float e=smoothstep(1.,.965,abs(f.x))*smoothstep(1.,.98,abs(f.y));
+      float row=(1.-uv.y)*size.y;if(row>50.&&row<53.)uv.x+=4./size.x;                       // the small tracking slip near the top
+      vec2 fw=1.2/res,sp=vec2(1./size.x,0.);vec2 q=uv*size,s=(floor(q)+clamp((fract(q)-.5)*cell*.7+.5,0.,1.))/size;   // soft-edged big pixels
+      vec3 c=vec3(texture2D(uT,s-sp).r+0.,texture2D(uT,s).g,texture2D(uT,s+sp).b)*.92;
+      vec3 a=vec3(texture2D(uA,uv-sp).r,texture2D(uA,uv).g,texture2D(uA,uv+sp).b),b=vec3(texture2D(uB,uv-sp).r,texture2D(uB,uv).g,texture2D(uB,uv+sp).b);
+      c+=a*.4+b*.3;c*=mix(1.,.62,step(.62,1.-fract((gl_FragCoord.y-.5)/cell)));c=c*.95+vec3(.0027,.002,.0059);
+      float v=clamp(1.15-.55*sqrt(pow(abs(n.x),6.)+pow(abs(n.y),8.)),0.,1.);gl_FragColor=vec4(c*v*e,1.);}`);
+  return true}
+function tex(w,h,f){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);for(const [a,b] of [[gl.TEXTURE_MIN_FILTER,f],[gl.TEXTURE_MAG_FILTER,f],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);if(w)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);return t}
+function fbo(w,h){const t=tex(w,h,gl.LINEAR),f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return {t,f,w,h}}
+function sizeGL(){for(const k in FB){gl.deleteTexture(FB[k].t);gl.deleteFramebuffer(FB[k].f)}for(const k in T)gl.deleteTexture(T[k]);
+  FB.s=fbo(L.W,L.H);const a=[L.W>>1,L.H>>1],b=[L.W>>3,L.H>>3];FB.a1=fbo(...a);FB.a2=fbo(...a);FB.b1=fbo(...b);FB.b2=fbo(...b);
+  T.over=tex(0,0,gl.NEAREST);ov.width=L.W;ov.height=L.H;
+  const s=document.createElement('canvas');s.width=L.W;s.height=L.H;const g=s.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,L.W,L.H);let r=8;const rnd=()=>(r=r*16807%2147483647)/2147483647;
+  const n=Math.round(80*L.W*L.kt/(260*420));for(let i=0;i<n;i++){const y=2*(rnd()*(L.kt/2-16)|0),X=2*(rnd()*L.W/2|0),k=(.1+rnd()*.6)*(1-y/L.kt*.6);g.fillStyle=`rgb(${[38+150*k,41+146*k,78+150*k].map(v=>v|0)})`;g.fillRect(X,y,2,2)}
+  T.star=tex(0,0,gl.NEAREST);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,s)}
+function pass(p,to,texs){gl.useProgram(p.p);gl.bindFramebuffer(gl.FRAMEBUFFER,to?to.f:null);gl.viewport(0,0,to?to.w:cv.width,to?to.h:cv.height);let i=0;for(const k in texs){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,texs[k]);gl.uniform1i(p.u[k],i++)}return p.u}
+const quad=()=>gl.drawElements(gl.TRIANGLES,6,gl.UNSIGNED_SHORT,0),RA=new Float32Array(48),RCA=new Float32Array(36);
+function render(){drawOverlay();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,T.over);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,ov);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+  let u=pass(P.scene,FB.s,{uDye:FL.dye(),uOver:T.over,uStar:T.star});gl.uniform2f(u.size,L.W,L.H);gl.uniform1f(u.kt,L.kt);gl.uniform1i(u.rn,ripples.length);
+  ripples.forEach((r,i)=>{const a=clock-r.t;RA.set([r.x*L.W,ringR(a)*L.kt,Math.pow(1-a/RD,.75),L.kt],i*4);RCA.set(r.c,i*3)});if(ripples.length){gl.uniform4fv(u.rip,RA);gl.uniform3fv(u.rc,RCA)}quad();
+  const bl=(from,to,dx,dy)=>{const v=pass(P.blur,to,{uT:from.t});gl.uniform2f(v.d,dx/to.w,dy/to.h);quad()};
+  bl(FB.s,FB.a1,1.6,0);bl(FB.a1,FB.a2,0,1.6);bl(FB.a2,FB.b1,1.2,0);bl(FB.b1,FB.b2,0,1.2);
+  u=pass(P.crt,null,{uT:FB.s.t,uA:FB.a2.t,uB:FB.b2.t});gl.uniform2f(u.size,L.W,L.H);gl.uniform2f(u.res,cv.width,cv.height);gl.uniform1f(u.cell,L.cell);quad()}
+// ---------- sound: the app's own instruments, played by the app itself, so its effects and volume protection all apply ----------
+const APP=parent!==window?parent:window;let st0=null;try{st0=APP.eval('S')}catch(e){}   // the app's saved state (S is a let, so it isn't on window)
+const live=new Set(),ac=()=>{try{return APP.ac()}catch(e){return null}};
+const soundOn=(id,m)=>{live.add(id);try{ac();APP.pianoOn('np'+id,m).catch(()=>{})}catch(e){}},soundOff=id=>{live.delete(id);try{APP.pianoOff('np'+id)}catch(e){}};
+// iPhones only wake audio from a finished tap (a lifted finger), never from a finger going down
+for(const t of ['touchend','pointerup','click'])addEventListener(t,()=>ac(),true);
+function setBase(m,keep){base=m;buildKeys();if(st0)st0.pianoBase=m;try{APP.renderPiano()}catch(e){}if(keep)try{APP.save()}catch(e){}}   // renderPiano also fetches the notes for the new keys
+// ---------- touch ----------
+const F={};let stir=-1;
+function at(e){let nx=e.clientX/innerWidth*2-1,ny=e.clientY/innerHeight*2-1;const k=1+.018*(nx*nx+ny*ny);return [(nx*k+1)/2*L.W,(ny*k+1)/2*L.H]}   // follow the curved glass
+function keyAt(px,py){if(py<L.ky-2)return null;px=Math.max(L.mx,Math.min(L.W-L.mx-1,px));for(let i=keys.length-1;i>=0;i--){const k=keys[i];if(px>=k.x-1&&px<=k.x+k.w+1&&(k.b?py<=k.y+k.h:true))return k}return null}
+function press(id,k){F[id].k=k;k.n=(k.n||0)+1;noteOn(id,k);soundOn(id,k.m)}
+function release(id){const f=F[id];if(!f||!f.k)return;f.k.n--;f.k=null;noteOff(id);soundOff(id)}
+function setPause(on){if(on===paused)return;paused=on;$('pmenu').classList.toggle('on',on);if(on)allOff()}
+$('pz').onclick=()=>setPause(true);$('pcont').onclick=()=>setPause(false);$('pchan').onclick=()=>{try{APP.newPageChannels()}catch(e){}};
+function slideMap(px){const i=Math.max(0,Math.min(52-L.n,Math.round((px-L.mx)/L.kw*52-L.n/2)));if(allW[i]!==base)setBase(allW[i])}
+cv.addEventListener('pointerdown',e=>{e.preventDefault();ac();if(paused)return;const [px,py]=at(e);
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  const f=F[e.pointerId]={x:px,y:py};if(py>=L.kt&&py<L.ky-1){f.map=1;for(const id in F)release(id);slideMap(px);return}
+  const k=keyAt(px,py);if(k){press(e.pointerId,k);return}
+  if(py<L.kt){stir=(stir+1)%RAINBOW.length;f.c=rgb(RAINBOW[stir]).map(v=>v*.25);FL.splat(px/L.W,1-py/L.kt,0,0,f.c.map(v=>v*1.6),.0025)}});
+cv.addEventListener('pointermove',e=>{const f=F[e.pointerId];if(!f||paused)return;const [px,py]=at(e);
+  if(f.map)slideMap(px);else if(f.c){FL.splat(px/L.W,Math.max(0,1-py/L.kt),(px-f.x)*L.p*12,-(py-f.y)*L.p*12,f.c,.002);f.x=px;f.y=py}
+  else{const k=keyAt(px,py);if(k&&k!==f.k){release(e.pointerId);press(e.pointerId,k)}}});
+const up=e=>{const f=F[e.pointerId];release(e.pointerId);delete F[e.pointerId];if(f&&f.map)try{APP.save()}catch(_){}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+const allOff=()=>{for(const id in F){release(id);delete F[id]}};addEventListener('blur',allOff);addEventListener('pagehide',()=>{allOff();for(const id of [...live])soundOff(id)});document.addEventListener('visibilitychange',()=>{if(document.hidden)allOff();last=0});
+for(const t of ['touchmove','gesturestart'])cv.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+let last=0,frame=0;
+function loop(now){requestAnimationFrame(loop);const dt=last?Math.min(.033,(now-last)/1000):.016;last=now;frame++;
+  if(!paused){clock+=dt;for(const k of keys)k.lit=k.n>0?1:Math.max(0,(k.lit||0)-dt/.38);stepFX(dt);FL.step(dt)}
+  render()}
+function resize(){layout();buildKeys();FL.resize();sizeGL()}
+layout();
+let ok=false;try{ok=setupGL()}catch(e){console.error(e)}
+if(!ok){$('err').style.display='grid'}
+else{if(st0&&allW.includes(st0.pianoBase))base=st0.pianoBase;layout();const i0=Math.min(allW.indexOf(base),52-L.n);setBase(allW[i0]);resize();addEventListener('resize',()=>{allOff();resize()});
+  document.fonts.load('8px EPPixel').then(()=>drawKeys()).catch(()=>{});requestAnimationFrame(loop);
+  window.PIANO={get s(){return {paused,bars:bars.length,shards:shards.length,ripples:ripples.length,held:Object.keys(held).length,L,keys,base,live:live.size}}}}
+}
+</script>
+<script>/* frame-rate meter for the new pages: shows when the app is opened with ?perf (same switch as the app's hitch meter) */
+(function(){let on=false;try{on=/[?&]perf\b/.test(parent.location.search+location.search)||!!localStorage.getItem('ep_perf')}catch(e){}if(!on)return;
+const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:99;font:12px/1.3 monospace;color:#9F9;background:rgba(0,0,0,.7);padding:4px 7px;border-radius:4px;pointer-events:none';document.body.appendChild(d);
+let n=0,worst=0,last=performance.now(),t0=last,slow=0;function f(t){const dt=t-last;last=t;n++;if(dt>worst)worst=dt;if(dt>34)slow++;if(t-t0>=1000){d.textContent=Math.round(n*1000/(t-t0))+' fps · worst '+Math.round(worst)+'ms · slow '+slow;n=0;worst=0;slow=0;t0=t}requestAnimationFrame(f)}requestAnimationFrame(f)})();</script>
+</body></html>

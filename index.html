@@ -1962,7 +1962,7 @@ addEventListener('resize',fit);fit();
 <style>body.np-on>*:not(#np):not(#rot):not(.npkeep):not(script):not(style){display:none!important}</style>
 <iframe id="np" title="" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;display:none;background:#07040C" allow="autoplay"></iframe>
 <script>/* 19 Dec: the new Drums and Jam looks run as their own approved pages on top of the app */
-const NEWP={drums:'drums.html',copy:'jam.html',beats:'beats.html'};
+const NEWP={drums:'drums.html',copy:'jam.html',beats:'beats.html',piano:'piano.html'};
 function newPage(t){const f=document.getElementById('np');if(!f)return;const u=NEWP[t];
   if(u){try{stopTransport()}catch(e){}if(!f.src.endsWith(u))f.src=u;f.style.display='block';document.body.classList.add('np-on')}else{document.body.classList.remove('np-on');if(f.style.display!=='none'){f.style.display='none';f.src='about:blank'}}}
 /* the app underneath is hidden while a new page is up: drawing it cost Drums ~2/3 of its frame rate */

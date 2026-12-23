@@ -715,3 +715,10 @@ Status key: ✅ matches · ❌ regressed (live differs from what was approved) �
 - Established: no sound or effect may be loud or piercing enough to hurt. The protection works behind the scenes, and stacking effects stays unlimited (Asher).
 - Approved for the work branch: the ear guard (`ear-guard.js`). Asher played the before and after to kids and reported "they like the change". Going live needs Asher's separate yes.
 - Implemented: every sound leaves through the guard. New pages use the app's shared output, or `earOut(context)` if they have their own. They don't add their own limiter.
+
+## Piano: the new page (23 December 2026)
+- Approved: ripple "Reacts" and smoke "Dry ice" (Asher tried every setting; the stronger ones were "a little bit too chaotic").
+- Approved: sounds are changed with a "window blind": pull the keyboard map up and scroll through them. SOUNDS leaves the pause menu, and everything that changes the piano's sound lives behind the blind. Effects stack without limits, are tapped on and off, and have a reset. Echo is a slider.
+- Open: how the echo control looks, how deeper effects are reached, whether EFFECTS also leaves the pause menu, and where Sing a Tune goes.
+- Approved for the work branch: step 1, the sky, smoke and keys. Going live needs Asher's separate yes.
+- Implemented (step 1): `piano.html` with `piano-fluid.js`, opened over the app like Beats, Drums and Jam. It plays through the app's own `pianoOn`, so effects and the ear guard apply. Piano is still marked Coming Soon in Channels. Until steps 2 and 3, the page has no way to change sounds, record, loop or sing; the old code for these is untouched.
