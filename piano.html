@@ -72,7 +72,7 @@ function drawKeys(){kc.width=L.W;kc.height=L.H;const g=kx;g.fillStyle=css(BG.map
   const ww=L.kw/52,i0=allW.indexOf(keys[0].m);allW.forEach((m,i)=>{g.globalAlpha=i>=i0&&i<i0+L.n?1:.33;g.fillStyle=css(col(m));g.fillRect(L.mx+i*ww,L.sy+2,Math.max(1,ww-1),L.sh-4)});g.globalAlpha=1;
   g.strokeStyle='#fff';g.lineWidth=1;g.strokeRect(Math.round(L.mx+i0*ww)-.5,L.sy+.5,Math.round(L.n*ww),L.sh-1);
   g.font='8px EPPixel,monospace';g.textAlign='center';for(const k of keys)drawKey(g,k,0)}
-function drawKey(g,k,lit){const dy=lit?2:Math.round((k.dip||0)*3),c=k.c;
+function drawKey(g,k,lit){const dy=k.n>0?3:0,c=k.c;
   if(k.b){g.fillStyle='#07060e';g.beginPath();g.roundRect(k.x-1,k.y,k.w+2,k.h+3,[0,0,6,6]);g.fill()}
   const gr=g.createLinearGradient(0,k.y,0,k.y+k.h);
   if(k.b){gr.addColorStop(0,'#07050D');gr.addColorStop(.7,'#0E0A18');gr.addColorStop(1,css(mixc([.055,.04,.094],c,.45)))}
@@ -84,15 +84,14 @@ function drawKey(g,k,lit){const dy=lit?2:Math.round((k.dip||0)*3),c=k.c;
 // ---------- the app's own bars and smoke ----------
 let bars=[],held={},events=[],shards=[],hits=[],ripples=[],FL=null;
 function noteOn(id,k){if(held[id])noteOff(id);const b={c:k.c,x:(k.x+k.w/2)/L.W,w:k.w/L.W,top:0,bot:0,held:true,blk:!!k.b};bars.push(b);held[id]=b;
-  FL.splat(b.x,.02,0,120*SM.push,b.c.map(v=>v*.16),.0022);addRip(b)}
+  FL.splat(b.x,.02,0,120*SM.push,b.c.map(v=>v*.16*SM.burst),.0022);addRip(b)}
 function addRip(b){ripples.push({x:b.x,t:clock,c:b.c});if(ripples.length>12)ripples.shift()}
 function noteOff(id){if(held[id]){held[id].held=false;delete held[id]}}
 // how the smoke behaves. push: sideways shove off the bars; drag: how fast its momentum dies; swirl: curl; hit: crash force; amt: how much smoke
-const SM={push:.25,drag:3,swirl:6,hit:.5,amt:1.05,fade:.45,heavy:45};   // Dry ice, picked by Asher
+const SM={push:.25,drag:3,swirl:6,hit:.5,amt:.58,burst:.55,down:.25,fade:.45,heavy:0};   // Dry ice, picked by Asher; lighter and no longer sinking, picked on their phone 23 Dec 2026
 const R=Math.random,RD=1.5,ringR=a=>1.15*(1-Math.pow(1-a/RD,1.7));   // in stage heights; rolls out, no fast-forward
 const crest=(X,Y,own)=>{let k=0;for(const q of ripples){const a=clock-q.t;if(a<.05||(own&&q.x===own.x&&a<.25))continue;const d=(Math.hypot((X-q.x)*L.W,Y*L.kt)-ringR(a)*L.kt)/16;k=Math.max(k,Math.exp(-d*d)*Math.pow(1-a/RD,.6))}return k};
-function react(dt){for(const b of bars){const t=crest(b.x,(Math.min(b.top,1)+b.bot)/2,b);b.k=Math.max(t,(b.k||0)-dt/.3)}
-  for(const k of keys){let t=0;for(const q of ripples){const a=clock-q.t;if(a<.08)continue;const d=(Math.abs(k.x+k.w/2-q.x*L.W)-ringR(a)*L.kt)/(k.w*.7);t=Math.max(t,Math.exp(-d*d)*Math.pow(1-a/RD,.6))}k.dip=Math.max(t,(k.dip||0)-dt/.18)}}
+function react(dt){for(const b of bars){const t=crest(b.x,(Math.min(b.top,1)+b.bot)/2,b);b.k=Math.max(t,(b.k||0)-dt/.3)}}
 function stepFX(dt){react(dt);const V=.2,k60=dt*60,asp=L.W/L.kt;
   for(const b of bars){b.top=Math.min(b.top+V*dt,1.4);if(!b.held)b.bot+=V*dt;
     if(!b.bloomed&&b.top>=.985){b.bloomed=1;crash(b)}}
@@ -107,7 +106,7 @@ function stepFX(dt){react(dt);const V=.2,k60=dt*60,asp=L.W/L.kt;
   hits=hits.filter(h=>clock-h.t<1.6)}
 // 3 CRASH: the bar hits the top, breaks into chunks of itself and pushes its smoke sideways
 function crash(b){hits.push({x:b.x*L.W,t:clock,c:b.c});if(hits.length>6)hits.shift();
-  for(let k=0;k<13;k++){const an=Math.PI*(k/12);FL.splat(b.x+Math.cos(an)*.02,.955,Math.cos(an)*330*SM.hit,(-Math.sin(an)*210-20)*SM.hit,b.c.map(v=>v*.13),.0022)}
+  for(let k=0;k<13;k++){const an=Math.PI*(k/12);FL.splat(b.x+Math.cos(an)*.02,.955,Math.cos(an)*330*SM.hit,(-Math.sin(an)*210-20)*SM.hit*SM.down,b.c.map(v=>v*.13*SM.burst),.0022)}
   const n=L.phone?9:14;for(let j=0;j<n;j++){const an=(12+R()*156)*Math.PI/180,sp=45+R()*(L.phone?80:110);shards.push({x:b.x*L.W+(R()-.5)*b.w*L.W*.8,y:8,vx:Math.cos(an)*sp,vy:Math.sin(an)*sp*.35,t:0,life:.8+R()*.8,z:3+(R()*3|0),c:b.c})}
   if(shards.length>150)shards=shards.slice(-150)}
 function drawBars(){const W=L.W,H=L.kt,u=1/L.p;
@@ -126,9 +125,12 @@ function drawOverlay(){x.clearRect(0,0,L.W,L.H);
   x.save();x.beginPath();x.rect(0,0,L.W,L.kt);x.clip();drawBars();
   for(const s of shards){const f=s.t/s.life,z=Math.max(1,Math.round(s.z*(1-.55*f)));x.globalAlpha=Math.pow(1-f,.6);x.fillStyle=css(mixc(s.c,WHITE,.55*Math.max(0,1-s.t/.4)));x.fillRect(s.x|0,s.y|0,z,z)}x.globalAlpha=1;x.restore();
   x.drawImage(kc,0,0);x.font='8px EPPixel,monospace';x.textAlign='center';
-  const redo=new Set();for(const k of keys)if(k.lit>0){drawKey(x,k,k.lit);if(!k.b)for(const o of keys)if(o.b&&Math.abs(o.m-k.m)===1)redo.add(o)}{const mv=keys.filter(k=>!k.lit&&(k.dip||0)>.15);for(const k of mv)if(!k.b){x.fillStyle=css(BG.map(v=>v*.55));x.fillRect(k.x-1,k.y,k.w+2,k.h+4);drawKey(x,k,0);for(const o of keys)if(o.b&&Math.abs(o.m-k.m)===1)redo.add(o)}for(const k of mv)if(k.b)redo.add(k)}
+  const redo=new Set();for(const k of keys)if(k.lit>0){drawKey(x,k,k.lit);if(!k.b)for(const o of keys)if(o.b&&Math.abs(o.m-k.m)===1)redo.add(o)}
   for(const o of redo)drawKey(x,o,o.lit||0);
-  if(ripples.length){const bl=new Set();x.globalCompositeOperation='lighter';for(const r of ripples){const a=clock-r.t,rr=ringR(a)*L.kt,s=1-a/RD;for(const k of keys){if(k.b)continue;const d=(Math.abs(k.x+k.w/2-r.x*L.W)-rr)/(k.w*.8),v=Math.exp(-d*d)*s*.5;if(v>.02){x.globalAlpha=v;x.fillStyle=css(mixc(k.c,WHITE,.3));keyShape(x,k,0);x.fill();for(const o of keys)if(o.b&&Math.abs(o.m-k.m)===1)bl.add(o)}}}x.globalAlpha=1;x.globalCompositeOperation='source-over';for(const o of bl)drawKey(x,o,o.lit||0)}
+  // the ripple on the keys: light spilling off the struck key in its own colour. It can only get weaker with distance, so nothing far away can pass for a pressed key
+  if(ripples.length){const bl=new Set(),ww=L.kw/L.n;x.globalCompositeOperation='lighter';for(const k of keys){if(k.b||k.n>0)continue;let v=0,c=null;for(const r of ripples){const a=clock-r.t,d=Math.abs(k.x+k.w/2-r.x*L.W)/ww;if(d<.3||d>4.2)continue;
+        const t=a-(d-.5)*.045,q=t<=0?0:Math.min(1,t/.05)*Math.max(0,1-t/.55),u=.2*Math.exp(-(d-.5)/1.15)*q;if(u>v){v=u;c=r.c}}
+      if(v>.012){x.globalAlpha=v;x.fillStyle=css(mixc(c,WHITE,.2));keyShape(x,k,0);x.fill();for(const o of keys)if(o.b&&Math.abs(o.m-k.m)===1)bl.add(o)}}x.globalAlpha=1;x.globalCompositeOperation='source-over';for(const o of bl)drawKey(x,o,o.lit||0)}
 }
 // ---------- drawing: sky + stars + smoke + overlay on the pixel grid, then the approved TV treatment ----------
 let gl,P={},T={},FB={};
@@ -206,7 +208,7 @@ for(const t of ['touchmove','gesturestart'])cv.addEventListener(t,e=>e.preventDe
 document.addEventListener('contextmenu',e=>e.preventDefault());
 let last=0,frame=0;
 function loop(now){requestAnimationFrame(loop);const dt=last?Math.min(.033,(now-last)/1000):.016;last=now;frame++;
-  if(!paused){clock+=dt;for(const k of keys)k.lit=k.n>0?1:Math.max(0,(k.lit||0)-dt/.38);stepFX(dt);FL.step(dt)}
+  if(!paused){clock+=dt;for(const k of keys)k.lit=k.n>0?1:Math.max(0,Math.min(.5,k.lit||0)-dt/.3);stepFX(dt);FL.step(dt)}
   render()}
 function resize(){layout();buildKeys();FL.resize();sizeGL()}
 layout();
