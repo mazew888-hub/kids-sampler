@@ -27,8 +27,9 @@ const Host=(()=>{
   // ---------- the pause bars and menu, for the pages that had none. Same drawing as Paint's ----------
   // a drawn button answers when the finger lifts, but the tap's click comes a moment later and would land on whatever Channels put there: let it pass first
   function channels(){ctx();let gone=false;const go=()=>{if(gone)return;gone=true;setTimeout(()=>P.newPageChannels(),0)};if(window.event&&window.event.type==='click')return go();addEventListener('click',go,{once:true,capture:true});setTimeout(go,350)}
-  function pause(on){if(on===paused||(on&&opt.busy&&opt.busy()))return;paused=on;$('hmenu').classList.toggle('on',on);opt.pause(on)}
+  function pause(on){if(on===paused||(on&&opt.busy&&opt.busy()))return;paused=on;$('hmenu').classList.toggle('on',on);document.body.classList.toggle('hpaused',on);opt.pause(on)}
   function page(o){opt=o;ready=true;const st=document.createElement('style');st.textContent=`
+.hpaused #crt{z-index:9!important}   /* the old-TV lines lie over the menu too */
 #hmenu{position:fixed;left:0;right:0;bottom:0;min-height:42vh;z-index:8;background:linear-gradient(180deg,rgba(14,8,28,.9),rgba(10,6,20,.97));display:none;flex-direction:column;align-items:center;gap:2.4vmin;padding:calc(max(3.6vmin,24px) + min(6.4vw,36px)) 4vw calc(env(safe-area-inset-bottom,0px) + 16px);box-sizing:border-box}
 #hmenu::before{content:'';position:absolute;left:0;right:0;top:0;height:max(3.6vmin,24px);background:linear-gradient(180deg,#3BA7D3 0 33.3%,#F6B41C 33.3% 66.6%,#E5571F 66.6%);box-shadow:0 0 14px rgba(246,180,28,.45)}
 #hmenu.on{display:flex;animation:hmUp .32s cubic-bezier(.2,.9,.3,1)}@keyframes hmUp{from{transform:translateY(100%)}to{transform:none}}

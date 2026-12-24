@@ -22,8 +22,8 @@ const SOON=[];   // greyed-out channels: shown, but can't be opened. None since 
 const ART=['record','beats','tunes','piano','drums','voices','copy','paint','song','dj'];
 // four more channels (24 Dec), drawn with the same tile, line weight and colour fringe as the ten above
 const F='fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"',MORE=[
-  ['marble','MARBLE RUN',`<path d="M-17 -8 L2 -2 M17 3 L-3 10" ${F}/><circle cx="-11" cy="-13" r="3.8" ${F}/><circle cx="10" cy="-1.5" r="2.6" stroke="none"/><path d="M-12 13 V15 H-4" ${F}/>`],
-  ['bounce','BOUNCE',`<path d="M-17 -10 Q-12 -12 -8 9 Q-2 -14 5 7" ${F} stroke-dasharray="1 5"/><path d="M-16 13 L0 10 M1 9 L16 13" ${F}/><circle cx="11" cy="-8" r="5.2" ${F}/>`],
+  ['marble','MARBLE RUN',`<path d="M-17 -8 L2 -2 M17 3 L-3 10" ${F}/><circle cx="-11" cy="-13" r="3.8" ${F}/><circle cx="10" cy="-1.5" r="2.6" stroke="none"/><path d="M-13 9 V15 H-3 V9" ${F}/>`],
+  ['bounce','BOUNCE',`<path d="M-16 -8 Q-8 -10 -5 8" ${F} stroke-dasharray="1 5"/><path d="M-16 13 L0 10 M1 9 L16 13" ${F}/><circle cx="11" cy="-8" r="5.2" ${F}/>`],
   ['blocks','BUILD A SONG',`<rect x="-16" y="3" width="15" height="11" rx="2.5" ${F}/><rect x="1" y="3" width="15" height="11" rx="2.5" ${F}/><rect x="-7.5" y="-10" width="15" height="11" rx="2.5" ${F}/><path d="M-4 -13 H-2 M2 -13 H4" ${F}/>`],
   ['bend','BEND A BUDDY',`<rect x="-7.5" y="-15" width="15" height="30" rx="6" ${F}/><circle cx="-3" cy="-5" r="1.7" stroke="none"/><circle cx="3" cy="-5" r="1.7" stroke="none"/><path d="M-2.6 1 Q0 4 2.6 1" ${F}/><path d="M-13 -6 L-16 -10 L-19 -6 M-16 -9 V9 M-19 6 L-16 10 L-13 6" ${F}/>`]];
 for(const [id,name,g] of MORE){const n=ART.push(id)-1,x=n%2?202:14,y=104+124*(n>>1),cx=x+87,bx=`x="${x}" y="${y}" width="174" height="110" rx="16"`;GD.pos[n]=[x,y,174,110];
