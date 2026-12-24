@@ -849,11 +849,12 @@ async function finishRec(){singRun++;
   try{
     const ab=await blob.arrayBuffer();
     const b=await new Promise((res,rej)=>ac().decodeAudioData(ab,res,rej));
+    if(rec)return;   // a newer recording has already started
     const d=new Float32Array(b.length);for(let c=0;c<b.numberOfChannels;c++){const x=b.getChannelData(c);for(let i=0;i<d.length;i++)d[i]+=x[i]/b.numberOfChannels}
     let pk=0;for(const v of d)pk=Math.max(pk,Math.abs(v));if(pk>.001)for(let i=0;i<d.length;i++)d[i]*=.9/pk;
     snap();S.take={rate:b.sampleRate,data:d};recHero=false;
     applyChop(false);await freshAudio();singBack();
-  }catch(e){say('Oops! Try again?')}
+  }catch(e){say('Oops! Try again?');try{window.CRT&&CRT.recFailed()}catch(e2){}}
 }
 // ask for the microphone in one place (the phone remembers a 'yes' for the rest of this visit)
 async function getMic(opts){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('no mic');return navigator.mediaDevices.getUserMedia({audio:opts})}
@@ -1894,7 +1895,7 @@ document.querySelector('.ico-echo').outerHTML=ico('echo');
 $('speedRow').innerHTML='<div class="fxecho" style="width:520px">'+ico('snail')+'<input type="range" id="tempo2" min="60" max="170" aria-label="Speed">'+ico('rocket')+'<b id="t2n" style="font:700 22px Fredoka;color:#3E2621;min-width:44px;text-align:center"></b></div>';
 $('tempo2').oninput=e=>{$('tempo').value=e.target.value;$('tempo').oninput({target:$('tempo')});tempoNum();$('t2n').textContent=e.target.value};
 $('fxEcho').oninput=e=>{ac();FX.echo=+e.target.value/100;applyFX()};$('fxEcho').onchange=()=>save();
-function show(t){if(t==='voices'||t==='song')t='beats';cur=t;newPage(t);   /* Song Maker is 'coming soon' (user 21:55) */   /* Silly Voices was removed 18 Dec: an old saved 'voices' opens Beats */shelf(null);requestAnimationFrame(()=>tempoNum&&tempoNum());$('dkLib').classList.toggle('hide',t!=='record');if(LAYOUT.name.startsWith('phone'))$('dkSpeed').classList.toggle('hide',!['beats','tunes','drums','paint','dj'].includes(t));$('dkSound').classList.toggle('hide',t!=='piano');$('dkRec').classList.toggle('hide',t!=='piano');
+function show(t){if(t==='voices'||t==='song')t='beats';cur=t;if(typeof newPage==='function')newPage(t);   /* 24 Dec: on a slow start this runs before newPage exists; the error used to stop start-up halfway (silent buddies, no offline copy) */   /* Song Maker is 'coming soon' (user 21:55) */   /* Silly Voices was removed 18 Dec: an old saved 'voices' opens Beats */shelf(null);requestAnimationFrame(()=>tempoNum&&tempoNum());$('dkLib').classList.toggle('hide',t!=='record');if(LAYOUT.name.startsWith('phone'))$('dkSpeed').classList.toggle('hide',!['beats','tunes','drums','paint','dj'].includes(t));$('dkSound').classList.toggle('hide',t!=='piano');$('dkRec').classList.toggle('hide',t!=='piano');
   ['record','beats','tunes','piano','drums','copy','paint','song','dj'].forEach(x=>$('s-'+x).classList.toggle('hide',x!==t));
   const night=t==='piano';$('stage').classList.toggle('night',night);$('stage').classList.toggle('glass',night||t==='drums');document.body.style.background=night?'#120D1F':'';
   $('bar').classList.toggle('hide',['record','piano','copy','song'].includes(t));if(t!=='song'&&songMode){songMode=false;stopTransport()}if(t==='copy'){renderJam()}if(t==='paint'){paintDirty=true;renderPaint()}if(t==='song')renderSong();if(t==='dj')renderDJ();if(t==='record'){stopTransport();drawWave()}if(FXHOST[t]&&!(typeof NEWP!=='undefined'&&NEWP[t]))startFX();   /* old Drums kaleidoscope must not draw under the new page */if(t==='piano'){renderWheel();centerWheel(false);preloadRange();drawKbMap();renderChips()}}

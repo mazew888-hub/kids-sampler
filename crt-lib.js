@@ -178,17 +178,18 @@ function land(d){const i=d.slot,L=d.L;S2.drag=null;if(spotFx){spotFx.dur=1e-4;sp
   C.SFX.land();C.sparks(...Lay().slots[i].map((v,j)=>j?v+20:v),COLORS[(L.c||0)%8][0]);C.shock(...Lay().slots[i],.5,1500,i);C.arrivedSet(S.pads.map((_,j)=>j!==i));C.draw();C.landSquash(i,()=>{C.arrivedSet(null);C.draw()})}
 // ---------- input while open ----------
 let P=null;
-function down(p,e){const T=Lay().tile,E=EDGE();
+function down(p,e){const T=Lay().tile,E=EDGE();if(P&&e&&P.id!==e.pointerId&&now()-P.seen<4)return;   // 24 Dec: the first finger keeps what it's holding
+  if(P)clearTimeout(P.hold);
   if(S2.st!=='open')return;
   if(Math.abs(p.x-T.x)<T.s*.65&&Math.abs(p.y-T.y)<T.s*.65){close();return}
   if(p.y>E)return;
   const list=loved(),i=Math.floor((p.y+S2.scroll-Y0+STEP/2)/STEP);
-  P={x0:p.x,y0:p.y,s0:S2.scroll,i:(i>=0&&i<list.length&&p.y>Y0-STEP/2)?i:-1,t0:now(),mode:'?',hist:[]};
+  P={x0:p.x,y0:p.y,s0:S2.scroll,i:(i>=0&&i<list.length&&p.y>Y0-STEP/2)?i:-1,t0:now(),mode:'?',hist:[],id:e&&e.pointerId,seen:now()};
   if(P.i>=0){rowsSprite(list,list[P.i].L.id);rowSprite(list[P.i].L,P.i)}   // get the swipe pictures ready
   if(P.i>=0)P.hold=setTimeout(()=>{if(P&&P.mode==='?')lift()},220)}
 function lift(){const list=loved(),it=list[P.i];if(!it)return;P.mode='drag';S2.sel=-1;
   S2.drag={L:it.L,ph:'lift',t0:now(),rx:L0+78*TS,ry:Y0+P.i*STEP,x:P.x0,y:P.y0,slot:freeSlot()};sfx.lift();go()}
-C.root.addEventListener('pointermove',e=>{if(!P)return;const p=C.pt(e);
+C.root.addEventListener('pointermove',e=>{if(!P||e.pointerId!==P.id)return;const p=C.pt(e);P.seen=now();
   P.hist.push([performance.now()/1000,p.x]);if(P.hist.length>8)P.hist.shift();
   if(P.mode==='?'&&P.i>=0&&Math.abs(p.x-P.x0)>10&&Math.abs(p.x-P.x0)>Math.abs(p.y-P.y0)){P.mode='swipe';clearTimeout(P.hold);const L=loved()[P.i].L;
     if(!S2.sw||S2.sw.L!==L)S2.sw={L,x:0,target:0,cling:false};S2.sw.base=S2.sw.x;S2.sw.fly=false;S2.swDrag=true;S2.sel=-1}
@@ -200,7 +201,7 @@ C.root.addEventListener('pointermove',e=>{if(!P)return;const p=C.pt(e);
       if(d.slot<0){d.ph='back';d.tB=now();C.bubble('8 IS THE MOST!');P=null;return}
       d.ph='hit';d.tHit=now();d.hx=Math.max(40,Math.min(Wd()-40,p.x));sfx.edge();P=null}
     go()}},{capture:true});
-const up=e=>{if(!P)return;clearTimeout(P.hold);const p=P;P=null;
+const up=e=>{if(!P||e.pointerId!==P.id)return;clearTimeout(P.hold);const p=P;P=null;
   if(p.mode==='swipe'&&S2.sw){const sw=S2.sw,C_=TW*.5,x=sw.x,sg=Math.sign(x)||1,h=p.hist,tn=performance.now()/1000;let vx=0;for(let k=h.length-1;k>=0;k--)if(tn-h[k][0]>=.04){vx=(h[h.length-1][1]-h[k][1])/Math.max(.016,tn-h[k][0]);break}
     S2.swDrag=false;sw.lt=now();const was=sw.cling,out=Math.sign(vx)===sg;
     if(Math.abs(x)>C_*1.2||(was&&out&&Math.abs(vx)>500&&Math.abs(x)>C_*.8)||(!was&&out&&Math.abs(vx)>1400)){sw.fly=true;sw.target=sg*(Wd()+80);rowsSprite(loved().filter(q=>q.L!==sw.L),null);C.tone(500,1400,.22,.1,'triangle');C.noise(.18,.06,3000)}   // flicked off

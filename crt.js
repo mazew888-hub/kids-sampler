@@ -101,17 +101,19 @@ const PIANO={RUN:[55,57,59,62,64,67,69,71,74,76,79,81,83,86],CHORD:[43,55,62,67,
 const SFX={tap:()=>tone(900,700,.05,.12),blip:k=>{const f=[392,440,493.88][k]||523.25;tone(f,f*1.01,.2,.13,'triangle')},go:()=>{[523.25,659.25,783.99,1046.5].forEach((f,j)=>tone(f,f,.6,.07,'triangle',j*.02))},sing:()=>{[784,988,1175,1568].forEach((f,j)=>tone(f,f,.4,.06,'triangle',j*.035))},
   hop:()=>tone(300,900,.18,.12),land:()=>{tone(160,80,.18,.25);noise(.12,.05,3000)},pop:()=>tone(523,1046,.09,.12,'triangle'),crackle:()=>noise(.25,.08,5000),fizz:()=>noise(.3,.09,7000)};
 // ---------- sprites: glows baked once into pictures, so nothing has to blur while it moves (iPhone/iPad Safari) ----------
-const SPR={},sprWait={};
+const SPR={},sprWait={},sprTry={};
 let pxu=2;  // device pixels per layout unit
 function sprite(key,inner,x,y,w,h,res,defs=''){const c=SPR[key];if(c)return c;if(sprWait[key])return null;sprWait[key]=1;
   const font=inner.indexOf('<text')>=0;if(font&&!FONTCSS){delete sprWait[key];return null}if(font)inner=textToPaths(inner);
   const pw=Math.max(2,Math.round(w*res)),ph=Math.max(2,Math.round(h*res)),
     s=`<svg xmlns="${NS}" width="${pw}" height="${ph}" viewBox="${x} ${y} ${w} ${h}"><defs>${D.DEFS}${defs}</defs>${inner}</svg>`,img=new Image();
-  img.onload=()=>{const cv=document.createElement('canvas');cv.width=pw;cv.height=ph;cv.getContext('2d').drawImage(img,0,0,pw,ph);
+  const again=()=>{const n=sprTry[key]=(sprTry[key]||0)+1;setTimeout(()=>{delete sprWait[key];spriteReady()},Math.min(8000,150*2**n))};   // 24 Dec: a picture that failed used to wait forever and hold up everything drawn with it
+  img.onload=()=>{try{const cv=document.createElement('canvas');cv.width=pw;cv.height=ph;cv.getContext('2d').drawImage(img,0,0,pw,ph);
     // SPEED (21:41): each picture is encoded once here (a small hitch), so the face warm-up below only runs in quiet moments
-    const done=url=>{SPR[key]={cv,url,x,y,w,h,res};delete sprWait[key];spriteReady()};
-    let url='';if(!/^(st|rb|pa|pb|mfc|mfg|mbc|mbg|mhc|mdc|mhg|mdg)\|/.test(key))try{url=cv.toDataURL('image/png')}catch(e){}PERF.built=(PERF.built||0)+1;done(url)};
-  img.onerror=()=>{delete sprWait[key]};
+    const done=url=>{if(/^(t\d|badge|bub2)/.test(key))cv.width=cv.height=1;   // 24 Dec memory: these are shown from their url, the canvas isn't needed any more
+      SPR[key]={cv,url,x,y,w,h,res};delete sprWait[key];spriteReady()};
+    let url='';if(!/^(st|rb|pa|pb|mfc|mfg|mbc|mbg|mhc|mdc|mhg|mdg)\|/.test(key)){url=cv.toDataURL('image/png');if(url.length<100)throw new Error('empty picture')}delete sprTry[key];PERF.built=(PERF.built||0)+1;done(url)}catch(e){try{EPREC.add('PICTURE FAILED',key.slice(0,24)+' '+e.message+' '+canvasMB()+'MB')}catch(e2){}again()}};
+  img.onerror=again;
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);return null}
 let readyT=0;function spriteReady(){clearTimeout(readyT);readyT=setTimeout(()=>{drawBuddies();micLast='';BASE.dirty=true;loop()},16)}
 // place a picture: anchor (x,y) in layout units; it turns/squashes about (px,py) relative to the anchor
@@ -280,7 +282,7 @@ function poof(x,y,nx,ny,o={}){const R=(L.k||1)*(o.s||1);
       const w_=v-FL;let sx,sy;if(w_<.09){sx=1.32;sy=.66}else if(w_<.27){const u=(w_-.09)/.18;sx=1.32-.44*ease(u);sy=.66+.52*ease(u)}else{const u=Math.min(1,(w_-.27)/.23),w=Math.cos(Math.PI*u*2.5)*(1-u);sx=1+.12*w;sy=1-.14*w}
       if(q>.97&&!done){done=true;set('UI',tileSVG());BASE.dirty=true}
       return q>.97?'':tileSolid(.65*Math.pow(Math.max(0,1-w_/.55),1.4),.18,1+.25*Math.sin(Math.PI*Math.min(1,w_/.5)),sx,sy,0,0,'')},now()+.06)}}
-function renderPoof(t){const c=CV.PF;if(!PFX.length){if(c._used){clearCV('PF');c._used=0}return}
+function renderPoof(t){const c=CV.PF;if(!PFX.length){if(c._used||c._awake!==false){c._used=0;sleepCV('PF')}return}wakeCV('PF');
   for(let k=PFX.length-1;k>=0;k--)if(t-PFX[k].t0>PFX[k].dur)PFX.splice(k,1);
   clearCV('PF');c._used=1;if(!PFX.length)return;
   // 19:51 reference (pixel-art ground-impact cloud) + 19:54 choice 3: a CREAM cloud in two flat tones (light cream, beige shadow),
@@ -417,14 +419,20 @@ const STAT={};let statN=0;function statSprite(h){if(!h)return null;let c=STAT[h]
 // layout units -> screen (same "meet" fit for svg and canvas layers)
 let FIT={s:1,ox:0,oy:0,dpr:1};
 // SPEED trial (17 Dec): 'Sharp 2x' in the hitch meter caps the drawn layers at 2x (2.25x fewer pixels on a 3x iPhone) so the look can be compared on the phone
-function dprCap(){try{return localStorage.getItem('ep_dpr2')==='1'?2:3}catch(e){return 3}}
+// 24 Dec: only if an iPad keeps failing to hold the pictures, they're drawn a little less sharp (and take half, then a quarter of the memory) instead of vanishing
+let lowMem=0;function dprCap(){if(lowMem)return lowMem===1?1.5:1;try{return localStorage.getItem('ep_dpr2')==='1'?2:3}catch(e){return 3}}
 function fitLayers(){const w=root.clientWidth||innerWidth,h=root.clientHeight||(window.fullH?fullH():innerHeight),dpr=Math.min(dprCap(),devicePixelRatio||1),s=Math.min(w/L.W,h/L.H);
   FIT={s,ox:(w-L.W*s)/2,oy:(h-L.H*s)/2,dpr,w,h};pxu=s*dpr;
-  svgs.forEach(e=>e.setAttribute('viewBox',`0 0 ${L.W} ${L.H}`));for(const k in STAT){delete SPR['st|'+STAT[k].id];delete STAT[k]}BASE.dirty=true;
-  for(const k in CV){const c=CV[k];c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+  svgs.forEach(e=>e.setAttribute('viewBox',`0 0 ${L.W} ${L.H}`));for(const k in RBG){drop(RBG[k].cv);delete RBG[k]}for(const k in SPR)if(/^(rbc|bub2|st)\|/.test(k)){drop(SPR[k].cv);delete SPR[k]}if(partsPic.cvs)for(const k in partsPic.cvs){drop(partsPic.cvs[k]);delete partsPic.cvs[k]}if(partsPic.c)partsPic.c.key=null;for(const k in STAT){delete SPR['st|'+STAT[k].id];delete STAT[k]}BASE.dirty=true;
+  for(const k in CV)if(LAZY[k]&&!CV[k]._awake)drop(CV[k]);else size(k);
   rbDirty=true}
-function ctxOf(k){const c=CV[k].getContext('2d');c.setTransform(FIT.s*FIT.dpr,0,0,FIT.s*FIT.dpr,FIT.ox*FIT.dpr,FIT.oy*FIT.dpr);return c}
-function clearCV(k){const c=CV[k].getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,CV[k].width,CV[k].height)}
+// MEMORY (24 Dec, older iPads): each full-screen layer is 15-22 MB. The recording, lifted-row and smoke layers only take room while they're used.
+const LAZY={LV:1,BUL:1,PF:1};function drop(c){if(c&&(c.width>1||c.height>1))c.width=c.height=1}
+function size(k){const c=CV[k],w=Math.round(FIT.w*FIT.dpr),h=Math.round(FIT.h*FIT.dpr);if(c.width!==w||c.height!==h||!LAZY[k]){c.width=w;c.height=h}}
+function wakeCV(k){const c=CV[k];if(LAZY[k]&&!c._awake){c._awake=true;size(k)}return c}
+function sleepCV(k){const c=CV[k];if(c._awake!==false){c._awake=false;drop(c)}}
+function ctxOf(k){const c=wakeCV(k).getContext('2d');c.setTransform(FIT.s*FIT.dpr,0,0,FIT.s*FIT.dpr,FIT.ox*FIT.dpr,FIT.oy*FIT.dpr);return c}
+function clearCV(k){if(LAZY[k]&&!CV[k]._awake)return;const c=CV[k].getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,CV[k].width,CV[k].height)}
 function msg(t){const m=root.querySelector('#crtmsg');m.textContent=t;m.style.opacity=1;clearTimeout(m._t);m._t=setTimeout(()=>m.style.opacity=0,1800)}
 if(typeof window.toast==='function'){const tf=window.toast;window.toast=function(t){try{tf(t)}catch(e){}if(false)msg(String(t).replace(/[^\x20-\x7E]/g,'').trim().toUpperCase())}}
 // ---------- the rainbow: one baked picture, revealed along its path ----------
@@ -439,6 +447,7 @@ function rbSprite(){const B=rbBox(),key='rbc|'+L.W+'|'+pxu.toFixed(2)+'|'+B.x+'|
   const blur=f=>{let [a,ax]=mk(W/2,H/2);ax.drawImage(cr.cv,0,0,a.width,a.height);let cur=a;for(let d=4;d<=f;d*=2){const [n,nx]=mk(W/d,H/d);nx.drawImage(cur,0,0,n.width,n.height);cur=n}return cur};
   const near=blur(Math.max(4,Math.round(pxu*3))),far=blur(Math.max(8,Math.round(pxu*8)));
   const [o,ox]=mk(W,H);ox.globalCompositeOperation='lighter';ox.globalAlpha=.75;ox.drawImage(far,0,0,W,H);ox.globalAlpha=.7;ox.drawImage(near,0,0,W,H);ox.globalAlpha=.55;ox.drawImage(cr.cv,0,0);ox.globalAlpha=1;ox.globalCompositeOperation='source-over';ox.drawImage(cr.cv,0,0);
+  for(const k in RBG)delete RBG[k];cr.cv.width=cr.cv.height=0;delete SPR[key];   // 24 Dec memory: the plain copy (a full screen of pixels) is only needed to build this one
   return RBG[key]={cv:o,url:'',x:B.x,y:B.y,w:B.w,h:B.h,res:cr.res}}
 function drawRB(head){if(head===rbHead&&!rbDirty)return;rbHead=head;rbDirty=false;BASE.dirty=true}
 function composeBase(t){if(M.mode==='rec'||(M.mode==='stopped'&&!LIVE.zipped))return;const tagMoving=BASE.tag&&t-BASE.tagT<1.05&&t>=BASE.tagT;const dimMoving=BASE.rbDim&&t-BASE.rbDimT<.45;if(!BASE.dirty&&!tagMoving&&!dimMoving)return;
@@ -503,6 +512,10 @@ function drawBuddies(){if(budsHidden()){BUD.list=[];for(let i=0;i<8;i++){imgHide
     const fav=typeof libHas==='function'&&libHas(i)&&!(badgePop[i]&&now()-badgePop[i]<.3);const q=L.bud/52,[x,y]=L.slots[i];
     if(fav)imgAt('bb'+i,sprite('badge|'+q,badgeSVG(0,0,q),-8*q,-52*q,60*q,60*q,pxu*1.5),x,y);else imgHide('bb'+i)}
   animBuddies(now(),true)}
+// SAFETY NET (24 Dec): once everything has settled and nobody is touching a buddy, all buddies must be on screen. If a move was cut short
+// and left one hidden, bring it back.
+let healT=0;function healBuddies(t){if(!arrived||M.mode!=='rest'||fx.length||(H.busy&&H.busy())||(window.CRTLIB&&CRTLIB.isOpen())){healT=0;return}
+  if(!healT){healT=t;return}if(t-healT<1.2)return;healT=0;arrived=null;H.reset&&H.reset();budsBuilt='';drawBuddies()}
 function animBuddies(t,force){if(!BUD.list)return;const tq=q12(t);if(!force&&BUD._t===tq&&!Object.keys(BUD.react).length)return;BUD._t=tq;const h=L.bud/2;
   for(const [i,sp] of BUD.list){const ph=i*1.7;let rot=3.5*Math.sin(tq*4.2+ph),sx=1+.035*Math.sin(tq*6.3+ph),sy=1-.035*Math.sin(tq*6.3+ph),dy=0;
     const r=BUD.react[i];
@@ -692,14 +705,19 @@ function alertish(m){try{bubble(m);setTimeout(()=>bubble(''),1500)}catch(e){}}
 {let taps=[];addEventListener('pointerdown',e=>{PERF.lastTouch=performance.now();PERF.lastTouchType='down';if(e.clientX<120&&e.clientY<115){const n=performance.now();taps=taps.filter(x=>n-x<2000);taps.push(n);if(taps.length>=5){taps=[];PERF.toggle(!PERF.on)}}},true);
   addEventListener('pointerup',()=>{PERF.lastTouch=performance.now();PERF.lastTouchType='up'},true);addEventListener('pointermove',()=>{PERF.lastTouch=performance.now();PERF.lastTouchType='move'},true);
   try{if(/[?&]perf\b/.test(location.search)||localStorage.getItem('ep_perf'))setTimeout(()=>PERF.toggle(true),500)}catch(e){}}
-function frame(){const _pa=PERF.begin();frameInner();PERF.end(_pa)}
-function frameInner(){raf=0;if(root.classList.contains('hide'))return;const t=now();
-  const lvOn=M.mode==='rec'||M.mode==='stopped'||CV.LV._keep;if(CV.LV._on!==lvOn){CV.LV._on=lvOn;CV.LV.style.display=lvOn?'':'none'}
-  if(M.mode==='rec'||M.mode==='stopped')drawLive(t);else if(M.mode==='rewind')rewindFrame(t);else if(rbDirty)drawRB(rbWant);
-  PERF.mark('start');composeBase(t);PERF.mark('base');renderBulge(t);PERF.mark('liftedRow');renderPoof(t);PERF.mark('poof');
+// ONE LOOP (24 Dec): every loop() call made while a frame was being drawn used to start another copy of this loop, and the copies stayed
+// (5 at rest, 24 after two recordings). And one failed drawing used to stop everything after it. Now there is one, and it always carries on.
+let frameErrs=0,frameErrT=-9;
+function guard(what,f){try{f()}catch(e){frameErrs++;const t=now();if(t-frameErrT>2){frameErrT=t;console.warn('drawing failed: '+what,e);try{EPREC.add('DRAW FAILED',what+' '+(e&&e.message)+' '+canvasMB()+'MB')}catch(e2){}setTimeout(()=>revive('failed: '+what),400)}}}
+function canvasMB(){let t=0;const s=new Set([...Object.values(CV),...Object.values(SPR).map(q=>q.cv),...Object.values(RBG).map(q=>q.cv),...Object.values(partsPic.cvs||{}),micBG,bowBG]);for(const c of s)if(c)t+=c.width*c.height*4/1048576;return Math.round(t)}
+function frame(){const _pa=PERF.begin();raf=0;guard('screen',frameInner);loop();PERF.end(_pa)}
+function frameInner(){if(root.classList.contains('hide'))return;const t=now();
+  const lvOn=M.mode==='rec'||M.mode==='stopped'||CV.LV._keep;if(CV.LV._on!==lvOn){CV.LV._on=lvOn;CV.LV.style.display=lvOn?'':'none';clearTimeout(CV.LV._z);if(!lvOn)CV.LV._z=setTimeout(()=>{if(!CV.LV._on)sleepCV('LV')},900)}
+  guard('live',()=>{if(M.mode==='rec'||M.mode==='stopped')drawLive(t);else if(M.mode==='rewind')rewindFrame(t);else if(rbDirty)drawRB(rbWant)});
+  PERF.mark('start');healBuddies(t);guard('rainbow and buttons',()=>{try{composeBase(t)}catch(e){BASE.dirty=true;throw e}});PERF.mark('base');guard('lifted row',()=>renderBulge(t));PERF.mark('liftedRow');guard('smoke',()=>renderPoof(t));PERF.mark('poof');
   if(M.mode==='hero'&&!FLOW.busy){const n=Math.floor((t-heroT0)/1.5);if(n!==heroPulse&&t-heroT0>.6){heroPulse=n;const H=L.hero,cs=[BL,YE,OR];
       [0,1].forEach(j=>addFx(1.3,k=>k<j*.14?'':ring(H.x,H.y,(96+110*eout((k-j*.14)/(1-j*.14)))*H.s/.95,cs[(n+j)%3],4*(1-k)+1,.6*(1-k))));M.hop=q12(t);M.hopA=.25}}
-  const p=micPose(t);placeMic(p.x,p.y,p.s,faceNow(t,p.f),p.sx,p.sy,p.rot,FT.F,micFX(t),p.bx??1,p.by??1,p.mb||null);if(CV.MICC.style.visibility==='hidden'&&micLast)CV.MICC.style.visibility='';
+  const p=micPose(t);guard('mic',()=>{try{placeMic(p.x,p.y,p.s,faceNow(t,p.f),p.sx,p.sy,p.rot,FT.F,micFX(t),p.bx??1,p.by??1,p.mb||null)}catch(e){micLast='';throw e}});if(CV.MICC.style.visibility==='hidden'&&micLast)CV.MICC.style.visibility='';
   {const u=M.mode==='leap'?q12(t-M.t0):-1,on=u>.2&&u<.78;let tr='',op='';
     if(on){const n=Math.floor(u*12);const r=k=>{const v=Math.sin(n*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)};
       tr=`translate(${((r(1)-.5)*7*FIT.s).toFixed(1)}px,${((r(2)-.5)*2*FIT.s).toFixed(1)}px)`;op=(.72+.28*r(3)).toFixed(2);
@@ -715,7 +733,7 @@ function frameInner(){raf=0;if(root.classList.contains('hide'))return;const t=no
   PERF.mark('effects');{const sb=Lr.BK.ownerSVGElement,sf=Lr.FR.ownerSVGElement,vb=ob?'':'none',vf=ofr?'':'none';if(sb&&sb.style.display!==vb)sb.style.display=vb;if(sf&&sf.style.display!==vf)sf.style.display=vf}
   const sk=t-shake.t,closing=window.CRTLIB&&CRTLIB.S.st==='closing';
   if(!closing){const tr=sk<.3?`translate(${((Math.random()-.5)*2*shake.a*(1-sk/.3)*FIT.s).toFixed(1)}px,${((Math.random()-.5)*1.4*shake.a*(1-sk/.3)*FIT.s).toFixed(1)}px)`:'';if(W.style.transform!==tr)W.style.transform=tr}
-  raf=requestAnimationFrame(frame)}   // keeps ticking while Record is on screen (idle acting); each layer only redraws when it changes
+  }   // keeps ticking while Record is on screen (idle acting); each layer only redraws when it changes
 // the BOW (16 Dec, picked from the line sketch: style C, mid strength, mid spread): only the straight row you grab bows.
 // ---------- LIFTED ROW (editing): the whole straight row comes forward as one ribbon (approved in the bow sketch, 16 Dec) ----------
 // Tap a part: the row springs forward (overshoot + ring + ripple), every clip on it riding as one continuous strip; corners never move.
@@ -757,8 +775,8 @@ function renderBulge(t){const c=CV.BUL,dt=Math.min(.05,Math.max(0,t-(BUL.lt||t))
   else if(BUL.rel){BUL.relT+=dt;BUL.k=1;if(BUL.relT>=.44&&!BUL.landed&&BUL.row){BUL.landed=true;landPulse(BUL.row)}if(BUL.relT>=.5){BUL.rel=false;BUL.k=0;if(BUL.next){BUL.row=BUL.next.r;BUL.next=null;BUL.v=0;BUL.on=BUL.held=true}}}
   else{BUL.v+=(0-BUL.k)*200*dt;BUL.v*=Math.exp(-20*dt);BUL.k=Math.max(0,BUL.k+BUL.v*dt)}
   const active=BUL.held||BUL.rel||BUL.ant>0||BUL.k>.004;
-  if(!active){LF.on=false;if(c._used){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);c._used=0;c._band=null;/* 17 Dec memory: the lifted row's work pictures are only needed while a row is up */const C_=partsPic.cvs;if(C_){for(const k of ['box','bars'])if(C_[k]){C_[k].width=C_[k].height=0;delete C_[k]}if(partsPic.c){delete partsPic.c.ready.box;delete partsPic.c.ready.bars}}for(const n of ['fr','fb','sa','sb','q','cl','pt']){const o=renderBulge[n];if(o){o.width=o.height=0;delete renderBulge[n]}}renderBulge._key=null}return}
-  c._used=1;liftSet();   // (frame() already ticks every frame on Record; never schedule a second chain here)
+  if(!active){LF.on=false;if(c._used){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);c._used=0;c._band=null;/* 17 Dec memory: the lifted row's work pictures are only needed while a row is up */const C_=partsPic.cvs;if(C_){for(const k of ['box','bars'])if(C_[k]){C_[k].width=C_[k].height=0;delete C_[k]}if(partsPic.c){delete partsPic.c.ready.box;delete partsPic.c.ready.bars}}for(const n of ['fr','fb','sa','sb','q','cl','pt']){const o=renderBulge[n];if(o){o.width=o.height=0;delete renderBulge[n]}}renderBulge._key=null;c._sig=null}if(c._awake!==false)sleepCV('BUL');return}
+  wakeCV('BUL');c._used=1;liftSet();   // (frame() already ticks every frame on Record; never schedule a second chain here)
   // SPEED (21:41): once the row has settled while held, nothing in it changes; don't redraw the same picture every frame
   {const sig=[BUL.held,BUL.rel,BUL.k.toFixed(4),BUL.relT.toFixed(3),BUL.ant.toFixed(3),BUL.row&&BUL.row.y,BASE.ver,FIT.s,CV.LV._on].join('|');if(sig===c._sig&&!CV.LV._on)return;c._sig=sig}
   const d=FIT.dpr,S_=FIT.s*d,ox=FIT.ox*d,oy=FIT.oy*d,Lk=L.k||1,h=62*Lk,r=LF.r,y=r.y,sg=LF.sg,w0=L.lane[0],gp=L.lane[1],cols=[BL,YE,OR],srcs=[CV.BASE];if(CV.LV._on)srcs.push(CV.LV);
@@ -801,7 +819,7 @@ function renderBulge(t){const c=CV.BUL,dt=Math.min(.05,Math.max(0,t-(BUL.lt||t))
   // dim what the lifted row covers (cut from its own shapes, nudged down a touch) by showing the screen's background through it
   const F=6,CW=Math.ceil(c.width/F),CH=Math.ceil(HH/F),CLc=mk('cl',CW,CH),cx=CLc.getContext('2d');cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,CLc.width,CLc.height);
   cx.globalCompositeOperation='lighter';cx.drawImage(FRc,0,0,QW,QH,0,0,CW,CH);cx.drawImage(FRc,0,0,QW,QH,0,0,CW,CH);cx.globalCompositeOperation='source-over';
-  if(!bowBG||bowBG.width!==c.width)bowBG=screenBG();const PT=mk('pt',c.width,HH),px_=PT.getContext('2d');px_.globalCompositeOperation='source-over';px_.clearRect(0,0,PT.width,PT.height);
+  if(!bowBG||bowBG.width!==c.width)bowBG=micBG&&micBG.width===c.width?micBG:screenBG();const PT=mk('pt',c.width,HH),px_=PT.getContext('2d');px_.globalCompositeOperation='source-over';px_.clearRect(0,0,PT.width,PT.height);
   px_.drawImage(bowBG,XA,Y0,XW,HH,XA,0,XW,HH);px_.globalCompositeOperation='destination-in';px_.drawImage(CLc,0,0,CW,CH,0,8*Lk*S_,c.width,HH);px_.globalCompositeOperation='source-over';
   x.setTransform(1,0,0,1,0,0);if(c._band)x.clearRect(c._band[2],c._band[0],c._band[3],c._band[1]);x.clearRect(XA,Y0,XW,HH);c._band=[Y0,HH,XA,XW];
   x.globalAlpha=.6*Math.min(1,BUL.k);x.drawImage(PT,XA,0,XW,HH,XA,Y0,XW,HH);x.globalAlpha=1;{const qa=Math.max(0,Math.floor(XA/kxq)),qw=Math.min(QW-qa,Math.ceil(XW/kxq)+2);x.imageSmoothingEnabled=false;x.drawImage(FRc,qa,0,qw,QH,qa*kxq,Y0,qw*kxq,HH);x.imageSmoothingEnabled=true}
@@ -817,7 +835,7 @@ function editPulse(i){const g=segsOf(i)[0];if(!g||!L.lslot)return;const col=COLO
   setTimeout(()=>{const [x,y]=L.slots[i];BUD.react[i]={t0:now(),side:0,amp:2.2};burst(x,y,L.bud*.6,L.bud*1.5,12,.45,Math.random()*6);sparks(x,y,col);
     addFx(.6,k=>{const e=eout(k);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(L.bud*(.6+1.2*e)).toFixed(1)}" fill="#FFF6DA" opacity="${(.55*(1-k)).toFixed(2)}" style="mix-blend-mode:screen"/>`+ring(x,y,L.bud*(.6+1.1*e),col,5*(1-k)+.8,1-k)});
     tone(880,1320,.12,.08,'sine');tone(1320,1760,.1,.06,'sine',.08);loop()},D*1000)}
-function loop(){if(!raf)raf=requestAnimationFrame(frame)}
+function loop(){if(!raf&&!root.classList.contains('hide'))raf=requestAnimationFrame(frame)}
 // ---------- recording: leap, 3-2-1, SING!, the rainbow pours out with your voice ----------
 const LIVE={level:0,lev:[],t0:0,stopAt:0,stretch0:0,pulses:[],last:0,drawnF:0,head0:0};
 let stopDone=null,stopDoneRes=null;
@@ -864,7 +882,8 @@ async function startFlow(o={}){if(FLOW.busy||['leap','count','rec','stopped','in
   const T0=poofT?poofT:fresh?120:fromHero?Math.max(0,1050-(now()-M.t0)*1000):M.mode==='rewind'?REW.T*1000+120:150;
   /* 17 Dec beat 6: 3, 2, 1, GO! like a racing game: big chunky numbers in the logo's stripes slam in on each beat, he bounces on each, the pops rise in pitch, GO bursts into recording */
   [0,1,2].forEach(k=>setTimeout(()=>{if(k===0&&M.mode==='rewind')endRewind();M.mode='count';bubble('');bigCount(String(3-k),.72);SFX.blip(k);M.hop=q12(now());M.hopA=1;const c=[BL,YE,OR][k];addFx(.75,q=>ring(L.mic.x,L.mic.y,30+110*eout(q),c,7*(1-q)+1,1-q))},T0+k*CK));
-  setTimeout(()=>{bubble('');bigCount('GO!',.875,true);SFX.go();M.hop=q12(now());M.hopA=1.2;shake={t:now(),a:1.4};[BL,YE,OR].forEach((c,j)=>addFx(.75,q=>ring(L.mic.x,L.mic.y,30+(150+40*j)*eout(q),c,9*(1-q)+1,1-q)));beginRec(stream)},T0+3*CK)}
+  setTimeout(()=>{bubble('');bigCount('GO!',.875,true);SFX.go();M.hop=q12(now());M.hopA=1.2;shake={t:now(),a:1.4};[BL,YE,OR].forEach((c,j)=>addFx(.75,q=>ring(L.mic.x,L.mic.y,30+(150+40*j)*eout(q),c,9*(1-q)+1,1-q)));
+    try{beginRec(stream)}catch(e){console.warn('recording did not start',e);try{stream.getTracks().forEach(t=>t.stop())}catch(e2){}rec=null;recFailed()}},T0+3*CK)}
 // 17 Dec: a soft round puff of smoke in place (for clearing the old take); not the wall poof
 function smokePuff(x,y,seed){const R=(L.k||1)*.8,B=[];for(let i=0;i<7;i++){const a=i/7*Math.PI*2+seed*.7;B.push({dx:Math.cos(a),dy:Math.sin(a)*.8,r:(.7+.5*((i*37+seed*13)%10)/10)})}
   addFx(.7,q=>{const e=eout(q),f=Math.pow(1-q,1.4);let o='';
@@ -886,7 +905,7 @@ function bigCount(txt,dur,go){const cx=L.W/2,cy=L.H*.44,fs=go?170:230;
     o+=`<text x="0" y="0" text-anchor="middle" dominant-baseline="central" font-family="SP" font-size="${fs}" fill="${INK}" stroke="#2B2A2D" stroke-width="3">${txt}</text></g></g>`;
     if(go&&q<.6){const e=eout(q/.6);o=ring(cx,cy,60+260*e,'#FFE7C2',10*(1-e)+1,1-e)+o}
     return o})}
-function beginRec(stream){recStream=stream;recChunks=[];rec=new MediaRecorder(recStream);rec.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};rec.onstop=finishRec;rec.start();
+function beginRec(stream){recStream=stream;recChunks=[];rec=new MediaRecorder(recStream);rec.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};rec.onstop=()=>{if(M.mode==='rec')stopRec();finishRec()};rec.start();   // (24 Dec) the iPad can end a recording by itself (a call, Siri): the screen has to follow
   // Safari only runs audio nodes that lead to the speakers: the level meter goes through a silent gain so it actually gets data on iPhone/iPad
   const a=ac(),an=a.createAnalyser(),mute=a.createGain();an.fftSize=1024;mute.gain.value=0;a.createMediaStreamSource(recStream).connect(an);an.connect(mute);mute.connect(a.destination);
   const buf=new Float32Array(an.fftSize);
@@ -895,7 +914,12 @@ function beginRec(stream){recStream=stream;recChunks=[];rec=new MediaRecorder(re
   const tick=()=>{if(M.mode!=='rec'){try{an.disconnect();mute.disconnect()}catch(e){}return}an.getFloatTimeDomainData(buf);let raw=0;for(const v of buf)raw=Math.max(raw,Math.abs(v));LIVE.peak=Math.max(LIVE.peak*.997,raw);const m=Math.min(1,raw/Math.max(.02,LIVE.peak));LIVE.level=m;const el=now()-LIVE.t0;LIVE.lev.push([el,m]);
     if(m>.45&&el-LIVE.last>.3){LIVE.last=el;const v=Math.min(1,m*1.8);LIVE.pulses.push({t:now(),v});echo(.45+.55*v);try{const hp=at(rbHead>0&&rbHead<1e8?rbHead:L.LA);sparks(hp[0],hp[1],[BL,YE,OR][LIVE.pulses.length%3])}catch(e){}}   // 17 Dec: loud bits spark
     if(el>=REC_MAX){stopRec();return}requestAnimationFrame(tick)};tick();loop()}
-function stopRec(){FRESHOPEN=false;GOTTAKE=true;if(M.mode!=='rec'||!rec)return;M.mode='stopped';const t=now();LIVE.stopAt=t-LIVE.t0;LIVE.stretch0=t;LIVE.head0=LIVE.rb||L.LA;face='happy';react('eee',600);bubble('');SFX.pop();try{rec.stop()}catch(e){}
+// 24 Dec: a recording that can't be read or never starts used to leave the screen frozen with no buddies and no buttons.
+// Now he says so and goes back to waiting for a tap; whatever was on the rainbow before comes back.
+let recBefore=[true,false],recWatch=0;
+function recFailed(){clearTimeout(recWatch);if(!['rec','stopped','count'].includes(M.mode))return;if(M.mode==='stopped')[FRESHOPEN,GOTTAKE]=recBefore;singCancel++;M.mode='rest';FLOW.busy=false;arrived=null;lit={};LIVE.pulses=[];
+  clearCV('LV');CV.LV.getAnimations().forEach(a=>a.cancel());imgHide('head');for(let j=0;j<8;j++)imgHide('pu'+j);face='happy';BASE.dirty=true;budsBuilt='';drawStatic();react('grumpy',2200);bubble('OOPS!');setTimeout(()=>{if(M.mode==='rest'&&say==='OOPS!')bubble('AGAIN?')},2400)}
+function stopRec(){if(M.mode==='rec'&&rec)recBefore=[FRESHOPEN,GOTTAKE];FRESHOPEN=false;GOTTAKE=true;if(M.mode!=='rec'||!rec)return;M.mode='stopped';clearTimeout(recWatch);recWatch=setTimeout(()=>{if(M.mode==='stopped'){try{recStream.getTracks().forEach(t=>t.stop())}catch(e){}rec=null;recFailed()}},12000);const t=now();LIVE.stopAt=t-LIVE.t0;LIVE.stretch0=t;LIVE.head0=LIVE.rb||L.LA;face='happy';react('eee',600);bubble('');SFX.pop();try{rec.stop()}catch(e){}
   // the light zips on to the end of the shelves, then the sound stretches to fill both rows (approved storyboard 9)
   const zip=Math.min(1.25,.7+(L.LEND-LIVE.head0)/2600);LIVE.zip=zip;LIVE.stretch=.7;PIANO.run(zip*.3,zip-.04);
   setTimeout(()=>{stopDoneRes&&stopDoneRes()},(zip+LIVE.stretch+.1)*1000)}
@@ -1014,6 +1038,7 @@ function ride(i,run,hang=0){const g=segsOf(i)[0];if(!g||run!==singCancel){if(arr
     setTimeout(()=>{if(run!==singCancel)return;SFX.land();sparks(sx,sy+22,col);landSquash(i);shock(sx,sy,.35,1400,i)},380)},dd*1000)}
 // buddies sliding along the rainbow to new slots (after a sound is added or removed): moves=[[newIndex,oldIndex],...]
 function slide(moves,after){if(!moves.length){after&&after();return}const run=++slideRun;
+  if(arrived)SLIDING.forEach(j=>{if(j<arrived.length)arrived[j]=true});SLIDING=moves.map(m=>m[0]);   // 24 Dec: a slide cut short by a newer one used to leave its buddies hidden for good
   arrived=S.pads.map((_,j)=>(!arrived||arrived[j]!==false)&&!moves.some(m=>m[0]===j));budsBuilt='';drawBuddies();
   let left=moves.length;
   moves.forEach(([j,from],n)=>{const La=L.lslot[from],Lb=L.lslot[j],[sx,sy]=L.slots[j],d=.32+Math.min(.4,Math.abs(Lb-La)/900);
@@ -1022,7 +1047,7 @@ function slide(moves,after){if(!moves.length){after&&after();return}const run=++
         const x=fx+(sx-fx)*e,y=fy+(sy-fy)*e-26*bob,lean=(Lb>La?1:-1)*10*bob;
         return lightOrb(pp[0],pp[1],COLORS[colOf(j)][0],7*bob+2,[])+`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${lean.toFixed(1)}) scale(${(1-.08*bob).toFixed(3)} ${(1+.1*bob).toFixed(3)})">${budOf(j,L.bud,'big','laugh')}</g>`});
       setTimeout(()=>{if(run!==slideRun)return;SFX.land();sparks(sx,sy+22,COLORS[colOf(j)][0]);landSquash(j,()=>{if(--left===0){if(!arrived||arrived.every(Boolean)){arrived=null;budsBuilt='';drawBuddies()}after&&after()}});shock(sx,sy,.25,1400,j)},d*1000)},n*90)})}
-let slideRun=0;
+let slideRun=0,SLIDING=[];
 function landSquash(i,after){const [x,y]=L.slots[i];
   addFx(.55,q=>{const v=q12(q*.55);let sx,sy;if(v<.1){sx=1.3;sy=.68}else if(v<.3){const u=(v-.1)/.2;sx=1.3-.42*ease(u);sy=.68+.5*ease(u)}else{const u=(v-.3)/.25,w=Math.cos(Math.PI*u*2.5)*(1-u);sx=1+.12*w;sy=1-.14*w}
     return `<g transform="translate(${x} ${y}) translate(0 ${L.bud/2}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(0 ${-L.bud/2})">${budOf(i,L.bud,'arcs','laugh')}</g>`});
@@ -1044,6 +1069,7 @@ root.addEventListener('pointerdown',e=>{ac();wake();const p=pt(e);
   if(window.CRTLIB&&CRTLIB.isOpen()){CRTLIB.down(p,e);return}
   if(M.mode==='rec'){stopRec();return}
   if(['leap','count','stopped','intro'].includes(M.mode))return;
+  if(H.busy&&H.busy(e)){for(let i=0;i<Math.min(8,S.pads.length);i++)if(near(p,L.slots[i][0],L.slots[i][1],L.bud*.6)&&(!arrived||arrived[i]!==false))poke(i);return}   // 24 Dec: another finger is already holding something: this one can play buddies, nothing else
   const m=M.mode==='hero'?L.hero:L.mic,onMic=near(p,m.x,m.y,104*m.s)||(Math.abs(p.x-m.x)<48*m.s&&p.y>m.y&&p.y<m.y+260*m.s);if(onMic){SFX.tap();startFlow();return}
   const b=hitButton(p);
   if(M.mode==='hero')return;
@@ -1119,20 +1145,40 @@ function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phone
 // ALIGNMENT GUARD (17 Dec, your note: the light at the rainbow's head sat off the rainbow): if the TV's size changes after it has
 // laid itself out (the iPhone home-screen app can do this), the canvases stretch but placed pictures don't. Re-lay out whenever it happens.
 try{new ResizeObserver(()=>{if(root.classList.contains('hide'))return;const w=root.clientWidth,h=root.clientHeight;if(w&&h&&(Math.abs(w-FIT.w)>1||Math.abs(h-FIT.h)>1)){lastLay='';pickLayout();BASE.dirty=true;drawStatic();loop()}}).observe(root)}catch(e){}
+// PICTURES LOST (24 Dec): an iPad short of memory, or back from another app, can throw away what's drawn on a canvas without telling
+// the page. That blanks the rainbow, the buttons, the heart or the mic, whichever it dropped. Look for blanks and draw everything again.
+let probe=null,revivedAt=-99;
+function blankAt(cv,x,y){if(!cv||cv.width<2)return false;if(!probe){const c=document.createElement('canvas');c.width=c.height=5;probe=c.getContext('2d',{willReadFrequently:true})}
+  probe.clearRect(0,0,5,5);probe.drawImage(cv,Math.round(x)-2,Math.round(y)-2,5,5,0,0,5,5);const d=probe.getImageData(0,0,5,5).data;for(let i=3;i<d.length;i+=4)if(d[i]>8)return false;return true}
+function picturesLost(){const d=FIT.dpr,X=x=>(FIT.ox+x*FIT.s)*d,Y=y=>(FIT.oy+y*FIT.s)*d,mh=SPR['mhc|'+micTK()];
+  if(mh&&blankAt(mh.cv,mh.cv.width/2,mh.cv.height/2))return 'mic picture';
+  const p=L.pts[L.pts.length>>1];for(const k in RBG){const r=RBG[k];if(blankAt(r.cv,(p[0]-r.x)*r.res,(p[1]-r.y)*r.res))return 'rainbow picture'}
+  if(M.mode!=='rest'||fx.length)return '';
+  if(micLast&&blankAt(CV.MICC,X(L.mic.x),Y(L.mic.y+95*L.mic.s)))return 'mic';
+  if(!BASE.dirty&&rbHead>=L.LEND&&!BUL.noRB&&!LF.on&&blankAt(CV.BASE,X(p[0]),Y(p[1])))return 'screen';
+  if(!BASE.dirty&&BASE.ui&&UIS.on&&UIS.tile&&blankAt(CV.BASE,X(L.tile.x),Y(L.tile.y)))return 'heart';return ''}
+function revive(force){if(root.classList.contains('hide')||now()-revivedAt<6)return;let why=force||'';try{why=why||picturesLost()}catch(e){why='unreadable'}if(!why)return;
+  if(now()-revivedAt<90&&lowMem<2)lowMem++;
+  revivedAt=now();console.warn('pictures lost ('+why+'), drawing them again');try{EPREC.add('PICTURES LOST',why+' '+canvasMB()+'MB, sharpness step '+lowMem)}catch(e){}
+  for(const o of [SPR,RBG])for(const k in o){drop(o[k].cv);delete o[k]}for(const k in partsPic.cvs||{})drop(partsPic.cvs[k]);drop(micBG);drop(bowBG);for(const k in STAT)delete STAT[k];if(partsPic.c)partsPic.c.key=null;partsPic.cvs={};for(const k of ['fr','fb','sa','sb','q','cl','pt'])delete renderBulge[k];renderBulge._key=null;renderPoof.q=null;
+  micBG=bowBG=micBox=probe=null;micLast='';if(M.mode!=='rec'&&M.mode!=='stopped'){fitLayers();budsBuilt='';drawStatic()}loop()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)[250,1500,7000].forEach(ms=>setTimeout(revive,ms))});addEventListener('pageshow',e=>{if(e.persisted)setTimeout(revive,250)});
+for(const k in CV)CV[k].addEventListener('contextrestored',()=>setTimeout(()=>revive('context'),50));
+setInterval(()=>{if(!document.hidden&&['rest','hero'].includes(M.mode)&&now()-MOOD.lastInt>4)revive()},10000);
 function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on);document.documentElement.classList.toggle('tv',on);
   // the strip under the iPhone home bar shows the page colour, not our screen: keep it the tube's edge colour while the TV is on
   {const bg=on?'#151417':'';document.documentElement.style.background=bg;document.body.style.background=bg}
-  if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';heroT0=now();bubble('TAP ME!')}wasBoot=false;drawStatic()}}
+  if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';heroT0=now();bubble('TAP ME!')}wasBoot=false;drawStatic();loop()}}
 // bake every face in the quiet moments so the first time he pulls one it's already there
 {const q=[...Object.keys(D.MICF).filter(k=>k.startsWith('p_bean')),...Object.keys(window.CRTFACES||{}),...Object.keys(D.MICF).filter(k=>/^p_(happy|dreamy)/.test(k))].slice(0,20);   /* 17 Dec: bake at most 20 ahead (memory) */addEventListener('pointerdown',()=>{window.__lastTouch=now()},true);const warm=()=>{if(!q.length)return;if(!root.classList.contains('hide')&&M.mode==='rest'&&!FRESHOPEN&&!document.getElementById('boot')&&!(window.CRTGUIDE&&document.querySelector('.crtg:not(.hide)'))&&now()-(window.__lastTouch||0)>4&&!BUL.held&&!BUL.rel&&!fx.length&&!PFX.length){const f=q[0];const a=micCrispSprite(f),b=micGlowSprite(f);if(a&&b)q.shift()}setTimeout(warm,1500)};setTimeout(warm,8000)}   /* 19 Dec iPad log: each bake blocked the screen ~0.5s and it ran during PRESS START, the opening and the menu (1-2 fps). Now only on the main screen after 4s untouched, one every 1.5s */
-window.CRT={_ui:()=>({on:UIS.on,chan:UIS.chan}),_perf:()=>PERF,_pp:{partsPic,statSprite,BASE,SPR,RBG,STAT,pending:()=>Object.keys(sprWait).length,t0:()=>M.t0,now:()=>now(),pose:()=>{const p=micPose(now());return [p.x,p.y,p.s,p.sx,p.sy,p.rot].map(v=>+(+v).toFixed(3))}},faceId:()=>FXF.id,bulge,bulgeMap,bulgePt,BUL,unmapX,letGo,liftOn:()=>BUL.held&&LF.on,liftExtent,liftScale:()=>LF.on?LF.w[LF.N>>1]:1,safeTop,dbgPoof:()=>{const dv=visEnd(),e=at(dv),e2=at(dv-20),nl=Math.hypot(e[0]-e2[0],e[1]-e2[1])||1;poof(e[0],e[1],(e2[0]-e[0])/nl,(e2[1]-e[1])/nl)},dbgArrived:()=>arrived,PIANO,dbgHideUI:()=>{UIS.early=false;set('UI','');BASE.dirty=true},dbgRewind:()=>{M.mode='rewind';M.t0=now();arrived=S.pads.map(()=>true);REW.lastSlot=-1;REW.firstT=null;drawStatic();loop()},lipSync,dbgEnergy:(q,c)=>addFxB(3,k=>{const Lq=L.LA+(L.LEND-L.LA)*q;return energy(Lq,1,c||BL,5,130,1)+litBuddies(Lq,c||BL,-1)}),dbgLof:f=>[Lof(f),LofLin(f)],editPulse,startFlow,dbgLq:j=>(L.lslot[j]-L.LA)/(L.LEND-L.LA),faceSvg:id=>D.MICF[id],intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.dest=p.toMic?'mic':'hero';M.mode='intro';
+window.CRT={recFailed,canvasMB,loops:()=>raf?1:0,_ui:()=>({on:UIS.on,chan:UIS.chan}),_perf:()=>PERF,_pp:{partsPic,statSprite,BASE,SPR,RBG,STAT,pending:()=>Object.keys(sprWait).length,t0:()=>M.t0,now:()=>now(),pose:()=>{const p=micPose(now());return [p.x,p.y,p.s,p.sx,p.sy,p.rot].map(v=>+(+v).toFixed(3))}},faceId:()=>FXF.id,bulge,bulgeMap,bulgePt,BUL,unmapX,letGo,liftOn:()=>BUL.held&&LF.on,liftExtent,liftScale:()=>LF.on?LF.w[LF.N>>1]:1,safeTop,dbgPoof:()=>{const dv=visEnd(),e=at(dv),e2=at(dv-20),nl=Math.hypot(e[0]-e2[0],e[1]-e2[1])||1;poof(e[0],e[1],(e2[0]-e[0])/nl,(e2[1]-e[1])/nl)},dbgArrived:()=>arrived,PIANO,dbgHideUI:()=>{UIS.early=false;set('UI','');BASE.dirty=true},dbgRewind:()=>{M.mode='rewind';M.t0=now();arrived=S.pads.map(()=>true);REW.lastSlot=-1;REW.firstT=null;drawStatic();loop()},lipSync,dbgEnergy:(q,c)=>addFxB(3,k=>{const Lq=L.LA+(L.LEND-L.LA)*q;return energy(Lq,1,c||BL,5,130,1)+litBuddies(Lq,c||BL,-1)}),dbgLof:f=>[Lof(f),LofLin(f)],editPulse,startFlow,dbgLq:j=>(L.lslot[j]-L.LA)/(L.LEND-L.LA),faceSvg:id=>D.MICF[id],intro:p=>{const F_=FIT;M.from={x:(p.x-F_.ox)/F_.s,y:(p.y-F_.oy)/F_.s,s:p.s/F_.s};M.dest=p.toMic?'mic':'hero';M.mode='intro';
     if(p.toMic){M.t0=now();CV.MICC.style.visibility='hidden';micLast='';bubble('');drawStatic();
       [523.25,587.33,659.25,698.46].forEach((f,j)=>tone(f,f,.22,.07,'triangle',.14+j*.09));   // 17 Dec sound flow: a run up C D E F as he takes off
       setTimeout(()=>{tone(392,392,.5,.08,'triangle');tone(784,784,.35,.03,'sine');shake={t:now(),a:1.2};sparks(L.mic.x,L.mic.y+40,INK)},JMP.f*1000);   // lands on G
       setTimeout(()=>{M.dest='';M.mode='rest';if(!window.__testNoFlow)FRESHOPEN=true;drawStatic();if(!window.__testNoFlow)startFlow({landed:true})},JMP.e*1000);return}   // (the health check skips the boot without starting a recording)M.t0=now();CV.MICC.style.visibility='hidden';micLast='';bubble('');drawStatic();SFX.hop();
     setTimeout(()=>{addFx(.7,k=>ring(M.from.x,M.from.y,(60+260*eout(k))*L.hero.s/.95,INK,5*(1-k)+1,.7*(1-k)))},170);
     setTimeout(()=>{SFX.land();shake={t:now(),a:1.5}},500);
-    setTimeout(()=>{M.mode='hero';heroT0=now();BASE.tag='';drawStatic();SFX.pop();if(p.go){react('ready',600);setTimeout(()=>{if(M.mode==='hero')startFlow()},380)}else bubble('TAP ME!')},1000)},shock,sprite,imgAt,imgHide,budSpriteSp,react:(i,side,amp)=>{BUD.react[i]={t0:now(),side:side||1,amp:amp??1};loop()},micHop:(amp)=>{M.hop=q12(now());M.hopA=1;M.hopA=amp??1;loop()},BASEel:CV.BASE,setFace:f=>{face=f;loop()},popBadge,poke,tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies:()=>{budsBuilt='';drawBuddies()},M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,budSprite,heartSVG,tileSVG,ring,orb,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,FIT:()=>FIT,lit:()=>lit,dbgLive:()=>LIVE,react,dbgSwell:(a,b,v)=>swell(a,b,v),tileHide:h=>{if(UIS.tile===!h)return;UIS.tile=!h;drawStatic()},arrivedSet:v=>{arrived=v;budsBuilt=''},slide,rideNew:(i,moves)=>{arrived=S.pads.map((_,j)=>j!==i&&!moves.some(m=>m[0]===j));budsBuilt='';drawBuddies();slide(moves);ride(i,singCancel);setTimeout(()=>{if(arrived&&arrived.every(Boolean)){arrived=null;budsBuilt='';drawBuddies()}},2600)},lightOrb};
+    setTimeout(()=>{M.mode='hero';heroT0=now();BASE.tag='';drawStatic();SFX.pop();if(p.go){react('ready',600);setTimeout(()=>{if(M.mode==='hero')startFlow()},380)}else bubble('TAP ME!')},1000)},shock,sprite,imgAt,imgHide,budSpriteSp,react:(i,side,amp)=>{BUD.react[i]={t0:now(),side:side||1,amp:amp??1};loop()},micHop:(amp)=>{M.hop=q12(now());M.hopA=1;M.hopA=amp??1;loop()},BASEel:CV.BASE,setFace:f=>{face=f;loop()},popBadge,poke,tone,noise,screenGrad,COLS:()=>COLORS,W,sync,draw:drawStatic,drawBuddies:()=>{budsBuilt='';drawBuddies()},M,L:()=>L,H,set,Lr,addFx,bubble,budOf,budFace,budSprite,heartSVG,tileSVG,ring,orb,sparks,landSquash,partAt,segsOf,Lnear,at,SFX,loop,shakeIt:a=>{shake={t:now(),a}},pt,near,now,ease,eout,outback,q12,svg,root,FIT:()=>FIT,lit:()=>lit,dbgLive:()=>LIVE,react,dbgSwell:(a,b,v)=>swell(a,b,v),tileHide:h=>{if(UIS.tile===!h)return;UIS.tile=!h;drawStatic()},arrivedSet:v=>{arrived=v;budsBuilt=''},slide,rideNew:(i,moves)=>{SLIDING=[];arrived=S.pads.map((_,j)=>j!==i&&!moves.some(m=>m[0]===j));budsBuilt='';drawBuddies();slide(moves);ride(i,singCancel);setTimeout(()=>{if(arrived&&arrived.every(Boolean)){arrived=null;budsBuilt='';drawBuddies()}},2600)},lightOrb};
 const wrap=(n,after)=>{const f=window[n];if(typeof f!=='function')return;window[n]=function(){const r=f.apply(this,arguments);try{after()}catch(e){console.warn(e)}return r}};
 wrap('show',sync);wrap('renderRecord',()=>{if(M.mode!=='rec'&&M.mode!=='stopped')drawStatic()});
 window.singBack=crtSingBack;
