@@ -11,8 +11,10 @@ function SpeedMeter(P){   // P: put(x,y,r,g,b), light(x,y,radius,colour,strength
   const ell=(x,y,rx,ry,c)=>{for(let j=Math.floor(y-ry);j<=y+ry;j++)for(let i=Math.floor(x-rx);i<=x+rx;i++)if(((i-x)/rx)**2+((j-y)/ry)**2<=1.02)P.put(i,j,c[0],c[1],c[2])};
   const poly=(p,c)=>{let a=1e9,b=-1e9;for(const q of p){a=Math.min(a,q[1]);b=Math.max(b,q[1])}for(let y=Math.floor(a);y<=b;y++){const s=[];for(let i=0;i<p.length;i++){const A=p[i],B=p[(i+1)%p.length];if((A[1]<=y+.5)!==(B[1]<=y+.5))s.push(A[0]+(y+.5-A[1])/(B[1]-A[1])*(B[0]-A[0]))}s.sort((m,n)=>m-n);for(let i=0;i+1<s.length;i+=2)for(let x=Math.round(s[i]);x<=s[i+1];x++)P.put(x,y,c[0],c[1],c[2])}};
   const line=(x,y,X,Y,c,w=1)=>{const n=Math.max(1,Math.ceil(Math.max(Math.abs(X-x),Math.abs(Y-y))));for(let i=0;i<=n;i++)for(let k=0;k<w;k++)P.put(Math.round(x+(X-x)*i/n),Math.round(y+(Y-y)*i/n)+k,c[0],c[1],c[2])};
-  function geo(){const [W,H]=P.size(),kx=W/260,ky=H/563;const u=Math.min(kx,ky),bot=Math.round(482*ky)+Math.round(6*u);return {kx,u,bot,mid:bot-HB*u/2,top:bot-Math.round(HB*u),end:Math.round(X0*kx+31*(X1-X0)/32*kx)+Math.max(2,Math.round(3*kx)),X:x=>x*kx}}
-  const span=g=>[X0*g.kx+BR*g.u,(X1-X0)*g.kx-(2*BR+4)*g.u];
+  function geo(){const [W,H]=P.size(),kx=W/260,ky=H/563;const u=Math.min(kx,ky),bot=Math.round(482*ky)+Math.round(6*u);return {kx,u,bot,mid:bot-HB*u/2,top:bot-Math.round(HB*u),end:Math.round(X0*kx+31*(X1-X0)/32*kx)+Math.max(2,Math.round(3*kx)),X:x=>x*kx,bar:i=>Math.round((X0+i*(X1-X0)/N)*kx),bw:Math.max(2,Math.round(3*kx)),...(P.even?even(kx):{})}}
+  // even (Beats): whole-pixel bars, so every gap is the same, and the ball runs from the middle of the first bar to the middle of the last, so the light always meets it
+  const even=kx=>{const pitch=Math.max(3,Math.round((X1-X0)/N*kx)),bw=pitch-(pitch>4?2:1),x0=Math.round((X0+X1)/2*kx-(N*pitch-1)/2);return {bar:i=>x0+i*pitch,bw,pitch,end:x0+(N-1)*pitch+bw,run:[x0+bw/2,(N-1)*pitch]}};
+  const span=g=>g.run||[X0*g.kx+BR*g.u,(X1-X0)*g.kx-(2*BR+4)*g.u];
   function jet(g,act,fade){if(act<.02)return;const u=g.u*P.fire()*(1+(kicked>0?.36*kick*(2-kick):0)),hw=(5+6*act)*u,ex=g.end+u-hw*.85,ey=g.mid,len=(12+25*act)*u;
     const tongue=(dy,s,k)=>{const ln=len*s*(1+.15*Math.sin(t*22+k*2.1)+uni(-.12,.12)),top=[],bot=[];for(let j=0;j<12;j++){const q=j/11,x=ex+2*u+q*ln,h=hw*s*Math.pow(1-q,.8)*Math.sin(Math.PI/2*Math.min(1,.35+q*3.2))+.4,y=ey+dy*(1-q)+Math.sin(t*20+q*6+k)*1.8*u*q*act;top.push([x,y-h]);bot.unshift([x,y+h])}return top.concat(bot)};
     [[-hw*.4,.8],[hw*.4,.8],[0,1]].forEach(([d,s],k)=>poly(tongue(d,s,k),RD));poly(tongue(0,.75,5),OR);poly(tongue(0,.5,7),YE);
@@ -20,19 +22,19 @@ function SpeedMeter(P){   // P: put(x,y,r,g,b), light(x,y,radius,colour,strength
     const bx=ex+hw*.85,r=hw*.7;ell(bx,ey,r,r,YE);ell(bx,ey,r*.6,r*.6,WH);for(let j=0;j<5;j++)P.light(ex+len*j/5,ey,hw*(1.3-j*.2),j<2?[255,150,60]:RD,.75);
     for(let s=0;s<Math.floor(7*act);s++){const x=ex+len*(.55+.55*rnd()),y=ey+uni(-hw,hw)*.8;line(x,y,x+1,y,OR)}}
   const SIZE=[9.5,5,7.5,4,8.5,6],SIDE=[-36,-24,-41,-29,-38,-33];
-  function bubbles(g,dt){const u=g.u,ex=g.X(X0)+2*u,ey=g.mid,UPP=100*u,RATE=.36;   // a loose string of the approved glossy ones, big and small in turn, swinging out to the left, off the end of the bar
+  function bubbles(g,dt){const u=g.u,ex=(P.even?g.bar(0):g.X(X0))+2*u,ey=g.mid,UPP=100*u,RATE=.36;   // a loose string of the approved glossy ones, big and small in turn, swinging out to the left, off the end of the bar
     nextB-=dt;if(onL&&nextB<=0){bubs.push({p:0,i:nb++%6});nextB=.62}if(!onL)nextB=Math.min(nextB,.02);
-    for(let j=0;j<3;j++)P.light(g.X(X0+j*(X1-X0)/32)+2,ey,6*u,BUB[0],eL*(.6-j*.15));
+    for(let j=0;j<3;j++)P.light((P.even?g.bar(j):g.X(X0+j*(X1-X0)/32))+2,ey,6*u,BUB[0],eL*(.6-j*.15));
     for(const b of bubs){b.p+=dt*RATE;const p=b.p,c=BUB[b.i%2],r=SIZE[b.i]*(b.s||1)*u*Math.min(1,.25+p*4.5),go=Math.min(1,p*2.6),x=Math.max(r+3,ex+SIDE[b.i]*(b.k||1)*g.kx*go*(2-go)+Math.sin(t*1.6+b.i*2)*2.5*p*u),y=ey-Math.pow(p,1.35)*UPP*(b.l||1);
       if(p<.1){const k=1-p/.1;P.light(ex,ey,8*u,c,k)}
       if(p<.84){ell(x,y,r,r,c);ell(x+r*.25,y+r*.125,r*.8,r*.875,sc(c,.55));ell(x-r*.175,y-r*.175,r*.775,r*.775,c);if(P.shine!==false)ell(x-r*.33,y-r*.4,r*.29,r*.28,[240,240,255]);P.light(x,y,r+2,c,.35)}
       else{const q=(p-.84)/.16,R=r*(1.1+.5*q);if(!b.done){b.done=true;P.bub&&P.bub(x,y)}for(let a=-150+q*20;a<-5;a+=3){const z=a*Math.PI/180,k=1-q;P.dot(Math.round(x+Math.cos(z)*R),Math.round(y+Math.sin(z)*R),c.map(v=>v+60),k);P.light(x+Math.cos(z)*R,y+Math.sin(z)*R,1.5,c,.4*k)}}}
     bubs=bubs.filter(b=>b.p<1)}
   function fire(g,ball){const u=g.u*P.fire(),ex=g.end-3*u,ey=g.mid;
-    if(eR>.02){const fl=eR*(.7+.3*Math.sin(t*23)+uni(-.1,.1));for(let j=0;j<8;j++)P.light(g.X(X0+(31-j)*(X1-X0)/32)+2,g.mid,7*u,[255,140,50],fl*(1-j/9)*.18);P.light(ex+8*u,ey,9*u,[255,150,60],.4*fl);
+    if(eR>.02){const fl=eR*(.7+.3*Math.sin(t*23)+uni(-.1,.1));for(let j=0;j<8;j++)P.light((P.even?g.bar(31-j):g.X(X0+(31-j)*(X1-X0)/32))+2,g.mid,7*u,[255,140,50],fl*(1-j/9)*.18);P.light(ex+8*u,ey,9*u,[255,150,60],.4*fl);
       for(let k=0;k<Math.floor(9*eR);k++){const q=(t*.9+k/9)%1,x=ex+(6+k*4-q*10+Math.sin(t*3+k)*2)*u,y=ey-(2+q*30)*u,c=sc(EMB[k%3],1-q);P.dot(Math.round(x),Math.round(y),c);if(k%2)P.dot(Math.round(x)+1,Math.round(y),c);P.light(x,y,2,EMB[k%3],.5*(1-q))}}
     if(!onR&&eR>.03){const q=1-eR;for(let k=0;k<Math.floor(14*eR)+3;k++){const v=rnd(),x=ex+(4+v*26*(1-q*.6))*u,y=ey+(uni(-5,5)*(1-q)-q*10*v)*u,r=uni(1.3,3)*(1-q*.4)*u;ell(x,y,r,r,[[255,230,120],[255,150,50],[220,60,30]][Math.min(2,Math.floor(q*3+v))]);P.light(x,y,r+1,OR,.5)}}   // letting go: bits of flame break off as it shrinks
-    const af=t-off;if(af<0||af>2.4)return;const hot=Math.max(0,1-af/.7);if(hot)for(let j=0;j<8;j++){const x=g.X(X0+(31-j)*(X1-X0)/32);if(x>ball)P.light(x+2,g.mid,6*u,[200,80,30],hot*.5*(1-j/9))}
+    const af=t-off;if(af<0||af>2.4)return;const hot=Math.max(0,1-af/.7);if(hot)for(let j=0;j<8;j++){const x=P.even?g.bar(31-j):g.X(X0+(31-j)*(X1-X0)/32);if(x>ball)P.light(x+2,g.mid,6*u,[200,80,30],hot*.5*(1-j/9))}
     const s=af/1.7;if(s<1){const F=SMOKE[Math.floor(s*12)],w=Math.max(0,1-s*2.6),n=Math.max(1,Math.round(42*u)),m=Math.round(32*u),X=g.end+Math.round((1+2*s)*u),Y=Math.round(ey-(25+14*s)*u),fade=Math.min(1,.35+s*6);
       for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=+F[(j*26/m|0)*34+(i*34/n|0)]/9*fade;if(a<.12)continue;const lo=.8+.35*j/m;P.dot(X+i,Y+j,[(235*w+150*(1-w))*lo,(135*w+125*(1-w))*lo,(85*w+190*(1-w))*lo],Math.min(1,a*.78)*(s>.7?1-(s-.7)*2.6:1))}}}
   function draw(dt,tempo,held){t+=dt;seed=1+Math.floor(t*20)*7919;for(let i=0;i<3;i++)rnd();const g=geo(),u=g.u,f=cl((tempo-60)/110,0,1);if(pf===null)pf=f;const v=dt?(f-pf)/dt/20:0;pf=f;vel+=(v-vel)*Math.min(1,dt*16);if(Math.abs(v)>1e-4)dir=v>0?1:-1;
@@ -43,15 +45,15 @@ function SpeedMeter(P){   // P: put(x,y,r,g,b), light(x,y,radius,colour,strength
     // reaching an end: one small kick on top of what is already running, in time with the bump. It re-arms once the ball has come well away.
     kick=Math.max(0,kick-dt*3);const end=f>.995?1:f<.005?-1:0;if(!held)wall=end;else if(end&&end!==wall){wall=end;kick=1;kicked=end;P.wall&&P.wall(end);
       if(end<0)for(let k=0;k<5;k++)bubs.push({p:.05+.025*k,i:[1,5,3,0,4][k],k:[.55,.9,1.1,.75,1.2][k],s:[.9,1,.85,.6,.95][k],l:[1.5,1.2,.65,.4,.95][k]});else for(let k=0;k<11;k++){const z=(-55+110*Math.random())*Math.PI/180,q=(60+60*Math.random())*u;sparks.push([g.end+4*u,g.mid,Math.cos(z)*q,Math.sin(z)*q-30*u,0,.25+.15*Math.random()])}}else if(!end&&f>.12&&f<.88)wall=0;
-    const [a,w]=span(g),kx=Math.round(a+f*w),R=Math.round(BR*u),by=g.top+Math.round(4*u)-R-GAP,fric=Math.min(1,Math.abs(vel)*30),bw=Math.max(2,Math.round(3*g.kx)),hits=[],bot=g.bot;
-    for(let i=0;i<N;i++){const x=Math.round(g.X(X0+i*(X1-X0)/N)),on=x<=kx,sg=!on&&i>23&&t-off<2?(1-(t-off)/2)*(i-23)/8:0,c=on?COL[7-Math.min(7,i*8/N|0)]:[52+70*sg,50-8*sg,56-36*sg],mid=x+bw/2-kx;const top=g.top;
+    const [a,w]=span(g),kx=Math.round(a+f*w),R=Math.round(BR*u),by=g.top+Math.round(4*u)-R-GAP,fric=Math.min(1,Math.abs(vel)*30),bw=g.bw,hits=[],bot=g.bot;
+    for(let i=0;i<N;i++){const x=g.bar(i),on=P.even?x+bw/2<=a+f*w+.01:x<=kx,sg=!on&&i>23&&t-off<2?(1-(t-off)/2)*(i-23)/8:0,c=on?COL[7-Math.min(7,i*8/N|0)]:P.unlit?P.unlit.map((v,q)=>v+[70,-8,-36][q]*sg):[52+70*sg,50-8*sg,56-36*sg],mid=x+bw/2-kx;const top=g.top;
       const near=Math.abs(mid)<R+GAP+2*u,heat=near?fric*(mid*dir<0?1:.5):0;let hi=1e9;for(let px=x;px<x+bw;px++){let tp=top;const d=Math.abs(px-kx);if(d<R+GAP)tp=Math.max(tp,Math.ceil(by+Math.sqrt((R+GAP)**2-d*d)));hi=Math.min(hi,tp);for(let y=tp;y<=bot;y++){const k=heat>.05?heat*.85*Math.pow(1-(y-tp)/Math.max(1,bot-tp+1),1.4):0;P.put(px,y,c[0]+(255-c[0])*k,c[1]+(255-c[1])*k,c[2]+(255-c[2])*k)}}
       if(on&&hi<=bot)P.light(x+bw/2,(hi+bot)/2,(bot-hi)/2+2,c,.35);if(heat>.25&&Math.abs(mid)<R+GAP+3*u&&hi<bot)hits.push([mid<0?x+bw-1:x,hi,heat])}
     bubbles(g,dt);fire(g,kx);jet(g,eR);
     for(const [cx,ty,h] of hits){const pts=[],b=-dir;for(let k=0;k<15;k++){const q=k/14,hg=(k%2?uni(4,10):uni(0,2))*h*u*((q-.5)*b>0?1.3:.8);pts.push([cx+(q-.5)*12*h*u+b*hg*.5,ty-hg])}poly([[cx-7*h*u,ty+1],...pts,[cx+7*h*u,ty+1]],RIM);poly([[cx-4*h*u,ty+1],...pts.map(([x,y])=>[x,ty-(ty-y)*.55]),[cx+4*h*u,ty+1]],CORE);P.light(cx,ty,8*u,RIM,h);
       if(rnd()<(.5+.4*h)*dt*20){const z=uni(20,80)*Math.PI/180,s=uni(70,140)*h*u;sparks.push([cx,ty-1,b*Math.cos(z)*s,-Math.sin(z)*s,0,uni(.25,.45)])}}
     sparks=sparks.filter(p=>{p[4]+=dt;if(p[4]>p[5])return false;p[0]+=p[2]*dt;p[1]+=p[3]*dt;p[3]+=260*u*dt;p[2]*=1-1.5*dt;const q=p[4]/p[5],s=Math.hypot(p[2],p[3])+.001,l=((1-q)*11+2)*u;line(p[0],p[1],p[0]-p[2]/s*l,p[1]-p[3]/s*l,q<.4?CORE:RIM,q<.5?2:1);P.light(p[0],p[1],3,RIM,.8*(1-q));return true});
-    const c=col(tempo),br=.5+.5*Math.sin(t*2.2);ell(kx,by,R+.2,R+.2,c.map(v=>v*.8+51));P.light(kx,by,R+2,c,.12+.16*br)}
-  const col=v=>{const g=geo(),[a,w]=span(g);return COL[7-cl(((a+cl((v-60)/110,0,1)*w-g.X(X0))/((X1-X0)*g.kx)*8)|0,0,7)]};   // the ball, the bar and the big number always share one colour
+    const c=col(tempo),br=.5+.5*Math.sin(t*2.2);ell(kx,by,R+.2,R+.2,c.map(v=>v*.8+51));P.light(kx,by,R+2,c,(P.ballGlow||.12)+.16*br)}
+  const col=v=>{const g=geo(),[a,w]=span(g);const f=cl((v-60)/110,0,1);return COL[7-cl((P.even?(f*(N-1)+.01)*8/N:(a+f*w-g.X(X0))/((X1-X0)*g.kx)*8)|0,0,7)]};   // the ball, the bar and the big number always share one colour
   const at=x=>{const g=geo(),[a,w]=span(g);return 60+110*cl((x-a)/w,0,1)};   // finger position to speed
   return {draw,at,col,state:()=>({eL,eR,after:t-off,sparks:sparks.length,bubs:bubs.length})}}
