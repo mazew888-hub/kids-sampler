@@ -25,7 +25,7 @@ function SpeedMeter(P){   // P: put(x,y,r,g,b), light(x,y,radius,colour,strength
     for(let j=0;j<3;j++)P.light(g.X(X0+j*(X1-X0)/32)+2,ey,6*u,BUB[0],eL*(.6-j*.15));
     for(const b of bubs){b.p+=dt*RATE;const p=b.p,c=BUB[b.i%2],r=SIZE[b.i]*(b.s||1)*u*Math.min(1,.25+p*4.5),go=Math.min(1,p*2.6),x=Math.max(r+3,ex+SIDE[b.i]*(b.k||1)*g.kx*go*(2-go)+Math.sin(t*1.6+b.i*2)*2.5*p*u),y=ey-Math.pow(p,1.35)*UPP*(b.l||1);
       if(p<.1){const k=1-p/.1;P.light(ex,ey,8*u,c,k)}
-      if(p<.84){ell(x,y,r,r,c);ell(x+r*.25,y+r*.125,r*.8,r*.875,sc(c,.55));ell(x-r*.175,y-r*.175,r*.775,r*.775,c);ell(x-r*.33,y-r*.4,r*.29,r*.28,[240,240,255]);P.light(x,y,r+2,c,.35)}
+      if(p<.84){ell(x,y,r,r,c);ell(x+r*.25,y+r*.125,r*.8,r*.875,sc(c,.55));ell(x-r*.175,y-r*.175,r*.775,r*.775,c);if(P.shine!==false)ell(x-r*.33,y-r*.4,r*.29,r*.28,[240,240,255]);P.light(x,y,r+2,c,.35)}
       else{const q=(p-.84)/.16,R=r*(1.1+.5*q);if(!b.done){b.done=true;P.bub&&P.bub(x,y)}for(let a=-150+q*20;a<-5;a+=3){const z=a*Math.PI/180,k=1-q;P.dot(Math.round(x+Math.cos(z)*R),Math.round(y+Math.sin(z)*R),c.map(v=>v+60),k);P.light(x+Math.cos(z)*R,y+Math.sin(z)*R,1.5,c,.4*k)}}}
     bubs=bubs.filter(b=>b.p<1)}
   function fire(g,ball){const u=g.u*P.fire(),ex=g.end-3*u,ey=g.mid;

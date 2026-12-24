@@ -1966,8 +1966,8 @@ addEventListener('resize',fit);fit();
 <iframe id="np" title="" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;display:none;background:#07040C" allow="autoplay"></iframe>
 <script>/* 19 Dec: the new Drums and Jam looks run as their own approved pages on top of the app */
 const NEWP={drums:'drums.html',copy:'jam.html',beats:'beats.html',marble:'toys/marble.html',bounce:'toys/bounce.html',blocks:'toys/song.html',bend:'toys/bend.html'};
-/* 24 Dec: the new Piano and Paint draw with WebGL 2. An iPad too old for that keeps the old ones */
-(()=>{let g=null;try{const c=document.createElement('canvas');c.width=c.height=1;g=c.getContext('webgl2')}catch(e){}if(g){NEWP.piano='toys/piano.html';NEWP.paint='toys/paint.html';const x=g.getExtension('WEBGL_lose_context');x&&x.loseContext()}})();
+/* 24 Dec: the new Piano, Paint and Beats draw with WebGL 2. An iPad too old for that keeps the old ones */
+(()=>{let g=null;try{const c=document.createElement('canvas');c.width=c.height=1;g=c.getContext('webgl2')}catch(e){}if(g){NEWP.piano='toys/piano.html';NEWP.paint='toys/paint.html';NEWP.beats='toys/beats.html';const x=g.getExtension('WEBGL_lose_context');x&&x.loseContext()}})();
 function newPage(t){const f=document.getElementById('np');if(!f)return;const u=NEWP[t];
   if(u){try{stopTransport()}catch(e){}if(!f.src.endsWith(u))f.src=u;f.style.display='block';document.body.classList.add('np-on')}else{document.body.classList.remove('np-on');if(f.style.display!=='none'){f.style.display='none';f.src='about:blank'}}}
 /* the app underneath is hidden while a new page is up: drawing it cost Drums ~2/3 of its frame rate */
