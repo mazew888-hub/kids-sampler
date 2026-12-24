@@ -2,7 +2,7 @@
 // SOUND. In the app each buddy plays the kid's own recording, moved up and down in pitch. A sample has no recordings, so each buddy
 // gets a small made-up voice here. Everything leaves through the app's ear guard (ear-guard.js, copied unchanged).
 const Sound=(()=>{
-  let ctx=null,out=null,an=null,buf=null,voices=[],hush=null,err='',lastT=-1,lastAt=0;const live=[];
+  let ctx=null,out=null,mix=null,an=null,buf=null,voices=[],hush=null,err='',lastT=-1,lastAt=0;const live=[];
   const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const BASE=220;   // semitone 0 = A below middle C
   // [loudness of each overtone], attack s, fade s, wobble depth, pitch drop at the start
@@ -12,10 +12,11 @@ const Sound=(()=>{
     for(let i=0;i<n;i++){const t=i/sr;ph+=2*Math.PI*BASE*(1+drop*Math.exp(-t*40)+wob*Math.sin(t*34))/sr;let v=0;for(let k=0;k<h.length;k++)if(h[k])v+=h[k]*Math.exp(-t*k*3)*Math.sin(ph*(k+1));
       d[i]=v*Math.min(1,t/at)*Math.exp(-t*3/fade)*Math.min(1,(n-i)/(sr*.02));pk=Math.max(pk,Math.abs(d[i]))}
     for(let i=0;i<n;i++)d[i]*=.5/pk;return b}
-  // the kid's own buddies, evened out to one loudness. The made-up voices only stand in when there are none
-  function own(){const k=Host.kids();return k.length?k.map(({y,sr})=>{let pk=.001;for(const v of y)pk=Math.max(pk,Math.abs(v));const b=ctx.createBuffer(1,y.length,sr),d=b.getChannelData(0);for(let i=0;i<y.length;i++)d[i]=y[i]*.5/pk;return b}):V.map(voice)}
+  // the kid's own buddies exactly as recorded: same sound, same loudness as on Record and Drums. The made-up voices only stand in when there are none
+  function own(){const k=Host.kids();return k.length?k.map(({y,sr})=>{const b=ctx.createBuffer(1,y.length,sr);b.getChannelData(0).set(y);return b}):V.map(voice)}
   function on(){if(!ctx){try{ctx=Host.ctx()}catch(e){err='no audio';return null}
-      out=ctx.createGain();out.gain.value=.55;const g=Host.guard();out.connect(g.in);an=ctx.createAnalyser();an.fftSize=1024;buf=new Float32Array(1024);g.out.connect(an);voices=own()}
+      out=ctx.createGain();out.gain.value=.55;const g=Host.guard();out.connect(g.in);mix=ctx.createDynamicsCompressor();mix.connect(g.in);   // the same gentle squeeze the app puts on every buddy
+      an=ctx.createAnalyser();an.fftSize=1024;buf=new Float32Array(1024);g.out.connect(an);voices=own()}
     if(ctx.state!=='running')ctx.resume().catch(()=>{});return ctx}
   // iPhones only allow sound from a finished tap, and the silent switch mutes web sound unless something plays on the media channel
   function hushStart(){if(!IOS)return;if(!hush){const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),s=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));s(0,'RIFF');v.setUint32(4,36+n,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);s(36,'data');v.setUint32(40,n,true);b.fill(128,44);
@@ -24,8 +25,8 @@ const Sound=(()=>{
   for(const t of ['touchend','pointerup','click'])addEventListener(t,wake,true);
   document.addEventListener('visibilitychange',()=>{if(!hush)return;document.hidden?hush.pause():hush.play().catch(()=>{})});
   // play buddy i at a pitch; wait = seconds from now
-  function hit(i,semi,vol,wait){if(!on()||ctx.state!=='running')return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=voices[i];s.base=Math.pow(2,semi/12);s.playbackRate.value=s.base*bend;g.gain.value=Math.min(1,vol)*.6;s.connect(g);g.connect(out);s.start(ctx.currentTime+Math.max(0,wait||0));
-    live.push(s);s.onended=()=>{const k=live.indexOf(s);if(k>=0)live.splice(k,1)};if(live.length>28)try{live.shift().stop()}catch(_){}}
+  function hit(i,semi,vol,wait){if(!on()||ctx.state!=='running')return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=voices[i];s.base=Math.pow(2,semi/12);s.playbackRate.value=s.base*bend;g.gain.value=Math.max(0,Math.min(2,vol));s.connect(g);g.connect(mix);s.start(ctx.currentTime+Math.max(0,wait||0));
+    live.push(s);s.onended=()=>{const k=live.indexOf(s);if(k>=0)live.splice(k,1)};}
   // SOUND OF DRAGGING THE SPEED. The rule: moving more never means more hits. Every earlier try answered movement with knocks, and fast hands turned them into clanging.
   // 1 tape: no added sound, the music itself bends like a record under a finger (so with no music it is silent).
   // 2 and 3 put a quiet motor under the bend. It plays only while a finger is sliding the bar, revs going up, winds down going down, shifts a little
@@ -46,10 +47,11 @@ const Sound=(()=>{
       if(go){set(motor.o.frequency,hz,k);set(motor.o2.frequency,hz*2.004,k);set(motor.o3.frequency,hz*.998,k);set(motor.lp.frequency,800+800*f+700*up-350*dn,k);set(motor.lfo.frequency,12+12*f+8*up-7*dn,k)}}
     else if(motor)motor.g.gain.setTargetAtTime(0,now,.05);
     wasHeld=held}
-  const blip=()=>hit(4,19,.7,0);
+  const blip=()=>{on();try{parent.clunk()}catch(_){}};   // buttons make the app's own click, never a buddy's voice
+  const time=()=>ctx&&ctx.state==='running'?ctx.currentTime:-1;
   function quiet(){for(const s of live.splice(0))try{s.stop()}catch(_){}}
   function state(){if(!ctx)return [err?'bad':'',err||'Sound: tap the screen'];if(ctx.currentTime!==lastT){lastT=ctx.currentTime;lastAt=performance.now()}
     if(ctx.state!=='running'||performance.now()-lastAt>900)return ['bad','Sound: blocked. Tap Test.'];return ['ok','Sound: on']}
   function restart(){if(ctx&&(ctx.state!=='running'||performance.now()-lastAt>900)){ctx=null;motor=null;thud=null;live.length=0}wake();setTimeout(()=>hit(0,0,1,0),60)}
   const peak=()=>{if(!an)return 0;an.getFloatTimeDomainData(buf);let p=0;for(const v of buf)p=Math.max(p,Math.abs(v));return p};
-  return {machine,wall,hit,blip,quiet,state,restart,peak}})();
+  return {time,machine,wall,hit,blip,quiet,state,restart,peak}})();
