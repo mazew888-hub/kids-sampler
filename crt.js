@@ -856,7 +856,7 @@ async function startFlow(o={}){if(FLOW.busy||['leap','count','rec','stopped','in
   catch(e){clearTimeout(askT);FLOW.busy=false;if(M.mode==='leap'){M.mode='rest';drawStatic()}react('grumpy',2600);bubble('I NEED EARS!');M.hop=q12(now());M.hopA=.8;setTimeout(()=>{if(M.mode==='hero'||M.mode==='rest')bubble(M.mode==='hero'?'TAP ME!':'AGAIN?')},2600);return}
   clearTimeout(askT);const asked=!MICOK&&now()-t0>.9;MICOK=true;
   if(asked){react('ready',900);bubble('YAY! I HEAR YOU!');SFX.sing();M.hop=q12(now());M.hopA=1;await new Promise(r=>setTimeout(r,900));face='happy'}
-  FLOW.busy=false;
+  FLOW.busy=false;revive();   // the iPad may have thrown pictures away while it switched the microphone on
   try{a&&a.state!=='running'&&a.resume()}catch(e){}
   const fromHero=fromHero0;singCancel++;arrived=null;lit={};
   const fresh=o.landed&&(FRESHOPEN||!(S.pads&&S.pads.length));   // landed with no sounds yet: straight into the count; with sounds, the old ones rewind away first
@@ -883,7 +883,7 @@ async function startFlow(o={}){if(FLOW.busy||['leap','count','rec','stopped','in
   /* 17 Dec beat 6: 3, 2, 1, GO! like a racing game: big chunky numbers in the logo's stripes slam in on each beat, he bounces on each, the pops rise in pitch, GO bursts into recording */
   [0,1,2].forEach(k=>setTimeout(()=>{if(k===0&&M.mode==='rewind')endRewind();M.mode='count';bubble('');bigCount(String(3-k),.72);SFX.blip(k);M.hop=q12(now());M.hopA=1;const c=[BL,YE,OR][k];addFx(.75,q=>ring(L.mic.x,L.mic.y,30+110*eout(q),c,7*(1-q)+1,1-q))},T0+k*CK));
   setTimeout(()=>{bubble('');bigCount('GO!',.875,true);SFX.go();M.hop=q12(now());M.hopA=1.2;shake={t:now(),a:1.4};[BL,YE,OR].forEach((c,j)=>addFx(.75,q=>ring(L.mic.x,L.mic.y,30+(150+40*j)*eout(q),c,9*(1-q)+1,1-q)));
-    try{beginRec(stream)}catch(e){console.warn('recording did not start',e);try{stream.getTracks().forEach(t=>t.stop())}catch(e2){}rec=null;recFailed()}},T0+3*CK)}
+    try{beginRec(stream)}catch(e){console.warn('recording did not start',e);try{stream.getTracks().forEach(t=>t.stop())}catch(e2){}rec=null;recFailed()}setTimeout(revive,150)},T0+3*CK)}
 // 17 Dec: a soft round puff of smoke in place (for clearing the old take); not the wall poof
 function smokePuff(x,y,seed){const R=(L.k||1)*.8,B=[];for(let i=0;i<7;i++){const a=i/7*Math.PI*2+seed*.7;B.push({dx:Math.cos(a),dy:Math.sin(a)*.8,r:(.7+.5*((i*37+seed*13)%10)/10)})}
   addFx(.7,q=>{const e=eout(q),f=Math.pow(1-q,1.4);let o='';
@@ -1161,11 +1161,19 @@ function revive(force){if(root.classList.contains('hide')||now()-revivedAt<6)ret
   if(now()-revivedAt<90&&lowMem<2)lowMem++;
   revivedAt=now();console.warn('pictures lost ('+why+'), drawing them again');try{EPREC.add('PICTURES LOST',why+' '+canvasMB()+'MB, sharpness step '+lowMem)}catch(e){}
   for(const o of [SPR,RBG])for(const k in o){drop(o[k].cv);delete o[k]}for(const k in partsPic.cvs||{})drop(partsPic.cvs[k]);drop(micBG);drop(bowBG);for(const k in STAT)delete STAT[k];if(partsPic.c)partsPic.c.key=null;partsPic.cvs={};for(const k of ['fr','fb','sa','sb','q','cl','pt'])delete renderBulge[k];renderBulge._key=null;renderPoof.q=null;
-  micBG=bowBG=micBox=probe=null;micLast='';if(M.mode!=='rec'&&M.mode!=='stopped'){fitLayers();budsBuilt='';drawStatic()}loop()}
+  micBG=bowBG=micBox=probe=null;micLast='';if(M.mode!=='rec'&&M.mode!=='stopped'){fitLayers();budsBuilt='';drawStatic()}else{clearCV('LV');LIVE.drawnF=0;LIVE.lastK=0;if(LIVE.zipped)BASE.dirty=true}loop()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)[250,1500,7000].forEach(ms=>setTimeout(revive,ms))});addEventListener('pageshow',e=>{if(e.persisted)setTimeout(revive,250)});
 for(const k in CV)CV[k].addEventListener('contextrestored',()=>setTimeout(()=>revive('context'),50));
-setInterval(()=>{if(!document.hidden&&['rest','hero'].includes(M.mode)&&now()-MOOD.lastInt>4)revive()},10000);
-function sync(){pickLayout();const on=visible();root.classList.toggle('hide',!on);document.documentElement.classList.toggle('tv',on);
+// (24 Dec, later: 'the screen went black, only the microphone, for 20 seconds') this used to look only every 10 s, and only after 4 s without a touch, never while
+// recording. Now it also looks while he counts, listens and sings, and keeps looking when little hands never stop tapping.
+let lookedAt=0;setInterval(()=>{const t=now();if(document.hidden||root.classList.contains('hide'))return;const calm=['rest','hero'].includes(M.mode);if(calm?(t-MOOD.lastInt>1&&t-lookedAt>4.5)||t-lookedAt>9:t-lookedAt>3.5){lookedAt=t;revive()}},1000);
+// AWAY (24 Dec): Record's screen layers used to stay in memory under Piano or Paint. Now they're let go a moment after you leave and drawn again when
+// you come back. The baked pictures stay, so Record is whole again at once; they're checked on the way in, in case the iPad threw one away.
+let away=false,awayT=0;
+function leaveRecord(){clearTimeout(awayT);awayT=setTimeout(()=>{if(!root.classList.contains('hide')||!['rest','hero'].includes(M.mode))return;away=true;
+  for(const k in CV)drop(CV[k]);micLast='';BASE.dirty=true},1200)}
+function backToRecord(){clearTimeout(awayT);if(away){away=false;for(const k in CV)if(!LAZY[k]||CV[k]._awake)size(k);micLast='';BASE.dirty=true}[500,1500,4000].forEach(ms=>setTimeout(revive,ms))}
+function sync(){pickLayout();const on=visible(),was=!root.classList.contains('hide');root.classList.toggle('hide',!on);if(on&&!was)backToRecord();else if(!on&&was)leaveRecord();document.documentElement.classList.toggle('tv',on);
   // the strip under the iPhone home bar shows the page colour, not our screen: keep it the tube's edge colour while the TV is on
   {const bg=on?'#151417':'';document.documentElement.style.background=bg;document.body.style.background=bg}
   if(on){if(wasBoot&&M.mode==='rest'&&typeof recHero!=='undefined'&&recHero){M.mode='hero';heroT0=now();bubble('TAP ME!')}wasBoot=false;drawStatic();loop()}}

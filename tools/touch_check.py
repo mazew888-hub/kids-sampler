@@ -52,6 +52,15 @@ with sync_playwright() as p:
             pg.wait_for_timeout(100)
         pg.wait_for_timeout(3500); m = pg.evaluate("()=>CRT.M.mode"); x = pg.evaluate(MISSING)
         say(m == 'rest' and not x, name + ' returns to a screen that works', (m, x)); pg.context.close()
+    # 24 Dec: pictures thrown away as a second recording starts left a black screen with only the mic for ~20 seconds; same after coming back from a channel
+    WIPE = "()=>{const P=CRT._pp;for(const c of [...document.querySelectorAll('#crt canvas'),...Object.values(P.SPR).map(s=>s.cv),...Object.values(P.RBG).map(s=>s.cv)])if(c.width>1)c.getContext('2d').reset()}"
+    LIT = "()=>{const L=CRT.L(),F=CRT.FIT(),p=L.pts[60],g=document.getElementById('crtBASE').getContext('2d').getImageData(Math.round((F.ox+p[0]*F.s)*F.dpr),Math.round((F.oy+p[1]*F.s)*F.dpr),3,3).data;return g.some((v,i)=>i%4===3&&v>8)}"
+    pg, cd = page(); pg.evaluate("()=>CRT.startFlow()"); t = time.time()
+    while pg.evaluate("()=>CRT.M.mode") != 'count' and time.time() - t < 9: pg.wait_for_timeout(50)
+    pg.wait_for_timeout(300); pg.evaluate(WIPE); pg.wait_for_timeout(5000)
+    say(pg.evaluate("()=>CRT.M.mode") == 'rec' and pg.evaluate(LIT), 'pictures thrown away while recording starts: the rainbow comes back during the recording'); pg.context.close()
+    pg, cd = page(); pg.evaluate("()=>show('beats')"); pg.wait_for_timeout(2500); pg.evaluate(WIPE); pg.evaluate("()=>show('record')"); pg.wait_for_timeout(4000)
+    say(not pg.evaluate(MISSING), 'pictures thrown away while in a channel: Record is whole again when you come back', pg.evaluate(MISSING)); pg.context.close()
     def slow(pg): pg.route('**/crt-lib.js', lambda r: (time.sleep(.8), r.continue_()))
     pg, cd = page(before=slow); pg.touchscreen.tap(400, 900); pg.wait_for_timeout(900)
     say(pg.evaluate("()=>bufs.length") > 0, 'buddies have their sounds after a slow start'); b.close()
