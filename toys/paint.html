@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Echo Pop Paint</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#02040c;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage{position:fixed;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* the test strip is not part of the Paint design */
+#lab{position:absolute;left:8px;top:8px;z-index:3;width:216px;padding:8px 10px;border-radius:10px;background:#07050ee0;font:600 13px/1.35 -apple-system,system-ui,sans-serif;color:#f3ddb4;touch-action:manipulation}
+#lab.shut{width:auto;padding-right:70px;min-height:52px}#lab.shut>:not(#fold):not(#fps){display:none!important}
+#fps{font-size:24px;line-height:36px;font-variant-numeric:tabular-nums}
+#sub{opacity:.8;font-variant-numeric:tabular-nums;min-height:36px}
+#fold{position:absolute;right:4px;top:4px;min-width:56px;height:44px}
+#lab button{border:1px solid #f3ddb455;border-radius:8px;background:#0a0816;color:#f3ddb4;font:600 13px -apple-system,system-ui,sans-serif}
+.sw{margin-top:7px}#s-drag div,#s-look div{flex-wrap:wrap}#s-drag button,#s-look button{font-size:12px;padding:0;min-width:0;flex:1 0 30%}.sw div{display:flex;gap:6px;margin-top:3px}.sw button{flex:1;height:44px;padding:0 4px}
+#lab button[aria-pressed=true]{background:#f3ddb4;color:#14101c}
+#snd{display:flex;gap:8px;align-items:center;margin-top:8px}#beep{min-width:52px;height:44px}#stxt.ok{color:#8ff0b0}#stxt.bad{color:#ff9d7a}
+#pmenu{position:absolute;left:0;right:0;bottom:0;min-height:42vh;z-index:4;background:linear-gradient(180deg,rgba(14,8,28,.9),rgba(10,6,20,.97));display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:2.4vmin;padding:calc(max(3.6vmin,24px) + min(6.4vw,36px)) 4vw calc(env(safe-area-inset-bottom,0px) + 16px);--tc:min(6.4vw,36px);box-sizing:border-box}
+#pmenu::before{content:'';position:absolute;left:0;right:0;top:0;height:max(3.6vmin,24px);background:linear-gradient(180deg,#3BA7D3 0 33.3%,#F6B41C 33.3% 66.6%,#E5571F 66.6%);box-shadow:0 0 14px rgba(246,180,28,.45)}
+#pmenu.on{display:flex;animation:pmUp .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes pmUp{from{transform:translateY(100%)}to{transform:none}}
+#pmenu .ttl{margin-bottom:calc(var(--tc)*.3);font:min(6.4vw,36px) EPPixel;color:#F6F0D8;letter-spacing:.08em;text-shadow:0 0 8px rgba(246,240,216,.55)}
+#pmenu .big2{display:grid;grid-template-columns:1fr 1fr;gap:2.4vmin;width:100%;max-width:720px}
+#pmenu .big{font:min(3.4vw,20px) EPPixel;color:#BFF2E6;background:none;padding:2.6vmin 0;min-height:52px;border:3px solid #3FD9B5;transform:skewX(-8deg);box-shadow:0 0 10px rgba(63,217,181,.45),inset 0 0 10px rgba(63,217,181,.25);text-shadow:0 0 1px currentColor,0 0 6px currentColor}
+#pmenu .big.gold{position:relative;color:rgba(255,231,176,.28);border-color:rgba(232,181,58,.28);box-shadow:none;text-shadow:none}
+#pmenu .big.gold::after{content:'COMING SOON';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) skewX(8deg) rotate(-8deg);padding:3px 8px;background:#1E1D20;border:2px solid #F6B41C;border-radius:4px;color:#F6B41C;font:12px system-ui,sans-serif;font-weight:900;letter-spacing:.04em;white-space:nowrap}
+#pmenu .sm2{display:grid;grid-template-columns:1fr 1fr;gap:1.6vmin 3vmin;width:84%;max-width:600px}
+#pmenu .sm{font:min(2.8vw,16px) EPPixel;color:#EDE3CF;background:none;padding:0;min-height:48px;border:2px solid rgba(237,227,207,.7);transform:skewX(-8deg);text-shadow:0 0 1px currentColor,0 0 6px currentColor}
+.wig{animation:wig .45s}@keyframes wig{20%{transform:skewX(-8deg) translateX(-6px)}45%{transform:skewX(-8deg) translateX(5px);border-color:#F6B41C;color:#F6B41C}70%{transform:skewX(-8deg) translateX(-3px)}}
+#pz{position:absolute;top:0;right:6px;width:56px;height:62px;padding-top:env(safe-area-inset-top,0px);pointer-events:none;z-index:2}
+#pz::before,#pz::after{content:'';position:absolute;top:calc(env(safe-area-inset-top,0px) + 24px);width:6px;height:20px;border-radius:2px;background:rgba(255,243,220,.28)}
+#pz::before{right:24px}#pz::after{right:14px}
+/* the old-TV lines and dark edges sit over the pause menu and pause button too */
+#tv{position:absolute;inset:0;z-index:5;pointer-events:none;display:none;background:repeating-linear-gradient(180deg,#0000 0 2px,#00000052 2px 3px),radial-gradient(ellipse 75% 70% at 50% 50%,#0000 62%,#000000a0 100%)}#pmenu.on~#tv{display:block}
+#err{position:fixed;inset:0;display:none;place-content:center;padding:30px;text-align:center;color:#f3ddb4;font:17px/1.5 system-ui}
+#lab{display:none!important}   /* the test strip from the sample */
+</style></head><body>
+<div id="stage"><canvas id="c" aria-label="Paint: draw lines and hear them"></canvas>
+<div id="lab"><div id="fps">-- fps</div><button id="fold" aria-expanded="true">Hide</button><div id="sub">Draw to measure</div>
+<div class="sw" id="s-look">Finished lines<div><button data-v="5">More neon</button><button data-v="6">Even</button><button data-v="7">More ribbon</button></div></div>
+<div class="sw" id="s-fire">Fire<div><button data-v="1">Small</button><button data-v="1.35">Medium</button><button data-v="1.7">Large</button></div></div>
+<div class="sw" id="s-fog">How much fog<div><button data-v="0.55">Light</button><button data-v="1">Medium</button><button data-v="1.45">Thick</button></div></div>
+<div class="sw" id="s-trail">Echoes settle back<div><button data-v="200">Quick</button><button data-v="600">Long</button><button data-v="1200">Longest</button></div></div>
+<div class="sw" id="s-drag">Speed bar sound<div><button data-v="1">Bend only</button><button data-v="2">Soft motor</button><button data-v="3">Fuller motor</button><button data-v="0">Off</button></div></div>
+<div id="snd"><button id="beep">Test</button><div id="stxt">Sound: tap the screen</div></div></div>
+<div id="pz" aria-hidden="true"></div>
+<div id="pmenu"><div class="ttl">PAUSED</div><div class="big2"><button class="big" id="pcont">CONTINUE</button><button class="big gold">PHOTO MODE</button></div>
+<div class="sm2"><button class="sm" id="pchan">CHANNELS</button><button class="sm" id="pclear">CLEAR</button></div></div><div id="tv"></div></div>
+<div id="err">This device can't draw the mist (it needs WebGL 2).</div>
+<script src="paint-art.js"></script><script src="host.js"></script><script src="paint-sound.js"></script><script src="paint-meter.js"></script><script src="paint-fog.js"></script><script src="paint.js"></script>
+</body></html>

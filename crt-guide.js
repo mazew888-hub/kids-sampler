@@ -18,12 +18,24 @@ const sw=document.createElement('div');sw.id='crtsw';sw.innerHTML='<div class="f
 const S=el.querySelector('#gdS'),svg=el.querySelector('svg');
 // the guide art was drawn for these ten channels, in this order; a channel that's no longer in MODES (Silly Voices,
 // removed 18 Dec) is skipped and the tiles after it slide up into the free slots
-const SOON=['song','tunes','piano','paint','dj'];   // greyed out for now (user 21:55): shown, but can't be opened
+const SOON=[];   // greyed-out channels: shown, but can't be opened. None since 24 Dec: every channel is open
 const ART=['record','beats','tunes','piano','drums','voices','copy','paint','song','dj'];
+// four more channels (24 Dec), drawn with the same tile, line weight and colour fringe as the ten above
+const F='fill="none" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"',MORE=[
+  ['marble','MARBLE RUN',`<path d="M-17 -8 L2 -2 M17 3 L-3 10" ${F}/><circle cx="-11" cy="-13" r="3.8" ${F}/><circle cx="10" cy="-1.5" r="2.6" stroke="none"/><path d="M-12 13 V15 H-4" ${F}/>`],
+  ['bounce','BOUNCE',`<path d="M-17 -10 Q-12 -12 -8 9 Q-2 -14 5 7" ${F} stroke-dasharray="1 5"/><path d="M-16 13 L0 10 M1 9 L16 13" ${F}/><circle cx="11" cy="-8" r="5.2" ${F}/>`],
+  ['blocks','BUILD A SONG',`<rect x="-16" y="3" width="15" height="11" rx="2.5" ${F}/><rect x="1" y="3" width="15" height="11" rx="2.5" ${F}/><rect x="-7.5" y="-10" width="15" height="11" rx="2.5" ${F}/><path d="M-4 -13 H-2 M2 -13 H4" ${F}/>`],
+  ['bend','BEND A BUDDY',`<rect x="-7.5" y="-15" width="15" height="30" rx="6" ${F}/><circle cx="-3" cy="-5" r="1.7" stroke="none"/><circle cx="3" cy="-5" r="1.7" stroke="none"/><path d="M-2.6 1 Q0 4 2.6 1" ${F}/><path d="M-13 -6 L-16 -10 L-19 -6 M-16 -9 V9 M-19 6 L-16 10 L-13 6" ${F}/>`]];
+for(const [id,name,g] of MORE){const n=ART.push(id)-1,x=n%2?202:14,y=104+124*(n>>1),cx=x+87,bx=`x="${x}" y="${y}" width="174" height="110" rx="16"`;GD.pos[n]=[x,y,174,110];
+  const lay=(dx,dy,c)=>`<g transform="translate(${dx} ${dy})" fill="${c}" stroke="${c}">${g}</g>`,band=[['#3BA7D3',-28.5],['#F6B41C',-9.5],['#E5571F',9.5]].map(([c,o])=>`<rect x="${cx-160}" y="${y+55+o}" width="320" height="19" fill="${c}" opacity=".55"/>`).join('');
+  const tile=on=>`<g filter="url(#glow)"><rect ${bx} fill="#1E1D20"/>${on?`<defs><clipPath id="clband${n}"><rect ${bx}/></clipPath></defs><g clip-path="url(#clband${n})"><g transform="rotate(-28 ${cx} ${y+55})">${band}</g></g>`:''}<rect ${bx} fill="none" stroke="#F6D3A1" stroke-width="${on?4.5:2.8}"/><g transform="translate(${cx} ${y+46})"><g transform="scale(1.55)"><g style="mix-blend-mode:screen" opacity=".7">${lay(-1.1,-.3,'#3BA7D3')}${lay(1.1,.3,'#FF5A3C')}</g>${lay(0,0,'#F6D3A1')}</g></g><text x="${cx}" y="${y+95}" font-family="SP" font-size="13" text-anchor="middle" fill="#F6D3A1">${name}</text></g>`;
+  GD.off[n]=tile(false);GD.on[n]=tile(true)}
 const live=ART.map((id,j)=>({id,j})).filter(o=>MODES.some(m=>m.id===o.id));
 const ids=live.map(o=>o.id);
 const WIDE=live[0]&&live[0].id==='record'&&live.length%2===1;   // odd count: Record goes WIDE across the top, the rest drop down two by two (user 21:20)
 function slot(n){const P=GD.pos;if(WIDE)return n===0?P[0]:P[n+1];if(n===live.length-1&&live.length%2===1){const a=P[n];return [(390-a[2])/2,a[1]]}return P[n]}
+const ROWS=Math.ceil((live.length+(WIDE?1:0))/2),LOW=(ROWS-5)*124;   // the ten-tile screen was five rows: each row more pushes CLOSE down
+if(LOW>0)svg.setAttribute('viewBox',`0 0 390 ${810+LOW}`);
 function widen(svg){return svg.replace(/rotate\(-28 101\.0 159\.0\)/g,'rotate(-13 195.0 159.0)').replace(/x="-59\.0"/g,'x="-125.0"').replace(/width="320"/g,'width="640"')   // the rainbow stripe runs the full width (flatter, longer)
   .replace(/width="174"/g,'width="362"').replace(/translate\(101\.0 /g,'translate(195.0 ').replace(/x="101\.0"/g,'x="195.0"')}
 function draw(){const k=ids.indexOf(cur);
@@ -31,7 +43,7 @@ function draw(){const k=ids.indexOf(cur);
     let art=n===k?GD.on[o.j]:GD.off[o.j];if(WIDE&&n===0)art=widen(art);
     if(SOON.includes(o.id)){const P=GD.pos[o.j];art=`<g opacity=".28">${art}</g><g transform="translate(${P[0]+P[2]/2} ${P[1]+P[3]/2}) rotate(-8)"><rect x="-62" y="-13" width="124" height="26" rx="4" fill="#1E1D20" stroke="#F6B41C" stroke-width="2"/><text y="6" text-anchor="middle" font-family="SP" font-size="14" fill="#F6B41C">COMING SOON</text></g>`}
     return `<g data-i="${n}" transform="translate(${dx} ${dy})">${art}</g>`}).join('');
-  S.innerHTML=GD.title+tiles+`<g data-close="1">${GD.close}</g>`;
+  S.innerHTML=GD.title+tiles+`<g data-close="1"><g transform="translate(0 ${Math.max(0,LOW)})">${GD.close}</g></g>`;
   // centre each picture on its own drawing (the mockups do the same)
   S.querySelectorAll('g[transform^="translate"]').forEach(g=>{const inner=g.firstElementChild;if(!inner||!(inner.getAttribute('transform')||'').startsWith('scale'))return;
     const core=inner.lastElementChild;try{const b=core.getBBox(),s=parseFloat(inner.getAttribute('transform').match(/scale\(([\d.]+)/)[1]);inner.setAttribute('transform',`scale(${s}) translate(${-(b.x+b.width/2)} ${-(b.y+b.height/2)})`)}catch(e){}})}

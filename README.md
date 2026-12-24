@@ -20,3 +20,7 @@ All instrument sounds are used under [Creative Commons Attribution 3.0](https://
 
 Notes are stored as `sounds/<instrument>/<midi>.mp3` (listed in `sounds/notes.json`); the app
 pitch-shifts to the notes in between.
+
+`toys/` holds Piano, Paint, Marble Run, Bounce, Build a Song and Bend a Buddy. Each runs as its own page over the app and
+reaches it only through `toys/host.js` (shared sound engine, ear guard, the kid's own buddies). `toys/sounds/` are notes
+from the FluidR3 GM soundfont by Frank Wen (CC BY 3.0), trimmed and re-encoded.

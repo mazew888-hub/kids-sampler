@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<title>Echo Pop marble run</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:EPPixel;src:url(../fonts/press-start-2p-400.woff2) format('woff2')}
+:root{color-scheme:dark}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#070714;color:#f3ddb4;overflow:hidden;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#crt{z-index:2;position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#00000038 2px 3px),radial-gradient(120% 110% at 50% 50%,#0000 60%,#000a)}
+#say{position:fixed;left:0;right:0;bottom:146px;padding:0 24px;text-align:center;font:12px/1.8 EPPixel,monospace;pointer-events:none;text-shadow:0 0 6px #000,0 0 2px #000;transition:opacity .4s}
+#bar{position:fixed;left:18px;right:18px;bottom:max(14px,env(safe-area-inset-bottom));max-width:560px;margin:auto;display:grid;gap:10px}[hidden]{display:none!important}.row{display:flex;gap:14px}
+button[id],button[data-k]{cursor:pointer;touch-action:manipulation;border:0;font:12px/1.6 EPPixel,monospace}.row button{flex:1;min-width:0;min-height:56px;padding:8px 4px;background:#8d83b8;color:#120d26;transform:skewX(-10deg)}.row span{display:block;transform:skewX(10deg)}.row b{font-weight:400}
+.row #ride{flex:1.4;background:#f3ddb4}#rec,#save{background:#ff7a84!important}#bar{transition:opacity .3s}#bar.off{opacity:0;pointer-events:none;visibility:hidden}#dot{position:fixed;left:0;right:0;text-align:center;bottom:max(34px,env(safe-area-inset-bottom));font:11px EPPixel,monospace;color:#ff7a84}#dot::before{content:'';display:inline-block;width:10px;height:10px;background:currentColor;margin-right:10px}#box{position:fixed;inset:0;z-index:4;background:#0b0a1e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:20px}#box video{max-width:100%;max-height:68vh;background:#000}#box .row{width:min(420px,90%)}#note{margin:0;font:11px/1.6 EPPixel,monospace;min-height:1.6em}.try button{min-height:44px;background:#2d2856;color:#c9c1e6;font-size:9px}.row button:active{translate:0 2px}.row button:focus-visible{outline:3px solid #fff;outline-offset:3px}#go{z-index:3;position:fixed;inset:0;width:100%;border:0;background:#070714d9;color:#f3ddb4;font:16px/2 EPPixel,monospace;cursor:pointer}
+@media(min-width:700px){#say{font-size:17px}.row button{font-size:14px}.try button{font-size:11px}}
+@media (min-width:700px){#bar{max-width:760px;grid-template-columns:1.5fr 1fr}#say{bottom:84px}}
+.try{display:none!important}   /* the test switch from the sample */
+</style></head><body><canvas id="c" role="img" aria-label="Marbles drip from the top and play whatever you draw"></canvas><div id="crt"></div><div id="say" aria-live="polite"></div>
+<div id="dot" hidden>RECORDING</div>
+<div id="bar" hidden><div class="row"><button id="ride"><span id="where">RIDE ALONG</span></button><button id="clear"><span>CLEAR</span></button><button id="rec" hidden><span>RECORD IT</span></button></div><div class="row try"><button id="lap"><span>TEST: IN THE ICE, <b></b></span></button></div></div>
+<div id="box" role="dialog" aria-label="Your video" hidden><video id="film" playsinline controls loop></video><div class="row"><button id="save"><span>SAVE VIDEO</span></button><button id="done"><span>BACK</span></button></div><p id="note" aria-live="polite"></p></div><button id="go">TAP TO PLAY</button>
+<script src="host.js"></script><script src="marble.js"></script></body></html>

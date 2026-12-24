@@ -85,7 +85,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>/* 19 Dec: with ?perf the build number shows bottom-left, so we know exactly which version the iPad is running */
-try{if(/[?&]perf\b/.test(location.search)){const d=document.createElement('div');d.textContent='v67';d.style.cssText='position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:2147483647;font:11px monospace;color:#9F9;opacity:.8;pointer-events:none';addEventListener('load',()=>{document.documentElement.appendChild(d);const bt=document.getElementById('boot');if(bt)bt.appendChild(d.cloneNode(true))})}}catch(e){}</script>
+try{if(/[?&]perf\b/.test(location.search)){const d=document.createElement('div');d.textContent='v68';d.style.cssText='position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:2147483647;font:11px monospace;color:#9F9;opacity:.8;pointer-events:none';addEventListener('load',()=>{document.documentElement.appendChild(d);const bt=document.getElementById('boot');if(bt)bt.appendChild(d.cloneNode(true))})}}catch(e){}</script>
 </head>
 <body>
 <!-- 18 Dec 01:23: the old cream "Echo Pop" splash is deleted (it flashed before the CRT start screen) -->
@@ -1785,7 +1785,7 @@ function liveNote([px,py],pres,first){if(!pdraw)return;const col=Math.min(15,Mat
 function paintSched(s,t,dur){(S.paint||[]).forEach(st=>{if(!st.notes)strokeNotes(st);st.notes.forEach(([c,semi,y])=>{if(c===2*s||c===2*s+1){const tt=t+(c%2)*dur/2;hit(st.c,tt,semi,st.vol);
   atSound(tt,()=>{if(cur!=='paint')return;const w=$('paintwrap').getBoundingClientRect(),sr=$('stage').getBoundingClientRect();const d=document.createElement('div');d.className='fx';d.style.left=((w.left-sr.left)/stageK+(c+.5)/16*w.width/stageK)+'px';d.style.top=((w.top-sr.top)/stageK+y*w.height/stageK)+'px';
     d.style.width=d.style.height='1px';$('fx').append(d);burst(d,COLORS[st.c%8][0]);d.remove()})}})})}
-function paintLoop(){if(cur==='paint'){const head=timer&&ctx?(((ctx.currentTime-origin)/(stepDur()*STEPS))%1+1)%1:null;drawPaint(head)}requestAnimationFrame(paintLoop)}
+function paintLoop(){if(cur==='paint'&&!isNew('paint')){const head=timer&&ctx?(((ctx.currentTime-origin)/(stepDur()*STEPS))%1+1)%1:null;drawPaint(head)}requestAnimationFrame(paintLoop)}
 requestAnimationFrame(paintLoop);
 
 // ================= SONG MAKER =================
@@ -1852,7 +1852,8 @@ function djTapeStop(){const t0=S.tempo;let k=0;const r0=djMotor;$('djfx').queryS
 // ---------- modes tray ----------
 const MODES=[{id:'record',e:'🎤',n:'Record',d:'Catch new sounds'},{id:'beats',e:'🥁',n:'Beats',d:'Make a beat'},{id:'tunes',e:'🎵',n:'Tunes',d:'Make a tune'},
   {id:'piano',e:'🎹',n:'Piano',d:'Play with smoke'},{id:'drums',e:'🪘',n:'Drums',d:'Bash the pads'},
-  {id:'copy',e:'🦜',n:'Jam',d:'Make music together'},{id:'paint',e:'🖍️',n:'Paint Music',d:'Draw a song'},{id:'song',e:'📼',n:'Song Maker',d:'Make a mixtape'},{id:'dj',e:'💿',n:'DJ',d:'Scratch it!'}];
+  {id:'copy',e:'🦜',n:'Jam',d:'Make music together'},{id:'paint',e:'🖍️',n:'Paint Music',d:'Draw a song'},{id:'song',e:'📼',n:'Song Maker',d:'Make a mixtape'},{id:'dj',e:'💿',n:'DJ',d:'Scratch it!'},
+  {id:'marble',e:'🔮',n:'Marble Run',d:'Draw a tune for marbles'},{id:'bounce',e:'🏀',n:'Bounce',d:'Draw lines, balls play them'},{id:'blocks',e:'🧱',n:'Build a Song',d:'Stack your loops'},{id:'bend',e:'🪀',n:'Bend a Buddy',d:'Pull a sound out of shape'}];
 let cur='record';let recHero=true; // the big mic buddy greets you every time the app opens
 // ---------- dock and shelves ----------
 const MODEICON={record:'mic',beats:'beats',tunes:'tunes',piano:'pianomode',drums:'drums',copy:'jam',paint:'paint',song:'song',dj:'dj'};
@@ -1895,10 +1896,11 @@ document.querySelector('.ico-echo').outerHTML=ico('echo');
 $('speedRow').innerHTML='<div class="fxecho" style="width:520px">'+ico('snail')+'<input type="range" id="tempo2" min="60" max="170" aria-label="Speed">'+ico('rocket')+'<b id="t2n" style="font:700 22px Fredoka;color:#3E2621;min-width:44px;text-align:center"></b></div>';
 $('tempo2').oninput=e=>{$('tempo').value=e.target.value;$('tempo').oninput({target:$('tempo')});tempoNum();$('t2n').textContent=e.target.value};
 $('fxEcho').oninput=e=>{ac();FX.echo=+e.target.value/100;applyFX()};$('fxEcho').onchange=()=>save();
-function show(t){if(t==='voices'||t==='song')t='beats';cur=t;if(typeof newPage==='function')newPage(t);   /* 24 Dec: on a slow start this runs before newPage exists; the error used to stop start-up halfway (silent buddies, no offline copy) */   /* Song Maker is 'coming soon' (user 21:55) */   /* Silly Voices was removed 18 Dec: an old saved 'voices' opens Beats */shelf(null);requestAnimationFrame(()=>tempoNum&&tempoNum());$('dkLib').classList.toggle('hide',t!=='record');if(LAYOUT.name.startsWith('phone'))$('dkSpeed').classList.toggle('hide',!['beats','tunes','drums','paint','dj'].includes(t));$('dkSound').classList.toggle('hide',t!=='piano');$('dkRec').classList.toggle('hide',t!=='piano');
+const isNew=t=>typeof NEWP!=='undefined'&&!!NEWP[t];   // this channel runs as its own page on top, so the old one underneath stays asleep
+function show(t){if(t==='voices')t='beats';cur=t;if(typeof newPage==='function')newPage(t);   /* 24 Dec: on a slow start this runs before newPage exists; the error used to stop start-up halfway (silent buddies, no offline copy) */   /* Silly Voices was removed 18 Dec: an old saved 'voices' opens Beats */shelf(null);requestAnimationFrame(()=>tempoNum&&tempoNum());$('dkLib').classList.toggle('hide',t!=='record');if(LAYOUT.name.startsWith('phone'))$('dkSpeed').classList.toggle('hide',!['beats','tunes','drums','paint','dj'].includes(t));$('dkSound').classList.toggle('hide',t!=='piano');$('dkRec').classList.toggle('hide',t!=='piano');
   ['record','beats','tunes','piano','drums','copy','paint','song','dj'].forEach(x=>$('s-'+x).classList.toggle('hide',x!==t));
   const night=t==='piano';$('stage').classList.toggle('night',night);$('stage').classList.toggle('glass',night||t==='drums');document.body.style.background=night?'#120D1F':'';
-  $('bar').classList.toggle('hide',['record','piano','copy','song'].includes(t));if(t!=='song'&&songMode){songMode=false;stopTransport()}if(t==='copy'){renderJam()}if(t==='paint'){paintDirty=true;renderPaint()}if(t==='song')renderSong();if(t==='dj')renderDJ();if(t==='record'){stopTransport();drawWave()}if(FXHOST[t]&&!(typeof NEWP!=='undefined'&&NEWP[t]))startFX();   /* old Drums kaleidoscope must not draw under the new page */if(t==='piano'){renderWheel();centerWheel(false);preloadRange();drawKbMap();renderChips()}}
+  $('bar').classList.toggle('hide',['record','piano','copy','song'].includes(t));if(t!=='song'&&songMode){songMode=false;stopTransport()}if(t==='copy'){renderJam()}if(t==='paint'&&!isNew(t)){paintDirty=true;renderPaint()}if(t==='song')renderSong();if(t==='dj')renderDJ();if(t==='record'){stopTransport();drawWave()}if(FXHOST[t]&&!isNew(t))startFX();   /* old Drums kaleidoscope must not draw under the new page */if(t==='piano'&&!isNew(t)){renderWheel();centerWheel(false);preloadRange();drawKbMap();renderChips()}}
 $('pplay').onclick=()=>{$('play').onclick()};
 
 // ---------- saving (stays on this iPad) ----------
@@ -1963,7 +1965,9 @@ addEventListener('resize',fit);fit();
 <style>body.np-on>*:not(#np):not(#rot):not(.npkeep):not(script):not(style){display:none!important}</style>
 <iframe id="np" title="" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;display:none;background:#07040C" allow="autoplay"></iframe>
 <script>/* 19 Dec: the new Drums and Jam looks run as their own approved pages on top of the app */
-const NEWP={drums:'drums.html',copy:'jam.html',beats:'beats.html'};
+const NEWP={drums:'drums.html',copy:'jam.html',beats:'beats.html',marble:'toys/marble.html',bounce:'toys/bounce.html',blocks:'toys/song.html',bend:'toys/bend.html'};
+/* 24 Dec: the new Piano and Paint draw with WebGL 2. An iPad too old for that keeps the old ones */
+(()=>{let g=null;try{const c=document.createElement('canvas');c.width=c.height=1;g=c.getContext('webgl2')}catch(e){}if(g){NEWP.piano='toys/piano.html';NEWP.paint='toys/paint.html';const x=g.getExtension('WEBGL_lose_context');x&&x.loseContext()}})();
 function newPage(t){const f=document.getElementById('np');if(!f)return;const u=NEWP[t];
   if(u){try{stopTransport()}catch(e){}if(!f.src.endsWith(u))f.src=u;f.style.display='block';document.body.classList.add('np-on')}else{document.body.classList.remove('np-on');if(f.style.display!=='none'){f.style.display='none';f.src='about:blank'}}}
 /* the app underneath is hidden while a new page is up: drawing it cost Drums ~2/3 of its frame rate */
