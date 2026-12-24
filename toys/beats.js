@@ -42,10 +42,12 @@ const hits=[],flash=Array.from({length:8},()=>new Float32Array(8).fill(-9)),puls
 function hit(r,s,quiet){const y=(L.row(r)[0]+L.row(r)[1])/2,x=s<0?L.bx+L.bs/2:(L.x(s)[0]+L.x(s)[1])/2;let z=seedN=(seedN*16807+r*97+s)%2147483647;const rnd=()=>{z=(z*16807)%2147483647;return z/2147483647};for(let i=0;i<4;i++)rnd();
   hits.push({r,s,x,y,t:clock,c:INK[r],grow:rnd()});if(hits.length>48)hits.shift();if(s>=0)flash[r][s]=clock;pulse[r]=clock}
 // ---------- the sky: rings of light rolling out from the step that played, in that buddy's colour (Asher's pick, 24 Dec) ----------
-function sky(){const u=L.u,W=L.W,H=L.top-Math.round(8*u);
-  for(const h of hits){const a=clock-h.t;if(a>1.3)continue;const cx=h.x,cy=H,c=h.c,fan=5;
-    for(let k=0;k<fan;k++){const b=a-k*.055;if(b<=0)continue;const R=(10+150*(1-Math.exp(-b*1.75)))*u*(1+.12*h.grow),f=Math.pow(Math.max(0,1-b/1.3),1.5)*(1-k/(fan+1.5));if(f<.03)continue;const col=k?mix(c,[60,60,200],k/fan*.75):mix(c,W1,.55*Math.exp(-b*5)),th=k?1:b<.4?3:2,n=Math.ceil(R*Math.PI*1.1);
-      for(let i=0;i<=n;i++){const z=Math.PI*i/n,q=.35+.65*Math.sin(z),X=cx-Math.cos(z)*R,Y=cy-Math.sin(z)*R*.82;if(Y<1)continue;for(let w=0;w<th;w++)dot(X-Math.cos(z)*-w,Y+w,col,f*q*1.25);if(k<2&&!(i%4))light(X,Y,(k?2.5:4)*u,c,f*q*(k?.25:.7))}}
+// where rings cross, the brighter one wins whole: added together they went white and lost whose they were
+function ring(x,y,c,k){x|=0;y|=0;if(x<0||y<0||x>=L.W||y>=L.H)return;const i=(y*L.W+x)*4,m=Math.min(1,k);if((c[0]+c[1]+c[2])*m>I[i]+I[i+1]+I[i+2]){I[i]=c[0]*m;I[i+1]=c[1]*m;I[i+2]=c[2]*m}}
+function sky(){const u=L.u,W=L.W,H=L.top-Math.round(8*u),life=1.3*Math.min(1,115/tempo),qx=W-22/L.p,qy=(34+PZ)/L.p,qr=34/L.p;   // fast beats: rings leave sooner. They dim around the pause button
+  for(const h of hits){const a=clock-h.t;if(a>life)continue;const cx=h.x,cy=H,c=h.c,fan=5;
+    for(let k=0;k<fan;k++){const b=a-k*.055;if(b<=0)continue;const R=(10+150*(1-Math.exp(-b*1.75))+h.r*2.5*Math.min(1,b*4))*u*(1+.12*h.grow),f=Math.pow(Math.max(0,1-b/life),1.5)*(1-k/(fan+1.5));if(f<.03)continue;const col=k?mix(c,[60,60,200],k/fan*.75):mix(c,W1,.4*Math.exp(-b*6)),th=k?1:b<.4?3:2,n=Math.ceil(R*Math.PI*1.1);
+      for(let i=0;i<=n;i++){const z=Math.PI*i/n,q=.35+.65*Math.sin(z),X=cx-Math.cos(z)*R,Y=cy-Math.sin(z)*R*.82;if(Y<1)continue;const g=X>qx-qr&&Y<qy+qr?.25+.75*clamp(Math.hypot(X-qx,Y-qy)/qr-.4,0,1):1;for(let w=0;w<th;w++)ring(X-Math.cos(z)*-w,Y+w,col,f*q*g*1.25);if(k<2&&!(i%4))light(X,Y,(k?2.5:4)*u,c,f*q*(k?.25:.7))}}
     if(a<.5){const e=Math.pow(1-a/.5,2);light(cx,cy-2,16*u,c,e);for(let x=-Math.round(20*u);x<=20*u;x++)dot(cx+x,cy-1,mix(c,W1,.7),e*(1-Math.abs(x)/(21*u)))}}}
 // ---------- buddies: the app's own drawings, body and face moving together at 12 pictures a second ----------
 const src=[],sprites=new Map(),MOUTH={2:[.655,['##.....##','.##...##.','..#####..','..ooooo..','..ooooo..','...ooo...']],7:[.70,['#...#...#','##.###.##','.###.###.']]};
@@ -66,7 +68,7 @@ function buddies(){const now=Math.floor(clock*12)/12;for(let i=0;i<SET.n;i++){co
 function steps(){for(let r=0;r<SET.n;r++){const [y0,y1]=L.row(r),h=y1-y0+1;for(let s=0;s<8;s++){if(!on(r,s))continue;const [x0,x1]=L.x(s),w=x1-x0+1,a=clock-flash[r][s],k=a<.45?Math.pow(1-a/.45,1.6):0,c=INK[r];
     const body=mix(c,W1,.03+.14*k);for(let y=0;y<h;y++){const v=y/h,q=body.map(z=>z*(1.02-.24*v*(1-k)));rect(x0,y0+y,w,1,q)}
     rect(x0,y0,w,1,mix(c,W1,.6));rect(x0,y0,1,h,mix(c,W1,.42));rect(x0,y1,w,1,mix(c,[20,10,50],.3));
-    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)I[(y*L.W+x)*4+3]=200;lightRect(x0,y0,x1,y1,c,.3+.5*k);if(k>.05){const g=Math.round(9*L.u*k);for(const [a,b,d,e] of [[x0-g,y0-g,x1+g,y0],[x0-g,y1,x1+g,y1+g],[x0-g,y0,x0,y1],[x1,y0,x1+g,y1]])lightRect(a,b,d,e,c,.62*k);for(const [m,v] of [[34,.13],[27,.2],[20,.3]])light((x0+x1)/2,(y0+y1)/2,m*L.u*Math.sqrt(k),c,v*k)}}}
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)I[(y*L.W+x)*4+3]=200;lightRect(x0,y0,x1,y1,c,.3+.5*k);if(k>.05){const dim=c[0]>220&&c[2]>130?.5:1,g=Math.round(9*L.u*k);for(const [a,b,d,e] of [[x0-g,y0-g,x1+g,y0],[x0-g,y1,x1+g,y1+g],[x0-g,y0,x0,y1],[x1,y0,x1+g,y1]])lightRect(a,b,d,e,c,.62*k*dim);for(const [m,v] of [[34,.13],[27,.2],[20,.3]])light((x0+x1)/2,(y0+y1)/2,m*L.u*Math.sqrt(k),c,v*k*dim)}}}
   if(playing&&step>=0){const [x0,x1]=L.x(step),k=1-.45*Math.min(1,(clock-stepAt)/(30/tempo));rect(x0,L.top-7,x1-x0+1,3,[255,242,226].map(v=>v*k));lightRect(x0,L.top-8,x1,L.top-4,[255,226,200],.7*k)}}
 // ---------- the app's own beat: it plays the recordings, we light what it plays ----------
 let playing=false,tempo=PS().tempo,tf=tempo,step=-1,stepAt=0;
@@ -102,7 +104,7 @@ float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float n(vec
 void main(){vec2 q=floor(vec2(gl_FragCoord.x,size.y-gl_FragCoord.y));vec4 b=texelFetch(uP,ivec2(q),0);vec3 a=b.rgb*255.;float y=q.y/size.y,d=mod(q.x+q.y*2.,4.)/4.;vec2 p=q/size.y*vec2(5.,9.);
  float f=n(p+vec2(t*.10,0))*.6+n(p*2.1-vec2(t*.16,t*.03))*.4;f=smoothstep(.36,.86,f)*exp(-pow((y-.42)/.22,2.));f=floor(f*12.+d)/12.;float g=b.a>.5?.45:1.;
  a+=mix(vec3(40,44,150),vec3(176,40,140),smoothstep(.25,.6,n(p*.6+9.)))*f*.36*g;
- vec3 l=texture(uL,vec2(q.x+.5,size.y-q.y-.5)/size*vec2(1,-1)+vec2(0,1)).rgb;a+=floor((l*255.*(.24+.7*f)*g)/6.+d)*6.;   // the fog catches the light of each hit
+ vec3 l=texture(uL,vec2(q.x+.5,size.y-q.y-.5)/size*vec2(1,-1)+vec2(0,1)).rgb;a+=floor((l*255.*(.2+.3*f)*g)/6.+d)*6.;   // the fog catches the light of each hit
  a*=1.-.55*smoothstep(.80,.86,y);o=vec4(min(a,vec3(240))/255.,1);}`,
 blur:HEAD+`uniform sampler2D uT;uniform vec2 d;void main(){vec2 u=gl_FragCoord.xy/size;vec3 c=texture(uT,u).rgb*.2;for(int i=1;i<5;i++){float w=i==1?.17:i==2?.12:i==3?.075:.035;c+=(texture(uT,u+d*float(i)).rgb+texture(uT,u-d*float(i)).rgb)*w;}o=vec4(c,1);}`,
 glass:HEAD+`uniform sampler2D uS,uI,uA,uB,uC,uBar;uniform vec2 res;uniform float barY,k,gx;uniform vec4 hits[8];
