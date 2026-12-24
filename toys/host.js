@@ -18,7 +18,7 @@ const Host=(()=>{
     for(const c of document.querySelectorAll('canvas')){let g=null;try{g=c.getContext('webgl2')||c.getContext('webgl')}catch(e){}if(g){const x=g.getExtension('WEBGL_lose_context');x&&x.loseContext()}c.width=c.height=1}});
   // ---------- the kid's own buddies: copies to play with. What is saved is never touched ----------
   let list=null;
-  function kids(rate){if(!list){list=[];try{const b=get('bufs'),n=Math.min(8,get('S').pads.length);for(let i=0;i<n;i++)if(b[i])list.push({y:b[i].getChannelData(0).slice(),sr:b[i].sampleRate,c:P.colOf(i),f:P.faceOf(i)%8})}catch(e){list=[]}}
+  function kids(rate){if(!list){list=[];try{if(!get('bufs').length&&get('S').pads.length){ctx();P.rebuild()}const b=get('bufs'),n=Math.min(8,get('S').pads.length);for(let i=0;i<n;i++)if(b[i])list.push({y:b[i].getChannelData(0).slice(),sr:b[i].sampleRate,c:P.colOf(i),f:P.faceOf(i)%8})}catch(e){list=[]}}
     return rate?list.map(b=>b.sr===rate?b:{...b,sr:rate,y:Float32Array.from({length:Math.floor(b.y.length*rate/b.sr)},(_,i)=>{const p=i*b.sr/rate,k=Math.floor(p);return b.y[k]+((b.y[k+1]||0)-b.y[k])*(p-k)})}):list}
   const BASE=['#8B7FE8','#2FB6A8','#F07B4F','#E8679A','#5DA9E9','#8CC63F','#F2B233','#A56BD6'];
   const face=i=>kids()[i]?kids()[i].f:i;

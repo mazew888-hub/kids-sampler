@@ -78,10 +78,15 @@ function drawLive(s,down){   // the approved drawing look: white-hot fresh line,
     for(let j=-2;j<3;j++)for(let i=-2;i<3;i++)dot(x+i,y+j,Math.max(Math.abs(i),Math.abs(j))<2?[255,255,255]:[200,255,250]);lightOn(G,x,y,7,[90,220,205],1)}
   s.pts.length=n0}
 // ---------- playhead ----------
-let playing=false,pos=0,next=0,tempo=109,tf=109,grab=null,scratchX=0;const loop=()=>240/tempo;
+let playing=false,pos=0,next=0,beatAt=-1,tempo=109,tf=109,grab=null,scratchX=0;const loop=()=>240/tempo;
 const headOn=()=>playing||grab,headX=()=>Math.round(X_(grab?scratchX:pos%1));
 const handleY=()=>SET.handle?L.y1-2:14;
 const hitY=(s,k)=>{const x=X_((k+.5)/16);let b=-1,d=99;for(let i=0;i<s.pts.length;i+=6){const e=Math.abs(s.pts[i]-x);if(e<d){d=e;b=s.pts[i+1]}}return d<14?b:-1};
+// the loop keeps time by the sound clock, never by the pictures: on a slow iPad the drawing may stutter but the beat must not
+const AHEAD=.14;
+function beat(){const t=Sound.time(),was=beatAt;beatAt=t;if(t<0||was<0||!playing||grab||paused)return;pos+=Math.max(0,t-was)/loop();
+  for(let w;(w=(next/16-pos)*loop())<AHEAD;next++)if(w>-.04)slice(next%16,Math.max(0,w))}   // a note missed by more than a blink is left out, not squashed onto the next one
+setInterval(()=>beat(),25);
 function slice(k,wait){let any=false;for(const s of strokes)for(const [c,semi] of s.notes)if(c===k){Sound.hit(s.c,semi,s.vol,wait);pulse[s.c]=clock+(wait||0);any=true;const y=hitY(s,k);if(y>=0)stir(X_((k+.5)/16),y,14,-26,22,70,.16)}return any}
 function drawHead(){   // the approved hit: colour-shifting copies pushed upwards, and a crosshair where the line meets the playhead
   const x=headX(),TL=33,T=[160,255,230];
@@ -221,7 +226,7 @@ cv.addEventListener('pointermove',e=>{const f=F.get(e.pointerId);if(!f)return;la
 function up(e){const f=F.get(e.pointerId);if(!f)return;F.delete(e.pointerId);lastTouch=clock;const [x,y]=at(e),ok=e.type==='pointerup';
   if(f.k==='draw'){finish(f.s);return}
   if(f.k==='head'){grab=null;pos=Math.floor(pos)+scratchX;next=Math.ceil(pos*16);return}
-  if(f.k==='row'){if(Math.abs(x-f.x0)<7&&ok){vel=0;const i=Math.floor((x+scroll-L.px+L.gap/2)/(L.sz+L.gap));if(i>=0&&i<SET.n){pick=i;pulse[i]=clock;face[i].free=-9;lastFace=-9;Sound.hit(i,7,1)}}else if(clock-f.t>.08)vel=0;return}
+  if(f.k==='row'){if(Math.abs(x-f.x0)<7&&ok){vel=0;const i=Math.floor((x+scroll-L.px+L.gap/2)/(L.sz+L.gap));if(i>=0&&i<SET.n){pick=i;pulse[i]=clock;face[i].free=-9;lastFace=-9;Sound.hit(i,0,1)}}else if(clock-f.t>.08)vel=0;return}
   if(!ok)return;if(f.k==='play')play(!playing);if(f.k==='bin')wipe();if(f.k==='menu'){wig=clock;Sound.blip()}}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
@@ -235,7 +240,7 @@ function meter(ms){const now=performance.now();if(then){fr.push(ms-then);if(fr.l
   if(now-shown>400&&fr.length>9){shown=now;const f=1000*fr.length/fr.reduce((a,b)=>a+b,0);$('fps').textContent=Math.round(f)+' fps';if(now>skip+500){lo=Math.min(lo,f);sum+=f;cnt++;$('sub').textContent=`While playing: average ${Math.round(sum/cnt)}, lowest ${Math.round(lo)}`}
     const [k,t]=Sound.state();$('stxt').className=k;$('stxt').textContent=t}}
 function step(dt){clock+=dt;
-  if(playing&&!grab){pos+=dt/loop();while((next/16-pos)*loop()<.07){slice(next%16,Math.max(0,(next/16-pos)*loop()));next++}}
+  beat();
   if(![...F.values()].some(f=>f.k==='row')){scroll+=vel*dt;vel*=Math.exp(-5*dt);if(scroll<0||scroll>L.max){vel=0;scroll+=(clamp(scroll,0,L.max)-scroll)*Math.min(1,dt*12)}}
   hid=SET.n;for(let i=0;i<SET.n;i++)if(L.px+i*(L.sz+L.gap)-scroll+L.sz*.6>L.W){hid=i;break}
   if(L.max&&!slid&&!F.size&&hid<SET.n&&clock-lastTouch>=3&&clock-bumpT>=3)bumpT=clock;if(F.size)bumpT=Math.min(bumpT,clock-3);
