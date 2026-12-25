@@ -28,7 +28,7 @@ And for the whole face:
 ## Turn the face
 Open `turn.png`. Asher, 24 Dec 2026: "we have asymmetry in the eyes, but it still looks like the face is very flat on." One big eye with the face left in the middle is uneven, not turned. Every face looks somewhere.
 1. **Slide the whole face** toward where it looks: eyes, mouth and blush together, about a tenth of the head's width. Leave a clear strip of the buddy's colour outside the far eye.
-2. **The far eye gets thinner,** about three quarters to four fifths as wide, and a touch shorter. The near eye is the big one.
+2. **The far eye gets smaller.** Asher: "the eye that is turned away is smaller." We draw it about three quarters to four fifths as wide, and a touch shorter.
 3. **The mouth travels a little further** than the eyes, because it is at the front of the face.
 4. **Tilt the head with it,** 5 to 9 degrees. The far eye ends up lower or higher, and the mouth follows.
 5. **Keep it gentle.** A hard turn reads as a sticker slid sideways.
@@ -37,7 +37,7 @@ Open `turn.png`. Asher, 24 Dec 2026: "we have asymmetry in the eyes, but it stil
 
 ## Making them cute, without overdoing it
 Open `range.png`: not enough, right, too far. These come from Asher's verdicts on 24 Dec 2026, measured on the exact faces. "The eye gap" is from the middle of one eye to the middle of the other.
-1. **Keep the box.** Rounder bodies look "like a water droplet".
+1. **Keep the box, and warp it.** Asher: "as long as we are warping a box, we're good." The box can bend with the mood while it still reads as a box, with only one edge bending at a time. Rounder bodies look "like a water droplet". Found in our own checks: a top edge that sags reads as cat ears, and one that puffs up more than about 4 dots on a 36-dot box reads as a tombstone.
 2. **Eyes and mouth come together, but never on one line.** With an open mouth, its middle sits 0.35 to 0.5 of the eye gap below the eyes' middle. 0.63 was "not enough", 0.21 "too far"; "No way!", at 0.44, was "feeling pretty good". A small smile can sit a little higher.
 3. **Height carries the mood.** Asher agreed on 24 Dec 2026: cheering pushes the face up, sad or squirmy lets it sink, so there is no single right spot. Eyes and mouth still move as one group. Calm faces stay near the middle: "Unbothered" sat two thirds of the way down and was "pushing too low", our reading being that nothing in its mood asked for it.
 4. **Big feelings live in the eyes. The mouth stays small and simple.** Asher: "The mouth is simple." Open mouths are one plain egg or bean. Heart shapes, square corners and little ears end up "breaking the face".
