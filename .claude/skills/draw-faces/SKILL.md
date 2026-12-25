@@ -3,82 +3,72 @@ name: draw-faces
 description: Draw or judge a buddy's face with an illustrator's eye. Use before drawing any face, and for every face check before Asher sees it.
 ---
 
-# Drawing faces with appeal
+# Drawing faces on model
 
-Open `lessons.png` in this folder first. It shows eight lessons, each a real mistake Asher caught beside a better drawing. The "yes" drawings teach the principle. They are not approved buddy art, and the approved model sheet wins once there is one.
+Open all five pages in `sheet/` first. They are blue's model sheet: the face, the eyes, the mouth, draw-overs, and six feelings. Asher on the six feelings, 24 Dec 2026: "on a great track!" That is encouragement, not final approval.
 
-A line can be unbroken and the face still badly drawn. "Is anything broken?" is the smallest question here, never the only one. If you were asked a narrow question, answer it, then judge the drawing anyway and count what you find.
+Asher on why this exists: "the first thing day one is you get model sheets. So that you understand what's on model and what's off model." And: "a model sheet isn't just these are the expressions. It's also the this is what it is and why. And this is where it breaks down and why."
 
-## The lessons
-1. **Name the feeling.** Say it in one word before drawing. Eyes, mouth, tilt and height on the head all say that word.
-2. **Eyes are cousins, not twins.** A small egg shape, one eye a little bigger (about a tenth to a sixth) whenever the eyes are doing something. Same kind of shape, unless it is a clear wink. One slit with one huge eye reads as drunk.
-3. **Happy eyes are soft arcs,** fat in the middle with round ends. Never sharp tents.
-4. **Squeezed eyes point in,** `> <`. Never out.
-5. **A mouth is an egg or a bean.** Round corners, the top lip bows. No half circle with a hard flat cut, no little square.
-6. **A tongue is a soft bump** in the buddy's own colour. It grows from the mouth, bows on top and has a round tip. No flat top, no side lines, never floating.
-7. **Glasses are one object.** The eyes simply turn into sunglasses: one flat, solid shape in the eye colour, lenses and bridge on one level line. No two-tone lenses inside a frame. See also "Sunglasses may be dropped" below. Asher on those, 24 Dec 2026: "really bad... just turn the eyes into sunglasses or something, make it simple."
-8. **Mixing feelings is fine, on purpose.** Give the mix a name and a reason. If the parts tell different stories, take one away.
+## The order. Don't skip a step
+1. **Who is it?** One line on who the character is. Every rule comes from that. Blue's line is Asher's to write and is still open. Don't invent it.
+2. **Read the references.** Draw construction lines over the pictures themselves: the line the eyes sit on, eye size and spacing, the drop to the mouth, line weights, angles. Write down what every reference shares and how much it varies. Measure, don't remember.
+3. **Write the sheet.** Each rule gets a reason, and the same pose twice: right, and wrong by one small change, with a guide line on top.
+4. **Asher sees the sheet** before a set of faces is drawn from it.
+5. **Draw from the sheet, on a blank page.** Never patch an old face. Asher: "Stop patching."
+6. **Somebody else checks it,** as draw-overs (below).
 
-And for the whole face:
-- Eyes and mouth sit close together as one group, a little high or a little low, lined up on one centre. Clear space between every part, and between the parts and the rim.
-- One weight of line across a face. The same part is drawn the same way on every buddy.
-- On the dots: a curve's steps grow, then shrink evenly. No kinks, no lone dots. Draw parts upright and show a tilt by where they sit.
-- Symmetry is right only when stillness is the point.
+## The rules
+The eye gap is from the middle of one eye to the middle of the other.
+1. **Two eyes and one mouth do all the acting.** One flat colour. Nothing else moves the feeling.
+2. **Every mouth is one solid shape or one line.** No lips, no dark inside, no tongue, no teeth. Asher: "every single one of them treats the mouth as a singular shape."
+3. **The eyes are twins until the head turns.** Then "the eye that is turned away is smaller."
+4. **Eyes wide apart:** almost half the box.
+5. **The mouth hangs from the eye line, close.** Its distance is set by the feeling. Across the references it varies by only one hundredth of the eye gap, so don't adjust it by feel. Tilt the head and the mouth swings with the eyes.
+6. **Height carries the mood.** Cheering rides up, sad sinks well below the middle, calm sits in it.
+7. **Only one thing is big.** Big eyes with a small mouth, or dot eyes with a huge one. Wow is the exception.
+8. **Squeezed eyes are a tight angle,** about 45 degrees, pointing in. Round ends, sharp only where the lines meet.
+9. **Round shapes, one straight edge.** The flat top of a laugh gives the curves something to push against.
+10. **The mouth line is lighter than the eyes.** How light is open: the references run about half our weight, and Asher said ours needn't be lighter.
+11. **Keep the box.** It can warp with the mood, one edge at a time. Rounder bodies look "like a water droplet".
 
-## Turn the face
-Open `turn.png`. Asher, 24 Dec 2026: "we have asymmetry in the eyes, but it still looks like the face is very flat on." One big eye with the face left in the middle is uneven, not turned. Every face looks somewhere.
-1. **Slide the whole face** toward where it looks: eyes, mouth and blush together, about a tenth of the head's width. Leave a clear strip of the buddy's colour outside the far eye.
-2. **The far eye gets smaller.** Asher: "the eye that is turned away is smaller." We draw it about three quarters to four fifths as wide, and a touch shorter.
-3. **The mouth travels a little further** than the eyes, because it is at the front of the face.
-4. **Tilt the head with it,** 5 to 9 degrees. The far eye ends up lower or higher, and the mouth follows.
-5. **Keep it gentle.** A hard turn reads as a sticker slid sideways.
+| Feeling | Eye gap (of box width) | Eyes | Eye line (from top) | Drop to mouth (of gap) | Mouth, wide x tall (of gap) |
+|---|---|---|---|---|---|
+| Calm | .46 | round, .13 of box | .51 | .32 | smile, .36 x .18, one end lifted |
+| Cheering | .47 | dome with a shallow bite | .44 | .43 | solid, flat top, .48 x .50 |
+| Laughing hard | .43 | tight points | .41 | .42 | solid soft heart, .46 x .39 |
+| Wow | .42 | tall ovals, .18 of box | .41 | .47 | solid egg, fat end down, .44 x .60 |
+| Cross | .46 | round, top shaved at a gentle slant | .43 | .14 | small arch, .22 x .12 |
+| Sad | .47 | dome, flat underneath | .62 | .26 | small wobble, .33 x .09 |
 
-`turn.py` draws this: `head(yaw, pitch, roll, eye, mouth)`. Stay within 0.6 of yaw.
+`buddy.py` draws these. `turn.py` draws the turned head.
 
-## Making them cute, without overdoing it
-Open `range.png`: not enough, right, too far. These come from Asher's verdicts on 24 Dec 2026, measured on the exact faces. "The eye gap" is from the middle of one eye to the middle of the other.
-1. **Keep the box, and warp it.** Asher: "as long as we are warping a box, we're good." The box can bend with the mood while it still reads as a box, with only one edge bending at a time. Rounder bodies look "like a water droplet". Found in our own checks: a top edge that sags reads as cat ears, and one that puffs up more than about 4 dots on a 36-dot box reads as a tombstone.
-2. **Eyes and mouth come together, but never on one line.** With an open mouth, its middle sits 0.35 to 0.5 of the eye gap below the eyes' middle. 0.63 was "not enough", 0.21 "too far"; "No way!", at 0.44, was "feeling pretty good". A small smile can sit a little higher.
-3. **Height carries the mood.** Asher agreed on 24 Dec 2026: cheering pushes the face up, sad or squirmy lets it sink, so there is no single right spot. Eyes and mouth still move as one group. Calm faces stay near the middle: "Unbothered" sat two thirds of the way down and was "pushing too low", our reading being that nothing in its mood asked for it.
-4. **Big feelings live in the eyes. The mouth stays small and simple.** Asher: "The mouth is simple." Open mouths are one plain egg or bean. Heart shapes, square corners and little ears end up "breaking the face".
-5. **Closed eyes need a clue.** Closed eyes with a small round mouth read as asleep, even when the buddy is humming.
-6. **Sunglasses may be dropped.** Even the simple ones look "cheap" to Asher so far. Don't add them unless Asher asks.
+## Turning the head
+The face wraps round the box. The centre line curves, and the lines across open like a fan towards the far side. The far side of the box gets a little shorter. Both eyes lean the same way and the smile follows the eye line. Straight, even guide lines mean you slid a sticker sideways.
 
-Still ours, not Asher's: eyes about 2 to 2.7 eye widths apart, a small mouth about one eye wide, fat lines for closed eyes, blush as a dim round puff. Eye size is open.
+## On the dots
+The smooth drawing is the model. On a box 36 dots wide, tight squeezes, domes and wobbles break into blocks; 56 is better, 72 is clean. How many dots we use is Asher's choice. Draw parts upright on the grid and show a tilt by where they sit. No lone dots, no zigzags, matching steps left and right.
 
-Learn from the reference, not only from numbers. Asher: "I don't think we're extracting enough from our reference." Before drawing, name one thing the pin does that ours doesn't, then draw that.
-
-## To draw
-1. Put the approved art and one of Asher's own references beside your work (see below).
-2. Draw the true shape first, large, then set it on the dots. `facekit.py` here has eggs, beans, bowed tongues, arcs and one-piece glasses.
-3. Draw three versions of the face. Keep the one whose feeling reads fastest.
-4. Hand it to somebody else to check. Nobody passes their own drawing.
-
-## To judge
+## To check a face: draw over it
 Ask for the faces without their names, and don't read what the drawer says about them. If the request tells you what to look for, look at everything else too.
 
-1. **One face at a time,** enlarged, never only the whole sheet. For each, write the first feeling you see, in one word, before anything else. "Unsure" or "two things" is a fail.
-2. **Go round the face:** left eye, right eye, the pair, mouth, tongue, extras, spacing, line weight. Say what you see, not what it was probably meant to be. "Maybe it's deliberate" is not a pass: if it needs an excuse, send it back.
-3. **Hold it up** to a great face from Asher's references. Would a professional put their name to ours beside it? If not, say which shape lets it down.
-4. **Then the line-up** at real size, and moving if it moves. Do the faces belong to one hand? Does each feeling still read when small?
-5. Now compare your words with the intended feelings. A mismatch is a fail.
+1. **One face at a time, enlarged.** Write the feeling you see, in a word, before anything else. If you can't, send it back.
+2. **Lay the guides on it:** eye line, centre line, the drop, the middle of the box. Compare each with the table and the sheet.
+3. **Look for near misses.** Asher: "it's not massive swings... The slight bow, it's the slight extension past something else." Go through: eye size against its twin, spacing, eye line height, drop, mouth centring, mouth size, line weight, which end is fat, angles, corners.
+4. **Hold it against a reference** acting the same feeling. `compare.py` straightens both and matches the eye spacing.
+5. **Draw the right line over the real drawing,** with short notes on the exact spot: "round this corner", "flatter on top", "lift this end". Three notes at most.
+6. **Then the line-up** at real size, and moving if it moves. One hand drew them all?
+7. Now compare your words with the intended feelings. A mismatch is a fail.
 
-Report each face as: number, feeling you saw, pass or send back, and for a send back the one change that would fix it. Point to the lesson, or sketch the fix. A pass means "a professional would be proud of this", not "nothing is broken". Don't invent faults: a good face passes without a note. A matter of taste is a suggestion, listed apart, and never a reason to send a face back.
+Report each face as: number, feeling you saw, pass or send back, notes. A pass means a professional would put their name to it. Don't invent faults: a good face passes without a note, and a matter of taste is listed apart. Nobody passes their own drawing.
 
-## Asher's references
-Asher's taste is the measure, not a textbook. Never put these pictures in this public repository.
-- Face pins, 60: `/mnt/project-files/references-ep-faces.zip`. A mix, not all approved.
-- Asher's Design board and its Cartoon section, named by Asher on 24 Dec 2026 as good places to draw appeal rules from: https://www.pinterest.com/mazew888/design/cartoon/. Not studied yet.
-- Asher's verdicts are in project memory: `look-verdicts.md` and `buddy-expressions.md`.
+## Asher's other verdicts
+- Sunglasses look "cheap", even the simple ones: "we might not make them at all." Don't add them unless Asher asks.
+- Closed eyes with a small round mouth read as asleep.
+- Mixing feelings is allowed when there is a purpose: "We can combine."
 
-## Where the lessons come from
-Asher's notes of 24 Dec 2026 come first: all eight lessons start from them. Supporting reading:
-- Mirrored poses go stiff: https://escapestudiosanimation.blogspot.com/2025/08/why-animators-avoid-symmetrical-poses.html
-- A tongue is a clear, simple curve: https://blog.animschool.edu/tag/posing-the-mouth/
-- Curves say soft, sharp lines say harsh: https://design.tutsplus.com/tutorials/how-to-draw-cartoon-eyes--cms-31861
-- Pixel curves need steps that change evenly: https://opengameart.org/content/chapter-2-lines-and-curves
-- Babyish faces rated cuter in a study of altered baby photos: wider face, bigger forehead and eyes, smaller nose and mouth: https://pmc.ncbi.nlm.nih.gov/articles/PMC3260535
-- Eyes low and far apart, small mouth not too far from the eyes, round soft outlines: https://design.tutsplus.com/articles/the-elements-of-cute-character-design--vector-3533
-- Ovals and eggs, not perfect circles; tiny moves of a feature change everything: https://www.creativebloq.com/character-design/10-tips-kawaii-character-design-514833
-- Spacing and height: measured on Asher's face pins and on the blues Asher judged on 24 Dec 2026.
-- Turning: the cat Asher called "a real target for look and feel" (face pushed a sixth of the head sideways, far eye three quarters as wide), and three tilted or turned face pins. The five turning rules are our reading of them.
+## References
+Asher's taste is the measure. Never put these pictures in this public repository.
+- The nine character sheets the rules were measured from: `/mnt/project-files/buddy-expressions/blue-from-nine/references/`
+- Full recipe, open points and code: `/mnt/project-files/art-director-lessons/model-sheet/`
+- Asher's Design board and its Cartoon section, not studied yet: https://www.pinterest.com/mazew888/design/cartoon/
+- The method (reason first, same pose twice, guides on top, draw-overs) comes from six studio sheets Asher sent on 24 Dec 2026. Take the method, never their look.

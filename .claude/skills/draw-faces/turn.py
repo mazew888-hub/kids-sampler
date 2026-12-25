@@ -1,44 +1,36 @@
-"""How a flat box turns its head. yaw: -1..1 (which way it looks), pitch: -1 up..1 down, roll: degrees. Same head, same parts every time."""
-from facekit import *
-def head(yaw=0,pitch=0,roll=0,eye='egg',mouth='smile',gap=19,ew=8,eh=11,drop=8,mw=8,base=0,blush=False,color='blue',N=56,st=0,mh=None,lean=None):
-    f=Face(color,N,lean=roll if lean is None else lean,st=st);a=abs(yaw);s=1 if yaw>0 else -1
-    f.tilt=math.radians(roll)
-    k=1-.36*a                                          # the far eye gets this much narrower
-    cx=yaw*6.4;g=gap*(1-.16*a);cy=base+pitch*6.5       # everything slides toward where it looks, the eyes close up a little
-    lx,rx=cx-g/2,cx+g/2;D=drop*(1-.12*max(0,-pitch))
-    lw,rw=(k,1.06) if yaw<0 else ((1.06,k) if yaw>0 else (.95,1.05))
-    lh,rh=(.94,1.06) if yaw<0 else ((1.06,.94) if yaw>0 else (.96,1.05))
-    if yaw<0:lx+=.6
-    if yaw>0:rx-=.6
-    mx=cx+yaw*2.2                                      # the mouth is nearest the front of the face, so it travels furthest
-    for x,w,h in((lx,lw,lh),(rx,rw,rh)):
-        if eye=='egg':f.eye(x,cy,ew*w,eh*h,.12)
-        if eye=='heart':heart(f,x,cy,ew*1.32*w,ew*1.32*h)
-        if eye=='happy':f.happy(x,cy,ew*1.05*w,3.2*h,1,1.25)
-        if eye=='shut':f.shut(x,cy+1,ew*1.0*w,3.2*h,1,1.2)
-        if eye=='dot':f.eye(x,cy,ew*.8*w,eh*.72*h,.05)
-        if blush:
-            X,Y=f.at(x+(1.2 if x>cx else -1.2)*(1 if (x>cx)!=(yaw>0) or yaw==0 else .2),cy+7);X,Y=int(X),int(Y);q0=w<.9
-            for j,q in enumerate((2,4,4,2) if not q0 else (1,2,2,1)):
-                for i in range(-q,q):
-                    if f.inside[Y+j,X+i]:f.px[Y+j,X+i]=mix(f.fill,HEART,.42)
-    m=1-.18*a
-    if mouth=='smile':f.smile(mx,cy+D,mw*m,1.5)
-    if mouth=='egg':f.oh(mx,cy+D+.6,mw*.72*m,mh or mw*.9,.14)
-    if mouth=='bean':f.bean(mx,cy+D,mw*1.35*m,mw*.72,.9,1.9)
-    return f
-def heart(f,x,y,w,h):
+"""A turned head: the face lies on a rounded front, the head turns, and everything on it follows. Nothing is slid by hand."""
+from buddy import *
+YAW,PITCH,CAM=math.radians(18),math.radians(-7),2.3
+def P3(x,y,yaw=YAW,pitch=PITCH,fan=.78):
+    z=.5-.62*x*x-.42*y*y                      # the front bulges like a pillow
+    X=x*math.cos(yaw)+z*math.sin(yaw);Z=-x*math.sin(yaw)+z*math.cos(yaw)
+    Y=y*math.cos(pitch)+Z*math.sin(pitch);Z=-y*math.sin(pitch)+Z*math.cos(pitch);k=CAM/(CAM-Z+.5);X,Y=X*k,Y*k;return X,Y+(X-.13)*fan*(Y-.10)    # the lines open up like a fan towards the far side
+LEAN=math.radians(-3)
+def ROT(x,y):return x*math.cos(LEAN)-y*math.sin(LEAN),x*math.sin(LEAN)+y*math.cos(LEAN)
+def items(name):
+    ps,_,tall=parts(name,0,0);o=[]
+    for m,x,y,_ in ps:
+        c=P3(x,y);e=.02;f=lambda *q:P3(*q,fan=0);a=f(x+e,y);b=f(x,y+e);c0=f(x,y);J=np.array([[(a[0]-c0[0])/e,(b[0]-c0[0])/e],[(a[1]-c0[1])/e,(b[1]-c0[1])/e]]);o.append((m,c,J))
+    return o,ps,tall
+def turned_box(N,grow=0,n=4.6,bow=.035):
+    """a box with only the far edge bowed out a little"""
     P=[]
-    for i in range(120):
-        t=i/120*2*math.pi;P.append((w*.5*math.sin(t)**3,-h*.52*(.8125*math.cos(t)-.3125*math.cos(2*t)-.125*math.cos(3*t)-.0625*math.cos(4*t))))
-    f.put(f.poly(f.sat(x,y),P),HEART)
+    for i in range(400):
+        t=i/400*2*math.pi;c,q=math.cos(t),math.sin(t);x=.5*math.copysign(abs(c)**(2/n),c);y=.5*math.copysign(abs(q)**(2/n),q)
+        if x>0:x+=bow*(1-(2*y)**2)*(2*x)
+        X,Y=x*(1+2*grow),y*(1+2*grow)*(1-.085*(x+.5));P.append(ROT(X,Y))   # the far side is a little shorter
+    s=Shape(N);s.poly(P);return s.im
+def turned(name='calm',N=1700):
+    it,ps,tall=items(name);o=Image.new('RGB',(N,N),(18,18,22));o.paste(LINE,(0,0),turned_box(N));o.paste(FILL,(0,0),turned_box(N,-.036))
+    for i,(m,c,J) in enumerate(it):
+        if i==0:J=J@np.array([[.90,-.05],[0,1.0]]);c=(c[0]+.02,c[1])      # the near eye is an egg too, leaning the same way
+        if i==1:J=J@np.array([[1,-.05],[0,1]])
+        if i==2:a=math.radians(7);J=np.array([[math.cos(a),-math.sin(a)],[math.sin(a),math.cos(a)]])@J   # the smile follows the eye line
+        I=np.linalg.inv(J);h=S0/2;im=Image.fromarray((m*255).astype('uint8')).transform((S0,S0),0,(I[0,0],I[0,1],h-I[0,0]*h-I[0,1]*h,I[1,0],I[1,1],h-I[1,0]*h-I[1,1]*h),3)
+        c=ROT(*c);im=im.rotate(-math.degrees(LEAN),resample=3);o.paste(INK,(int(N/2+c[0]*Q-h),int(N/2+c[1]*Q-h)),im)
+    ye,ym=ps[0][2],ps[2][2];R=lambda a,b,n=24:[a+(b-a)*i/n for i in range(n+1)]
+    return o,dict(eye=[ROT(*P3(x,ye)) for x in R(-.42,.42)],mouth=[ROT(*P3(x,ym)) for x in R(-.42,.42)],brow=[ROT(*P3(x,-.2)) for x in R(-.42,.42)],mid=[ROT(*P3(0,y)) for y in R(-.47,.47)],items=[(c,J) for _,c,J in it])
 if __name__=='__main__':
-    C=[]
-    for p in(-1,0,.55):
-        for y in(-1,-.5,0,.5,1):C.append(head(y,p))
-    for r in(-14,14):C.append(head(.6 if r>0 else -.6,-.2,r))
-    C+= [head(-.8,-.5,-8,'egg','smile'),head(.8,-.9,6,'egg','egg'),head(-.7,-.7,-6,'heart','smile',blush=1),head(.7,-.3,8,'happy','bean',blush=1,drop=8.8),head(-.8,.5,-7,'shut','smile',drop=6.5),head(.7,-.7,-8,'happy','egg',drop=9.5,mw=9.5,blush=1),head(.5,0,0,'egg','smile'),head(1,.2,0,'dot','smile')]
-    o=Image.new('RGB',(5*300,5*310),(18,18,18))
-    for i,f in enumerate(C):
-        a=f.im(4);o.paste(a,(i%5*300+(300-a.width)//2,i//5*310))
-    o.save('turn-test.png')
+    o,g=turned();d=ImageDraw.Draw(o)
+    for k in('brow','eye','mouth','mid'):d.line([(850+x*Q,850+y*Q) for x,y in g[k]],fill=(120,240,140),width=7)
+    a=turned()[0];S=Image.new('RGB',(1800,600));S.paste(smooth('calm',.8,0,600),(0,0));S.paste(a.resize((600,600),1),(600,0));S.paste(o.resize((600,600),1),(1200,0));S.save('/tmp/buddy-turn.png');print([(np.round(c,3),np.round(J,2).tolist()) for c,J in g['items']])
