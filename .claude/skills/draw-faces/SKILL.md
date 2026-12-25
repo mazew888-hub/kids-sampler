@@ -39,8 +39,8 @@ Open `turn.png`. Asher, 24 Dec 2026: "we have asymmetry in the eyes, but it stil
 Open `range.png`: not enough, right, too far. These come from Asher's verdicts on 24 Dec 2026, measured on the exact faces. "The eye gap" is from the middle of one eye to the middle of the other.
 1. **Keep the box.** Rounder bodies look "like a water droplet".
 2. **Eyes and mouth come together, but never on one line.** With an open mouth, its middle sits 0.35 to 0.5 of the eye gap below the eyes' middle. 0.63 was "not enough", 0.21 "too far"; "No way!", at 0.44, was "feeling pretty good". A small smile can sit a little higher.
-3. **Not too low.** Keep the middle of the whole face between 0.45 and 0.58 of the way down the head. At 0.66 it was "pushing too low". Love and surprise go higher.
-4. **Open mouths are one plain egg or bean.** Heart shapes, square corners and little ears end up "breaking the face".
+3. **Height carries the mood.** Asher agreed on 24 Dec 2026: cheering pushes the face up, sad or squirmy lets it sink, so there is no single right spot. Eyes and mouth still move as one group. Calm faces stay near the middle: "Unbothered" sat two thirds of the way down and was "pushing too low", our reading being that nothing in its mood asked for it.
+4. **Big feelings live in the eyes. The mouth stays small and simple.** Asher: "The mouth is simple." Open mouths are one plain egg or bean. Heart shapes, square corners and little ears end up "breaking the face".
 5. **Closed eyes need a clue.** Closed eyes with a small round mouth read as asleep, even when the buddy is humming.
 6. **Sunglasses may be dropped.** Even the simple ones look "cheap" to Asher so far. Don't add them unless Asher asks.
 
