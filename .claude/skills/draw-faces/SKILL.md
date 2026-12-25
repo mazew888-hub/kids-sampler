@@ -5,7 +5,7 @@ description: Draw or judge a buddy's face with an illustrator's eye. Use before 
 
 # Drawing faces on model
 
-Open all five pages in `sheet/` first. They are blue's model sheet: the face, the eyes, the mouth, draw-overs, and six feelings. Asher on the six feelings, 24 Dec 2026: "on a great track!" That is encouragement, not final approval.
+Open all five pages in `sheet/` first. They are blue's model sheet: the face, the eyes, the mouth, draw-overs, and six feelings. Asher on the six feelings, 24 Dec 2026: "on a great track!" That is encouragement, not final approval. Later that evening Asher picked the mouths: set B, "big and wide".
 
 Asher on why this exists: "the first thing day one is you get model sheets. So that you understand what's on model and what's off model." And: "a model sheet isn't just these are the expressions. It's also the this is what it is and why. And this is where it breaks down and why."
 
@@ -25,19 +25,19 @@ The eye gap is from the middle of one eye to the middle of the other.
 4. **Eyes wide apart:** almost half the box.
 5. **The mouth hangs from the eye line, close.** Its distance is set by the feeling. Across the references it varies by only one hundredth of the eye gap, so don't adjust it by feel. Tilt the head and the mouth swings with the eyes.
 6. **Height carries the mood.** Cheering rides up, sad sinks well below the middle, calm sits in it.
-7. **Only one thing is big.** Big eyes with a small mouth, or dot eyes with a huge one. Wow is the exception.
+7. **Only one thing is big.** Big open eyes with a small mouth, or small folded eyes with a big laugh. Wow is the exception.
 8. **Squeezed eyes are a tight angle,** about 45 degrees, pointing in. Round ends, sharp only where the lines meet.
-9. **Round shapes, one straight edge.** The flat top of a laugh gives the curves something to push against.
+9. **Laughs are big and wide.** Two thirds of the eye gap, a round belly, and a top edge that sags a little between raised ends. Narrower is a polite ha, a flat top is a slice of melon.
 10. **The mouth line is lighter than the eyes.** How light is open: the references run about half our weight, and Asher said ours needn't be lighter.
 11. **Keep the box.** It can warp with the mood, one edge at a time. Rounder bodies look "like a water droplet".
 
 | Feeling | Eye gap (of box width) | Eyes | Eye line (from top) | Drop to mouth (of gap) | Mouth, wide x tall (of gap) |
 |---|---|---|---|---|---|
-| Calm | .46 | round, .13 of box | .51 | .32 | smile, .36 x .18, one end lifted |
-| Cheering | .47 | dome with a shallow bite | .44 | .43 | solid, flat top, .48 x .50 |
-| Laughing hard | .43 | tight points | .41 | .42 | solid soft heart, .46 x .39 |
+| Calm | .46 | round, .13 of box | .51 | .32 | smile, .51 x .24, one end lifted |
+| Cheering | .47 | dome with a shallow bite | .44 | .43 | solid wide bowl, sagging top, .68 x .39 |
+| Laughing hard | .43 | tight points | .41 | .42 | solid wide bowl, sagging top, .68 x .37 |
 | Wow | .42 | tall ovals, .18 of box | .41 | .47 | solid egg, fat end down, .44 x .60 |
-| Cross | .46 | round, top shaved at a gentle slant | .43 | .14 | small arch, .22 x .12 |
+| Cross | .46 | round, top shaved at a gentle slant | .43 | .14 | arch, .40 x .15 |
 | Sad | .47 | dome, flat underneath | .62 | .26 | small wobble, .33 x .09 |
 
 `buddy.py` draws these. `turn.py` draws the turned head.

@@ -39,14 +39,18 @@ def spline(P,closed=False,n=14):               # one smooth line through the poi
 T=.029                                        # mouth line. The references are about half this
 def mouth(kind,T=T):
     s=Shape(S0);sc=lambda P,k:[(x*k,y*k) for x,y in P]
-    if kind=='smile':s.line(spline(sc([(-32,2),(-20,11),(-5,14.5),(11,10.5),(24,-1),(32,-14)],.00222)),T);return s.soft(.001)
-    if kind=='frown':s.line(spline([(-.036,.018),(-.029,-.001),(-.016,-.013),(0,-.017),(.016,-.013),(.029,-.001),(.036,.018)]),T*.9);return s.soft(.001)
+    if kind=='smile':s.line(spline([(-.104,-.006),(-.078,.024),(-.040,.041),(.004,.043),(.046,.029),(.080,-.002),(.103,-.042)]),T);return s.soft(.001)
+    if kind=='frown':s.line(spline([(-.077,.024),(-.055,.001),(-.027,-.014),(.002,-.018),(.031,-.014),(.058,.000),(.078,.021)]),T*.95);return s.soft(.001)
     if kind=='wave':s.line(spline([(-.064,.011),(-.051,-.005),(-.030,-.009),(-.012,.001),(.002,.003),(.016,-.007),(.034,-.009),(.051,-.001),(.064,.013)]),T*.8);return s.soft(.001)
     if kind=='egg':s.poly([(.0925*math.cos(t/60*math.pi)*(1+.10*math.sin(t/60*math.pi)),.125*math.sin(t/60*math.pi)) for t in range(120)]);return s.soft(.001)
-    if kind=='shield':s.poly(sc([(-50,-41),(0,-46),(47,-50)]+spline([(47,-50),(50,-20),(44,14),(31,38),(18,48),(3,48),(-12,39),(-27,22),(-41,-8),(-50,-41)]),.00238));return s.soft(.011)
-    if kind=='grin':s.poly(sc(spline([(0,-19),(12,-27),(26,-37),(39,-36),(45,-20),(39,8),(23,31),(0,40),(-23,31),(-39,8),(-45,-20),(-39,-36),(-26,-37),(-12,-27)],True),.00217));return s.soft(.005)
+    if kind=='shield':s.poly(bowl(.322,.186,.026,.010));return s.soft(.009)
+    if kind=='grin':s.poly(bowl(.296,.160,.030,.006));return s.soft(.009)
+def bowl(w,h,sag,lean):                        # open laugh: the top edge sags between two raised ends, the belly is round, its weight a touch to one side
+    n=60;top=[(w/2*u,-h/2+sag*(1-abs(u)**2.2)) for u in[i/n*2-1 for i in range(n+1)]]
+    bot=[(w/2*math.copysign(abs(math.cos(t))**.95,math.cos(t))+lean*math.sin(t),-h/2+h*math.sin(t)**.95) for t in[i/n*math.pi for i in range(n+1)]]
+    return top+bot
 # feeling: eyes, mouth, eye gap, eye line from the top, mouth drop (share of the gap), mouth sideways (share of the gap), tilt, height of the box
-R={'calm':('round','smile',.46,.51,.32,.07,0,1),'cheer':('cheer','shield',.47,.44,.43,.01,12,1),'squeeze':('squeeze','grin',.43,.41,.42,.01,-5,1),
+R={'calm':('round','smile',.46,.51,.32,.03,0,1),'cheer':('cheer','shield',.47,.44,.43,.01,12,1),'squeeze':('squeeze','grin',.43,.41,.42,.01,-5,1),
 'wow':('wow','egg',.42,.41,.47,0,-2,1.05),'cross':('cross','frown',.46,.43,.14,0,1,1),'sad':('sad','wave',.47,.62,.26,0,0,.93)}
 # looking to one side: the whole face slides .17 of the box, the gap closes to .72, the far eye is half as wide and just as tall
 def parts(name,look=0,tilt=None):
