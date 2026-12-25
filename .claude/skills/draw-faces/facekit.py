@@ -21,17 +21,17 @@ def tidy(m):
       n=m.sum(1-ax);i=np.nonzero(n)[0]
       if len(i)<4:continue
       for a,b in((i[0],i[1]),(i[-1],i[-2])):
-        if n[a]<=2 and n[b]-n[a]>=2:
+        if (n[a]<=2 and n[b]-n[a]>=2):
           if ax==0:m[a]=False
           else:m[:,a]=False
   return m
 class Face:
-  def __init__(s,color='blue',N=40,lean=0,st=0,pad=6):
+  def __init__(s,color='blue',N=40,lean=0,st=0,pad=6,soft=4.6):
     s.N,s.pad=N,pad;s.u=N/40;pad=int(pad*s.u);s.W=N+2*pad;s.H=int(N*1.12)+2*pad;s.col,s.deep=PAL[color];s.fill=mix(s.deep,s.col,.18)
     s.px=np.zeros((s.H,s.W,3),np.uint8);s.px[:]=(18,18,18);s.a=math.radians(lean);s.cx=s.W/2;s.cy=s.H/2;s.tilt=s.a
     hw,hh=N/2*(1-.7*st),N/2*(1+st);pts=[]
     for i in range(240):
-      t=i/240*2*math.pi;c,q=math.cos(t),math.sin(t);e=2/4.6
+      t=i/240*2*math.pi;c,q=math.cos(t),math.sin(t);e=2/soft
       pts.append((hw*math.copysign(abs(c)**e,c),hh*math.copysign(abs(q)**e,q)))
     b=s.body_poly(pts)
     s.body=b;l=[b]
@@ -41,6 +41,7 @@ class Face:
       s.px[ring]=line if d<2 else mix(s.fill,s.col,[.24,.24,.16,.16,.08,.08][d-2])
     s.px[l[8]]=s.fill;s.inside=l[2]
   # --- measuring. A part is placed on the tilted face, then drawn upright, so no part is ever sheared by the dots
+  def sat(s,x,y):o=s.at(x,y);return int(o[0]),int(o[1])+.5      # squarely on the dots: keeps small curves even on both sides
   def at(s,x,y):
     a=s.tilt;X=s.cx+(x*math.cos(a)-y*math.sin(a))*s.u;Y=s.cy+(x*math.sin(a)+y*math.cos(a))*s.u;return round(X*2)/2,round(Y*2)/2
   def _img(s):im=Image.new('L',(s.W*S,s.H*S));return im,ImageDraw.Draw(im)
@@ -64,13 +65,13 @@ class Face:
     return tidy(s._dots(im))
   def put(s,m,c):s.px[m&s.inside]=c
   # --- eyes
-  def eye(s,x,y,w,h,taper=.14,rot=0,c=INK):s.put(s.egg(s.at(x,y),0,0,w,h,taper,rot),c)
+  def eye(s,x,y,w,h,taper=.14,rot=0,c=INK):s.put(s.egg(s.sat(x,y),0,0,w,h,taper,rot),c)
   def lidded(s,x,y,w,h,lid,slope=0,taper=.1,bow=.5):
     """an egg with a soft lid over it: lid = share hidden, slope = how much the outer end drops, bow = curve of the lid"""
     o=s.at(x,y);e=s.egg(o,0,0,w,h,taper);yy=-h/2+h*lid;k=slope*(1 if x>0 else -1);L=[(w*(i/10-1),yy+k*(i/10-1)-bow*(1-(i/10-1)**2*4)) for i in range(21)]
     s.put(e&s.poly(o,L+[(w,h),(-w,h)]),INK)
-  def happy(s,x,y,w,h,t=.95,mid=1.3):s.put(s.stroke(s.at(x,y),[(-w/2,h/2),(0,-h*1.5),(w/2,h/2)],t,mid),INK)
-  def shut(s,x,y,w,h,t=.9,mid=1.2):s.put(s.stroke(s.at(x,y),[(-w/2,-h/2),(0,h*1.5),(w/2,-h/2)],t,mid),INK)
+  def happy(s,x,y,w,h,t=.95,mid=1.3):s.put(s.stroke(s.sat(x,y),[(-w/2,h/2),(0,-h*1.5),(w/2,h/2)],t,mid),INK)
+  def shut(s,x,y,w,h,t=.9,mid=1.2):s.put(s.stroke(s.sat(x,y),[(-w/2,-h/2),(0,h*1.5),(w/2,-h/2)],t,mid),INK)
   def squeeze(s,x,y,w,h,inward=True,t=1.1):
     k=(1 if x<0 else -1)*(1 if inward else -1);o=s.at(x,y)
     s.put(s.stroke(o,[(-k*w/2,-h/2),(k*w*.12,-h*.3),(k*w/2,0)],t)|s.stroke(o,[(-k*w/2,h/2),(k*w*.12,h*.3),(k*w/2,0)],t),INK)
@@ -85,16 +86,18 @@ class Face:
       t=i/80*2*math.pi;c,q=math.cos(t),math.sin(t);P.append((w/2*math.copysign(abs(c)**2.6,c),w/2*math.copysign(abs(q)**2.6,q)))
     s.put(s.poly(s.at(x,y),P),(255,214,92))
   # --- mouths
-  def smile(s,x,y,w,d,t=.9,mid=1.15,skew=0):s.put(s.stroke(s.at(x,y),[(-w/2,skew),(0,d*2),(w/2,-skew)],t,mid),INK)
+  def smile(s,x,y,w,d,t=.9,mid=1.15,skew=0):
+    o=s.sat(x,y)
+    s.put(s.stroke(o,[(-w/2,skew),(0,d*2),(w/2,-skew)],t,mid),INK)
   def _mouth(s,inner,outer,tongue):
     s.put(outer,INK);s.put(inner,mix(s.deep,(8,4,24),.6))
     if tongue is not None:s.put(tongue&inner,mix(s.col,(255,255,255),.12))
   def bean(s,x,y,w,open,sag=1.2,r=1.5,tongue=True,rim=1.2,skew=0):
     """an open smile: a bean, fat in the middle, round ends, the top lip bowed down by sag"""
     rm=open/2;d=sag+rm-r;o=s.at(x,y);P=[(-w/2+r,skew),(0,d*2),(w/2-r,-skew)];bot=d+rm
-    s._mouth(s.stroke(o,P,r,rm),s.stroke(o,P,r,rm,rim),s.egg(o,0,bot+open*.06,w*.6,open*.98,0) if tongue else None)
+    s._mouth(s.stroke(o,P,r,rm),s.stroke(o,P,r,rm,rim),s.egg(o,0,bot+open*.1,w*.56,open*1.15,0) if tongue else None)
   def oh(s,x,y,w,h,taper=.14,rot=0,tongue=True,rim=1.2):
-    o=s.at(x,y);s._mouth(s.egg(o,0,0,w,h,taper,rot),s.egg(o,0,0,w+2*rim,h+2*rim,taper,rot),s.egg(o,0,h*.5,w*.72,h*.62,0) if tongue else None)
+    o=s.at(x,y);s._mouth(s.egg(o,0,0,w,h,taper,rot),s.egg(o,0,0,w+2*rim,h+2*rim,taper,rot),s.egg(o,0,h*.52,w*.7,h*.84,0) if tongue else None)
   def lick(s,x,y,w,l,skew=0):
     """a tongue poking out: grows out of the mouth, bows down, round end"""
     s.put(s.stroke(s.at(x,y),[(0,0),(skew*.3,l/2),(skew,l-w/2)],w/2*.94,w/2),mix(s.col,(255,255,255),.12))
