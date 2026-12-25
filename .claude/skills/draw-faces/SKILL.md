@@ -16,7 +16,7 @@ A line can be unbroken and the face still badly drawn. "Is anything broken?" is 
 4. **Squeezed eyes point in,** `> <`. Never out.
 5. **A mouth is an egg or a bean.** Round corners, the top lip bows. No half circle with a hard flat cut, no little square.
 6. **A tongue is a soft bump** in the buddy's own colour. It grows from the mouth, bows on top and has a round tip. No flat top, no side lines, never floating.
-7. **Glasses are one object.** The eyes simply turn into sunglasses: one flat, solid shape in the eye colour, lenses and bridge on one level line. No two-tone lenses inside a frame. Asher on those, 24 Dec 2026: "really bad... just turn the eyes into sunglasses or something, make it simple."
+7. **Glasses are one object.** The eyes simply turn into sunglasses: one flat, solid shape in the eye colour, lenses and bridge on one level line. No two-tone lenses inside a frame. See also "Sunglasses may be dropped" below. Asher on those, 24 Dec 2026: "really bad... just turn the eyes into sunglasses or something, make it simple."
 8. **Mixing feelings is fine, on purpose.** Give the mix a name and a reason. If the parts tell different stories, take one away.
 
 And for the whole face:
@@ -25,17 +25,28 @@ And for the whole face:
 - On the dots: a curve's steps grow, then shrink evenly. No kinks, no lone dots. Draw parts upright and show a tilt by where they sit.
 - Symmetry is right only when stillness is the point.
 
-## Making them cute
-Open `cute.png`: each change alone, less cute beside cuter. Sizes are measured from the middle of one eye to the middle of the other ("the eye gap"). They are starting points for the eye, not laws. Asher has not approved them yet.
-1. **Eyes apart.** Eye gap about 2.5 eye widths or more. Our model sheet had 1.7 to 2.1; most of the pins have 2.4 to 4.
-2. **Mouth tucked up between the eyes.** Its middle sits about a quarter to a third of the eye gap below the eyes' middle. Ours hung at half to a whole gap. Wide eyes make the room, so the mouth still never touches them.
-3. **Small mouth.** About one eye wide. For a big feeling, open it taller before wider.
-4. **The face sits low,** with a big forehead. Go high only when the feeling needs it.
-5. **Short and round body.** A little wider than tall, soft corners. A stretch is a moment, not the resting shape.
-6. **Fat lines.** Closed eyes and smiles are thick enough to hug.
-7. **Soft blush.** A dim round puff just below and outside the eye, never a bright bar.
+## Turn the face
+Open `turn.png`. Asher, 24 Dec 2026: "we have asymmetry in the eyes, but it still looks like the face is very flat on." One big eye with the face left in the middle is uneven, not turned. Every face looks somewhere.
+1. **Slide the whole face** toward where it looks: eyes, mouth and blush together, about a tenth of the head's width. Leave a clear strip of the buddy's colour outside the far eye.
+2. **The far eye gets thinner,** about three quarters to four fifths as wide, and a touch shorter. The near eye is the big one.
+3. **The mouth travels a little further** than the eyes, because it is at the front of the face.
+4. **Tilt the head with it,** 5 to 9 degrees. The far eye ends up lower or higher, and the mouth follows.
+5. **Keep it gentle.** A hard turn reads as a sticker slid sideways.
 
-Eye size is Asher's choice and still open: dots, middle or huge. Two ideas pull against each other here, so don't overdo either: bigger eyes look more like a baby, but eyes that fill the head leave no room to be apart.
+`turn.py` draws this: `head(yaw, pitch, roll, eye, mouth)`. Stay within 0.6 of yaw.
+
+## Making them cute, without overdoing it
+Open `range.png`: not enough, right, too far. These come from Asher's verdicts on 24 Dec 2026, measured on the exact faces. "The eye gap" is from the middle of one eye to the middle of the other.
+1. **Keep the box.** Rounder bodies look "like a water droplet".
+2. **Eyes and mouth come together, but never on one line.** With an open mouth, its middle sits 0.35 to 0.5 of the eye gap below the eyes' middle. 0.63 was "not enough", 0.21 "too far"; "No way!", at 0.44, was "feeling pretty good". A small smile can sit a little higher.
+3. **Not too low.** Keep the middle of the whole face between 0.45 and 0.58 of the way down the head. At 0.66 it was "pushing too low". Love and surprise go higher.
+4. **Open mouths are one plain egg or bean.** Heart shapes, square corners and little ears end up "breaking the face".
+5. **Closed eyes need a clue.** Closed eyes with a small round mouth read as asleep, even when the buddy is humming.
+6. **Sunglasses may be dropped.** Even the simple ones look "cheap" to Asher so far. Don't add them unless Asher asks.
+
+Still ours, not Asher's: eyes about 2 to 2.7 eye widths apart, a small mouth about one eye wide, fat lines for closed eyes, blush as a dim round puff. Eye size is open.
+
+Learn from the reference, not only from numbers. Asher: "I don't think we're extracting enough from our reference." Before drawing, name one thing the pin does that ours doesn't, then draw that.
 
 ## To draw
 1. Put the approved art and one of Asher's own references beside your work (see below).
@@ -69,4 +80,5 @@ Asher's notes of 24 Dec 2026 come first: all eight lessons start from them. Supp
 - Babyish faces rated cuter in a study of altered baby photos: wider face, bigger forehead and eyes, smaller nose and mouth: https://pmc.ncbi.nlm.nih.gov/articles/PMC3260535
 - Eyes low and far apart, small mouth not too far from the eyes, round soft outlines: https://design.tutsplus.com/articles/the-elements-of-cute-character-design--vector-3533
 - Ovals and eggs, not perfect circles; tiny moves of a feature change everything: https://www.creativebloq.com/character-design/10-tips-kawaii-character-design-514833
-- The spacing numbers are ours, measured on 19 of Asher's face pins and on blue's model sheet of 24 Dec 2026. About half of those pins look like one artist's set, so treat them as a strong hint.
+- Spacing and height: measured on Asher's face pins and on the blues Asher judged on 24 Dec 2026.
+- Turning: the cat Asher called "a real target for look and feel" (face pushed a sixth of the head sideways, far eye three quarters as wide), and three tilted or turned face pins. The five turning rules are our reading of them.
