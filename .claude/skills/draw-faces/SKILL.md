@@ -5,12 +5,14 @@ description: Draw or judge a buddy's face with an illustrator's eye. Use before 
 
 # Drawing faces on model
 
+**Appeal first. Don't overthink it.** Asher, 24 Dec 2026, on all eight buddies with the wide mouths: "They look good no overthinking this part appeal first". If a face is appealing and reads at a glance, it's done. The rules below serve that and never outrank it. Don't send a face back over a measurement alone.
+
 Open all five pages in `sheet/` first. They are blue's model sheet: the face, the eyes, the mouth, draw-overs, and six feelings. Asher on the six feelings, 24 Dec 2026: "on a great track!" That is encouragement, not final approval. Later that evening Asher picked the mouths: set B, "big and wide".
 
 Asher on why this exists: "the first thing day one is you get model sheets. So that you understand what's on model and what's off model." And: "a model sheet isn't just these are the expressions. It's also the this is what it is and why. And this is where it breaks down and why."
 
 ## The order. Don't skip a step
-1. **Who is it?** One line on who the character is. Every rule comes from that. Blue's line is Asher's to write and is still open. Don't invent it.
+1. **Who is it?** One line on who the character is. Every rule comes from that. Keep it light. No buddy has a set personality yet, and that's fine: don't invent one, and don't hold up drawing or ask Asher again for it.
 2. **Read the references.** Draw construction lines over the pictures themselves: the line the eyes sit on, eye size and spacing, the drop to the mouth, line weights, angles. Write down what every reference shares and how much it varies. Measure, don't remember.
 3. **Write the sheet.** Each rule gets a reason, and the same pose twice: right, and wrong by one small change, with a guide line on top.
 4. **Asher sees the sheet** before a set of faces is drawn from it.
