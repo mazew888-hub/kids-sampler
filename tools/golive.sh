@@ -28,7 +28,10 @@ for i in $(seq 1 40); do
   fi
   sleep 6
 done
-[ "${ST:-}" = "success" ] || { echo "FAIL: $SHORT not published after 4 minutes"; exit 1; }
+# GitHub can start its build a second too early and publish the commit before this
+# one again (it did for v73). main is right, but the site still shows the old app.
+# The next commit pushed to main puts it right.
+[ "${ST:-}" = "success" ] || { echo "FAIL: $SHORT not published after 4 minutes; newest published is $(gh api "repos/$REPO/deployments?per_page=1" --jq '.[0].sha[:7]')"; exit 1; }
 
 echo "4/4 newest published commit must be $SHORT"
 NEWEST=$(gh api "repos/$REPO/deployments?per_page=1" --jq '.[0].sha')
