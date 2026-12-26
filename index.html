@@ -85,7 +85,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>/* 19 Dec: with ?perf the build number shows bottom-left, so we know exactly which version the iPad is running */
-try{if(/[?&]perf\b/.test(location.search)){const d=document.createElement('div');d.textContent='v74';d.style.cssText='position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:2147483647;font:11px monospace;color:#9F9;opacity:.8;pointer-events:none';addEventListener('load',()=>{document.documentElement.appendChild(d);const bt=document.getElementById('boot');if(bt)bt.appendChild(d.cloneNode(true))})}}catch(e){}</script>
+try{if(/[?&]perf\b/.test(location.search)){const d=document.createElement('div');d.textContent='v75';d.style.cssText='position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:2147483647;font:11px monospace;color:#9F9;opacity:.8;pointer-events:none';addEventListener('load',()=>{document.documentElement.appendChild(d);const bt=document.getElementById('boot');if(bt)bt.appendChild(d.cloneNode(true))})}}catch(e){}</script>
 </head>
 <body>
 <!-- 18 Dec 01:23: the old cream "Echo Pop" splash is deleted (it flashed before the CRT start screen) -->
@@ -1974,7 +1974,13 @@ MODES.push(...(window.LEVELS||[]).map(([id,n])=>({id,e:'',n,d:''})));</script>
 const NEWP={drums:'drums.html',copy:'jam.html',beats:'beats.html',blocks:'toys/song.html',bend:'toys/bend.html',...Object.fromEntries((window.LEVELS||[]).map(([id,,u])=>[id,u]))};   // levels/: rough prototypes for play-testing (26 Dec)
 /* the new Piano, Paint and Beats draw with WebGL 2. An iPad too old for that keeps the old ones */
 (()=>{let g=null;try{const c=document.createElement('canvas');c.width=c.height=1;g=c.getContext('webgl2')}catch(e){}if(g){NEWP.piano='toys/piano.html';NEWP.paint='toys/paint.html';NEWP.beats='toys/planet.html';const x=g.getExtension('WEBGL_lose_context');x&&x.loseContext()}})();
-function newPage(t){const f=document.getElementById('np');if(!f)return;const u=NEWP[t];
+/* An iPhone or iPad only wakes a sound engine inside a finished tap. The levels with an engine of their own used to make it on the first touch,
+   so a finger held down played nothing. Now the tap on the tile makes it, here, and the level picks it up already awake (26 Dec) */
+let lvReady=null,lvUsed=null;const lvShut=c=>{if(c&&c.state!=='closed')try{c.close().catch(()=>{});c.suspend=c.resume=()=>Promise.resolve()}catch(e){}};   // a level on its way out may still ask it to pause
+function levelSound(id){const u=NEWP[id];lvShut(lvReady);lvReady=null;if(!u||!/^(levels\/|jam\.|drums\.)/.test(u))return;
+  try{const A=(window.AudioContext||window.webkitAudioContext).prototype.constructor;try{lvReady=new A({latencyHint:'interactive'})}catch(e){lvReady=new A()}lvReady.resume().catch(()=>{})}catch(e){lvReady=null}}
+function takeLevelSound(){const c=lvReady;lvReady=null;if(!c||c.state==='closed')return null;return lvUsed=c}
+function newPage(t){const f=document.getElementById('np');if(!f)return;const u=NEWP[t];if(!u||!f.src.endsWith(u)){lvShut(lvUsed);lvUsed=null}
   if(u){try{stopTransport()}catch(e){}if(!f.src.endsWith(u))f.src=u;f.style.display='block';document.body.classList.add('np-on')}else{document.body.classList.remove('np-on');if(f.style.display!=='none'){f.style.display='none';f.src='about:blank'}}}
 /* the app underneath is hidden while a new page is up: drawing it cost Drums ~2/3 of its frame rate */
 function newPageChannels(){[...document.body.children].forEach(x=>{const z=getComputedStyle(x).zIndex;if(z==='70'||z==='80')x.classList.add('npkeep')});try{CRTGUIDE.open()}catch(e){}}   /* the Channels screen sits above the page (z 70/80 vs 60) */

@@ -7,13 +7,14 @@
   var word=(P&&P.MENU_WORD)||'LEVELS',made=[],held=[],up=false,failed=false,tag=document.currentScript,needs=tag&&tag.getAttribute('data-needs')||'';
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}   // the silent switch must not mute it
   var C=window.AudioContext||window.webkitAudioContext;
-  if(C){var A=function(o){var c=o?new C(o):new C();made.push(c);return c};A.prototype=C.prototype;window.AudioContext=window.webkitAudioContext=A}
+  if(C){var A=function(o){var c=null;if(P&&P.takeLevelSound&&!(o&&o.sampleRate))c=P.takeLevelSound();   // the tap on this level's tile already woke an engine for it
+    if(!c)c=o?new C(o):new C();made.push(c);return c};A.prototype=C.prototype;window.AudioContext=window.webkitAudioContext=A}
   function hold(){up=true;held=made.filter(function(c){return c.state==='running'});held.forEach(function(c){c.suspend()});own('pause')}
   function own(k){var t=window.echoPlay||window.marbleRun;if(t&&t[k])try{t[k]()}catch(e){}}   // the instruments and the marble run also let go of held notes
   window.levelBack=function(){up=false;held.forEach(function(c){c.resume()});held=[];own('resume')};   // the menu was closed without picking anything
   function menu(){if(up)return;hold();setTimeout(function(){if(P)P.newPageChannels();else window.levelBack()},0)}
   window.levelMenu=menu;
-  addEventListener('pagehide',function(){made.forEach(function(c){try{c.close()}catch(e){}});made=[];
+  addEventListener('pagehide',function(){made.forEach(function(c){try{if(c.state!=='closed')c.close()}catch(e){}});made=[];
     [].forEach.call(document.querySelectorAll('canvas'),function(c){var g=null;try{g=c.getContext('webgl2')||c.getContext('webgl')}catch(e){}if(g){var x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}c.width=c.height=1})});
   function start(){
     var st=document.createElement('style');

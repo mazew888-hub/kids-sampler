@@ -70,7 +70,7 @@ const back=()=>{try{const w=document.getElementById('np').contentWindow;w.levelB
 function closeG(){tone(1400,700,.06,.06,'square');sw.style.display='none';try{CRT.sync()}catch(e){}
   const a=el.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.985)'}],{duration:170,easing:'ease-in'});a.onfinish=()=>{el.classList.add('hide');back()}}
 // the old TV switching off and on into the picked channel
-function switchTo(id,tileEl){if(id===cur){closeG();return}tone(320,60,.28,.18,'sawtooth');noise(.25,.06,4000);
+function switchTo(id,tileEl){if(id===cur){closeG();return}try{levelSound(id)}catch(e){}tone(320,60,.28,.18,'sawtooth');noise(.25,.06,4000);
   if(tileEl)tileEl.animate([{transform:'scale(1)'},{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:120,transformOrigin:'center'});
   coverClose(()=>{el.classList.add('hide');if(id!==cur)show(id);try{CRT.sync()}catch(e){}
     setTimeout(()=>{tone(80,140,.35,.12,'sine');noise(.2,.04,7000);coverOpen()},120)})}

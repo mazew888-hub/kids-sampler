@@ -49,7 +49,7 @@ const ENV=[0,1,2,3].map(i=>{const n=28,a=[];for(let k=0;k<n;k++){const x=k/(n-1)
   else if(i===2)v=Math.exp(-x*5);                                    // a sharp clap
   else v=(x<.45?Math.sin(x/.45*Math.PI):.7*Math.sin((x-.45)/.55*Math.PI));  // 'hel-lo'
   a.push(Math.max(.04,v))}return a});
-let ac=null;function A(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)()}if(ac.state==='suspended')ac.resume();return ac}
+let ac=null;function A(){if(!ac){try{ac=parent!==window&&parent.takeLevelSound()}catch(e){}ac=ac||new (window.AudioContext||window.webkitAudioContext)()}if(ac.state==='suspended')ac.resume();return ac}
 function pluck(i,vol=1,oct=1){if(!ac)return;const a=ac,t=a.currentTime,o=a.createOscillator(),o2=a.createOscillator(),gn=a.createGain(),f=a.createBiquadFilter();
   o.type='triangle';o2.type='square';o.frequency.value=NOTE[i]*oct;o2.frequency.value=NOTE[i]*2*oct;f.type='lowpass';f.frequency.setValueAtTime(3000,t);f.frequency.exponentialRampToValueAtTime(500,t+.4);
   const g2=a.createGain();g2.gain.value=.1;o2.connect(g2);g2.connect(f);o.connect(f);f.connect(gn);gn.connect(earOut(a));
