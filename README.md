@@ -23,6 +23,9 @@ All instrument sounds are used under [Creative Commons Attribution 3.0](https://
 Notes are stored as `sounds/<instrument>/<midi>.mp3` (listed in `sounds/notes.json`); the app
 pitch-shifts to the notes in between.
 
+`toys/planet.html` is Beats (hills and a planet); `beats.html` is the older Beats, kept for iPads without WebGL 2.
+Taken off the menu 26 Dec 2026 as repeats, kept here: `toys/marble.html`, `toys/beats.html`. The other repeats are in git history (v71).
+
 `levels/` holds the play-test levels: rough, self-contained pages, each with its own ear guard, listed in `levels/list.js`
 (which also holds the one word the menu is called by). Their sounds and licences are in `levels/CREDITS.txt`.
 

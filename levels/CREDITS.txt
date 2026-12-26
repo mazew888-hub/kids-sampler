@@ -3,6 +3,7 @@ Sounds in the play-test levels
 - shapes/sounds, and the piano in radio/sounds: Salamander Grand Piano by Alexander Holm, CC BY 3.0. Shortened.
 - radio/sounds: short loops made for this app from its own instrument recordings above.
 - Drums, snaps, plucks and the buddies' stand-in voices are made in code.
+- bigger/sounds (the theremin's choir): FluidR3 GM soundfont by Frank Wen, CC BY 3.0.
 - play/ (bass, kalimba, handbells from tubular bells, xylophone): FluidR3 GM soundfont by Frank Wen, CC BY 3.0, via midi-js-soundfonts.
 - play/sounds/h10 to h32 (hand drums): djembe recordings by Jim Harney, circAfrique (www.circAfrique.com), from the circAfrique v4 drumkit for Hydrogen, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Trimmed and re-encoded; these nine files stay under that same licence.
 - Omnichord, drum pads, synth, theremin and ocarina are made in code. The tune in Handbells is Twinkle Twinkle Little Star, traditional.
