@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Snap</title><script src="../shim.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#17161a;--ink:#f8ead2;--dim:#c3b49c;--gold:#f6b41c;--blue:#3ba7d3}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"League Spartan",sans-serif;font-weight:900;line-height:1.04;margin:0;text-wrap:balance}h1{font-size:clamp(23px,4.4vw,44px)}h2{font-size:clamp(25px,3.6vw,36px)}
+section{padding:clamp(18px,3vw,44px) max(4vw,16px)}section>div{max-width:1040px;margin:auto}p{margin:10px 0 0;max-width:64ch}
+button{font:900 18px/1 "League Spartan",sans-serif;min-height:46px;padding:12px 16px 9px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#tabs{display:flex;gap:8px;margin:12px 0}#tabs button{flex:1}#tabs [aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+#c{display:block;width:100%;height:min(68vh,700px);height:min(68svh,700px);background:#1a0d2b;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
+#say{min-height:3em;margin:10px 0;font-weight:700;color:var(--gold)}#btns{display:flex;flex-wrap:wrap;gap:8px}
+.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;margin-top:22px}.refs figure{margin:0}.refs img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover}.refs figcaption{margin-top:10px;color:var(--dim)}
+dl{margin:16px 0 0;max-width:66ch}dt{font-weight:700;margin-top:14px;font-size:19px}dd{margin:2px 0 0;color:var(--dim)}@media(max-width:620px){#c{height:60vh;height:60svh}#btns button,#tabs button{font-size:16px;padding-inline:12px}}
+</style><style>@font-face{font-family:"League Spartan";font-weight:900;src:url(../../fonts/league-spartan-900.woff2) format("woff2")}</style><style>html,body{height:100%;overflow:hidden}body{display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px calc(env(safe-area-inset-bottom,0px) + 10px)}#tabs,#why,#ask{display:none!important}#say{order:-2;min-height:52px;margin:0 66px 6px 6px;display:flex;align-items:center;font-family:"League Spartan",system-ui,sans-serif;font-size:19px;line-height:1.15}#looks{order:-1;flex:none;margin:0 0 8px}#c{flex:1 1 0;height:0!important;min-height:0}#btns{flex:none;margin-top:10px;min-height:46px}</style></head><body><div id="tabs"></div><p id="why"></p><p id="ask"></p><p id="say" aria-live="polite"></p><div id="looks"></div><canvas id="c" aria-label="Playable music toy"></canvas><div id="btns"></div><script>window.FIRST="row"</script><script src="../../ear-guard.js"></script><script src="toys.js"></script></body></html>

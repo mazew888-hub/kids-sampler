@@ -1,0 +1,7 @@
+// Kalimba: the longest, lowest metal tine sits in the middle and the notes climb outwards, left, right, left, right. That's how real ones are made.
+{const T=[72,69,65,62,60,64,67,71,74],HU=['#ff4fa8','#ff6a3d','#ffb52e','#d6e05a','#f8ead2','#4fe0b0','#3aa8ff','#7d7cff','#c96bff'];let at={},lit=Array(9).fill(-9);
+const FULL=()=>Math.min(W-16,1000),X0=()=>(W-FULL())/2,TW=()=>FULL()/9,len=i=>(H-TOP()-20)*(.97-.095*Math.abs(i-4)),which=x=>cl(Math.floor((x-X0())/TW()),0,8);
+function pluck(i,v){lit[i]=now();hit('k',T[i],v);thump(HU[i],.4)}
+PLAY.kalimba={name:'Kalimba',hue:'#ffb52e',place:'gaps',files:{k:[60,62,64,65,67,69,71,72,74]},help:'Flick the tines with your thumbs.',tools:[['Play along',toggleBeat]],open(){at={}},shut(){at={}},
+down(x,y,id){at[id]=which(x);pluck(at[id],.75)},move(x,y,id){if(at[id]===undefined)return;const z=which(x),s=Math.sign(z-at[id]);for(let i=at[id];i!==z;){i+=s;pluck(i,.5)}at[id]=z},up(id){delete at[id]},
+draw(t){const tw=TW(),y0=TOP();bar(X0(),y0,FULL(),H-y0-6,'#143456',.7);T.forEach((n,i)=>{const a=t-lit[i],l=Math.max(0,1-a/1.3),q=Math.sin(t*70)*l*tw*.13,x=X0()+i*tw+tw*.16,w=tw*.68,h=len(i),p=[];const down=Object.values(at).includes(i);poly([[x+w*.2,y0+18],[x+w*.8,y0+18],[x+w+q,y0+h],[x+q,y0+h]],HU[i],.45+l*.55);bar(x+q,y0+h-Math.max(46,tw*.7),w,Math.max(46,tw*.7),down?INK:HU[i],1)});bar(X0(),y0+10,FULL(),14,'#5fb8d0');bar(X0(),y0+34,FULL(),6,'#5fb8d0',.7)}}}

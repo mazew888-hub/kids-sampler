@@ -36,7 +36,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#02040c;overscroll-beh
 <div id="cap" aria-live="polite"></div><div id="lab"><button data-v="guide">Guide</button><button data-v="own">Buddies</button><button data-v="inst">Instruments</button><button data-v="both">Both</button><button data-v="mic">Record</button><div id="note" style="padding:4px 5px 0"></div></div>
 <div id="pz" aria-hidden="true"></div>
 <div id="pmenu"><div class="ttl">PAUSED</div><div class="big2"><button class="big" id="pcont">CONTINUE</button><button class="big gold">PHOTO MODE</button></div>
-<div class="sm2"><button class="sm" id="pchan">CHANNELS</button><button class="sm" id="pclear">CLEAR</button><button class="sm" id="pwho" style="grid-column:1/-1">BRICKS: BOTH</button></div></div><div id="tv"></div></div>
+<div class="sm2"><button class="sm" id="pchan">LEVELS</button><button class="sm" id="pclear">CLEAR</button><button class="sm" id="pwho" style="grid-column:1/-1">BRICKS: BOTH</button></div></div><div id="tv"></div></div>
 <div id="err">THIS ONE NEEDS A NEWER IPAD</div>
 <script src="song-art.js"></script><script src="host.js"></script><script src="song-voice.js"></script><script src="song-meter.js"></script><script src="song.js"></script>
+<script>document.getElementById('pchan').textContent=parent.MENU_WORD||'LEVELS'</script>
 </body></html>

@@ -104,7 +104,7 @@ let opening = false;
 const ours = async () => { if (opening) return; opening = true; audio(); hushOn(); const ok = await runs(ctx); opening = false; if (!ok) { note = 'TAP AGAIN!'; noteT = now(); return; } const sr = ctx.sampleRate; const kids = Host.kids(sr), n = kids.length || 8; load((kids.length ? kids.map(b => ({ y: b.y.slice(0, Math.floor(sr * 2.5)), c: b.c, look: b.f })) : WORDS.map(w => ({ y: makeWord(w, sr) }))).map((o, i) => ({ ...o, at: i / n + .012, to: (i + 1) / n - .012 })), now() + .01); };
 
 // ---------- fingers ----------
-const TAGS = () => mode === 'start' || mode === 'ask' ? [{ id: 'tv', x: W / 2, y: .86 * H, w: 174, t: 'CHANNELS', tv: true }] : mode === 'tune' ? [{ id: 'again', x: W / 2 - 96 * k, y: .945 * H, w: 106, t: 'AGAIN?', dim: true }, { id: 'tv', x: W / 2 + 60 * k, y: .945 * H, w: 174, t: 'CHANNELS', tv: true }] : [];
+const TAGS = () => mode === 'start' || mode === 'ask' ? [{ id: 'tv', x: W / 2, y: .86 * H, w: 174, t: parent.MENU_WORD || 'LEVELS', tv: true }] : mode === 'tune' ? [{ id: 'again', x: W / 2 - 96 * k, y: .945 * H, w: 106, t: 'AGAIN?', dim: true }, { id: 'tv', x: W / 2 + 60 * k, y: .945 * H, w: 174, t: parent.MENU_WORD || 'LEVELS', tv: true }] : [];
 const hitTag = p => TAGS().find(q => Math.abs(p.x - q.x) < q.w * k / 2 + 6 && Math.abs(p.y - q.y) < 30 * k);
 const grab = (p, id) => { const b = buds[cur], t = now(); held = { b, id, x: p.x, y: p.y, s0: { ...b.s }, side: p.x < W / 2 + b.px ? -1 : 1, moved: false, hist: [], t }; if (b.v) b.v.stop(t); };
 const roomR = w => (XR - 40 * k - W / 2) / (120 * k) - w / 2;

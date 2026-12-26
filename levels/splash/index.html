@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<title>Splash</title><script src="../shim.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:EPPixel;src:url(../../fonts/press-start-2p-400.woff2) format('woff2')}
+:root{color-scheme:dark}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#070714;color:#f3ddb4;overflow:hidden;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#say{position:fixed;left:0;right:0;bottom:174px;padding:0 24px;text-align:center;font:12px/1.8 EPPixel,monospace;pointer-events:none;text-shadow:0 0 6px #000,0 0 2px #000;transition:opacity .4s}
+#bar{position:fixed;left:16px;right:16px;bottom:max(14px,env(safe-area-inset-bottom));max-width:620px;margin:auto;display:grid;gap:10px}[hidden]{display:none!important}
+.row{display:flex;gap:12px}button{cursor:pointer;touch-action:manipulation;border:0;font:12px/1.5 EPPixel,monospace;flex:1;min-width:0;min-height:56px;padding:8px 2px;background:#2d2856;color:#c9c1e6}
+button[aria-pressed=true]{background:#f3ddb4;color:#120d26}button:active{translate:0 2px}button:focus-visible{outline:3px solid #fff;outline-offset:2px}#clear{min-height:44px;background:none;color:#8d83b8}
+#go{z-index:3;position:fixed;inset:0;width:100%;background:#070714d9;color:#f3ddb4;font-size:16px}
+@media(min-width:700px){#say{font-size:17px}button{font-size:14px}}
+</style><style>@font-face{font-family:"League Spartan";font-weight:900;src:url(../../fonts/league-spartan-900.woff2) format("woff2")}</style></head><body><canvas id="c" role="img" aria-label="Marbles fall from the top and are thrown about by whatever you draw"></canvas><div id="say" aria-live="polite"></div>
+<div id="bar" hidden><div class="row" role="group" aria-label="What your drawing turns into"><button data-m="0">PADS</button><button data-m="1">STRINGS</button><button data-m="2">SPLASH</button></div><div class="row"><button id="clear">CLEAR</button></div></div><button id="go">TAP TO PLAY</button>
+<script src="../../ear-guard.js"></script><script src="throw.js"></script></body></html>

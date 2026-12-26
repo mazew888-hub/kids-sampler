@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Beat Shelf</title><script src="../shim.js" data-needs=webgl2></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#02040c;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stage,#b-stage{position:fixed;top:0;overflow:hidden;will-change:transform}
+#fx{position:fixed;top:0;z-index:6;pointer-events:none}
+#c,#b-c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#cap{position:absolute;left:0;right:0;top:19.5%;padding:0 20px;text-align:center;font:min(4.1vw,22px)/1.7 EPPixel;color:#F6F0D8;letter-spacing:.03em;text-shadow:0 0 8px rgba(246,240,216,.55);pointer-events:none}
+/* the test strip is not part of the design */
+#lab{max-width:calc(100% - 74px);position:fixed;left:8px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:7;padding:4px 6px;border-radius:10px;background:#07050ec0;font:600 13px/1.35 -apple-system,system-ui,sans-serif;color:#f3ddb4;touch-action:manipulation}
+#lab button{white-space:nowrap;border:1px solid #f3ddb455;border-radius:8px;background:#0a0816;color:#f3ddb4;font:600 13px -apple-system,system-ui,sans-serif;height:44px;padding:0 8px;margin-left:3px}
+#lab button[aria-pressed=true]{background:#f3ddb4;color:#14101c}
+.pmenu{position:absolute;left:0;right:0;bottom:0;min-height:42vh;z-index:4;background:linear-gradient(180deg,rgba(14,8,28,.9),rgba(10,6,20,.97));display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:2.4vmin;padding:calc(max(3.6vmin,24px) + min(6.4vw,36px)) 4vw calc(env(safe-area-inset-bottom,0px) + 16px);--tc:min(6.4vw,36px);box-sizing:border-box}
+.pmenu::before{content:'';position:absolute;left:0;right:0;top:0;height:max(3.6vmin,24px);background:linear-gradient(180deg,#3BA7D3 0 33.3%,#F6B41C 33.3% 66.6%,#E5571F 66.6%);box-shadow:0 0 14px rgba(246,180,28,.45)}
+.pmenu.on{display:flex;animation:pmUp .32s cubic-bezier(.2,.9,.3,1)}
+@keyframes pmUp{from{transform:translateY(100%)}to{transform:none}}
+.pmenu .ttl{margin-bottom:calc(var(--tc)*.3);font:min(6.4vw,36px) EPPixel;color:#F6F0D8;letter-spacing:.08em;text-shadow:0 0 8px rgba(246,240,216,.55)}
+.pmenu .big2{display:grid;grid-template-columns:1fr 1fr;gap:2.4vmin;width:100%;max-width:720px}
+.pmenu .big{font:min(3.4vw,20px) EPPixel;color:#BFF2E6;background:none;padding:2.6vmin 0;min-height:52px;border:3px solid #3FD9B5;transform:skewX(-8deg);box-shadow:0 0 10px rgba(63,217,181,.45),inset 0 0 10px rgba(63,217,181,.25);text-shadow:0 0 1px currentColor,0 0 6px currentColor}
+.pmenu .big.gold{position:relative;color:rgba(255,231,176,.28);border-color:rgba(232,181,58,.28);box-shadow:none;text-shadow:none}
+.pmenu .big.gold::after{content:'COMING SOON';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) skewX(8deg) rotate(-8deg);padding:3px 8px;background:#1E1D20;border:2px solid #F6B41C;border-radius:4px;color:#F6B41C;font:12px system-ui,sans-serif;font-weight:900;letter-spacing:.04em;white-space:nowrap}
+.pmenu .sm2{display:grid;grid-template-columns:1fr 1fr;gap:1.6vmin 3vmin;width:84%;max-width:600px}
+.pmenu .sm{font:min(2.8vw,16px) EPPixel;color:#EDE3CF;background:none;padding:0;min-height:48px;border:2px solid rgba(237,227,207,.7);transform:skewX(-8deg);text-shadow:0 0 1px currentColor,0 0 6px currentColor}
+.wig{animation:wig .45s}@keyframes wig{20%{transform:skewX(-8deg) translateX(-6px)}45%{transform:skewX(-8deg) translateX(5px);border-color:#F6B41C;color:#F6B41C}70%{transform:skewX(-8deg) translateX(-3px)}}
+.pz{position:absolute;top:0;right:6px;width:56px;height:62px;padding-top:env(safe-area-inset-top,0px);pointer-events:none;z-index:2}
+.pz::before,.pz::after{content:'';position:absolute;top:calc(env(safe-area-inset-top,0px) + 24px);width:6px;height:20px;border-radius:2px;background:rgba(255,243,220,.28)}
+.pz::before{right:24px}.pz::after{right:14px}
+/* the old-TV lines and dark edges sit over the pause menu and pause button too */
+#tv{position:absolute;inset:0;z-index:5;pointer-events:none;display:none;background:repeating-linear-gradient(180deg,#0000 0 2px,#00000052 2px 3px),radial-gradient(ellipse 75% 70% at 50% 50%,#0000 62%,#000000a0 100%)}.pmenu.on~#tv{display:block}
+#err{position:fixed;inset:0;display:none;place-content:center;padding:30px;text-align:center;color:#f3ddb4;font:17px/1.5 system-ui}
+</style><style>@font-face{font-family:"League Spartan";font-weight:900;src:url(../../fonts/league-spartan-900.woff2) format("woff2")}</style><style>#lab{display:none!important}</style></head><body>
+<div id="b-stage"><canvas id="b-c" aria-label="Beats: tap squares to build a beat"></canvas><div id="b-pz" class="pz" aria-hidden="true"></div><div id="b-pmenu" class="pmenu"><div class="ttl">PAUSED</div><div class="big2"><button class="big" id="b-pcont">CONTINUE</button><button class="big gold">PHOTO MODE</button></div>
+<div class="sm2"><button class="sm" id="b-pchan">CHANNELS</button><button class="sm" id="b-pclear">CLEAR</button></div></div></div>
+<div id="stage"><canvas id="c" aria-label="Build a Song: snap bricks onto the plate"></canvas><div id="cap" aria-live="polite"></div><div id="pz" class="pz" aria-hidden="true"></div>
+<div id="pmenu" class="pmenu"><div class="ttl">PAUSED</div><div class="big2"><button class="big" id="pcont">CONTINUE</button><button class="big gold">PHOTO MODE</button></div>
+<div class="sm2"><button class="sm" id="pchan">CHANNELS</button><button class="sm" id="pclear">CLEAR</button></div></div><div id="tv"></div></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="lab"><button data-w="squares">1 Squares</button><button data-w="buddies">2 Buddies</button><button data-w="crest">3 Crest</button><button id="over">Reset</button><span id="note"></span></div>
+<div id="err">This device can't draw the picture (it needs WebGL 2).</div><div id="b-err" hidden></div>
+<script src="art.js"></script><script src="../../ear-guard.js"></script><script src="voice.js"></script><script src="meter.js"></script><script src="room.js"></script><script src="song.js"></script>
+<script>const ready=setInterval(()=>{if(self.SONG){clearInterval(ready);const s=document.createElement('script');s.src='beats.js';document.body.append(s)}},20)</script>
+</body></html>

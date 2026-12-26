@@ -85,7 +85,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>/* 19 Dec: with ?perf the build number shows bottom-left, so we know exactly which version the iPad is running */
-try{if(/[?&]perf\b/.test(location.search)){const d=document.createElement('div');d.textContent='v69';d.style.cssText='position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:2147483647;font:11px monospace;color:#9F9;opacity:.8;pointer-events:none';addEventListener('load',()=>{document.documentElement.appendChild(d);const bt=document.getElementById('boot');if(bt)bt.appendChild(d.cloneNode(true))})}}catch(e){}</script>
+try{if(/[?&]perf\b/.test(location.search)){const d=document.createElement('div');d.textContent='v70';d.style.cssText='position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:2147483647;font:11px monospace;color:#9F9;opacity:.8;pointer-events:none';addEventListener('load',()=>{document.documentElement.appendChild(d);const bt=document.getElementById('boot');if(bt)bt.appendChild(d.cloneNode(true))})}}catch(e){}</script>
 </head>
 <body>
 <!-- 18 Dec 01:23: the old cream "Echo Pop" splash is deleted (it flashed before the CRT start screen) -->
@@ -1852,8 +1852,9 @@ function djTapeStop(){const t0=S.tempo;let k=0;const r0=djMotor;$('djfx').queryS
 // ---------- modes tray ----------
 const MODES=[{id:'record',e:'🎤',n:'Record',d:'Catch new sounds'},{id:'beats',e:'🥁',n:'Beats',d:'Make a beat'},{id:'tunes',e:'🎵',n:'Tunes',d:'Make a tune'},
   {id:'piano',e:'🎹',n:'Piano',d:'Play with smoke'},{id:'drums',e:'🪘',n:'Drums',d:'Bash the pads'},
-  {id:'copy',e:'🦜',n:'Jam',d:'Make music together'},{id:'paint',e:'🖍️',n:'Paint Music',d:'Draw a song'},{id:'song',e:'📼',n:'Song Maker',d:'Make a mixtape'},{id:'dj',e:'💿',n:'DJ',d:'Scratch it!'},
-  {id:'marble',e:'🔮',n:'Marble Run',d:'Draw a tune for marbles'},{id:'bounce',e:'🏀',n:'Bounce',d:'Draw lines, balls play them'},{id:'blocks',e:'🧱',n:'Build a Song',d:'Stack your loops'},{id:'bend',e:'🪀',n:'Bend a Buddy',d:'Pull a sound out of shape'}];
+  {id:'copy',e:'🦜',n:'Jam',d:'Make music together'},{id:'paint',e:'🖍️',n:'Paint Music',d:'Draw a song'},{id:'song',e:'📼',n:'Song Maker',d:'Make a mixtape'},
+  {id:'marble',e:'🔮',n:'Marble Run',d:'Draw a tune for marbles'},{id:'blocks',e:'🧱',n:'Build a Song',d:'Stack your loops'},{id:'bend',e:'🪀',n:'Bend a Buddy',d:'Pull a sound out of shape'}];
+// DJ and the first Bounce left the menu on 26 Dec 2026. Their code and anything saved with them are still here: add their lines back to MODES (and NEWP) to bring them back.
 let cur='record';let recHero=true; // the big mic buddy greets you every time the app opens
 // ---------- dock and shelves ----------
 const MODEICON={record:'mic',beats:'beats',tunes:'tunes',piano:'pianomode',drums:'drums',copy:'jam',paint:'paint',song:'song',dj:'dj'};
@@ -1955,17 +1956,21 @@ addEventListener('resize',fit);fit();
 </script>
 <script src="boot.js"></script>
 <script src="opentype.min.js"></script>
+<script src="levels/list.js"></script>
 <script src="crt-data.js"></script>
+<script>/* the menu's name is drawn into the art: swap it for the one word in levels/list.js */(()=>{const w=o=>{for(const k in o)if(typeof o[k]==='string')o[k]=o[k].split('CHANNELS').join(window.MENU_WORD||'LEVELS');else if(o[k]&&typeof o[k]==='object')w(o[k])};w(CRTD);window.menuWord=w})();
+MODES.push(...(window.LEVELS||[]).map(([id,n])=>({id,e:'',n,d:''})));</script>
 <script src="crt-faces.js"></script>
 <script src="crt.js"></script>
 <script src="crt-edit.js"></script>
 <script src="crt-lib.js"></script>
 <script src="crt-guide-data.js"></script>
+<script>menuWord(CRTG)</script>
 <script src="crt-guide.js"></script>
 <style>body.np-on>*:not(#np):not(#rot):not(.npkeep):not(script):not(style){display:none!important}</style>
 <iframe id="np" title="" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;display:none;background:#07040C" allow="autoplay"></iframe>
 <script>/* 19 Dec: the new Drums and Jam looks run as their own approved pages on top of the app */
-const NEWP={drums:'drums.html',copy:'jam.html',beats:'beats.html',marble:'toys/marble.html',bounce:'toys/bounce.html',blocks:'toys/song.html',bend:'toys/bend.html'};
+const NEWP={drums:'drums.html',copy:'jam.html',beats:'beats.html',marble:'toys/marble.html',blocks:'toys/song.html',bend:'toys/bend.html',...Object.fromEntries((window.LEVELS||[]).map(([id,,u])=>[id,u]))};   // levels/: rough prototypes for play-testing (26 Dec)
 /* 24 Dec: the new Piano and Paint draw with WebGL 2. An iPad too old for that keeps the old ones */
 (()=>{let g=null;try{const c=document.createElement('canvas');c.width=c.height=1;g=c.getContext('webgl2')}catch(e){}if(g){NEWP.piano='toys/piano.html';NEWP.paint='toys/paint.html';const x=g.getExtension('WEBGL_lose_context');x&&x.loseContext()}})();
 function newPage(t){const f=document.getElementById('np');if(!f)return;const u=NEWP[t];

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Dunes</title><script src="../shim.js" data-needs=webgl2></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#2a1547;color:#ffeeda;font:17px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;transition:background .4s}body[data-place="2"]{background:#0f4a5a}
+main{max-width:640px;margin:auto;padding:12px 14px 56px}.ask{font:600 clamp(28px,7vw,42px)/1.1 "Pixelify Sans",system-ui,sans-serif;color:#ffc45e;margin:36px 0 14px;text-wrap:balance}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:361px;margin:0 auto 12px}button{font:600 19px/1 "Pixelify Sans",system-ui,sans-serif;min-height:52px;border-radius:14px;border:0;background:rgba(255,255,255,.12);color:#ffeeda;cursor:pointer}button[aria-pressed=true]{background:#ffeeda;color:#2a1547}button:focus-visible{outline:3px solid #ffc45e;outline-offset:3px}
+#stage{display:flex;justify-content:center}#play,#still{display:block;height:min(calc(100svh - 96px),calc((100vw - 28px)*2.164));aspect-ratio:195/422;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-radius:24px;cursor:pointer}
+p,li{max-width:56ch}.how{margin:14px auto;text-align:center}#snd{display:block;margin:0 auto;padding:0 20px;font:600 16px/1 "Instrument Sans",system-ui,sans-serif;min-height:48px}#snd::after{content:' (asleep, tap me)';font-weight:400}#snd[data-s=running]::after{content:' (awake)'}#snd[data-s=none]::after{content:' (not available here)'}
+ul{padding-left:20px;margin:0}li{margin:7px 0}[hidden]{display:none!important}</style><style>@font-face{font-family:"League Spartan";font-weight:900;src:url(../../fonts/league-spartan-900.woff2) format("woff2")}</style><style>.ask,.t,.how p,ul,section,h2,main>p{display:none!important}main{max-width:none!important;padding:0!important;margin:0!important}html,body{height:100%;overflow:hidden}#snd{position:absolute!important;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0!important;padding:0!important}#stage{margin:0!important}.pick{margin:0 auto!important;padding:10px 0;width:min(361px,calc(100vw - 140px))}#play,#still{height:min(calc(100svh - 82px),calc(100vw*2.164))!important}</style></head><body><main>
+<div class="pick" role="group" aria-label="Pick a place"><button type="button" data-w="0">Dunes</button><button type="button" data-w="2">Tide</button></div>
+<div id="stage"><canvas id="play" aria-label="Playable Beats sample. Tap a spot to lay a hit, tap it again to take it off, drag to stir the place, and use play, speed and bin along the bottom."></canvas><img id="still" alt="Both places, as a picture" hidden></div>
+<p class="how">Press play. Tap a dot to lay a hit. Then drag a finger through it.</p><button id="snd" type="button">Test the sound</button>
+<p class="ask">Which place do you want to play in?</p>
+<ul><li>Each buddy owns the column above it. The beat starts at the bottom and climbs.</li><li>Dragging only moves the picture. Tapping makes the music.</li><li>The spots are about 40 points across on a phone. That's tight for a five year old.</li><li>The sounds are stand-ins, not a kid's own recordings.</li><li>It hasn't been tried on a real iPhone or iPad yet.</li></ul>
+</main><script>// THE BUDDIES' ACTING, one set for every page. PROPOSED, 24 Dec 2026: the owner has not approved it and it is not in the app.
+// Faces are drawn dot by dot at the size the page needs, never shrunk from a bigger picture, so they stay readable at 36 dots.
+//   const B=EPBuddies.make({n:8,size:36,bpm:110,colours:[[r,g,b]..],faces:[0..7]});
+//   B.play(true,t); B.tempo(bpm,t); B.hit(i,t); B.react('surprised'|'wow'|'curious',t); B.look(i,t) -> {px,w,h,dx,dy,lit,moment}   (t in seconds)
+// Draw px (RGBA) at slot.x+dx, slot.y+dy. All size numbers below are dots on a 36-dot head.
+'use strict';
+const EPBuddies=(()=>{
+  const FPS=12;
+  // HOW OFTEN A FACE MAY CHANGE, for the whole app: 'adapts' (picked by the owner, 24 Dec 2026) or a number of beats: .5, 1, 2, 4. 0 = no limit.
+  const RATE='adapts';
+  const adapts=bpm=>[1,2,4].find(n=>n*60/bpm>=.8)||4;
+  const COL=[[139,127,232],[47,182,168],[240,123,79],[232,103,154],[93,169,233],[140,198,63],[242,178,51],[165,107,214]];
+  const INK=[246,211,161],DARK=[20,19,23],GOLD=[255,214,92],RED=[255,64,122],GREY=[30,29,32];
+  // coloured darks (art director's proposal): each buddy's inside leans to its own deep colour instead of grey
+  const DEEP=[[44,30,96],[12,58,82],[104,34,52],[92,24,80],[24,50,104],[26,76,58],[112,56,30],[64,28,100]];
+  const deepOf=c=>{let b=0,d=1e9;COL.forEach((k,i)=>{const e=k.reduce((a,v,n)=>a+(v-c[n])**2,0);if(e<d){d=e;b=i}});return DEEP[b]};
+  // ---------- eyes: [kind, width, height, dots hidden by the top lid, dots hidden by the cheek] ----------
+  const o=(w,h,t=0,b=0)=>['o',w,h,t,b],SM=['sm',8,4],DN=['dn',8,3],HAT=['hat',8,5],SH=['shades',0,0],ST=(s=11)=>['star',s,s],HE=(s=9)=>['heart',s,s-1],GT=['gt',6,7],LT=['lt',6,7],BIGGT=['gt',7,9],BIGLT=['lt',7,9],SQ=[GT,LT],BSQ=[BIGGT,BIGLT];
+  // ---------- mouths: [kind, width, height, teeth] ----------
+  const sl=(w=8,c=2)=>['line',w,c],op=(w,h,t=0)=>['open',w,h,t],O=(w,h)=>['oh',w,h],SM2=(w=9)=>['line',w,2.4];
+  // a pose: eyes, mouth, then side (-1 left..1 right), height (-1 high..1 low), body lean, hop, stretch (+ tall, - wide), cheeks, tilt of the face alone
+  const F=(e,m,side=0,high=.6,lean=0,hop=0,st=0,ch=0,tilt=0)=>({l:Array.isArray(e[0])?e[0]:e,r:Array.isArray(e[0])?e[1]:e,m,side,high,lean,hop,st,ch,tilt});
+  const HI=-.8,LO=.7;
+  // ---------- the cast. Same nine moments for everyone, each played their own way ----------
+  const CAST=[
+  {is:'sweet',rest:F(SM,op(7,4),0,LO),
+   surprised:[F(o(6,8),O(4,4),0,HI),F(o(8,11),O(6,8),0,HI,0,2,.08),F(o(9,12),O(9,12),0,HI,0,4,.13)],
+   wow:[F(o(10,12,0,4),op(13,9,1),0,-.4,0,5,.1),F(HAT,op(12,8),0,LO,-5,0,-.08)],
+   curious:[F([o(4,7),o(7,9)],sl(5,1),-.8,LO,-8),F([o(7,9),o(4,7)],sl(5,1),.8,LO,8),F([o(5,7),o(8,11)],O(4,4),.2,HI,6,0,.05,0,10)],
+   happy:[F(SM,op(13,9,1),0,-.5,-7,4,.06),F(HAT,op(15,12,1),0,HI,7,5,.1),F(SM,op(11,6),0,LO,-6,0,-.1)],
+   lovey:[F(HE(9),SM2(),0,LO,-6,0,0,1),F(HE(10),op(12,9),0,-.4,6,4,.08,1),F(SM,SM2(),-.3,LO,-10,0,-.06,1)],
+   singing:[F(DN,O(6,7),0,LO,-5),F(SM,op(11,7),0,LO,6,2),F(SM,O(7,10),0,HI,-5,3,.08),F(HAT,O(10,13),0,HI,4,5,.14)],
+   listening:[F([o(4,7),o(7,9)],sl(5,2),-.9,LO,-8),F(SM,SM2(9),.3,LO,7,0,-.06),F(SM,sl(8,2),-.3,LO,-7,0,-.06)],
+   calm:[F(o(5,7),sl(5,2),0,LO),F(SM,SM2(7),0,LO,-3),F(DN,sl(6,2),0,LO,4,0,-.04)],
+   sleepy:[F(o(6,7,4),sl(5,1),0,LO),F(DN,O(8,11),0,HI,-4,0,.1),F(DN,sl(5,1),.3,1,9,0,-.08)]},
+  {is:'shy',rest:F(o(5,7),sl(6,2),0,LO),
+   surprised:[F(o(7,9),O(4,4),0,LO,0,0,-.04),F(o(9,9),O(4,4),0,HI,0,2,.06),F(o(11,12),O(4,5),0,HI,0,6,.14)],
+   wow:[F(o(11,11),O(6,6),0,HI,0,6,.14),F(o(9,9,0,3),op(9,6),0,LO,-5,0,-.08)],
+   curious:[F([o(3,6),o(5,8)],sl(5,0),-1,1,-9,0,-.05),F([o(5,8),o(3,6)],sl(5,0),1,1,9,0,-.05),F(o(9,10),O(4,4),.4,HI,4,2,.08)],
+   happy:[F(o(8,8,0,3),op(9,6),0,LO,-5,2,0),F(o(9,9,0,4),op(12,8),0,-.3,6,5,.08),F(SM,op(9,5),0,LO,-5,0,-.08)],
+   lovey:[F(o(6,7,0,2),SM2(7),.7,LO,8,0,-.05,1),F(DN,sl(5,2),-.6,1,-10,0,-.08,1),F(HE(8),sl(6,2),0,LO,5,2,.04,1)],
+   singing:[F(o(6,7),O(5,6),.3,LO,5),F(o(7,8,0,2),O(5,5),0,LO,-5,1),F(DN,O(6,9),0,-.3,5,2,.05),F(SM,op(12,10),0,HI,-5,6,.12)],
+   listening:[F([o(6,8),o(3,6)],sl(5,1),.9,LO,7),F(DN,sl(5,2),0,LO,-6,0,-.05),F(o(6,7,0,3),sl(5,2),.3,LO,6,0,-.05)],
+   calm:[F(o(5,6),sl(5,2),0,LO),F(o(5,6,2),sl(5,2),.3,LO,3),F(DN,sl(5,2),0,LO,-3,0,-.04)],
+   sleepy:[F(o(6,7,4),O(4,4),0,LO,3),F([DN,o(5,7,4)],sl(5,0),0,LO,-6),F(DN,O(4,4),-.5,1,-12,0,-.1)]},
+  {is:'cheeky',rest:F([o(5,7),LT],['tongue',9,6],0,LO),
+   surprised:[F(o(7,9),O(4,5),0,HI,-4,0,.03),F(o(8,11),O(6,7),0,HI,6,2,.06),F([o(10,13),o(7,9)],O(9,11),0,HI,-9,4,.12)],
+   wow:[F([o(10,12),o(6,8)],op(10,10),0,HI,10,6,.1),F([o(7,9),BIGLT],['tongue',12,8],0,-.3,-10,2,-.05)],
+   curious:[F([o(6,8),o(6,8,4)],sl(6,0),-.5,LO,-6),F([o(4,7),o(8,11)],sl(8,2),-.8,HI,-9,3,.08),F([o(6,8,4),o(8,10)],['side',7,3],.6,LO,8)],
+   happy:[F([o(6,8),LT],op(13,10,1),0,LO,-9,3),F([GT,o(6,8)],op(13,10,1),0,LO,9,5),F(BSQ,op(15,11,1),0,HI,-6,6,.08)],
+   lovey:[F([HE(10),LT],op(12,8),0,LO,-9,2,0,1),F([GT,HE(10)],['tongue',11,7],0,LO,9,3,0,1),F(DN,sl(9,3),0,LO,11,0,-.08,1)],
+   singing:[F([o(6,8),LT],O(6,8),0,LO,-7),F([GT,o(6,8)],op(11,7,1),0,LO,8,2),F([o(6,8),LT],O(7,9),0,-.4,-9,3,.05),F(BSQ,O(12,13),0,HI,7,6,.12)],
+   listening:[F([o(4,7),LT],sl(6,2),-.7,LO,-8),F([GT,o(6,8)],op(9,5),.4,LO,9,3),F(SQ,sl(8,2),0,LO,-8,0,-.1)],
+   calm:[F([o(5,7),LT],sl(6,2),0,LO),F([o(5,7),SM],SM2(7),0,LO,4),F([o(6,7,3),SM],SM2(7),0,LO,-6,0,-.04)],
+   sleepy:[F([o(6,7,4),DN],sl(5,1),0,LO,-6),F([DN,o(6,7,4)],sl(5,0),0,1,7),F(DN,['tongue',9,6],.2,1,14,0,-.08)]},
+  {is:'the diva',rest:F(o(5,7),O(3,4),0,-.6),
+   surprised:[F(o(6,9),O(4,5),0,HI,-4),F(o(8,12),O(6,9),0,HI,-9,2,.1),F([o(8,13),o(8,13)],O(8,13),0,-1,-14,3,.18)],
+   wow:[F(o(9,13),O(9,12),0,-1,-12,6,.18),F(HAT,op(12,9),0,HI,9,2,.05)],
+   curious:[F([o(6,9,3),o(6,10)],O(4,4),.7,HI,9,0,.06),F([o(6,10),o(6,9,4)],sl(5,0),-.7,HI,-9,0,.06),F(o(7,11),O(4,6),0,-1,-5,3,.12)],
+   happy:[F(HAT,op(12,10),0,HI,-10,4,.1),F(SM,op(14,9,1),0,-.5,10,4,.06),F(HAT,op(12,10,1),0,HI,-8,5,.14)],
+   lovey:[F(HE(10),O(5,5),0,HI,-9,2,.06,1),F(DN,SM2(7),.4,LO,12,0,0,1),F(HE(11),op(11,9),0,HI,-10,4,.12,1)],
+   singing:[F(DN,O(5,8),0,-.3,-8,0,.05),F(DN,O(8,11),0,HI,9,2,.1),F(HAT,O(7,14),0,-1,-12,4,.18),F(DN,O(12,14),0,-1,12,5,.16)],
+   listening:[F(DN,sl(5,1),.4,-.4,8,0,.04),F(DN,O(4,4),-.4,-.4,-8,0,.04),F([o(6,9,4),o(6,9,4)],sl(5,1),.7,-.4,7)],
+   calm:[F(o(5,7,2),sl(5,1),0,LO),F(DN,sl(5,1),0,LO,-5,0,.04),F(DN,O(4,4),0,LO,5)],
+   sleepy:[F(o(6,8,5),O(4,4),0,LO,-5),F(DN,O(9,12),0,HI,-13,0,.14),F(DN,sl(5,1),.5,1,13,0,-.08)]},
+  {is:'too cool',rest:F(o(7,8,4),sl(6,2),0,.4),
+   surprised:[F([o(7,8,4),o(7,9,1)],sl(5,0),0,LO),F([o(7,8,3),o(8,11)],O(4,5),0,.2,3),F(o(10,13),O(4,7),0,HI,0,7,.16)],
+   wow:[F(o(10,12),O(4,5),0,HI,0,7,.15),F(o(8,8,4),sl(8,3),.6,LO,6)],
+   curious:[F(o(7,8,4),sl(5,0),-.9,LO,-4),F([o(7,8,5),o(7,9)],O(4,4),-.3,LO,-6),F([o(7,8,5),o(8,11)],sl(6,2),.4,HI,7,0,.04)],
+   happy:[F(SH,sl(9,3),0,LO,-6,2),F(SH,op(11,6,1),0,LO,7,3),F(SH,sl(11,4),0,-.4,-8,4,.06)],
+   lovey:[F(o(7,8,3),SM2(7),.7,LO,8,0,0,1),F([o(7,8,4),HE(9)],sl(7,2),0,LO,-6,1,0,1),F(DN,sl(7,2),.6,1,10,0,-.05,1)],
+   singing:[F(o(7,8,5),O(6,7),0,LO,-4),F(DN,O(5,7),0,LO,6,1),F(SH,O(6,8),0,-.2,-7,2,.05),F(DN,O(9,12),0,HI,-10,3,.12)],
+   listening:[F(o(7,8,5),sl(5,1),-.6,LO,-6),F(DN,sl(6,2),0,LO,5,0,-.06),F(SH,sl(7,2),0,LO,-6,0,-.05)],
+   calm:[F(o(7,8,4),sl(5,1),0,LO),F(o(7,8,5),sl(6,2),0,LO,3),F(o(7,8,6),sl(6,2),0,LO,-4)],
+   sleepy:[F(DN,sl(5,2),0,LO),F(DN,O(4,4),0,LO,-5,0,.05),F(DN,sl(5,1),.3,1,8,0,-.08)]},
+  {is:'loud',rest:F(o(8,10),op(11,8),0,0),
+   surprised:[F(o(9,11),op(9,5),0,-.4),F(o(10,13),op(13,10,1),0,HI,-4,3,.08),F(o(12,14),op(16,13,1),0,-1,0,7,.18)],
+   wow:[F(o(12,14),op(17,13,1),0,-1,0,9,.18),F(BSQ,op(18,12,1),0,HI,-8,3,-.1)],
+   curious:[F([o(5,10),o(10,13)],O(6,6),-.9,HI,-11,3),F([o(10,13),o(5,10)],O(6,6),.9,HI,11,3),F(o(12,14),O(8,9),0,-1,0,6,.14)],
+   happy:[F(BSQ,op(18,12,1),0,-.4,-8,6),F([BIGLT,BIGGT],op(18,14,1),0,HI,9,8,.1),F(SM,op(18,14,1),0,HI,-9,6,.06)],
+   lovey:[F(HE(12),op(14,10,1),0,-.5,-6,6,.08,1),F(HE(11),op(16,8,1),0,LO,8,0,-.12,1),F(HE(13),op(15,11,1),0,HI,-8,7,.12,1)],
+   singing:[F(o(8,10),O(8,9),0,LO,-6,2),F(SQ,op(17,8,1),0,LO,8,0,-.12),F(o(9,11),O(10,12),0,HI,-8,5,.08),F(BSQ,O(15,15),0,-1,6,8,.18)],
+   listening:[F([o(5,9),o(9,12)],O(5,5),-.9,-.3,-10,2),F(o(9,10,0,4),sl(10,3),.3,LO,9,0,-.1),F(SM,sl(10,4),0,LO,-9,3,.04)],
+   calm:[F(o(7,9),op(7,4),0,LO),F(o(7,9,2),sl(8,3),0,LO,4),F(DN,O(4,5),0,LO,-6,0,.03)],
+   sleepy:[F(o(8,10,5),sl(7,2),0,LO),F([DN,o(8,10,6)],O(4,4),-.2,LO,-10),F(DN,O(8,12),0,LO,12,0,-.1)]},
+  {is:'star-struck',rest:F(ST(9),op(9,5),0,.2),
+   surprised:[F(ST(9),O(5,5),0,LO),F(ST(11),op(9,6),0,-.4,5,3,.06),F(ST(14),op(13,10),0,HI,-5,6,.14)],
+   wow:[F(ST(14),op(16,11,1),0,HI,0,8,.15),F(ST(11),op(15,9,1),0,-.2,8,3,-.06)],
+   curious:[F([o(5,7),ST(11)],sl(6,1),.7,HI,8,2),F([ST(11),o(5,7)],sl(6,1),-.7,HI,-8,2),F(ST(11),O(5,5),0,HI,0,5,.12)],
+   happy:[F(ST(12),op(15,10,1),0,-.4,-8,5,.05),F(SM,op(16,12,1),0,HI,8,7,.1),F(ST(13),op(15,9,1),0,0,-9,3,-.08)],
+   lovey:[F([ST(11),HE(10)],op(11,8),0,LO,-7,3,0,1),F([HE(10),ST(11)],op(11,8),0,LO,7,3,0,1),F(HE(11),op(13,9,1),0,-.4,-5,6,.08,1)],
+   singing:[F(ST(9),O(6,6),0,LO,6,1),F(SM,op(13,8,1),0,LO,-7,3),F(ST(11),O(8,10),0,HI,7,4,.08),F(ST(12),O(12,13),0,-1,-6,7,.16)],
+   listening:[F([ST(7),ST(11)],sl(7,2),-.8,LO,-8,1),F(SM,op(9,5),.3,LO,8,0,-.08),F(ST(10),sl(9,3),0,LO,-7,2)],
+   calm:[F(ST(7),sl(6,2),0,LO),F([ST(7),SM],sl(6,2),0,LO,4),F(DN,sl(7,2),0,LO,-4,0,-.04)],
+   sleepy:[F([ST(7),DN],sl(5,1),0,LO,-5),F([DN,ST(7)],O(5,6),0,LO,6,0,.05),F(DN,sl(5,2),-.3,1,-11,0,-.08)]},
+  {is:'the cat',rest:F([o(5,8),o(4,7)],SM2(),.5,.4),
+   surprised:[F(o(6,10),O(4,4),.4,0,6),F(o(7,12),SM2(7),0,HI,-5,2,.1),F(o(8,14),O(5,5),0,-1,0,8,.2)],
+   wow:[F(o(8,13),O(6,7),0,-1,0,9,.2),F(o(7,11),SM2(11),0,LO,-10,0,-.1)],
+   curious:[F([o(3,7),o(5,10)],SM2(7),-1,LO,-12,0,.04),F([o(5,10),o(3,7)],SM2(7),1,-.2,12,0,.08),F([o(5,8,4),o(5,10)],SM2(9),.5,1,6,0,-.12)],
+   happy:[F(HAT,SM2(11),0,LO,-9,3),F(SM,op(14,8),0,LO,10,4,.04),F(HAT,op(16,10),0,HI,-10,5,.08)],
+   lovey:[F(DN,SM2(9),.6,LO,13,0,-.04,1),F([HE(9),SM],SM2(9),-.4,LO,-12,1,0,1),F(HE(9),op(12,7),0,LO,10,3,.04,1)],
+   singing:[F(DN,O(6,8),0,LO,-8),F([o(5,8,3),o(5,8,3)],op(11,6),.4,LO,9,1),F(SM,op(13,10),0,-.4,-10,3,.06),F(HAT,O(9,14),0,-1,9,5,.18)],
+   listening:[F([o(3,7),o(5,9)],SM2(7),-.9,LO,-10),F(DN,SM2(7),.4,LO,10,0,-.05),F([o(5,8,4),o(5,8,4)],SM2(9),-.3,LO,-8)],
+   calm:[F(o(5,8,3),SM2(7),.3,LO,3),F(o(5,8,5),SM2(7),0,LO,-4),F(DN,SM2(7),0,LO,5,0,-.06)],
+   sleepy:[F([o(5,8,5),DN],SM2(7),0,1,6,0,-.06),F(DN,O(9,12),0,HI,-8,0,.1),F(DN,SM2(7),-.6,1,-13,0,-.16)]}];
+  const MOMENTS=['surprised','wow','curious','happy','lovey','singing','listening','calm','sleepy'];
+  // ---------- drawing ----------
+  const R=Math.round,cl=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);
+  // each feature is a little list of dots [x,y,colour,x,y,colour..] with its own box, so it can be stacked and never shrunk
+  // a thin curved line, drawn in one go: neighbours never jump more than one dot
+  function stroke(put,w,t,f){const ys=[],m=w>>1;for(let x=0;x<w;x++)ys.push(R(f(x)));for(let x=m+1;x<w;x++)ys[x]=cl(ys[x],ys[x-1]-1,ys[x-1]+1);for(let x=m-1;x>=0;x--)ys[x]=cl(ys[x],ys[x+1]-1,ys[x+1]+1);
+    for(let x=0;x<w;x++)for(let j=0;j<t;j++)put(x,ys[x]+j)}
+  function eye(e,k,pop,side){const P=[],kind=e[0],th=Math.max(2,R(2*k)),f=k*pop;let w=Math.max(2,R(e[1]*f)),h=Math.max(2,R(e[2]*f));const put=(x,y,c=1)=>P.push(x,y,c);
+    if(kind==='o'){const t=R(e[3]*f),b=R(e[4]*f);for(let y=t;y<h;y++){const v=(y+.5)/h*2-1,half=w<4?w:Math.sqrt(1-v*v)*w/2;for(let x=0;x<w;x++){if(Math.abs(x+.5-w/2)>half+.12)continue;if(b){if(y>=h-b)continue}put(x,y-t)}}h-=t}
+    else if(kind==='sm'||kind==='dn'||kind==='hat'){const rise=Math.max(2,h-th+1);stroke(put,w,th,x=>{const u=Math.abs((x+.5)/w*2-1),y=rise*(kind==='hat'?u:u*u);return (kind==='dn'?rise-y:y)});h=rise+th}
+    else if(kind==='gt'||kind==='lt'){if(!(h&1))h++;const r=(h-1)/2,th=Math.max(3,R(2.4*k));for(let y=0;y<h;y++){const x=R((w-th)*(1-Math.abs(y-r)/r));for(let j=0;j<th;j++)put(kind==='gt'?x+j:w-1-x-j,y)}}
+    else if(kind==='star'){if(!(w&1))w++;h=w;const r=w/2;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=Math.abs(x+.5-r)/r,Y=Math.abs(y+.5-r)/r;if(Math.sqrt(X)+Math.sqrt(Y)<1.24)put(x,y,3)}}
+    else if(kind==='heart'){if(!(w&1))w++;h=Math.max(5,w-1);const c=(w-1)/2;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const X=Math.abs(x-c),e=y===0?[1,c-1]:y<h-c?[0,c]:[0,h-1-y];if(X>=e[0]&&X<=e[1])put(x,y,4)}}
+    else if(kind==='shades'){const z=Math.min(k,f);w=R(12*z);h=R(8*z);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const cut=y>h*.55?R((y-h*.55)*.9):0;if(x>=cut&&x<w-cut)put(x,y)}for(let x=0;x<R(4*k);x++)for(let y=0;y<th;y++){const X=side<0?w+x:-1-x;put(X,y)}}
+    return {P,w,h}}
+  function mouth(m,k,pop){const P=[],kind=m[0],th=Math.max(1,R(1.35*k)),put=(x,y,c=1)=>P.push(x,y,c);const big=m[1]>=8&&m[2]>=6&&kind!=='line'?1.2:1;let w=Math.max(2,R(m[1]*k*pop*big)),h=Math.max(1,R(m[2]*k*pop*big));
+    if(kind==='line'){const c=m[2]*k,t=Math.max(2,R(1.8*k)),a=R(Math.abs(c));stroke(put,w,t,x=>{const u=(x+.5)/w*2-1,y=a*u*u;return (c>=0?a-y:y)});h=a+t}
+    else if(kind==='side'){for(let x=0;x<w;x++)for(let j=0;j<2;j++)put(x,R(h*(1-x/w))+j);h+=2}
+    else{ // open mouths: a lit rim, dark inside, the buddy's own colour for the tongue
+      const oh=kind==='oh',half=y=>{const v=(y+.5)/h;return oh?w/2*Math.pow(1-Math.pow(Math.abs(v*2-1),2.3),1/2.3):w/2*Math.pow(1-Math.pow(v,2.4),1/2)};
+      const inn=(x,y)=>y>=0&&y<h&&Math.abs(x+.5-w/2)<=half(y)+.12;
+      const tiny=h<5||w<5,big1=w>7&&h>7;
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!inn(x,y))continue;let rim=false;for(let b=-th;b<=th&&!rim;b++)for(let a=-th;a<=th&&!rim;a++)if((big1||!a||!b)&&!inn(x+a,y+b))rim=true;
+        const tongue=kind!=='tongue'&&y>=h*.66-.01&&Math.abs(x+.5-w/2)<w*.36,teeth=m[3]&&y<th+Math.max(1,R(h*.16));
+        put(x,y,tiny||rim||teeth?1:tongue&&h>6?5:2)}
+      // sticking out: one plain tongue with straight sides and a rounded tip, laid over the bottom lip
+      if(kind==='tongue'){let tw=Math.max(3,R(w*.46));if((tw^w)&1)tw++;const x0=(w-tw)/2,y0=R(h*.45),e=h+Math.max(2,R(2*k)),c=tw>5?1:0;for(let i=P.length-3;i>=0;i-=3)if(P[i]>=x0&&P[i]<x0+tw&&P[i+1]>=y0)P.splice(i,3);for(let y=y0;y<e;y++)for(let x=0;x<tw;x++){if(y===e-1&&(x<c||x>=tw-c))continue;put(x0+x,y,5)}h=e}}
+    return {P,w,h}}
+  // one finished picture. The gap between eyes and mouth is counted in dots here, so a mouth can't touch an eye at any size
+  function paint(q,col,N,lit,info,fit=1){const k=N/36,padX=Math.ceil(N*.24),top=Math.ceil(N*.7),bot=Math.ceil(N*.08),w=N+2*padX,h=N+top+bot,px=new Uint8ClampedArray(w*h*4),kind=new Uint8Array(w*h);
+    const sx=1-q.st*.7,sy=1+q.st,a=q.lean*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a),half=N/2,
+      // THE BOW: the edge the face pushes toward swells out, most in the middle, nothing at the corners. q.bow is dots at full push on a 36-dot head
+      bw=(q.bow||0)*k,bR=Math.max(0,q.side)*bw,bL=Math.max(0,-q.side)*bw,bT=Math.max(0,-q.high)*bw,bB=Math.max(0,q.high)*bw*.5,
+      fx=w/2,fy=top+N-R(q.hop*k)-bB*sy,rad=N*.29,line=q.solid?Math.max(1,R(k)):Math.max(1.5,(q.line||2.8)*k);
+    const edge=mix(col,[255,255,255],0).map(v=>Math.min(255,v*(1+.22*lit))),solid=q.solid,deep=(solid||q.deep)&&deepOf(col),fill=solid?mix(col,deep,.14-.14*lit):deep?mix(deep,col,.16+.2*lit):mix(GREY,col,.36+.3*lit),hole=deep?mix(deep,[8,4,24],.55):DARK;
+    // the body: tilts and squashes as one box, standing on its foot
+    const shape=(X,Y)=>{X-=fx;Y-=fy;const u=X*ca+Y*sa,v=-X*sa+Y*ca,x0=u/sx,y0=v/sy+half,sq=z=>1-Math.min(1,z*z/(half*half)),x=Math.abs(x0)*(1-(x0>0?bR:bL)*sq(y0)/(half+(x0>0?bR:bL))),y=Math.abs(y0)*(1-(y0>0?bB:bT)*sq(x0)/(half+(y0>0?bB:bT))),dx=x-half+rad,dy=y-half+rad;return Math.hypot(Math.max(dx,0),Math.max(dy,0))+Math.min(Math.max(dx,dy),0)-rad};
+    // a fade in the line's own colour swallows the line and turns a 2D buddy into a 3D blob, so the line always stands clear of what is inside it.
+    // q.fade: a dim fade inside the edge. q.pale: the line mixed half with cream
+    const FD=[.24,.16,.08].map(v=>mix(fill,col,v)),line2=q.pale?mix(edge,[255,236,200],.5):edge,Ln=solid?0:Math.max(1,R(line)),step=Math.max(1,R(1.3*k));
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(shape(x+.5,y+.5)<=0)kind[y*w+x]=2;
+    // no lone dot sticks out of the edge and no lone notch bites into it
+    for(let r=0;r<4;r++){let n=0;for(let z=w+1;z<w*h-w-1;z++){const l=!!kind[z-1],r2=!!kind[z+1],u=!!kind[z-w],d=!!kind[z+w];if(kind[z]&&(!l&&!r2||!u&&!d)){kind[z]=0;n++}else if(!kind[z]&&(l&&r2||u&&d)){kind[z]=2;n++}}if(!n)break}
+    // a tilted box ends in a tiny tip on each side: trim it, or it reads as a stray nub on the line
+    const runs=(n,at)=>{for(let e=0;e<2;e++)for(let t=0;t<3;t++){let hit=-1,c=0;for(let i=0;i<n[0];i++){const a=e?n[0]-1-i:i;c=0;for(let b=0;b<n[1];b++)if(kind[at(a,b)])c++;if(c){hit=a;break}}if(hit<0||c>=5*k)break;for(let b=0;b<n[1];b++)kind[at(hit,b)]=0}};runs([h,w],(a,b)=>a*w+b);runs([w,h],(a,b)=>b*w+a);
+    // the outline is peeled off the silhouette one layer at a time, so it is one closed line with the same width everywhere
+    const depth=new Uint8Array(w*h),most=Ln+3*step;for(let r=1;r<=most;r++){const peel=[];for(let z=w+1;z<w*h-w-1;z++){if(!kind[z]||depth[z])continue;const out=n=>!kind[n]||depth[n];if(out(z-1)||out(z+1)||out(z-w)||out(z+w)||r%2&&(out(z-w-1)||out(z-w+1)||out(z+w-1)||out(z+w+1)))peel.push(z)}for(const z of peel)depth[z]=r}
+    for(let r=0;r<3;r++)for(let z=w+1;z<w*h-w-1;z++)if(kind[z]&&(!depth[z]||depth[z]>Ln)){let c=0;for(const n of [z-1,z+1,z-w,z+w])if(depth[n]&&depth[n]<=Ln)c++;if(c>2)depth[z]=Ln}
+    for(let z=0;z<w*h;z++)if(kind[z]){const d=depth[z],c=d&&d<=Ln?line2:q.fade&&d&&!solid?FD[Math.floor((d-Ln-1)/step)]||fill:fill;if(d&&d<=Ln)kind[z]=1;px[z*4]=c[0];px[z*4+1]=c[1];px[z*4+2]=c[2];px[z*4+3]=255}
+    // the face: eyes, a gap, the mouth, moved high or low as one group
+    const mg=Math.max(2,R(1.8*k)),inH=N*sy-2*line-2*mg,inW=N*sx-2*line-2*Math.max(1,R(k)),gap=Math.max(2,R(2.2*k)),pop=q.pop||1;let L,Rr,M,mp=pop,ep=pop,H,sp;
+    for(let n=0;n<12;n++){L=eye(q.l,k,ep*fit,-1);Rr=eye(q.r,k,ep*fit,1);M=mouth(q.m,k,mp*fit);const eh=Math.max(L.h,Rr.h);sp=q.l[0]==='shades'?L.w+Math.max(1,R(2*k)):Math.max(R(15*k*fit),R((L.w+Rr.w)/2)+Math.max(2,R(3*k)));H=eh+gap+M.h;const W2=sp+(L.w+Rr.w)/2;if(H<=inH&&W2<=inW&&M.w<=inW)break;if(M.h>eh*.8&&H>inH)mp*=.94;else ep*=.95;if(W2>inW)ep*=.96;if(M.w>inW)mp*=.96}
+    const eh=Math.max(L.h,Rr.h),room=Math.max(0,inH-H),W2=Math.max(sp+(L.w+Rr.w)/2,M.w),roomX=Math.max(0,(inW-W2)/2),up=-half*sy*2+line+mg+room*(q.high+1)/2+(bB-bT)*.6*sy,cx=q.side*Math.min(roomX,5*k)+(bR-bL)*.6,ox=[],lay=[];
+    const place=(u,v)=>[fx+u*ca-v*sa,fy+u*sa+v*ca];
+    const add=(S,u,v,id)=>{const [X,Y]=place(u,v+u*Math.tan(q.tilt*Math.PI/180)),x0=R(X-S.w/2),y0=R(Y-S.h/2);lay.push([S,x0,y0,id])};
+    add(L,cx-sp/2,up+eh/2,1);add(Rr,cx+sp/2,up+eh/2,1);if(solid&&q.m[0]==='oh'&&q.m[1]<=6)for(let i=2;i<M.P.length;i+=3)M.P[i]=2;   // no rim: a small open mouth is one plain dark shape, or its ring reads as a third eye
+    add(M,cx,up+eh+gap+M.h/2,2);
+    const dots=(l,f)=>{const [S,x0,y0]=l;for(let i=0;i<S.P.length;i+=3)f(x0+S.P[i],y0+S.P[i+1],S.P[i+2])};
+    // last check, on the dots themselves: at least one clear dot all round between mouth and eyes, and everything inside the head
+    const mask=new Uint8Array(w*h);let dy=0;const near=Math.max(1,gap-1);for(const l of lay.slice(0,2))dots(l,(x,y)=>{for(let j=-near;j<=near;j++)for(let i=-near;i<=near;i++){const z=(y+j)*w+x+i;if(z>=0&&z<w*h)mask[z]=1}});
+    for(;dy<6*k;dy++){let bad=false;dots(lay[2],(x,y)=>{if(mask[(y+dy)*w+x])bad=true});if(!bad)break}lay[2][2]+=dy;
+    const out=(gx,gy)=>{let n=0;for(const l of lay)dots(l,(x,y)=>{const z=(y+gy)*w+x+gx;if(kind[z]!==2||depth[z]&&depth[z]<=Ln+1)n++});return n};let best=[0,0],bn=out(0,0);if(bn)for(let r=1;r<=R(4*k)&&bn;r++)for(const [i,j] of [[0,-r],[0,r],[-r,0],[r,0],[-r,-r],[r,-r],[-r,r],[r,r]]){const n=out(i,j);if(n<bn){bn=n;best=[i,j]}}
+    if(bn&&fit>.5)return paint(q,col,N,lit,info,fit-.08);   // still over the rim: draw the whole face a touch smaller
+    if(q.ch){const c=mix(fill,RED,.75),cw=Math.max(3,R(4*k)),chh=Math.max(1,R(1.5*k)),face=new Uint8Array(w*h),spots=[];for(const l of lay)dots(l,(x,y)=>{face[(y+best[1])*w+x+best[0]]=1});
+      for(const s of [-1,1]){const [X,Y]=place(cx+s*Math.max(sp/2+2*k,M.w/2+cw/2+2),up+eh+gap*.5+chh);let ok=null;for(const [i,j] of [[0,0],[0,1],[0,2],[0,-1],[s,0],[-s,0],[s,2],[-s,2],[0,-2],[-s,-2]]){const L0=[];let good=true;for(let b=-1;b<=chh;b++)for(let a=-1;a<=cw;a++){const z=(R(Y)+j+best[1]+b)*w+R(X-cw/2)+i+best[0]+a,own=a>=0&&a<cw&&b>=0&&b<chh;if(face[z]||own&&(kind[z]!==2||depth[z]&&depth[z]<=Ln+1))good=false;if(own)L0.push(z)}if(good){ok=L0;break}}spots.push(ok)}
+      if(spots[0]&&spots[1])for(const z of spots.flat()){px[z*4]=c[0];px[z*4+1]=c[1];px[z*4+2]=c[2]}}
+    const pal=[0,INK,hole,solid?INK:GOLD,solid?[190,16,64]:RED,solid?mix(col,deep,.45):mix(col,[255,255,255],.12)],who=info&&new Uint8Array(w*h);
+    for(const l of lay)dots(l,(x,y,c)=>{x+=best[0];y+=best[1];const z=y*w+x;if(kind[z]!==2)return;const p=pal[c];px[z*4]=p[0];px[z*4+1]=p[1];px[z*4+2]=p[2];if(who)who[z]=l[3]});
+    return {px,w,h,dx:-padX,dy:-top,clipped:bn,who,kind}}
+  // ---------- acting: who shows what, and when ----------
+  const TURN=['singing','happy','singing','lovey','singing','happy'];   // a singing buddy moves through these, never the same face twice running
+  function make(opt){const S={n:8,size:36,bpm:110,colours:COL,faces:null,rate:RATE,hop:1,lit:1,bow:0,line:2.8,deep:0,fade:0,pale:0,solid:0,...opt},cache=new Map();let on=false,b0=0,t0=0,quiet=-99,moved=0;
+    const A=Array.from({length:S.n},(_,i)=>{const f=S.faces?S.faces[i]%8:i;return {f,q:CAST[f].rest,m:'rest',at:-9,win:-9,beat:-99,hit:-9,turn:f,n:{},soft:0}});
+    const beats=()=>S.rate==='adapts'?adapts(S.bpm):S.rate,beatAt=t=>b0+(t-t0)*S.bpm/60;
+    function show(a,m,t,soft){const list=CAST[a.f][m],n=a.n[m]=((a.n[m]??a.f)+1)%list.length;a.q=list[n];a.m=m;a.at=t;a.soft=soft}
+    // the speed limit: one change in each window of N beats, on the first hit in it, and never two close together
+    function may(a,t){const N=beats();if(!N)return true;const B=beatAt(t)+.02,w=Math.floor(B/N);if(w===a.win||B-a.beat<.75*N)return false;a.win=w;a.beat=B;return true}
+    return {
+      tempo(b,t){b0=beatAt(t);t0=t;S.bpm=b},bow(n){S.bow=n;cache.clear()},size(n){if(n!==S.size){S.size=n;cache.clear()}},rate(r){S.rate=r},
+      play(p,t){if(p&&!on){b0=0;t0=t;for(const a of A){a.win=-9;a.beat=-99}}if(!p&&on)quiet=t;on=p},
+      hit(i,t){const a=A[i];a.hit=t;moved=t;if(may(a,t))show(a,TURN[a.turn++%TURN.length],t,false)},
+      bump(i,t){A[i].hit=t;moved=t},   // body only, no new face
+      // the kid did something: turned a dial, found a sound, rearranged the beat. amount 0..1 picks how big (a dial's turn)
+      react(m,t,who,amount){moved=t;for(let i=0;i<S.n;i++){if(who!==undefined&&who!==i)continue;const a=A[i],N=beats();if(N&&t-a.at<.75*N*60/S.bpm)continue;a.beat=beatAt(t);a.win=N?Math.floor((a.beat+.02)/N):0;if(amount===undefined)show(a,m,t,['listening','calm','sleepy'].includes(m));else{const l=CAST[a.f][m];a.q=l[Math.min(l.length-1,Math.floor(amount*l.length))];a.m=m;a.at=t}}},
+      // for a page that only knows its mood: 'playing', 'calm', 'sleepy', 'surprised', 'wow', 'curious'
+      mood(m,t,amount){if(m==='playing')this.play(true,t);else if(m==='calm')this.play(false,t);else if(m==='sleepy'){this.play(false,t);moved=quiet=Math.min(quiet,t-12)}else this.react(m,t,undefined,amount)},
+      look(i,t){const a=A[i],N=(beats()||1)*60/S.bpm;
+        // nobody hit them for a while: listen along, then calm down, then nod off. Each buddy drifts at their own moment
+        if(on){if(t-a.hit>N*1.5&&t-a.at>N*.9&&may(a,t))show(a,'listening',t,true)}
+        else{const s=t-Math.max(moved,quiet),lag=i*.37;if(s>1.2+lag&&(t-a.at>(s>12+lag?4.2:3.4)+lag*.3||(s>12+lag&&a.m==='calm'&&t-a.at>1)))show(a,s>12+lag?'sleepy':'calm',t,true)}
+        const F0=v=>Math.max(0,Math.floor(v*FPS+.01)),c=F0(t-a.at),h=F0(t-a.hit),q={...a.q};
+        // a new face lands big and settles; a quiet change hides behind a blink
+        if(a.soft&&c<2){q.l=q.r=c?['dn',7,3]:DN;q.pop=1}else if(!a.soft)q.pop=[1.18,1.1,.96][c]||1;
+        const land=c<4?[1.25,1.35,.85,.95][c]:1;q.hop*=land*S.hop;q.line=S.line;q.deep=S.deep;q.fade=S.fade;q.pale=S.pale;q.solid=S.solid;q.bow=Math.min(S.bow+.8,S.bow*([1.45,1.3,.8,.95][c]||1));   // the edge pops out, dips, settles
+        q.lean*=land;
+        // every hit bounces the body, face and box together, however often the face may change
+        if(h<7){const p=h/FPS,e=.24*Math.exp(-6*p)*Math.cos(19*p);q.st+=-e*.4}else if(on&&a.soft){ // listening: a small nod on the beat
+          const u=((beatAt(t)%1)+1)%1;q.st-=u<.3?.05:0}
+        q.st=cl(q.st,-.24,.24);q.hop=cl(q.hop,0,8);const lit=S.lit&&h<6?[1,.7,.45,.28,.15,.07][h]:0,key=[i,a.f,a.m,a.n[a.m],q.l,q.r,q.pop||1,R(q.st*50),R(q.lean),R(q.hop*S.size/36),lit,R(q.bow*4)].join();
+        let s=cache.get(key);if(!s){if(cache.size>600)cache.clear();s=paint(q,S.colours[i],S.size,lit);s.lit=lit;cache.set(key,s)}s.moment=a.m;s.key=key;return s},
+      state:()=>A.map(a=>({moment:a.m,at:a.at}))}}
+  return {make,paint,CAST,MOMENTS,COL,adapts,RATE}})();
+if(typeof module!=='undefined')module.exports=EPBuddies;
+</script>
+<script>// Ear guard: the last thing every sound in Echo Pop goes through before the speaker. Kids can stack anything on anything;
+// this decides how hard the result may come out, never what they are allowed to play.
+//   1. The piercing part (above 1.8 kHz, where ears are most sensitive) has its own, lower limit, so fizz is held down without dulling the rest.
+//   2. The body of the sound has its own limit, stricter for a shriek than for a deep note (a tilt before the limiter, undone after it).
+//   3. A hard ceiling at EAR_CEIL of full scale. Past it there is nothing: the curve is flat.
+// It limits what the app sends out. It cannot see or change the device's volume or the headphones.
+const EAR_CEIL=.5;
+function earGuard(a){
+  const bq=(type,f)=>{const n=a.createBiquadFilter();n.type=type;n.frequency.value=f;n.Q.value=-3.0103;return n};   // -3 dB: Butterworth, two in a row add back up flat
+  // browsers quietly turn a compressor's output UP (its automatic make-up gain); undo exactly that, so these only ever turn things down
+  const squash=(thr,ratio,rel)=>{const c=a.createDynamicsCompressor(),g=a.createGain();c.threshold.value=thr;c.knee.value=0;c.ratio.value=ratio;c.attack.value=.001;c.release.value=rel;
+    g.gain.value=Math.pow(10,.6*thr*(1-1/ratio)/20);c.connect(g);return {in:c,out:g}};
+  const shelf=g=>{const n=a.createBiquadFilter();n.type='highshelf';n.frequency.value=700;n.gain.value=g;return n};
+  const input=a.createGain(),sum=a.createGain(),l1=bq('lowpass',1800),l2=bq('lowpass',1800),h1=bq('highpass',1800),h2=bq('highpass',1800),up=shelf(6),down=shelf(-6),low=squash(-7,12,.15),high=squash(-26,20,.12);
+  input.connect(l1);l1.connect(l2);l2.connect(up);up.connect(low.in);low.out.connect(down);down.connect(sum);
+  input.connect(h1);h1.connect(h2);h2.connect(high.in);high.out.connect(sum);
+  const ceil=a.createWaveShaper(),n=4097,c=new Float32Array(n),k=EAR_CEIL*.7;
+  for(let i=0;i<n;i++){const x=i/(n-1)*2-1,m=Math.abs(x);c[i]=Math.sign(x)*(m<k?m:k+(EAR_CEIL-k)*Math.tanh((m-k)/(EAR_CEIL-k)))}   // straight up to 70% of the ceiling, then a soft shoulder
+  ceil.curve=c;sum.connect(ceil);
+  return {in:input,out:ceil}}
+// for pages with their own sound (Drums, Jam): use this in place of the speaker. One guard per page, however many sounds.
+function earOut(a){if(!a.__ear){const g=earGuard(a);g.out.connect(a.destination);a.__ear=g.in}return a.__ear}
+</script>
+<script>'use strict';
+(()=>{const $=q=>document.querySelector(q),cv=$('#play'),W=195,H=422,cl=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,u)=>a+(b-a)*u,hx=h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16)),HOT=hx('FFF7DF');
+const gl=cv.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:true});if(!gl){cv.remove();$('#still').hidden=false;return}
+cv.width=780;cv.height=1688;
+// ---- the layout, shared by every place: eight buddies across, eight moments up, a little closer together the higher they go
+const YS=[299,263,229,197,167,138,111,85],cxOf=(r,i)=>97.5+(r-3.5)*mix(24.2,21.4,i/7);
+const COL=EPBuddies.COL.map(c=>typeof c==='string'?hx(c.replace('#','')):c);
+const VIV=[[142,128,255],[24,214,178],[255,112,40],[255,58,130],[40,150,255],[120,220,40],[255,190,20],[170,70,255]];
+const PT=[...Array(8)].map(()=>Array(8).fill(0));[[0,0],[0,4],[3,2],[3,6],[4,0],[4,3],[1,5],[6,7],[7,1],[7,5],[5,4],[2,6]].forEach(([r,i])=>PT[r][i]=1);
+let WORLD=0,run=0,SI=12;const bpm=()=>50+SI*5;
+const VS=`#version 300 es
+in vec2 a;out vec2 v;void main(){v=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
+const COMMON=`#version 300 es
+precision highp float;in vec2 v;uniform sampler2D cells,ln;uniform float tm,front,run,kick,sun,e2,pe[8];uniform vec3 col[8];uniform vec4 fing,balls[28];uniform int world;
+layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;
+const vec3 HOT=vec3(1.,.97,.875),OR=vec3(1.,.415,.17),YE=vec3(1.,.776,.21),BL=vec3(.247,.7,.95);
+const float YS[8]=float[8](299.,263.,229.,197.,167.,138.,111.,85.);
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){return vn(p)*.55+vn(p*2.1+7.)*.3+vn(p*4.3+3.)*.15;}
+float cx(float r,float i){return 97.5+(r-3.5)*mix(24.2,21.4,i/7.);}
+vec4 cell(int r,int i){return texelFetch(cells,ivec2(i,r),0);}
+float line(int k,float x){x=clamp(x,0.,254.);int a=int(x);return mix(texelFetch(ln,ivec2(a,k),0).r,texelFetch(ln,ivec2(min(a+1,255),k),0).r,fract(x));}
+float stepAt(float y){for(int i=0;i<7;i++)if(y>YS[i+1])return float(i)+clamp((YS[i]-y)/(YS[i]-YS[i+1]),i==0?-1.:0.,1.);return 7.+clamp((85.-y)/27.,0.,3.);}
+vec3 rp(vec3 a,vec3 b,vec3 c,vec3 d,float u){return u<.333?mix(a,b,u*3.):u<.667?mix(b,c,u*3.-1.):mix(c,d,u*3.-2.);}
+`;
+const FA=COMMON+`
+const vec3 LY[8]=vec3[8](vec3(.20,.13,.43),vec3(.33,.17,.55),vec3(.53,.20,.61),vec3(.76,.25,.58),vec3(.93,.34,.49),vec3(.99,.49,.40),vec3(1.,.66,.42),vec3(1.,.80,.54));
+void main(){vec2 p=floor(vec2(v.x*195.,(1.-v.y)*422.))+.5;float g=0.;vec3 c;
+ int L=8;float cr=0.,d=0.;for(int i=0;i<8;i++){cr=line(i,p.x);if(p.y>=cr){L=i;d=p.y-cr;break;}}
+ if(L==8){float u=p.y/110.;c=rp(vec3(.16,.62,.68),vec3(.50,.80,.74),vec3(.98,.91,.68),vec3(1.,.80,.56),clamp(u,0.,1.));
+  float cd=fbm(vec2(p.x/46.+tm*.02,p.y/13.));c=mix(c,vec3(1.,.95,.82),smoothstep(.5,.62,cd)*.5*smoothstep(5.,60.,p.y));
+  float R=25.+3.*sun,s=length(p-vec2(134.,66.));if(s<R){c=mix(HOT,vec3(1.,.86,.5),smoothstep(-R,R,p.y-66.));g=.42+.3*sun;}else{float k=exp(-(s-R)/16.);c=mix(c,HOT,k*.55);g=.2*k;}}
+ else{float fi=float(L);vec3 b=LY[L],up=LY[min(L+1,7)];
+  c=mix(mix(b,up,.42),b,smoothstep(0.,17.,d));c=mix(c,mix(b,vec3(1.,.55,.5),.22),smoothstep(20.,44.,d)*.6);
+  float rip=sin(d*.9+vn(vec2(p.x/15.,fi*9.+d*.05))*9.);c*=1.+.035*rip*smoothstep(3.,10.,d);
+  float W=0.;vec3 K=vec3(0.);float E=0.;for(int r=0;r<8;r++){vec4 q=cell(r,L);float x=p.x-cx(float(r),fi);float w=q.r*exp(-x*x/180.);W+=w;K+=w*col[r];E+=w*q.g;
+   float rd=length(vec2(x,(d-6.)));if(q.r<.3&&rd<2.3){c=mix(c,HOT,.62+.3*pe[L]);g=.16+.3*pe[L];}}
+  if(W>.02){K/=W;float dv=max(0.,p.y-(YS[L]-10.));float k=clamp(W*1.25,0.,1.)*mix(exp(-d*d/520.),exp(-dv*dv/420.),.75);c=mix(c,K,k);vec3 lit=mix(K,HOT,.55);c=mix(c,lit,clamp(W,0.,1.)*exp(-d/7.)*(.35+.65*clamp(E,0.,1.)));c=mix(c,HOT,clamp(E,0.,1.)*k*.45);g=max(g,k*(.08+.6*clamp(E,0.,1.)));}
+  if(d<1.6){c=mix(c,HOT,.34+.4*clamp(W,0.,1.));}
+  float P=pe[L];if(P>.02){float q=d/(1.+P*.9);vec3 t=q<3.4?HOT:q<5.6?YE:OR;float m=q<7.2?smoothstep(.05,.45,P)*(q<3.4?1.:.85-.12*(q-3.4)):0.;c=mix(c,t,m);g=max(g,m*.75);c=mix(c,YE,P*.2*exp(-d/18.));}}
+ // a hit throws its colour up over the hills behind it
+ for(int j=max(0,L-3);j<L;j++){for(int r=0;r<8;r++){vec4 q=cell(r,j);float e=q.r*q.g;if(e<.04)continue;float x=p.x-cx(float(r),float(j)),u=YS[j]-14.-p.y;if(u<0.||abs(x)>16.)continue;float wv=x+sin(u*.16+tm*3.+float(r))*u*.05;float a=e*exp(-u/(16.+16.*e))*(1.-.6*smoothstep(30.,0.,p.y-60.))*exp(-wv*wv/(26.+u*1.1));c=mix(c,mix(col[r],HOT,.45*exp(-u/16.)),clamp(a*1.15,0.,1.));g=max(g,a*.6);}}
+ for(int i=0;i<28;i++){vec4 b=balls[i];if(b.z>0.&&length(p-b.xy)<b.z){c=mix(col[int(b.w)],HOT,.5);g=.6;}}
+ float dt=(h(p)-.5)*.05;c=floor((c+dt)*26.+.5)/26.;o0=vec4(c,1.);o1=vec4(c*g,1.);}`;
+const FB=COMMON+`
+void main(){vec2 p=floor(vec2(v.x*195.,(1.-v.y)*422.))+.5;float g=0.,st=stepAt(p.y),u=clamp(1.-p.y/330.,0.,1.);
+ float jag=(vn(vec2(p.x/7.,tm*2.5))-.5)*16.+(vn(vec2(p.x/2.6,tm*4.+9.))-.5)*7.;float fy=front<7.?mix(YS[int(front)],YS[int(front)+1],fract(front)):85.-(front-7.)*60.;fy+=jag;float below=run>.5?smoothstep(-1.,1.,p.y-fy):0.;
+ vec3 c=rp(vec3(.05,.10,.52),vec3(.07,.24,.86),vec3(.13,.53,.98),vec3(.55,.92,1.),u);
+ c*=.92+.16*vn(vec2(p.x/5.,p.y/70.+tm*.35));c=mix(c,vec3(.10,.42,1.),.3*below);
+ for(int r=0;r<8;r++){float fr=float(r),x=p.x-cx(fr,st)-line(r,p.y*.5);if(abs(x)>17.)continue;float s=0.,E=0.;for(int i=0;i<8;i++){vec4 q=cell(r,i);float y=p.y-YS[i];float w=q.r*(y>0.?exp(-y*y/60.):exp(-y*y/60.)*.5+.5*exp(y/(15.+16.*q.g))*(.75+.5*vn(vec2(x*.8+fr*9.,p.y/9.+tm*2.4))));s+=w;E+=w*q.g;}
+  s=min(s,1.);E=min(E,1.);float bulge=sqrt(s),w=10.6+.9*sin(p.y/31.+fr*2.1+tm*.6)+1.6*bulge+1.5*E;float a=abs(x)/w;if(a>1.){float k=exp(-(abs(x)-w)/4.)*(.4*s+.6*E);c=mix(c,mix(col[r],HOT,.3),k);g=max(g,k*.4);continue;}
+  float fl=vn(vec2(x*.42+fr*13.,p.y/44.+tm*1.2))*.7+vn(vec2(x*.9+fr*5.,p.y/20.+tm*2.2))*.3,fold=1.-a*a;
+  float lt=.10+.26*fold+.34*(fl-.5)+.26*u+.34*below+(run>.5?0.:.14);vec3 wt=rp(vec3(.05,.22,.86),vec3(.10,.55,1.),vec3(.42,.88,1.),vec3(.92,1.,.98),clamp(lt,0.,1.));wt=mix(wt,mix(col[r],HOT,.35*fold),.42*(1.-u)*(1.-u)*smoothstep(0.,1.,1.-u));
+  vec3 bd=mix(col[r]*(.72+.28*fold),mix(col[r],HOT,.62),smoothstep(.55,1.,fold*(.75+.4*fl)));bd=mix(bd,HOT,.55*E*fold);vec3 k=mix(wt,bd,smoothstep(.06,.62,s));
+  c=mix(c,k,a>.88?.55:1.);g=max(g,.03+.10*lt*fold+.5*E*fold+.08*s);
+  for(int i=0;i<8;i++){vec4 q=cell(r,i);if(q.r<.3&&length(vec2(x,p.y-YS[i]))<2.4){c=mix(vec3(.02,.10,.55),HOT,below);}}}
+ if(run>.5){float dd=p.y-fy;if(dd>-2.&&dd<9.){vec3 t=dd<2.6?HOT:dd<4.6?vec3(.72,.95,1.):dd<6.4?YE:OR;float m=dd<2.6?1.:dd<4.6?.9:.62*(1.-(dd-4.6)/6.);c=mix(c,t,m);g=max(g,.75*m);}g=max(g,.35*exp(-abs(dd)/12.));}
+ for(int i=0;i<28;i++){vec4 b=balls[i];if(b.z>0.&&length(p-b.xy)<b.z){c=mix(col[int(b.w)],HOT,.6);g=.6;}}
+ c=mix(c,vec3(.05,.08,.42),smoothstep(322.,352.,p.y+(vn(vec2(p.x/9.,tm*.4))-.5)*14.));
+ float dt=(h(p)-.5)*.05;c=floor((c+dt)*26.+.5)/26.;o0=vec4(c,1.);o1=vec4(c*g,1.);}`;
+const FC=COMMON+`
+void main(){vec2 p=floor(vec2(v.x*195.,(1.-v.y)*422.))+.5;float g=0.,st=stepAt(p.y),y=p.y/422.;
+ vec2 fd=p-fing.xy;float fk=fing.z*exp(-dot(fd,fd)/1500.);vec2 q0=p+vec2(-fd.y,fd.x)*fk*.9-fing.zz*fd*.2*fk;
+ vec3 c=rp(vec3(.62,.93,.90),vec3(.86,.96,.88),vec3(1.,.90,.76),vec3(1.,.70,.60),clamp(y*1.15,0.,1.));
+ float fy=front<7.?mix(YS[int(front)],YS[int(front)+1],fract(front)):85.-(front-7.)*70.;fy=mix(318.,fy,run>.5?1.:0.);if(run>.5&&front<.35)fy=mix(-10.,YS[0],smoothstep(0.,.35,front));
+ fy+=sin(p.x/19.+tm*2.)*4.5+sin(p.x/9.-tm*3.)*1.8;for(int r=0;r<8;r++){for(int i=0;i<8;i++){vec4 q=cell(r,i);if(q.r*q.g>.05){float x=p.x-cx(float(r),float(i));fy-=9.*q.r*q.g*exp(-x*x/110.)*exp(-abs(fy-YS[i])/26.);}}}
+ c=rp(vec3(.30,.80,.84),vec3(.60,.92,.88),vec3(.84,.96,.87),vec3(.97,.95,.80),clamp(p.y/330.,0.,1.));
+ float sw=sin(q0.x/21.+sin(q0.y/33.+tm*.35)*1.7+q0.y/60.),sw2=sin(q0.y/24.+sin(q0.x/27.-tm*.3)*2.1);c=mix(c,c*vec3(.84,.96,1.),.5*smoothstep(.0,1.,sw*sw2));
+ {float y2=fy-34.+sin(p.x/31.-tm*.9)*7.+sin(p.x/13.+tm*.6)*2.,y1=fy-15.+sin(p.x/24.+tm*1.2+2.)*6.;if(p.y>y2)c=mix(c,vec3(1.,.90,.70),.34);if(p.y>y1)c=mix(c,vec3(1.,.78,.58),.42);}
+ if(p.y>fy){float dd=p.y-fy,u=clamp(max(dd/230.,(p.y-318.)/70.),0.,1.);vec3 L=rp(vec3(1.,.84,.42),vec3(1.,.55,.36),vec3(.98,.33,.42),vec3(.72,.18,.52),u);L=mix(L,mix(L,HOT,.35),.45*smoothstep(0.,1.,sw*sw2));c=dd<2.?HOT:L;g=max(g,.30*exp(-dd/7.));}
+ float f=0.,E=0.;vec3 K=vec3(0.);int I=int(clamp(st+.5,0.,7.));
+ for(int i=max(0,I-1);i<=min(7,I+1);i++)for(int r=0;r<8;r++){vec4 q=cell(r,i);vec2 b=vec2(cx(float(r),float(i))+q.b,YS[i]+q.a),d=p-b;float x=length(d);if(q.r<.3){if(x<2.3)c=mix(c,p.y>fy?HOT:vec3(.05,.38,.52),.8);if(q.r<.02)continue;}
+  float R=(9.9-float(i)*.16)*q.r*(1.+.24*q.g),w=pow(R*R/(dot(d,d)+4.),1.6);f+=w;K+=w*col[r];E+=w*q.g;}
+ for(int i=0;i<28;i++){vec4 b=balls[i];if(b.z<=0.)continue;vec2 d=p-b.xy;float w=pow(b.z*b.z/(dot(d,d)+4.),1.6);f+=w;K+=w*col[int(b.w)];E+=w*.4;}
+ if(f>.05){K/=f;E/=f;float in1=smoothstep(.82,.9,f);c=mix(c,K,.42*smoothstep(.12,.82,f)*(1.-in1));float deep=smoothstep(.9,2.6,f);vec3 b=mix(K*vec3(.80,.74,.92),K,smoothstep(.9,1.5,f));b=mix(b,mix(K,HOT,.5),deep*(.35+.55*E));b=mix(b,HOT,E*deep*.45);c=mix(c,b,in1);g=max(g,in1*(.03+.4*E));}
+ float dt=(h(p)-.5)*.04;c=floor((c+dt)*28.+.5)/28.;o0=vec4(c,1.);o1=vec4(c*g,1.);}`;
+const FF=`#version 300 es
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D wd,gw,px;uniform float tm;uniform int world;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+void main(){vec2 q=vec2(v.x,1.-v.y),c=q*2.-1.;q=(c*(1.+.012*dot(c,c))+1.)*.5;vec2 G=vec2(195.,422.),ce=(floor(q*G)+.5)/G,s=vec2(ce.x,1.-ce.y),z=vec2(q.x,1.-q.y);
+ vec3 w=texture(wd,s).rgb;float k=1.1/195.;w.r=mix(w.r,texture(wd,s-vec2(k,0.)).r,.4);w.b=mix(w.b,texture(wd,s+vec2(k,0.)).b,.4);
+ vec4 p=texture(px,ce);w=mix(w,p.rgb,p.a);
+ vec3 soft=textureLod(wd,z,2.2).rgb;w=mix(w,soft,.10*(1.-p.a));
+ vec3 g=textureLod(gw,z,1.2).rgb*.35+textureLod(gw,z,2.8).rgb*.45+textureLod(gw,z,4.4).rgb*.6;g*=world==2?.6:1.;w=1.-(1.-w)*(1.-clamp(g,0.,1.)*(1.-.75*p.a));
+ w*=mod(gl_FragCoord.y,4.)<1.?.86:1.;w+=(h(floor(gl_FragCoord.xy/1.5)+tm)-.5)*.07;
+ vec2 b=(1.-abs(c))*vec2(390.,844.);float R=34.,ed=min(b.x,b.y);if(b.x<R&&b.y<R)ed=R-length(R-b);w*=smoothstep(0.,5.,ed)*(1.-.22*pow(clamp(dot(c,c)*.55,0.,1.),2.2));o=vec4(w,1.);}`;
+const mk=fs=>{const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,fs]]){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));gl.attachShader(p,x)}gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));const c={};return{p,u:n=>n in c?c[n]:c[n]=gl.getUniformLocation(p,n)}};
+const PW=[FA,FB,FC].map(mk),PF=mk(FF);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const tex=(w,h,i,f,t,min,mag=min)=>{const x=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,i,w,h,0,f,t,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,min);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,mag);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return x};
+const N=gl.NEAREST,LM=gl.LINEAR_MIPMAP_LINEAR,Tw=tex(W,H,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,LM,N),Tg=tex(W,H,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,LM,gl.LINEAR),Tp=tex(W,H,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,N),Tc=tex(8,8,gl.RGBA32F,gl.RGBA,gl.FLOAT,N),Tl=tex(256,8,gl.R32F,gl.RED,gl.FLOAT,N);
+const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,Tw,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,gl.TEXTURE_2D,Tg,0);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);
+// iPhones: ask for "playback" so the silent switch doesn't mute us, build the audio at page load, and wake it on every finished tap.
+let ac,mas,woke=0,hush=null;const sess=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}};
+const build=()=>{const X=window.AudioContext||window.webkitAudioContext;if(!X)return;sess();try{ac=new X({latencyHint:'interactive'})}catch(e){ac=new X}mas=ac.createGain();mas.gain.value=.9;mas.connect(earOut(ac));ac.onstatechange=showSnd;nb=null};
+// older iPhones have no "playback" switch: a silent looping clip does the same job
+const hushClip=()=>{if(hush||navigator.audioSession)return;const n=4000,b=new Uint8Array(44+n),d=new DataView(b.buffer),t=(o,x)=>[...x].forEach((c,i)=>b[o+i]=c.charCodeAt(0));t(0,'RIFF');d.setUint32(4,36+n,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);t(36,'data');d.setUint32(40,n,true);b.fill(128,44);let q='';b.forEach(v=>q+=String.fromCharCode(v));hush=new Audio('data:audio/wav;base64,'+btoa(q));hush.loop=true;hush.setAttribute('playsinline','');const p=hush.play();if(p)p.catch(()=>{hush=null})};
+let since=0;const audio=()=>{if(!ac||ac.state==='closed'||(woke&&ac.state!=='running'&&since&&performance.now()-since>4000)){try{ac&&ac.close()}catch(e){}ac=null;since=0;build();if(!ac)return}
+  hushClip();if(ac.state!=='running'){if(!since)since=performance.now();sess();try{const s=ac.createBufferSource();s.buffer=ac.createBuffer(1,1,ac.sampleRate);s.connect(ac.destination);s.start(0)}catch(e){}const p=ac.resume();if(p)p.then(()=>{woke=1;since=0;flush1()}).catch(()=>{})}else{woke=1;since=0}};
+let late=null;const flush1=()=>{if(late&&performance.now()-late.t<600)say(late.r,late.v);late=null;showSnd()};
+const showSnd=()=>{const b=document.getElementById('snd');if(b)b.dataset.s=ac?ac.state:'none'};
+let nb;const noise=()=>{if(nb)return nb;nb=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return nb};
+const tone=(w,f0,f1,d,v,at)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f1,at+d*.7);g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(v,at+.004);g.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(g);g.connect(mas);o.start(at);o.stop(at+d+.02)};
+const hiss=(f,q,d,v,at)=>{const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise();b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.0001,at+d);s.connect(b);b.connect(g);g.connect(mas);s.start(at);s.stop(at+d+.02)};
+const VO=[(v,a)=>tone('triangle',660,655,.3,.42*v,a),(v,a)=>hiss(5200,1.2,.07,.5*v,a),(v,a)=>tone('square',300,240,.1,.2*v,a),(v,a)=>{hiss(1500,1,.17,.8*v,a);tone('triangle',330,220,.1,.25*v,a)},
+  (v,a)=>{tone('sine',150,52,.36,.8*v,a);tone('triangle',420,150,.13,.5*v,a)},(v,a)=>{tone('sine',360,150,.26,.55*v,a);tone('triangle',540,300,.12,.22*v,a)},(v,a)=>{tone('sine',988,985,.5,.28*v,a);tone('sine',1482,1480,.3,.1*v,a)},(v,a)=>{tone('triangle',196,196,.34,.42*v,a);tone('triangle',392,392,.24,.26*v,a)}];
+const say=(r,v,at)=>{if(ac&&ac.state!=='running')late={r,v,t:performance.now()};if(ac&&ac.state==='running')VO[r](v,Math.max(at||0,ac.currentTime+.002))};
+
+// ---- the material: eight lines that can be pushed and that ripple. Ridges in the dunes, ribbons in the falls
+const D=new Float32Array(8*256),V=new Float32Array(8*256),LT=new Float32Array(8*256),cells=new Float32Array(8*8*4);const on=PT.map(r=>r.map(v=>v)),onv=PT.map(r=>r.map(()=>0)),en=PT.map(r=>r.map(()=>0)),ox=PT.map(r=>r.map(()=>0)),oy=PT.map(r=>r.map(()=>0)),vx=PT.map(r=>r.map(()=>0)),vy=PT.map(r=>r.map(()=>0)),pe=new Float32Array(8);
+const balls=[];const puff=(x,y,vx,vy,z,r,life)=>{if(balls.length>27)balls.shift();balls.push({x,y,vx,vy,z,r,t:0,life})};
+const nz=(x,s)=>{const f=i=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v)},i=Math.floor(x),u=x-i,a=u*u*(3-2*u);return f(i)*(1-a)+f(i+1)*a};
+const kickLine=(k,at,amp,w)=>{if(k<0||k>7)return;for(let x=Math.max(0,at-w*3|0);x<Math.min(256,at+w*3);x++)V[k*256+x]+=amp*Math.exp(-(x-at)*(x-at)/(2*w*w))};
+EPBuddies.CAST.forEach(c=>Object.values(c).forEach(v=>(Array.isArray(v)?v:[v]).forEach(q=>{if(q&&typeof q==='object'&&'lean'in q){q.lean=0;q.st*=.5;if(q.side)q.side*=.35}})));
+const bud=EPBuddies.make({n:8,size:20,bpm:110,colours:EPBuddies.COL,bow:2,line:2,deep:1,fade:1,pale:1,rate:'adapts',hop:.3});
+const fire=(r,i,a)=>{en[r][i]=Math.max(en[r][i],a);bud[a>.7?'hit':'bump'](r,real);const x=cxOf(r,i);if(WORLD===0){kickLine(i,x,-150*a,7);kickLine(i+1,x,-60*a,12);for(let k=0;k<(a>.7?2:0);k++)puff(x+(Math.random()-.5)*8,YS[i]-20,(Math.random()-.5)*26,-46-Math.random()*30,1.6,r,1.1)}
+  else if(WORLD===1){const y=YS[i]/2;kickLine(r,y,(i%2?1:-1)*110*a,5);kickLine(r-1,y,-45*a,8);kickLine(r+1,y,45*a,8)}else{vy[r][i]-=70*a;if(a>.7)puff(x,YS[i]-7,(Math.random()-.5)*10,-34,5,r,1.25)}};
+// ---- time
+let real=0,step=0,shown=-1,last=0,acc=1,hold=0,nodraw=0,sunK=0;const FP={},any=()=>PT.some(r=>r.some(v=>v));
+const thump=t=>{const p=((t%(4/3))+4/3)%(4/3),e=d=>d<0?0:Math.min(1,.35+d*8)*Math.exp(-d*5.2);return Math.min(1,Math.max(e(p),.8*e(p-.26)))};
+function tick(ms,man){if(!man){requestAnimationFrame(tick);if(hold)return}if(document.hidden)return;const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;real+=dt;const EM=!any();
+  if(!EM||run){step+=dt*bpm()/30*(run?1:.5);const s=Math.floor(step);if(s!==shown){shown=s;const i=s%8;pe[i]=run?1:.0;let n=0;for(let r=0;r<8;r++)if(PT[r][i]){n++;fire(r,i,run?1:.4);say(r,run?1:.2)}if(n)sunK=Math.max(sunK,run?1:.5)}}else{shown=-1;step=0}
+  if(EM)sunK=thump(real);sunK*=Math.exp(-dt*2.6);const S=Math.min(3,Math.ceil(dt/.009)),h=dt/S;
+  for(let i=0;i<8;i++){pe[i]*=Math.exp(-dt*(bpm()/30)*1.9);for(let r=0;r<8;r++){const t=PT[r][i];onv[r][i]+=((t-on[r][i])*260-onv[r][i]*17)*dt;on[r][i]=cl(on[r][i]+onv[r][i]*dt,0,1.35);en[r][i]*=Math.exp(-dt*2.5);
+    let ax=-ox[r][i]*70,ay=-oy[r][i]*70;for(const id in FP){const f=FP[id];if(f.moved<5||f.ctl)continue;const dx=cxOf(r,i)+ox[r][i]-f.x,dy=YS[i]+oy[r][i]-f.y,d=Math.hypot(dx,dy)+.1;if(d<24){ax+=dx/d*(24-d)*40+f.vx*7*(1-d/24);ay+=dy/d*(24-d)*40+f.vy*7*(1-d/24)}}
+    vx[r][i]=(vx[r][i]+ax*dt)*Math.exp(-dt*4.5);vy[r][i]=(vy[r][i]+ay*dt)*Math.exp(-dt*4.5);ox[r][i]=cl(ox[r][i]+vx[r][i]*dt,-14,14);oy[r][i]=cl(oy[r][i]+vy[r][i]*dt,-14,14);const c=(r*8+i)*4;cells[c]=on[r][i];cells[c+1]=en[r][i];cells[c+2]=WORLD===2?ox[r][i]:0;cells[c+3]=WORLD===2?oy[r][i]:0}}
+  if(WORLD<2)for(let s=0;s<S;s++){for(const id in FP){const f=FP[id];if(f.moved<5||f.ctl)continue;for(let k=0;k<8;k++){if(WORLD===0){const y=YS[k]+D[k*256+cl(f.x|0,0,194)],d=Math.abs(y-8-f.y);if(d<30)kickLine(k,f.x,cl(f.vy,-300,300)*h*30*(1-d/30)+(d<16?-700*h*Math.min(1,Math.hypot(f.vx,f.vy)/80):0),10)}else{const st=0,x=97.5+(k-3.5)*23+D[k*256+cl(f.y/2|0,0,255)],d=x-f.x;if(Math.abs(d)<17)kickLine(k,f.y/2,((d>0?1:-1)*(17-Math.abs(d))*70+cl(f.vx,-300,300)*9*(1-Math.abs(d)/17))*h,7)}}}
+    for(let k=0;k<8;k++){const o=k*256;for(let x=0;x<256;x++){const a=D[o+(x?x-1:0)],b=D[o+(x<255?x+1:255)];V[o+x]+=((a+b-2*D[o+x])*900-D[o+x]*60)*h}}
+    const dm=Math.exp(-h*3.4);for(let i=0;i<2048;i++){V[i]*=dm;D[i]=cl(D[i]+V[i]*h,-22,22)}}
+  const tq=Math.floor(real*12)/12;if(WORLD===0){for(let k=0;k<8;k++){const o=k*256;for(let x=0;x<204;x++){let y=YS[k]+6-(nz(x/38+k*3.7,k)-.5)*13-(nz(x/13+k,k+20)-.5)*3+Math.sin(tq*.8+k*1.3+x/30)*.8;let b=0;for(let r=0;r<8;r++){const d=x+.5-cxOf(r,k);if(Math.abs(d)<30)b+=on[r][k]*(1+.35*en[r][k])*Math.exp(-d*d/(2*62))}LT[o+x]=y-Math.min(b,1.5)*mix(17,13,k/7)+D[o+x]}}}else for(let k=0;k<8;k++)for(let y=0;y<256;y++)LT[k*256+y]=D[k*256+y]+Math.sin(tq*1.1+y/17+k*1.9)*1.1*(1-y/256);
+  for(let i=balls.length-1;i>=0;i--){const b=balls[i];b.t+=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(WORLD===0)b.vy+=26*dt;if(b.t>b.life)balls.splice(i,1)}
+  for(const id in FP){const f=FP[id];f.vx=mix(f.vx,(f.x-f.px)/dt,.5);f.vy=mix(f.vy,(f.y-f.py)/dt,.5);f.px=f.x;f.py=f.y;if(f.moved>5&&!f.ctl){if(WORLD===2){let b=16,w=-1;for(let r=0;r<8;r++)for(let i=0;i<8;i++)if(on[r][i]>.4){const d=Math.hypot(cxOf(r,i)+ox[r][i]-f.x,YS[i]+oy[r][i]-f.y);if(d<b){b=d;w=r}}if(w>=0)f.c=w;f.w=(f.w||0)+Math.hypot(f.vx,f.vy)*dt;if(f.w>5){f.w=0;if(f.c!==undefined)puff(f.x,f.y,f.vx*.12,f.vy*.12-6,6.2+Math.random()*1.6,f.c,.95)}}else if(WORLD===0&&Math.hypot(f.vx,f.vy)>60&&Math.random()<dt*16)puff(f.x,f.y,(Math.random()-.5)*30+f.vx*.2,-20-Math.random()*30,1.3,6,.7)}}
+  acc+=dt;if(acc>1/12){acc%=1/12;overlay()}if(!nodraw)draw(tq)}
+function draw(tq){gl.bindVertexArray(null);const b=(u,t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)};b(0,Tc,0);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,8,8,gl.RGBA,gl.FLOAT,cells);b(0,Tl,1);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,256,8,gl.RED,gl.FLOAT,LT);b(0,Tp,2);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,pxb);
+  const P=PW[WORLD];gl.useProgram(P.p);gl.uniform1i(P.u('cells'),0);gl.uniform1i(P.u('ln'),1);gl.uniform1f(P.u('tm'),tq%600);gl.uniform1f(P.u('front'),run?step%8:0);gl.uniform1f(P.u('run'),run);gl.uniform1f(P.u('sun'),sunK);gl.uniform1fv(P.u('pe'),pe);gl.uniform3fv(P.u('col'),VC);let f=[0,0,0,0];for(const id in FP)if(FP[id].moved>5&&!FP[id].ctl)f=[FP[id].x,FP[id].y,1,0];gl.uniform4fv(P.u('fing'),f);
+  const B=new Float32Array(112);balls.forEach((q,i)=>{const u=q.t/q.life;B.set([q.x,q.y,q.z*(u<.15?.6+u*2.7:1-(u-.15)/.85),q.r],i*4)});gl.uniform4fv(P.u('balls'),B);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,W,H);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  b(0,Tw,0);gl.generateMipmap(gl.TEXTURE_2D);b(0,Tg,1);gl.generateMipmap(gl.TEXTURE_2D);gl.useProgram(PF.p);gl.uniform1i(PF.u('wd'),0);gl.uniform1i(PF.u('gw'),1);gl.uniform1i(PF.u('px'),2);gl.uniform1i(PF.u('world'),WORLD);gl.uniform1f(PF.u('tm'),Math.floor(real*12)%60);gl.viewport(0,0,780,1688);gl.drawArrays(gl.TRIANGLES,0,3)}
+const VC=new Float32Array(24);VIV.forEach((c,r)=>c.forEach((v,j)=>VC[r*3+j]=v/255));
+// ---- buddies and controls, dot by dot, twelve times a second
+const pxb=new Uint8Array(W*H*4),put=(x,y,c,a=1)=>{x|=0;y|=0;if(x<0||y<0||x>=W||y>=H)return;const i=(y*W+x)*4;pxb[i]=c[0];pxb[i+1]=c[1];pxb[i+2]=c[2];pxb[i+3]=a*255},rect=(x,y,w,h,c,a)=>{for(let v=0;v<h;v++)for(let u=0;u<w;u++)put(x+u,y+v,c,a)},rr=(x,y,w,h,c,a)=>{for(let v=0;v<h;v++){const e=Math.min(v,h-1-v),k=e<1?3:e<2?1:e<3?1:0;for(let u=k;u<w-k;u++)put(x+u,y+v,c,a)}};
+const DIG={0:'11111 10001 10001 10001 11111',1:'01100 00100 00100 00100 11111',2:'11111 00001 11111 10000 11111',3:'11111 00001 01111 00001 11111',4:'10001 10001 11111 00001 00001',5:'11111 10000 11111 00001 11111',6:'11111 10000 11111 10001 11111',7:'11111 00001 00010 00100 00100',8:'11111 10001 11111 10001 11111',9:'11111 10001 11111 00001 11111'};
+const SK=[{face:'FFD9A0',side:'C8566E',ic:'3A1A5E',lo:'6A3A8C',a:'FF6A5A',b:'FFC45E'},{face:'D8F7FF',side:'2E7FE8',ic:'0D2A9C',lo:'2140B8',a:'2FA8FF',b:'C8F6FF'},{face:'FFF0CF',side:'E0607A',ic:'7A1D5C',lo:'8E2A66',a:'FFB05A',b:'FFF0CF'}].map(o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,hx(v)])));
+function overlay(){pxb.fill(0);const s=SK[WORLD];for(let r=0;r<8;r++){const q=bud.look(r,real),x=Math.round(97.5+(r-3.5)*24-10)+q.dx,y=328+q.dy;for(let v=0;v<q.h;v++)for(let u=0;u<q.w;u++){const i=(v*q.w+u)*4;if(q.px[i+3]>=128)put(x+u,y+v,[q.px[i],q.px[i+1],q.px[i+2]])}}
+  const key=(x,y,w,h,dn)=>{rr(x,y+4,w,h,s.side);rr(x,y+(dn?3:0),w,h,s.face);return y+(dn?3:0)};
+  let y=key(9,364,42,38,run);if(run){rect(20,y+10,7,18,s.ic);rect(33,y+10,7,18,s.ic)}else for(let v=-10;v<=10;v++)rect(23,y+19+v,Math.round(17*(1-Math.abs(v)/11)),1,s.ic);
+  const n=String(bpm());let X=Math.round(102-n.length*11.5);for(const c of n){DIG[c].split(' ').forEach((q,v)=>[...q].forEach((b,u)=>b==='1'&&rect(X+u*4,359+v*4,5,5,s.face)));X+=23}
+  for(let i=0;i<=20;i++)rect(60+i*4,395,2,i<=SI?8:6,i<=SI?s.a.map((v,j)=>mix(v,s.b[j],i/20)):s.lo);rr(55+SI*4,392,13,18,s.side);rr(55+SI*4,389,13,17,s.face);
+  y=key(156,364,30,38,FP.bin);const bx=165;rect(bx,y+12,13,2,s.ic);rect(bx+4,y+9,5,2,s.ic);for(let v=0;v<13;v++)rect(bx+1+(v>8?1:0),y+16+v,11-(v>8?2:0),1,s.ic);
+  rect(176,14,3,11,HOT,.55);rect(182,14,3,11,HOT,.55)}
+// ---- fingers: a tap lays a hit, a drag stirs the place
+const P2=ev=>{const b=cv.getBoundingClientRect();return[(ev.clientX-b.left)/b.width*W,(ev.clientY-b.top)/b.height*H]};
+const spot=(x,y)=>{if(y>316||y<66)return;let b=1e9,o;for(let r=0;r<8;r++)for(let i=0;i<8;i++){const d=Math.hypot(cxOf(r,i)-x,(YS[i]-(WORLD===0?4:0)-y)*.8);if(d<b){b=d;o=[r,i]}}return b<18?o:null};
+const setSpeed=x=>{SI=Math.round(cl((x-61)/4,0,20));bud.tempo(bpm(),real)};
+const toggle=(r,i)=>{const v=PT[r][i]=PT[r][i]?0:1;if(v){fire(r,i,.9);say(r,.9)}};
+cv.addEventListener('pointerdown',ev=>{ev.preventDefault();audio();const[x,y]=P2(ev),f=FP[ev.pointerId]={x,y,px:x,py:y,vx:0,vy:0,moved:0};try{cv.setPointerCapture(ev.pointerId)}catch(e){}
+  if(y>356){f.ctl=x<54?'play':x<152?'speed':'bin';if(f.ctl==='play'){run=run?0:1;step=run?-.0001+Math.ceil(step/8)*8:step;if(run){step=0;shown=-1}pe.fill(0);bud.play(!!run,real)}else if(f.ctl==='speed')setSpeed(x);else{PT.forEach(r=>r.fill(0));bud.react('surprised',real)}}else if(y>324){f.ctl='bud';const r=cl(Math.floor((x-1.5)/24),0,7);bud.hit(r,real);say(r,.9);if(WORLD===0)kickLine(0,cxOf(r,0),-120,8)}acc=1});
+cv.addEventListener('pointermove',ev=>{const f=FP[ev.pointerId];if(!f)return;const[x,y]=P2(ev);f.moved+=Math.hypot(x-f.x,y-f.y);f.x=x;f.y=y;if(f.ctl==='speed')setSpeed(x)});
+const up=ev=>{const f=FP[ev.pointerId];if(!f)return;audio();if(!f.ctl&&f.moved<6&&ev.type==='pointerup'){const s=spot(f.x,f.y);if(s)toggle(...s)}delete FP[ev.pointerId]};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+const setWorld=w=>{WORLD=w;document.body.dataset.place=w;D.fill(0);V.fill(0);balls.length=0;acc=1;document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.w==w))};document.querySelectorAll('[data-w]').forEach(b=>b.addEventListener('click',()=>setWorld(+b.dataset.w)));
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){ac.suspend();if(hush)hush.pause()}else{ac.resume().catch(()=>{});if(hush)hush.play().catch(()=>{})}});
+for(const t of['touchend','click','keydown'])addEventListener(t,audio,true);
+{const b=document.getElementById('snd');if(b)b.addEventListener('click',()=>{audio();const go=()=>[0,5,6].forEach((r,i)=>say(r,1,ac.currentTime+.05+i*.22));if(ac)ac.state==='running'?go():setTimeout(()=>ac.state==='running'&&go(),250)})}
+build();showSnd();
+
+setWorld(+(location.hash.slice(1)||0)===2?2:0);requestAnimationFrame(tick);
+window.__t={sim(sec,f){hold=1;const n=Math.round(sec*30);for(let i=0;i<n;i++){if(f)f(i/30);nodraw=i<n-1;tick(last+33.333,1)}},go(){hold=0;nodraw=0},setWorld,PT,FP,get run(){return run},get ac(){return ac},bpm}})();
+</script></body></html>

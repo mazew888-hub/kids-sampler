@@ -1,0 +1,12 @@
+// Omnichord: tap a chord, then slide a finger along the plate. Every spot on the plate belongs to the chord.
+{const CH=[['C',[0,4,7],48,'#4fe0b0','#12806c'],['G',[0,4,7],43,'#ffb52e','#b0600c'],['D',[0,4,7],50,'#ff4fa8','#901f6c'],['Am',[0,3,7],45,'#3aa8ff','#1c5a9c'],['Em',[0,3,7],52,'#7d7cff','#4538ac'],['F',[0,4,7],41,'#ff6a3d','#a83618']],CUE=[1,2,4,0],N=14;
+let ch=0,at={},lit=Array(N).fill(-9),pop=Array(6).fill(-9),pad=null;
+const CW=()=>cl(W*.38,150,380),SH=()=>(H-TOP()-8)/3,tone=(k,i)=>{const c=CH[k],lo=52+(c[2]%12+12-4)%12;return lo+c[1][i%3]+12*Math.floor(i/3)-(lo>59?12:0)};
+const zone=y=>cl(Math.floor((H-10-y)/((H-10-TOP())/N)),0,N-1);
+function ring(i,v){lit[i]=now();const q=tone(ch,i),s=v*(q>84?.55:1);ting(q,s,[[1,.2,1.7],[2,.07,.9],[3,.02,.4]]);thump(CH[ch][3],.35)}
+function chord(k){ch=k;pop[k]=now();if(pad){pad.gain.cancelScheduledValues(now());pad.gain.setTargetAtTime(0,now(),.05)}const a=pad=ctx.createGain(),f=ctx.createBiquadFilter(),t=now();f.type='lowpass';f.frequency.value=900;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.09,t+.05);a.gain.setTargetAtTime(0,t+1.6,.9);f.connect(a);a.connect(bus);for(const q of CH[k][1])for(const d of [-.04,.04]){const o=ctx.createOscillator();o.type='triangle';o.frequency.value=hz(CH[k][2]+12*(CH[k][2]<48)+q+d);o.connect(f);o.start(t);o.stop(t+6);live.add(o);o.onended=()=>live.delete(o)}thump(CH[k][3],.6)}
+PLAY.omnichord={name:'Omnichord',hue:'#4fe0b0',place:'pass',help:'Tap a chord. Slide along the plate.',tools:[['Play along',toggleBeat]],open(){at={};ch=0},shut(){at={};pad=null},
+down(x,y,id){if(x<CW()){chord(cl(Math.floor((y-TOP())/SH()),0,2)*2+(x>CW()/2?1:0));return}const z=zone(y);at[id]=z;ring(z,1)},
+move(x,y,id){if(at[id]===undefined)return;const z=zone(y),s=Math.sign(z-at[id]);for(let i=at[id];i!==z;){i+=s;ring(i,.75)}at[id]=z},up(id){delete at[id]},
+draw(t){const cw=CW(),w=want(t);CH.forEach((c,k)=>{const x=6+(k%2)*(cw/2-2),y=TOP()+(k>>1)*SH(),q=cw/2-8,h=SH()-8,on=k===ch,p=Math.max(0,1-(t-pop[k])/.4),call=w&&(CUE[w.now]===k&&!on||w.soon&&CUE[w.next]===k),b=call?blink(w.b):0;bar(x,y,q,h,c[4]);bar(x,y,q,h,c[3],on?.7+p*.3:b*.8);if(on||call)frame(x,y,q,h,on?1:b);put(c[0],x+q/2,y+h/2,Math.min(44,cw*.15),1,on||b>.5?DARK:INK)});
+const x=cw+14,pw=W-cw-26,ph=(H-10-TOP())/N;for(let i=0;i<N;i++){const y=H-10-(i+1)*ph,l=Math.max(0,1-(t-lit[i])/.9),n=pw*(.62+.38*Math.sin((i+.5)/N*Math.PI));bar(x+(pw-n)/2,y,n,ph+3,CH[ch][4],.55+.3*(i%2));if(l)bar(x+(pw-n)/2,y,n,ph+3,CH[ch][3],l);if(l>.8)bar(x+(pw-n)/2,y,n,ph+3,INK,(l-.8)*2.5)}}}}

@@ -848,12 +848,12 @@ async function startFlow(o={}){if(FLOW.busy||['leap','count','rec','stopped','in
     flash(m0.x,m0.y,70*q_,300*q_,.32);
     [BL,YE,OR].forEach((c,j)=>addFx(.45,q=>ring(m0.x,m0.y,(92+(110+40*j)*eout(q))*q_,c,10*(1-q)+1,1-q)));burst(m0.x,m0.y,105*q_,360*q_,20,.4);burst(m0.x,m0.y,95*q_,230*q_,10,.34,Math.PI/10);echo(1)}
   if(fromHero0){M.mode='leap';M.t0=now();SFX.crackle();setTimeout(()=>{SFX.land();shake={t:now(),a:1};sparks(L.mic.x,L.mic.y+40,INK)},720);drawStatic();bubble('')}   // he leaves on your tap; the mic is asked for while he flies
-  if(!navigator.mediaDevices||!window.MediaRecorder){bubble("CAN'T HERE");FLOW.busy=false;return}
+  if(!navigator.mediaDevices||!window.MediaRecorder){GOTTAKE=true;drawStatic();bubble("CAN'T HERE");FLOW.busy=false;return}
   // the phone only asks for the mic sometimes: he says TAP ALLOW! only if we're actually left waiting
   if(window.__micOK)MICOK=true;   // already said yes during the logo
   const t0=now(),askT=setTimeout(()=>{if(!MICOK){react('listen2',15000);bubble('TAP ALLOW!')}},650);
   let stream;try{try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}stream=await getMic({echoCancellation:false,noiseSuppression:false,autoGainControl:false})}
-  catch(e){clearTimeout(askT);FLOW.busy=false;if(M.mode==='leap'){M.mode='rest';drawStatic()}react('grumpy',2600);bubble('I NEED EARS!');M.hop=q12(now());M.hopA=.8;setTimeout(()=>{if(M.mode==='hero'||M.mode==='rest')bubble(M.mode==='hero'?'TAP ME!':'AGAIN?')},2600);return}
+  catch(e){clearTimeout(askT);FLOW.busy=false;GOTTAKE=true;if(M.mode==='leap')M.mode='rest';drawStatic();   /* 26 Dec: no microphone must not trap a kid here: the menu shows, everything else still plays */react('grumpy',2600);bubble('I NEED EARS!');M.hop=q12(now());M.hopA=.8;setTimeout(()=>{if(M.mode==='hero'||M.mode==='rest')bubble(M.mode==='hero'?'TAP ME!':'AGAIN?')},2600);return}
   clearTimeout(askT);const asked=!MICOK&&now()-t0>.9;MICOK=true;
   if(asked){react('ready',900);bubble('YAY! I HEAR YOU!');SFX.sing();M.hop=q12(now());M.hopA=1;await new Promise(r=>setTimeout(r,900));face='happy'}
   FLOW.busy=false;revive();   // the iPad may have thrown pictures away while it switched the microphone on

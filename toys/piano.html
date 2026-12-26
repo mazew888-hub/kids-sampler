@@ -342,7 +342,7 @@ function blindUp(cancel){const f=bf;bf=null;if(performance.now()-f.lt>90)f.vx=f.
 // ---------- pause menu 5B ----------
 const CREAM='rgb(243,221,180)';let btns=[],pressed=null;
 function menu(){const H=L.H-L.kt,wide=Math.min(L.W-12,L.phone?252:340),l=(L.W-wide)/2,g=6,bw=(wide-g)/2,big=L.phone?38:44,sm=L.phone?28:28,tot=8+10+big+8+sm+6+sm,y=L.kt+Math.max(8,(H-tot)/2);
-  const a=[['CONTINUE','rgb(120,240,170)'],['PHOTO MODE','rgb(255,214,110)'],['SOUNDS'],['RECORD + LOOP'],['EFFECTS'],['CHANNELS']];
+  const a=[['CONTINUE','rgb(120,240,170)'],['PHOTO MODE','rgb(255,214,110)'],['SOUNDS'],['RECORD + LOOP'],['EFFECTS'],[(parent.MENU_WORD||'LEVELS')]];
   btns=a.map(([t,c],i)=>{const r=i>>1,sw=r?bw-8:bw;return {t,c:c||'rgb(150,135,115)',tc:c||'rgb(200,185,160)',x:l+(i%2?wide-sw-(r?8:0):(r?8:0)),y:y+18+(r?big+8+(r-1)*(sm+6):0),w:sw,h:r?sm:big,sk:r?4:7}});return y}
 function drawMenu(){if(panel<=0)return;const off=Math.round((1-panel)*(L.H-L.kt)),y=menu()+off;
   x.fillStyle='rgb(6,5,14)';x.fillRect(0,L.kt+off,L.W,L.H);x.fillStyle='rgb(70,60,70)';x.fillRect(0,L.kt+off,L.W,1);
@@ -530,7 +530,7 @@ cv.addEventListener('pointermove',e=>{if(cf&&cf.id===e.pointerId){lastTouch=perf
   if(f.c){popAt(px,py);FL.splat(px/L.W,Math.max(0,1-py/L.kt),(px-f.x)*L.p*12,-(py-f.y)*L.p*12,f.c,.002);f.x=px;f.y=py}
   else{const k=keyAt(px,py);if(k&&k!==f.k){release(e.pointerId);press(e.pointerId,k)}}});
 const up=e=>{if(cf&&cf.id===e.pointerId)echoUp(e.type==='pointerup');if(bf&&bf.id===e.pointerId)blindUp(e.type!=='pointerup');release(e.pointerId);delete F[e.pointerId];ac&&ctx&&ctx.state!=='running'&&ctx.resume().catch(()=>{});
-  if(pressed){const t=pressed;pressed=null;if(e.type==='pointerup'){if(t==='CONTINUE')setPause(false);else if(t==='CHANNELS')Host.channels();else{wigs[t]=.35;blip(180)}}}};
+  if(pressed){const t=pressed;pressed=null;if(e.type==='pointerup'){if(t==='CONTINUE')setPause(false);else if(t===(parent.MENU_WORD||'LEVELS'))Host.channels();else{wigs[t]=.35;blip(180)}}}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 const allOff=()=>{if(cf)echoUp(false);if(bf)blindUp(true);for(const id in F){release(id);delete F[id]}};addEventListener('blur',allOff);document.addEventListener('visibilitychange',()=>{if(document.hidden)allOff();last=0;fr.length=0;run=[]});
 for(const t of ['touchmove','gesturestart'])cv.addEventListener(t,e=>e.preventDefault(),{passive:false});

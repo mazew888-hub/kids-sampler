@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Radio</title><script src="../shim.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:EPPixel;src:url(../../fonts/press-start-2p-400.woff2) format('woff2')}
+:root{color-scheme:dark;--bg:#0b0814;--in:#120d1d;--line:#4a3f55;--ink:#f3ddb4;--dim:#b7a48c;--on:#8CC63F;--lit:#22300f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(90% 60vh at 50% 230px,#1b2a22 0,#120f1e 55%,var(--bg) 100%) var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+main{max-width:1080px;margin:0 auto;padding:14px 16px 40px;display:grid;gap:18px 36px}
+h1,h2,.px{font-family:EPPixel,monospace;font-weight:400;margin:0}h1{font-size:15px;line-height:1.5}h2{font-size:11px;line-height:1.6;color:var(--ink);margin:0 0 10px}
+button{font:600 15px/1.2 -apple-system,system-ui,sans-serif;color:var(--ink);background:var(--in);border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;touch-action:manipulation}
+button[aria-pressed=true]{border-color:var(--on);background:var(--lit);color:#f2ffd9;box-shadow:0 0 16px #8cc63f40}
+button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}#play{min-width:96px;font-size:16px}
+#top{position:sticky;top:0;z-index:3;margin:0 -16px;padding:8px 16px 10px;background:linear-gradient(#0f0c19 88%,#0f0c1900)}
+#scr{display:block;width:100%;height:138px;border-radius:12px;touch-action:none;background:#0a1410}
+.row{display:grid;gap:8px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}#top .row{margin-top:10px}
+#starts{display:flex;flex-wrap:wrap;gap:8px}#starts button{flex:1 1 30%;padding:11px 6px}
+#kn{display:grid;justify-items:center;gap:2px}#knob{width:min(250px,68vw);aspect-ratio:1;touch-action:none;cursor:grab;border-radius:50%}
+#kv{color:var(--dim);font-size:15px;min-height:22px}
+label.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}label.ck input{width:24px;height:24px;accent-color:var(--on);margin:0;flex:none}
+.s{display:grid;grid-template-columns:112px minmax(0,1fr) 64px;align-items:center;gap:10px;min-height:46px}.s output{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums;font-size:14px}
+.t{position:relative;height:44px;touch-action:pan-y;cursor:pointer}.t::before{content:'';position:absolute;inset:16px 0;border-radius:6px;background:#1c1629;box-shadow:inset 0 0 0 1.5px var(--line)}
+.t i{position:absolute;left:0;top:16px;bottom:16px;border-radius:6px;background:linear-gradient(90deg,#3f6b1c,var(--on))}.t b{position:absolute;top:8px;width:18px;height:28px;margin-left:-9px;border-radius:6px;background:var(--ink);box-shadow:0 0 12px #f3ddb455}
+.t input{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;margin:0}.t:has(:focus-visible) b{outline:2px solid #fff;outline-offset:2px}
+section+section{margin-top:22px}p{margin:0 0 10px;color:var(--dim);font-size:15px;max-width:60ch}
+#favs{display:grid;gap:8px;margin-top:8px}.fav{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px}.fav button:first-child{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:10px;text-align:left;padding:4px 10px}.fav canvas{width:92px;height:34px}
+#txt{user-select:text;-webkit-user-select:text;white-space:pre-wrap;font:13px/1.5 ui-monospace,monospace;color:var(--ink);background:var(--in);border-radius:10px;padding:12px;margin:10px 0 0;overflow-wrap:anywhere}
+#keys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;touch-action:none}#keys button{height:92px;padding:0 0 10px;align-items:end;display:grid;justify-items:center;font:10px EPPixel,monospace;border:0;border-radius:4px 4px 10px 10px;color:#120d1d;touch-action:none}
+#keys button.d{filter:brightness(1.35);transform:translateY(3px)}
+#say{font-size:14px;color:var(--dim);min-height:20px}#say.bad{color:#ff9d7a}
+@media(min-width:820px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}header{grid-column:1/-1}#top{position:static;margin:0;padding:0;background:none}#scr{height:180px}#left{display:grid;gap:18px;position:sticky;top:14px}#keys button{height:120px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><style>@font-face{font-family:"League Spartan";font-weight:900;src:url(../../fonts/league-spartan-900.woff2) format("woff2")}</style><style>header{padding-right:66px}h1{visibility:hidden}#right section:nth-of-type(n+4){display:none!important}</style></head><body><main>
+<header><h1>Radio workbench</h1><button id="play">Play</button></header>
+<div id="left" style="display:contents">
+<div id="top"><canvas id="scr" aria-label="What the radio keeps and cuts. Drag the ends or the bump."></canvas>
+<div class="row three" id="ab" role="group" aria-label="Listen to"><button data-v="dry">No effect</button><button data-v="today">Today's</button><button data-v="mine">Yours</button></div></div>
+<section id="kn"><canvas id="knob" role="slider" tabindex="0" aria-label="The kid's knob: clean to full radio" aria-valuemin="0" aria-valuemax="100"></canvas><div id="kv"></div>
+<label class="ck"><input type="checkbox" id="whoosh"> Static whoosh while the knob turns</label></section>
+</div>
+<div id="right">
+<section><h2>Start from</h2><div id="starts"></div></section>
+<section><h2>Loop</h2><div class="row four" id="src"><button data-v="band">Band</button><button data-v="piano">Piano</button><button data-v="voice">Voice</button><button data-v="drums">Drums</button></div><div id="say" role="status" style="margin-top:8px"></div></section>
+<section><h2>Play along</h2><div id="keys"></div></section>
+<section><h2>What full radio sounds like</h2><p>These set the far end of the knob. Moving one turns the knob all the way up.</p><div id="sl"></div>
+<label class="ck"><input type="checkbox" id="breathe"> Crackle and static only while notes ring</label></section>
+<section><h2>Favourites</h2><div class="row" style="grid-template-columns:1fr 1fr"><button id="save">Save this one</button><button id="copy">Copy settings</button></div><div id="favs"></div><pre id="txt"></pre></section>
+</div></main>
+<script src="../../ear-guard.js"></script><script src="engine.js"></script><script src="app.js"></script></body></html>

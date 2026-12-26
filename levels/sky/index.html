@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<title>Marble Sky</title><script src="../shim.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:EPPixel;src:url(../../fonts/press-start-2p-400.woff2) format('woff2')}
+:root{color-scheme:dark}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#04071a;color:#f3ddb4;overflow:hidden;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#bar{position:fixed;left:0;right:0;bottom:max(34px,env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none}[hidden]{display:none!important}
+button{cursor:pointer;touch-action:manipulation;border:0;font:14px/1.6 EPPixel,monospace;color:#f3ddb4}#clear{width:1px;height:1px;opacity:0}#clear:focus-visible{opacity:1;width:140px;height:52px;background:#1b2046}
+button:active{translate:0 2px}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#bar{display:block;inset:0;bottom:0}.row{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));height:62px;display:flex;justify-content:center;pointer-events:auto}.row button{flex:1;max-width:110px;height:100%;background:none;font-size:14px;color:#8fb4d8}.row button[aria-pressed=true]{color:#fff0d6}#top{position:absolute;left:4px;right:4px;top:max(4px,env(safe-area-inset-top));display:flex;justify-content:space-between}#top button{height:48px;background:none;font-size:10px;color:#c9d4ee;pointer-events:auto;padding:0 6px}#go{z-index:3;position:fixed;inset:0;width:100%;background:none}
+</style><style>@font-face{font-family:"League Spartan";font-weight:900;src:url(../../fonts/league-spartan-900.woff2) format("woff2")}</style></head><body><canvas id="c" role="img" aria-label="Balls of light fall from a planet and bounce on the strings, drums, paddles and keys you draw"></canvas>
+<div id="bar" hidden><button id="clear" aria-label="Clear the sky">CLEAR</button></div><button id="go" aria-label="Tap to play"></button>
+<script src="../../ear-guard.js"></script><script src="look.js"></script><script src="throw.js"></script></body></html>

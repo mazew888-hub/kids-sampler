@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<title>Projector</title><script src="../shim.js"></script>
+<meta name="viewport" content="width=device-width,viewport-fit=cover,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:EPPixel;src:url(../../fonts/press-start-2p-400.woff2) format('woff2')}
+:root{color-scheme:dark}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#04060d;overflow:hidden;overscroll-behavior:none}
+#c{position:fixed;inset:0;margin:0 auto;width:min(100%,72vh);height:100%;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#lines{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0000001f 2px 3px)}
+#grain{position:fixed;inset:0;pointer-events:none;overflow:hidden}#grain i{position:absolute;inset:-128px;opacity:.5;animation:g .5s steps(1) infinite}@keyframes g{0%{transform:none}17%{transform:translate(61px,37px)}33%{transform:translate(-47px,83px)}50%{transform:translate(97px,-59px)}67%{transform:translate(-91px,-31px)}83%{transform:translate(29px,-101px)}}
+#go{position:fixed;inset:0;width:100%;border:0;background:none;color:#fff2da;font:16px/1.8 EPPixel,monospace;cursor:pointer;padding:24px}
+#go:focus-visible{outline:3px solid #fff2da;outline-offset:-8px}
+#sa{position:fixed;top:0;height:env(safe-area-inset-top,0px);width:1px;visibility:hidden}
+</style><style>@font-face{font-family:"League Spartan";font-weight:900;src:url(../../fonts/league-spartan-900.woff2) format("woff2")}</style></head><body>
+<canvas id="c" role="img" aria-label="A dark valley under an eclipse. Tap the white buddy outline at the top left and a buddy made of light comes up from the bottom. Slide it sideways to switch, push it up to throw it into the place."></canvas><div id="lines"></div><div id="grain"><i></i></div><div id="sa"></div>
+<button id="go">Tap to start</button>
+<script src="../../ear-guard.js"></script><script src="play.js"></script>
+</body></html>
