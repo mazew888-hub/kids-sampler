@@ -20,7 +20,8 @@ window.LEVELS=[
   ['pads','DRUM PADS','levels/play/index.html?play=pads',sq(-15,-15,13,13)+sq(2,-15,13,13)+sq(-15,2,13,13)+sq(2,2,13,13)+dot(8.5,-8.5,3)],
   ['xylophone','XYLOPHONE','levels/play/index.html?play=xylophone',p('M-15 -13 V13 M-8 -11 V11 M-1 -9 V9 M6 -7 V7 M4 -15 L17 -6')+dot(3,-16,3)],
   ['handbells','HANDBELLS','levels/play/index.html?play=handbells',p('M-6 -16 V-9 M-13 8 Q-11 6 -11 0 Q-11 -9 -6 -9 Q-1 -9 -1 0 Q-1 6 1 8 Z M11 -11 V-5 M5 10 Q7 8 7 2 Q7 -5 11 -5 Q15 -5 15 2 Q15 8 17 10 Z')+dot(-6,12)+dot(11,14)],
+  ['comet','TUNES','toys/tunes.html',p('M-19 12 Q-8 14 -3 2 T10 -9')+o(14,-11,5)+dot(-12,10,2.6)+dot(-3,2,2.6)+p('M-19 -8 H-12 M-15.5 -11.5 V-4.5')],
   ['radio','RADIO','levels/radio/index.html',sq(-16,-7,32,20,3)+o(-6,3,5)+p('M5 -1 H11 M5 6 H11 M-10 -7 L7 -17')],
 ];
-window.LEVEL_ORDER='record sky guitar piano omnichord drums handdrums theremin beats pass kalimba copy pads synth paint xylophone gaps handbells away shapes blocks projector radio'.split(' ');
+window.LEVEL_ORDER='record sky guitar piano omnichord drums handdrums theremin beats pass kalimba copy pads synth paint xylophone gaps handbells away shapes blocks comet projector radio'.split(' ');
 })();
