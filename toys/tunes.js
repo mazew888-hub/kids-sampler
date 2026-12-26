@@ -93,7 +93,8 @@ function holo(r,f){const id=r*200+f;if(HOLO[id])return HOLO[id];const c=canvas(1
     const line=j%3===0?.86:1,t=mix(.72,.40,j/132)*line;let p=[C[0]*t,C[1]*t,C[2]*t];p=mixc(p,E,e);p=mixc(p,WHITE,m);D[o]=p[0];D[o+1]=p[1];D[o+2]=p[2];D[o+3]=al*255}
   q.putImageData(I,0,0);return HOLO[id]=c}
 // ---- COMET: hold the sky and fly. Higher is higher. Let go and the comet keeps going round, singing everything you flew.
-// Nothing a kid plays goes away by itself: every flight stays and loops at its own length, a whole number of 8 steps. Fly more on top.
+// Nothing a kid plays goes away by itself: every flight stays. Fly more on top.
+// The longest tune sets the loop, and shorter ones repeat inside it, evenly, never chopped. A small light crosses the sea to show where the loop is
 // One way to touch it, no modes:
 //   fly    move a finger through open sky
 //   tap    a press that stays put lays one note in, in the picked buddy's newest tune. Held longer, it lasts longer. Never a new layer, unless that buddy has none
@@ -103,9 +104,15 @@ function holo(r,f){const id=r*200+f;if(HOLO[id])return HOLO[id];const c=canvas(1
 // Every tune has a float on the sea. Tap it, or pull it under: it sinks and goes quiet; tap it again and it's back.
 // Fling it, or drop it on the bin: it's gone, and leaves an ember for a few seconds, tap that to get it back. The bin's wipe leaves one too
 const Comet=(()=>{
-  const MAX=16,LONG=64;let tunes=[],L0={x:0,y:0},bg,sea=[],own=0,L=null,sky,sunAt,half=-1,cur=null,sel=null,embers=[],flung=[],knows=false;
-  const top=()=>TOP,yOf=l=>mix(sky-34,top()+14,l/7),lev=y=>cl(Math.round((sky-34-y)/(sky-48-top())*7),0,7),M=20,mod=(p,n)=>((p%n)+n)%n,xOf=(p,n)=>M+mod(p,n)/n*(W-2*M),pace=(n=16)=>(W-2*M)/n,ph=t=>mod(pos,t.n);
-  tunes.push({who:0,n:16,at:-9,notes:[[0,0,1.5],[2,2,1],[3,4,1],[4,5,2.5],[8,4,1],[9,2,1],[10,3,1.5],[12,1,3]].map(([s,l,n])=>({s,l,len:n})),pts:[]});
+  let key='',since=-9,lastP=0,ghosts=[],rings=[];const PALE=[214,246,240];
+  // loop: how many steps the whole sky is. held: the loop that tunes made before there was a shared one need to sound just as they did
+  let loop=16,held=0,was=-1;
+  // many: past three repeats only the first keeps its dots, so the sky stays open to fly in; the others are faint trails that light up as they sing
+  // V: how many steps the width of the sky stands for. copies: how many times a tune is heard in one loop
+  const V=t=>loop||t.n,many=t=>copies(t)>3,copies=t=>loop?Math.max(1,Math.round(loop/t.n)):1;
+  const MAX=16,LONG=128;let tunes=[],L0={x:0,y:0},bg,sea=[],own=0,L=null,sky,sunAt,half=-1,cur=null,sel=null,embers=[],flung=[],knows=false;
+  const top=()=>TOP,yOf=l=>mix(sky-34,top()+14,l/7),lev=y=>cl(Math.round((sky-34-y)/(sky-48-top())*7),0,7),M=20,mod=(p,n)=>((p%n)+n)%n,xOf=(p,t,j=0)=>M+mod((t.o||0)+p+j*t.n,V(t))/V(t)*(W-2*M),pace=t=>(W-2*M)/(t?V(t):16),ph=t=>mod(pos-(t.o||0),t.n);
+  tunes.push({who:0,n:16,p:16,o:0,at:-9,notes:[[0,0,1.5],[2,2,1],[3,4,1],[4,5,2.5],[8,4,1],[9,2,1],[10,3,1.5],[12,1,3]].map(([s,l,n])=>({s,l,len:n})),pts:[]});
   // the path is one smooth line through the notes, so what you see is what sings. raw: where the finger really went, for the moment it lets go
   const trace=(t,raw)=>{const n=t.n,N=t.notes.slice().sort((a,b)=>a.s-b.s);let gap=-1,k=0;N.forEach((a,i)=>{const e=N[(i+1)%N.length],d=N.length>1?mod(e.s-a.s,n):n;if(d>gap){gap=d;k=(i+1)%N.length}});
     const Q=N.map((_,i)=>N[(k+i)%N.length]),s0=Q[0].s,K=[];for(const a of Q)K.push({p:s0+mod(a.s-s0,n),l:a.l});t.from=s0;const z=Q[Q.length-1];t.span=Math.min(n-.01,K[K.length-1].p+Math.max(.5,Math.min(z.len,4)*.8)-s0);
@@ -128,22 +135,38 @@ const Comet=(()=>{
     c.fillStyle='rgba(255,214,190,.8)';c.fillRect(0,sky-.6,W,1.2)}
   // between its last note and its first a comet coasts, dimmer, but it never disappears
   const into=(t,p)=>mod(p-t.from,t.n),busy=t=>{const u=into(t,ph(t));return Math.max(.5,1-smooth(t.span,t.span+.7,u)*(1-smooth(t.n-.5,t.n,u)))};
-  const yAt=(t,p)=>yOf(curve(t,t.from+into(t,p))),live=t=>t.f?{x:t.f.x,y:t.f.y,on:1}:{x:xOf(ph(t),t.n),y:yAt(t,ph(t)),on:busy(t)};
+  const yAt=(t,p)=>yOf(curve(t,t.from+into(t,p))),live=t=>t.f?{x:t.f.x,y:t.f.y,on:1}:{x:M+mod(pos,V(t))/V(t)*(W-2*M),y:yAt(t,ph(t)),on:busy(t)};
   const splash=(x,l,v)=>sea.push({x,y:mix(sky+10,play-14,1-l/7),t:now,c:NOTE[l],a:v});
   function note(l,p){const s=Math.round((p??pos)*2)/2;end(s);L.cur={s,l,len:.5};L.notes.push(L.cur);if(p!==undefined)return;say(own,l,.95,0,dur()*2.2);sing(own,l);L.e=1;splash(L.x,l,1)}   // p: already heard when the finger came down
   function end(s){if(L.cur){L.cur.len=Math.max(.5,Math.min(4,s-L.cur.s));L.cur=null}}
-  function finish(){if(!L)return;end(pos);const z=L.f===null&&L.off?L.off:pos;L0={x:L.x,y:L.y};const last=L.notes[L.notes.length-1].s,ns=L.notes.filter(a=>last-a.s<LONG-.5),n=Math.min(LONG,Math.max(8,Math.ceil((z-ns[0].s-.35)/8)*8)),at={};
-    ns.forEach(a=>at[mod(a.s,n)]=a);   // the whole flight fits: the loop is as long as what was flown, up to 64 steps
-    const t={who:own,n,at:now,notes:Object.values(at).map(a=>({s:mod(a.s,n),l:a.l,len:a.len})),pts:[]};trace(t,L.pts.filter(p=>z-p.p<n).map(p=>({p:p.p,x:L.x-(z-p.p)*pace()*1.6,y:yOf(p.l)})));
-    room();t.bx=L0.x;t.by=sky;tunes.push(t);cur=t;sel=null;L=null;save()}
+  function finish(){if(!L)return;end(pos);settle()}
+  // move the clock back k steps without anyone hearing it
+  const shift=k=>{if(!k)return;next-=k;pos-=k;half-=2*k;if(L){L.notes.forEach(a=>a.s-=k);L.pts.forEach(a=>a.p-=k);if(L.off)L.off-=k}for(const i in F)if(F[i].w)F[i].w.p-=k};
+  // the longest tune sets the loop, and every other repeats an even number of steps apart that fits it exactly. p: a tune's own length. n: how far apart it repeats
+  // a loop a few beats longer is taken only if that leaves less silence in all
+  const fits=(D,p)=>{for(let k=Math.floor(D/p);k>0;k--)if(D%k===0)return D/k;return D};
+  function relay(){if(!tunes.length)return;const top=Math.max(...tunes.map(t=>t.p));let D=top,best=1e9;const D1=[];for(let d=top;d<=Math.min(LONG,top+8);d+=2)D1.push(d);if(held>top+8&&tunes.some(t=>t.v))D1.push(held);for(const d of D1){let c=0;for(const t of tunes){const q=fits(d,t.p);c+=(q-t.p)*(t.p===top?2:1)+(q%2?2:0)}if(c<best){best=c;D=d}}
+    if(loop)shift(Math.floor(pos/loop)*loop);loop=D;for(const t of tunes){const q=fits(D,t.p);t.o=mod(t.o||0,q);if(q!==t.n){t.n=q;trace(t)}}}
+  function settle(){const z0=L.f===null&&L.off?L.off:pos;L0={x:L.x,y:L.y};const last0=L.notes[L.notes.length-1].s,ns=L.notes;let z=z0,k=Math.floor(ns[0].s);
+    const len=k=>{let p=Math.max(4,2*Math.ceil((z-k-.3)/2));while(last0-k>=p)p+=2;return Math.min(LONG,p)};let p=len(k),o=0;
+    if(!tunes.length||p>loop){if(tunes.length){k=2*Math.floor(k/2);p=len(k)}shift(k);z-=k;for(const t of tunes)t.o=mod((t.o||0)-k,t.n);loop=0}   // the new longest: the loop starts where it did
+    else{o=mod(k,loop);ns.forEach(a=>a.s-=k);z-=k;L.pts.forEach(a=>a.p-=k)}
+    const at={};ns.forEach(a=>at[a.s]=a);const t={who:own,n:p,p,o,at:now,notes:Object.values(at).map(a=>({s:Math.max(0,a.s),l:a.l,len:a.len})),pts:[]},raw=L.pts.filter(q=>q.p>=0).map(q=>({p:q.p,x:L.x-(z-q.p)*pace()*1.6,y:yOf(q.l)}));trace(t,raw);
+    room();t.bx=L0.x;t.by=sky;tunes.push(t);cur=t;sel=null;L=null;relay();if(!t.pts.some(a=>a.x!=null))trace(t,raw);
+    const w=mod(next-t.o,t.n);if(w<1.5)for(const a of t.notes)if(a.s<w)say(own,a.l,.9,0,a.len*dur()*.92);save()}   // let go a hair late: the start still sounds
+  // tunes kept before there was a shared loop: each had a length of its own, whole bars of 8 steps, up to 64. If one loop holds them all, they sound
+  // exactly as they did. If not, every tune is still sung whole, in the loop that leaves the least silence. No note is ever dropped
+  function carry(d){const a=(Array.isArray(d)?d:[]).slice(0,MAX).map(t=>({...t,n:cl(Math.round((t.n||16)/8)*8,8,64)})),gcd=(x,y)=>y?gcd(y,x%y):x,top=Math.max(8,...a.map(t=>t.n));let D=a.reduce((l,t)=>l*t.n/gcd(l,t.n),8);
+    if(D>LONG){let best=1e9;for(let d=top;d<=LONG;d+=8){const c=a.reduce((c,t)=>c+(fits(d,t.n)-t.n)/t.n,0);if(c<best){best=c;D=d}}}
+    return{loop:D,held:D,comet:a.map(t=>({...t,p:t.n,n:fits(D,t.n),o:0,v:1,notes:(t.notes||[]).filter(a=>a&&isFinite(a.s)).map(a=>({...a,s:mod(+a.s,t.n)}))}))}}
   // ---- floats: one for each tune, side by side on the water, two rows of eight at most
   const spot2=(t,low=t.low)=>{const i=tunes.indexOf(t),n=tunes.length,row=i>>3,c=Math.min(8,n-row*8),w=Math.min(48,(W-44)/8);return[W/2+((i&7)-(c-1)/2)*w,sky+(play-sky)*((low?.66:.2)+row*.2)]};
   const chirp=(t,a)=>a.forEach((l,i)=>say(t.who,l,.6,i*.09,.16)),splat=(x,y,c)=>{for(let i=0;i<3;i++)sea.push({x,y,t:now+i*.1,c,a:1})};
   const next1=()=>{sel=null;if(!cur||!tunes.includes(cur)||cur.low||cur.who!==own){cur=null;for(const t of tunes)if(t.who===own&&!t.low)cur=t;}};
   const next2=()=>{const s=sel;next1();sel=s};
   const sink=(t,v)=>{if(!!t.low!==v){t.low=v;chirp(t,v?[4,2,0]:[0,2,4]);if(!v&&t.who===own)cur=t}splat(t.bx,sky+16,BUDDY[t.who]);next1()};
-  const lose=(a,x,y)=>{if(!a.length)return;a.forEach(t=>t.b=t.f=null);tunes=tunes.filter(t=>!a.includes(t));embers=embers.slice(-3);x=cl(x,30,W-30);y=cl(y,40,play-24);while(embers.some(e=>Math.hypot(e.x-x,e.y-y)<56))x+=x>W/2?-60:60;embers.push({a,x,y,t:now});next1()};
-  const regain=e=>{embers=embers.filter(q=>q!==e);for(const t of e.a)if(tunes.length<MAX){t.at=-9;t.bx=e.x;t.by=e.y;tunes.push(t)}chirp(e.a[0],[0,2,4]);next1()};
+  const lose=(a,x,y)=>{if(!a.length)return;a.forEach(t=>t.b=t.f=null);tunes=tunes.filter(t=>!a.includes(t));embers=embers.slice(-3);x=cl(x,30,W-30);y=cl(y,40,play-24);while(embers.some(e=>Math.hypot(e.x-x,e.y-y)<56))x+=x>W/2?-60:60;embers.push({a,x,y,t:now,loop});relay();next1()};
+  const regain=e=>{if(!tunes.length)loop=e.loop;embers=embers.filter(q=>q!==e);for(const t of e.a)if(tunes.length<MAX){t.at=-9;t.bx=e.x;t.by=e.y;tunes.push(t)}relay();chirp(e.a[0],[0,2,4]);next1()};
   const room=()=>{if(tunes.length>=MAX){const t=tunes.find(t=>t.low)||tunes[0];lose([t],t.bx,t.by)}};
   const onBin=f=>f.y>H-80&&f.x>Math.min(W-90,W/2+215);
   // true if the finger took hold of a float or an ember
@@ -158,32 +181,35 @@ const Comet=(()=>{
     if((v>400||edge)&&vy<v*.6){let x=t.bx,y=t.by,k=Math.min(vx>0?(W-x)/vx:vx<0?-x/vx:9,vy<0?-y/vy:9);flung.push({t,x,y,vx:vx/v*Math.max(v,900),vy:vy/v*Math.max(v,900),at:now});lose([t],x+vx*k,y+vy*k);chirp(t,[2,4,7]);return}
     sink(t,t.by>sky+(play-sky)*.5)}
   // ---- notes: every one can be picked up
-  const tail=(t,a)=>Math.max(xOf(a.s,t.n)+30,xOf(a.s,t.n)+a.len*pace(t.n)),lies=f=>f.y>sky-12;
-  const when=(x,n)=>Math.round(cl((x-M)/pace(n),0,n-.05)*50)/50;   // wherever you put it, that's when it sings
+  const tail=(t,a,j=0)=>xOf(a.s,t,j)+Math.max(30,a.len*pace(t)),lies=f=>f.y>sky-12;
+  // wherever you put it, that's when it sings. j: in which of its repeats. keep: the repeat to stay in
+  const place=(t,x,keep)=>{const v=V(t),A=Math.round(cl((x-M)/pace(t),0,v-.05)*50)/50;let q=mod(A-(t.o||0),v);if(keep!==undefined&&many(t)){q=mod(q-keep*t.n+v/2-t.n/2,v)-v/2+t.n/2;const s=cl(q,0,t.n-.05);if(s>=t.p)t.p=Math.min(t.n,2*Math.ceil((s+1)/2));return{s:Math.round(s*50)/50,j:keep}}
+    const j=Math.min(copies(t)-1,Math.floor(q/t.n)),s=Math.round((q-j*t.n)*50)/50;if(s>=t.p)t.p=Math.min(t.n,2*Math.ceil((s+1)/2));return{s,j}};
   // the picked buddy's dot under a fingertip, even a fat one a bit to the side; the chosen dot wins a close call, then the newest tune
-  const FAT=26,WIDE=44,STILL=16,nearest=(f,r)=>{let b=null,d=r;for(const t of tunes)if(!t.low&&t.who===own)for(const a of t.notes){const k=Math.hypot(xOf(a.s,t.n)-f.x0,yOf(a.l)-f.y0);if(k>=r)continue;const e=k-(sel&&sel.a===a?10:t===cur?5:0);if(e<d){d=e;b={t,a}}}return b};
+  const FAT=26,WIDE=44,STILL=16,nearest=(f,r)=>{let b=null,d=r;for(const t of tunes)if(!t.low&&t.who===own)for(const a of t.notes)for(let j=copies(t)-1;j>=0;j--){if(j&&many(t)&&!(sel&&sel.a===a&&sel.j===j))continue;const k=Math.hypot(xOf(a.s,t,j)-f.x0,yOf(a.l)-f.y0);if(k>=r)continue;const e=k-(sel&&sel.a===a&&sel.j===j?10:t===cur?5:0);if(e<d){d=e;b={t,a,j}}}return b};
   const picked=()=>sel&&tunes.includes(sel.t)&&!sel.t.low;
   const ping=({t,a})=>{say(t.who,a.l,.9,0,Math.max(.25,a.len*dur()*.92));sing(t.who,a.l);a.e=1};
-  const hang=(f,b)=>{sel={...b,late:now};cur=b.t;f.e={...b,dx:xOf(b.a.s,b.t.n)-f.x0,dy:yOf(b.a.l)-f.y0,move:1};ping(b)};
+  const hang=(f,b)=>{sel={...b,late:now};cur=b.t;f.e={...b,dx:xOf(b.a.s,b.t,b.j)-f.x0,dy:yOf(b.a.l)-f.y0,move:1};ping(b)};
   // true if the finger has hold of a dot or its bracket
-  function take(f){if(picked()){const{t,a}=sel,x=tail(t,a),y=yOf(a.l);if(Math.hypot(x-f.x,y-f.y)<24&&Math.hypot(xOf(a.s,t.n)-f.x,y-f.y)>Math.hypot(x-f.x,y-f.y)){f.e={t,a};sel.late=now;return true}}
+  function take(f){if(picked()){const{t,a,j}=sel,x=tail(t,a,j),y=yOf(a.l);if(Math.hypot(x-f.x,y-f.y)<24&&Math.hypot(xOf(a.s,t,j)-f.x,y-f.y)>Math.hypot(x-f.x,y-f.y)){f.e={t,a,j};sel.late=now;return true}}
     const b=nearest(f,FAT);if(!b){sel=null;return false}hang(f,b);return true}
   // a finger in open sky sings at once, but what it is only shows when it moves (a flight) or lifts (one note)
   function press(f){f.w={p:pos,l:lev(f.y),t:now};say(own,f.w.l,.95,0,dur()*2.2);sing(own,f.w.l);splash(f.x,f.w.l,1)}
   // it stayed put. Close to one of this buddy's dots it was a near miss, so choose that dot; otherwise lay one note in, right where it is
   function lay(f){const w=f.w,b=nearest(f,WIDE);f.w=null;if(L)finish();if(b){sel={...b,late:now};cur=b.t;ping(b);return}
-    next1();let t=cur;if(!t){room();t={who:own,n:16,at:-9,notes:[],pts:[],bx:f.x0,by:sky};tunes.push(t);cur=t}
-    const a={s:when(f.x0,t.n),l:w.l,len:cl(Math.round((now-w.t)/dur()*10)/10,1,4),e:1};t.notes.push(a);trace(t);sel={t,a,late:now}}
-  function pull(f){const{t,a,move,dx,dy}=f.e;if(!move){const len=cl(Math.round((f.x-xOf(a.s,t.n))/pace(t.n)*10)/10,.4,Math.min(8,t.n));sel.late=now;if(len!==a.len){knows=true;a.len=len;trace(t)}return}
-    if(sel)sel.late=now;if(!f.e.go&&Math.hypot(f.x-f.x0,f.y-f.y0)<9)return;f.e.go=1;knows=true;f.e.out=lies(f);if(f.e.out)return;const l=lev(f.y+dy);let s=a.s;if(Math.abs(f.x-f.x0)>12||f.e.side){f.e.side=1;s=when(f.x+dx,t.n)}
+    next1();let t=cur;if(!t){room();if(!tunes.length)loop=16;t={who:own,n:loop,p:loop,o:0,at:-9,notes:[],pts:[],bx:f.x0,by:sky};tunes.push(t);cur=t}
+    const w1=place(t,f.x0);
+    const a={s:w1.s,l:w.l,len:cl(Math.round((now-w.t)/dur()*10)/10,1,4),e:1};t.notes.push(a);trace(t);sel={t,a,j:w1.j,late:now}}
+  function pull(f){const{t,a,move,dx,dy}=f.e;if(!move){const len=cl(Math.round((f.x-xOf(a.s,t,f.e.j))/pace(t)*10)/10,.4,Math.min(8,t.n));sel.late=now;if(len!==a.len){knows=true;a.len=len;trace(t)}return}
+    if(sel)sel.late=now;if(!f.e.go&&Math.hypot(f.x-f.x0,f.y-f.y0)<9)return;f.e.go=1;knows=true;f.e.out=lies(f);if(f.e.out)return;const l=lev(f.y+dy);let s=a.s;if(Math.abs(f.x-f.x0)>12||f.e.side){f.e.side=1;const q=place(t,f.x+dx,f.e.j||0);s=q.s;f.e.j=q.j;if(sel&&sel.a===a)sel.j=q.j}
     if(l!==a.l||s!==a.s){const heard=l!==a.l;a.l=l;a.s=s;trace(t);if(heard)ping(f.e)}}
-  function drop1({t,a}){t.notes=t.notes.filter(b=>b!==a);sel=null;const x=xOf(a.s,t.n);for(let i=0;i<3;i++)sea.push({x,y:sky+26,t:now+i*.1,c:NOTE[a.l],a:1});if(t.notes.length)trace(t);else{tunes=tunes.filter(q=>q!==t);cur=null}}
+  function drop1({t,a,j}){t.notes=t.notes.filter(b=>b!==a);sel=null;const x=xOf(a.s,t,j);for(let i=0;i<3;i++)sea.push({x,y:sky+26,t:now+i*.1,c:NOTE[a.l],a:1});if(t.notes.length)trace(t);else{tunes=tunes.filter(q=>q!==t);cur=null;relay()}}
   return{
     // let go of everything, keeping what was flown: for the pause menu, or when the page is left
     rest(){if(L){L.f=null;L.off=0;finish()}for(const t of tunes)t.f=t.b=null;sel=null},
-    world,heads:()=>tunes.map(live),any:()=>!!L||tunes.some(t=>!t.low),held:()=>{const t=tunes.find(t=>t.b);return t?{bin:onBin(t.b)}:null},floats:()=>tunes.map(t=>[t.bx,t.by,!!t.low]),embers:()=>embers.map(e=>[e.x,e.y]),singer(r){if(L&&r!==own){L.f=null;finish()}own=r;if(sel&&sel.t.who!==r)sel=null;next2()},peek:()=>tunes.map(t=>({n:t.n,notes:t.notes.map(a=>[a.s,a.l,a.len])})),where:(i,j)=>{const t=tunes[i],a=t.notes[j];return[xOf(a.s,t.n),yOf(a.l),tail(t,a)]},clear(){L=null;lose(tunes.slice(),W-60,play-30);cur=sel=null},
+    world,heads:()=>tunes.map(live),any:()=>!!L||tunes.some(t=>!t.low),held:()=>{const t=tunes.find(t=>t.b);return t?{bin:onBin(t.b)}:null},floats:()=>tunes.map(t=>[t.bx,t.by,!!t.low]),embers:()=>embers.map(e=>[e.x,e.y]),singer(r){if(L&&r!==own){L.f=null;finish()}own=r;if(sel&&sel.t.who!==r)sel=null;next2()},peek:()=>tunes.map(t=>({n:t.n,notes:t.notes.map(a=>[a.s,a.l,a.len])})),where:(i,j,k=0)=>{const t=tunes[i],a=t.notes[j];return[xOf(a.s,t,k),yOf(a.l),tail(t,a,k)]},clear(){L=null;lose(tunes.slice(),W-60,play-30);cur=sel=null},
     // many tunes at once each sing a little softer
-    at(){const o=[],v=.9/Math.sqrt(Math.max(1,tunes.filter(t=>!t.low).length*.6));for(const t of tunes){if(t.f||t.low)continue;const s=mod(next,t.n);for(const a of t.notes)if(a.s>=s&&a.s<s+1)o.push({who:t.who,l:a.l,v,off:a.s-s,len:Math.min(a.len,8),t,a})}return o},
+    at(){const o=[],v=.9/Math.sqrt(Math.max(1,tunes.filter(t=>!t.low).length*.6));for(const t of tunes){if(t.f||t.low)continue;const s=mod(next-(t.o||0),t.n);for(const a of t.notes)if(a.s>=s&&a.s<s+1)o.push({who:t.who,l:a.l,v,off:a.s-s,len:Math.min(a.len,8),t,a})}return o},
     hit(a,v){a.t.e=v;if(a.a)a.a.e=v;splash(live(a.t).x,a.l,v)},
     down(f){if(!hold(f)&&!take(f))press(f)},
     fly(f){const w=f.w;f.w=null;if(L&&L.f)return;if(!run){setRun(true);w.p=0}if(!L)L={notes:[],pts:[],e:0};L.f=f;L.x=f.x;L.y=L.to=f.y;L.up=L.off=0;half=Math.floor(pos*2);L.down=w.t;L.pts.push({p:w.p,l:cl((sky-34-f.y0)/(sky-48-top())*7,-.3,7.3)});note(w.l,w.p);f.l0=L.notes.length},
@@ -194,47 +220,72 @@ const Comet=(()=>{
         // a quick tap that slid a little is still a tap
         if(now-L.down<.3&&Math.hypot(f.x-f.x0,f.y-f.y0)<30&&f.far<40&&f.l0===1){f.w={l:L.notes[0].l,t:L.down};L=null;lay(f);return}
         end(pos);L.f=null;L.off=pos;L.up=now;if(now-L.down>.35)finish()}},
-    data(d){if(d){L=null;sel=cur=null;tunes=(Array.isArray(d)?d:[]).slice(0,MAX).map(t=>({who:t.who|0,n:cl(Math.round((t.n||16)/8)*8,8,LONG),low:!!t.low,at:-9,notes:(t.notes||[]).filter(a=>a&&isFinite(a.s)&&isFinite(a.l)).map(a=>({s:+a.s,l:cl(a.l|0,0,7),len:cl(+a.len||1,.4,8)}))})).filter(t=>t.notes.length&&t.who>=0&&t.who<8);tunes.forEach(t=>trace(t));next1()}else return tunes.map(t=>({who:t.who,n:t.n,low:t.low,notes:t.notes.map(a=>({s:a.s,l:a.l,len:a.len}))}))},
+    data(d){if(d){L=null;sel=cur=null;tunes=(Array.isArray(d)?d:[]).slice(0,MAX).map(t=>({who:t.who|0,n:cl(Math.round(t.n||16),2,LONG),low:!!t.low,o:t.o|0,p:cl(t.p||t.n||16,2,LONG),v:t.v?1:0,at:-9,notes:(t.notes||[]).filter(a=>a&&isFinite(a.s)&&isFinite(a.l)).map(a=>({s:+a.s,l:cl(a.l|0,0,7),len:cl(+a.len||1,.4,8)}))})).filter(t=>t.notes.length&&t.who>=0&&t.who<8);if(!loop||tunes.some(t=>loop%t.n))relay();tunes.forEach(t=>trace(t));next1()}else return tunes.map(t=>({who:t.who,n:t.n,o:t.o,p:t.p,v:t.v,low:t.low,notes:t.notes.map(a=>({s:a.s,l:a.l,len:a.len}))}))},
+    loop(v,h){if(v!==undefined){loop=cl(v|0,0,LONG);held=cl(h|0,0,LONG)}return loop},held:()=>held,carry,time,
     knows(v){if(v!==undefined)knows=!!v;return knows},picked:()=>sel?[tunes.indexOf(sel.t),sel.t.notes.indexOf(sel.a)]:null,
     draw(dt){if(sel&&now-sel.late>6&&!Object.values(F).some(f=>f.e))sel=null;
       if(L){L.y=mix(L.y,L.to,1-Math.exp(-dt*30));const fy=(sky-34-L.y)/(sky-48-top())*7;if(L.f){L.pts.push({p:pos,l:cl(fy,-.3,7.3)});const h=Math.floor(pos*2);if(h!==half){half=h;const l=lev(L.y);if(!L.cur||l!==L.cur.l||h/2-L.cur.s>=4)note(l)}}
         // a short breath between taps is still the same tune
-        else if((now-L.up)/dur()>2.2)finish();if(L&&L.pts.length>900)L.pts.splice(0,300)}
+        else if((now-L.up)/dur()>2.2)finish();if(L&&L.f&&pos-Math.floor(L.notes[0].s)>=LONG-1.5){L.f.done=1;L.f=null;L.off=pos;finish()}   // as long as a tune gets: it lands by itself, whole, with its beginning
+      }
       g.drawImage(bg,0,0,W,H);const[sx,sy]=sunAt;const half2=c=>{c.save();c.beginPath();c.rect(0,0,W,sky);c.clip();disc(c,sx,sy,30+2*pulse,'#ffd9c4');c.restore()};shine(.75,half2);pool(lg,sx,sy,90,HOT,.5);
       for(let i=0;i<9;i++){const u=i/8,y=sky+6+u*u*(play-sky-10),w=30+70*u,x=((i*97+now*(4+9*u))%(W+w*2))-w;g.fillStyle=`rgba(150,214,206,${.10+.10*u})`;g.fillRect(x,y,w,1.2)}
+      wake1();
       // every note lands on the sea as a ring, high ones far out, low ones close
       sea=sea.filter(r=>now-r.t<1.5);for(const r of sea){const u=(now-r.t)/1.5,e=(1-u)*r.a,z=mix(.5,1.3,(r.y-sky)/(play-sky));for(let j=0;j<2;j++){const q=(u*1.5-j*.18)*46*z;if(q>0)shine(.6*e,c=>ring(c,r.x,r.y,q,q*.2,rgb(mixc(r.c,WHITE,.3),.95*e),1.7))}
         g.fillStyle=grad(g,0,sky,0,r.y+10,[[0,rgb(r.c,0)],[1,rgb(r.c,.35*e)]]);g.fillRect(r.x-5*z,sky,10*z,r.y+10-sky)}
       for(const k in F){const e=F[k].e;if(!e||!e.move||e.out)continue;   // no chart: only the height under your finger lights up
-        const y=yOf(e.a.l),x=xOf(e.a.s,e.t.n);shine(.3,c=>{c.fillStyle=grad(c,x-150,0,x+150,0,[[0,rgb(NOTE[e.a.l],0)],[.5,rgb(NOTE[e.a.l],.8)],[1,rgb(NOTE[e.a.l],0)]]);c.fillRect(x-150,y-.7,300,1.4)})}
+        const y=yOf(e.a.l),x=xOf(e.a.s,e.t,e.j);shine(.3,c=>{c.fillStyle=grad(c,x-150,0,x+150,0,[[0,rgb(NOTE[e.a.l],0)],[.5,rgb(NOTE[e.a.l],.8)],[1,rgb(NOTE[e.a.l],0)]]);c.fillRect(x-150,y-.7,300,1.4)})}
       if(L&&L.f)for(let l=0;l<8;l++){const on=L.cur&&L.cur.l===l;g.fillStyle=rgb(on?mixc(NOTE[l],WHITE,.3):[170,220,214],on?.75:.15);g.fillRect(0,yOf(l)-.5,W,on?1.6:1)}
       // until a kid has moved a dot once, one of them shows it can be: a ring closes on it and it bobs up and down
       let show=null,su=0;if(!knows&&!L&&!sel&&!Object.keys(F).length){const ts=tunes.filter(t=>!t.low&&t.who===own&&t.notes.length&&now-t.at>1.5),t=ts.includes(cur)?cur:ts[ts.length-1];su=(now%4.5)/1.9;if(t&&su<1)show=t.notes[t.notes.length>>1]}
       const up=tunes.find(t=>t.b);for(const t of [...tunes.filter(t=>t.who!==own),...tunes.filter(t=>t.who===own)]){t.q=mix(t.q??1,t.low?0:1,1-Math.exp(-dt*7));if(!t.pts.length||t.q<.02)continue;const p=ph(t),n=t.n,u=smooth(0,.55,now-t.at),C=BUDDY[t.who],mine=up?t===up:t.who===own;t.m=mix(t.m??(mine?1:0),mine?1:0,1-Math.exp(-dt*8));const al=mix(.26,.95,t.m)*t.q;   // the picked buddy's stand out, the rest are far off in the haze
         t.e=(t.e||0)*Math.exp(-dt*3);
-        const pts=t.pts.map(a=>({x:a.x==null||u>=1?xOf(a.p,n):mix(a.x,xOf(a.p,n),u),y:a.y==null||u>=1?yOf(a.l):mix(a.y,yOf(a.l),u)}));
+        const N=copies(t),J=N>1?Math.floor(mod(pos-(t.o||0),loop)/n):0,all=[...Array(N)].map((_,j)=>t.pts.map(a=>({x:j||a.x==null||u>=1?xOf(a.p,t,j):mix(a.x,xOf(a.p,t),u),y:j||a.y==null||u>=1?yOf(a.l):mix(a.y,yOf(a.l),u)}))),pts=all[0],lit=j=>(j===J?1:N>3&&j?.26:.5)*(j?u:1);   // the repeat that's singing is bright, the others wait
         // the path it flew stays in the sky
-        const path=c=>{c.lineWidth=3.2;c.strokeStyle=rgb(mixc(C,WHITE,.3),al*(c===g?.8:.5));c.beginPath();pts.forEach((a,i)=>{const b=pts[i-1];b&&Math.abs(a.x-b.x)<W*.4?c.lineTo(a.x,a.y):c.moveTo(a.x,a.y)});c.stroke()};shine(.3,path);
-        const r0=(n>24?6.4:8.6)*mix(.5,1,t.m);for(const a of t.notes){a.e=(a.e||0)*Math.exp(-dt*4);const out=sel&&sel.a===a&&Object.values(F).find(f=>f.e&&f.e.a===a&&f.e.out),e=a.e,x=out?out.x:xOf(a.s,n),bob=a===show?-20*Math.sin(TAU*smooth(.3,.92,su)):0,y=(out?out.y:yOf(a.l))+bob,c=mixc(NOTE[a.l],WHITE,.15+.6*e),k=mix(.34+.4*e,1,t.m)*t.q;
+        const path=c=>all.forEach((pts,j)=>{c.lineWidth=3.2;c.strokeStyle=rgb(mixc(C,WHITE,.3),al*lit(j)*(c===g?.8:.5));c.beginPath();pts.forEach((a,i)=>{const b=pts[i-1];b&&Math.abs(a.x-b.x)<W*.4?c.lineTo(a.x,a.y):c.moveTo(a.x,a.y)});c.stroke()});shine(.3,path);
+        const r0=(V(t)>24?6.4:8.6)*mix(.5,1,t.m);for(const a of t.notes){a.e=(a.e||0)*Math.exp(-dt*4);for(let j=0;j<N;j++){const here=sel&&sel.a===a&&(sel.j||0)===j,out=here&&Object.values(F).find(f=>f.e&&f.e.a===a&&f.e.out),e=j===J?a.e:0,ghost=j&&N>3&&!here,x=out?out.x:xOf(a.s,t,j),skip=ghost&&e<.06,bob=a===show&&!j?-20*Math.sin(TAU*smooth(.3,.92,su)):0,y=(out?out.y:yOf(a.l))+bob,c=mixc(NOTE[a.l],WHITE,.15+.6*e),k=mix(.34+.4*e,1,t.m)*t.q*(ghost?Math.min(1,e*1.6):lit(j));
+          if(skip)continue;
           // its tail is how long it lasts
-          if(!out&&t.m>.3&&a.len>.3){const w=Math.min(a.len*pace(n),W-x);shine(.25*k,q=>{q.strokeStyle=rgb(c,.7*k);q.lineWidth=5.5*t.m;q.lineCap='round';q.beginPath();q.moveTo(x,y);q.lineTo(x+w-3,y);q.stroke();q.lineCap='butt'})}
+          if(!out&&!ghost&&t.m>.3&&a.len>.3){const w=Math.min(a.len*pace(t),W-x);shine(.25*k,q=>{q.strokeStyle=rgb(c,.7*k);q.lineWidth=5.5*t.m;q.lineCap='round';q.beginPath();q.moveTo(x,y);q.lineTo(x+w-3,y);q.stroke();q.lineCap='butt'})}
           disc(g,x,y,(out?6:r0)+4*e,rgb(c,k));pool(lg,x,y,20+10*e,NOTE[a.l],(.22+.6*e)*k);
-          if(a===show){const v=smooth(0,.2,su)*(1-smooth(.9,1,su)),r=mix(34,17,smooth(0,.3,su));shine(.5,q=>{ring(q,x,y,r,r,rgb(WHITE,.95*v),2.2);q.strokeStyle=rgb(WHITE,.9*v);q.lineWidth=2.4;q.beginPath();for(const d of[-1,1]){q.moveTo(x-6,y+d*(r+7));q.lineTo(x,y+d*(r+13));q.lineTo(x+6,y+d*(r+7))}q.stroke()})}
-          if(sel&&sel.a===a&&!out){const X=tail(t,a),got=Object.values(F).some(f=>f.e&&f.e.a===a&&f.e.move);a.g=mix(a.g||0,got?1:0,1-Math.exp(-dt*18));shine(.4,q=>{ring(q,x,y,r0+7+22*a.g,r0+7+22*a.g,rgb(WHITE,.95),2+a.g);q.strokeStyle=rgb(WHITE,.9);q.lineWidth=2.4;q.beginPath();q.moveTo(X-4,y-11);q.lineTo(X+3,y-11);q.lineTo(X+3,y+11);q.lineTo(X-4,y+11);q.stroke()})}}
+          if(a===show&&!j){const v=smooth(0,.2,su)*(1-smooth(.9,1,su)),r=mix(34,17,smooth(0,.3,su));shine(.5,q=>{ring(q,x,y,r,r,rgb(WHITE,.95*v),2.2);q.strokeStyle=rgb(WHITE,.9*v);q.lineWidth=2.4;q.beginPath();for(const d of[-1,1]){q.moveTo(x-6,y+d*(r+7));q.lineTo(x,y+d*(r+13));q.lineTo(x+6,y+d*(r+7))}q.stroke()})}
+          if(here&&!out){const X=tail(t,a,j),got=Object.values(F).some(f=>f.e&&f.e.a===a&&f.e.move);a.g=mix(a.g||0,got?1:0,1-Math.exp(-dt*18));shine(.4,q=>{ring(q,x,y,r0+7+22*a.g,r0+7+22*a.g,rgb(WHITE,.95),2+a.g);q.strokeStyle=rgb(WHITE,.9);q.lineWidth=2.4;q.beginPath();q.moveTo(X-4,y-11);q.lineTo(X+3,y-11);q.lineTo(X+3,y+11);q.lineTo(X-4,y+11);q.stroke()})}}}
         if(t.pop&&now-t.pop<.7){const k=(now-t.pop)/.7;pts.forEach((a,i)=>{if(i%6===0)shine(.4*(1-k),c=>ring(c,a.x,a.y,3+k*22,3+k*22,rgb(C,.8*(1-k)),1.4))})}
         const h=live(t),m=1-smooth(.0,.55,now-t.at);if(m>0&&!t.f&&pts.length){const x0=t.x0??(t.x0=L0.x),y0=t.y0??(t.y0=L0.y);h.x=mix(h.x,x0,m);h.y=mix(h.y,y0,m)}   // it glides from your finger onto its path
-        const sink=t.f&&h.y>sky-6;head(h.x,h.y,sink?mixc(C,HOT,.7):C,h.on*mix(.45,1,t.m)*t.q,(sink?6:8)*mix(.7,1,t.m)+3*t.e,k=>t.f?{x:h.x,y:h.y-k*6}:{x:h.x-k*7,y:mix(yAt(t,p-k*7/pace(n)),h.y,m)});
+        const sink=t.f&&h.y>sky-6;head(h.x,h.y,sink?mixc(C,HOT,.7):C,h.on*mix(.45,1,t.m)*t.q,(sink?6:8)*mix(.7,1,t.m)+3*t.e,k=>t.f?{x:h.x,y:h.y-k*6}:{x:h.x-k*7,y:mix(yAt(t,p-k*7/pace(t)),h.y,m)});
         if(t.f)shine(.4,c=>{ring(c,h.x,h.y,24,24,rgb(WHITE,.9),2);if(!sink){c.strokeStyle=rgb(WHITE,.4);c.lineWidth=1.4;c.setLineDash([3,6]);c.beginPath();c.moveTo(h.x,h.y+26);c.lineTo(h.x,sky+20);c.stroke();c.setLineDash([])}})}
       for(const k in F){const f=F[k],w=f.w;if(!w)continue;const y=yOf(w.l),c=mixc(NOTE[w.l],WHITE,.35),ln=cl((now-w.t)/dur(),1,4);disc(g,f.x0,y,9,rgb(c));pool(lg,f.x0,y,34,NOTE[w.l],.7);shine(.4,q=>{ring(q,f.x0,y,30,30,rgb(WHITE,.8),2);q.strokeStyle=rgb(c,.8);q.lineWidth=5.5;q.lineCap='round';q.beginPath();q.moveTo(f.x0,y);q.lineTo(f.x0+ln*pace(),y);q.stroke();q.lineCap='butt'})}
       if(L){const n=L.pts,q=[];for(let i=n.length-1;i>=0;i-=1){const x=L.x-(pos-n[i].p)*pace()*1.6;if(x<-20)break;q.push([x,yOf(n[i].l)])}const C=BUDDY[own];
         if(q.length>2)shine(.6,c=>{c.lineWidth=3;c.strokeStyle=grad(c,Math.max(0,L.x-260),0,L.x,0,[[0,rgb(C,0)],[1,rgb(mixc(C,WHITE,.35),.95)]]);c.beginPath();q.forEach((a,i)=>i&&Math.abs(a[0]-q[i-1][0])<14?c.lineTo(a[0],a[1]):c.moveTo(a[0],a[1]));c.stroke()});
-        for(const m of L.notes){const x=L.x-(pos-m.s)*pace()*1.6;if(x>-10)disc(g,x,yOf(m.l),7.5,rgb(mixc(NOTE[m.l],WHITE,.2),.95))}L.e*=Math.exp(-dt*3);if(L.f)head(L.x,L.y,C,1,11+5*L.e,k=>({x:L.x-k*7,y:q.length?q[Math.min(q.length-1,k*2)][1]:L.y}))}
+        for(const m of L.notes){const x=L.x-(pos-m.s)*pace()*1.6;if(x>-10)disc(g,x,yOf(m.l),7.5,rgb(mixc(NOTE[m.l],WHITE,.2),.95))}L.e*=Math.exp(-dt*3);const left=LONG-1.5-(pos-Math.floor(L.notes[0].s));if(L.f&&left<16)shine(.4,c=>{c.strokeStyle=rgb(mixc(C,WHITE,.4),.95);c.lineWidth=3;c.beginPath();c.arc(L.x,L.y,30,-Math.PI/2,-Math.PI/2+TAU*Math.max(0,left/16));c.stroke()});   // the last eight beats: a ring runs out, like an ember's
+        if(L.f)head(L.x,L.y,C,1,11+5*L.e,k=>({x:L.x-k*7,y:q.length?q[Math.min(q.length-1,k*2)][1]:L.y}))}
       for(const o of flung){const u=now-o.at,x=o.x+o.vx*u,y=o.y+o.vy*u;head(x,y,BUDDY[o.t.who],1,10,k=>({x:x-o.vx*k*.012,y:y-o.vy*k*.012}))}flung=flung.filter(o=>now-o.at<.9);
       for(const t of tunes)if(!t.b)buoy(t,dt)},
     // the one in your fingers and the embers sit on top of everything
     over(dt){for(const t of tunes)if(t.b)buoy(t,dt);
       embers=embers.filter(e=>now-e.t<9);for(const e of embers){const u=(now-e.t)/9,C=BUDDY[e.a[0].who],r=14+1.5*Math.sin(now*5);disc(g,e.x,e.y,6,rgb(mixc(C,WHITE,.5),.95));pool(lg,e.x,e.y,34,C,.6*(1-u*.5));
         shine(.5,c=>{c.strokeStyle=rgb(mixc(C,WHITE,.4),.95);c.lineWidth=2.6;c.beginPath();c.arc(e.x,e.y,r,-Math.PI/2,-Math.PI/2+TAU*(1-u));c.stroke()})}}};   // its ring is the time left to catch it
+  // ---- showing the time
+  // where the loop is now. first: the tune being flown will set the loop, so it's still growing
+  function time(){if(L&&(!tunes.length||(L.f&&pos-L.notes[0].s>loop))){const p=pos-Math.floor(L.notes[0].s);return{n:2*Math.floor(p/2)+2,p:Math.max(0,p),first:true}}return tunes.length&&loop?{n:loop,p:mod(pos,loop)}:null}
+  // the sea itself never moves: only what the light touches shows
+  // no jump at the end: it fades as it slides off one side while the next one is already rising at the other
+  function passes(q){if(q.first)return[{x:L.x,a:1}];const{n,p}=q,k=Math.min(3.2,n/3),o=[];for(const v of[p-n,p,p+n]){const a=smooth(-k,k*.8,v)*(1-smooth(n-k*.8,n+k,v));if(a>.004)o.push({x:M+v/n*(W-2*M),a})}return o}
+  // when a new tune changes the loop, the old light melts where it is and the new one comes up in its own place
+  function lights(){const q=time(),k=q?[q.first?1:0,q.n*(q.first?0:1)].join():'';const hop=q&&!q.first&&Math.min(mod(q.p-lastP,q.n),mod(lastP-q.p,q.n))>1.5;
+    if(k!==key||hop){if(lights.now)for(const o of lights.now)if(o.a>.05)ghosts.push({...o,t:now});since=now;key=k;was=-1}lastP=q?q.p:0;const up=smooth(0,.9,now-since),now1=q?passes(q).map(o=>({x:o.x,a:o.a*up})):[];lights.now=now1;
+    ghosts=ghosts.filter(o=>now-o.t<.9);return[now1.concat(ghosts.map(o=>({x:o.x,a:o.a*(1-smooth(0,.9,now-o.t))}))),q]}
+  // near the low sun the light is warm, further off it is the sky's own pale teal
+  function tone(x){return mixc(PALE,[255,196,164],.85*Math.exp(-(((x-sunAt[0])/70)**2)))}
+  // the horizon gathers light round the start of the loop, slowly in and slowly out
+  function brim(q){if(!q||q.first)return;const d=Math.min(q.p,q.n-q.p),e=Math.exp(-d*d/3.2);if(e<.02)return;shine(.5*e,c=>{c.fillStyle=grad(c,0,0,W*.8,0,[[0,rgb(PALE,.85*e)],[1,rgb(PALE,0)]]);c.fillRect(0,sky-1,W*.8,2)})}
+  // one small light skims the water, as if something too far off to see were pulling it, and thin straight lines trail behind it and sink
+  function wake1(){const[P,q]=lights(),y0=mix(sky,play,.5),hit=q?Math.exp(-mod(q.p,2)*1.4):0;for(const o of P){const c=tone(o.x);pool(lg,o.x,y0,34+10*hit,c,(.5+.3*hit)*o.a);
+      for(const[dy,len,v,off]of[[-13,70,.32,20],[-6,118,.6,8],[0,168,.95,0],[8,128,.55,10],[19,86,.32,26],[33,60,.2,44]]){const x=o.x-off;shine(.2*v,k=>{k.fillStyle=grad(k,x-len,0,x,0,[[0,rgb(c,0)],[.75,rgb(c,.55*v*o.a)],[1,rgb(c,v*o.a)]]);k.beginPath();k.moveTo(x-len,y0+dy);k.lineTo(x-8,y0+dy-1.1);k.quadraticCurveTo(x,y0+dy-1,x+3,y0+dy);k.quadraticCurveTo(x,y0+dy+1,x-8,y0+dy+1.1);k.fill()})}
+      shine(.7,k=>{k.fillStyle=rgb(mixc(c,WHITE,.6),o.a);k.beginPath();k.ellipse(o.x,y0,7+5*hit,1.8+hit,0,0,TAU);k.fill()})}
+    if(q){const b=Math.floor(q.p/2);if(b!==was){was=b;const x=q.first?L.x:M+mod(b*2,q.n)/q.n*(W-2*M);rings.push({x,t:now})}}rings=rings.filter(r=>now-r.t<1.3);for(const r of rings){const u=(now-r.t)/1.3,rx=mix(6,24,1-(1-u)**2);shine(.2*(1-u),k=>ring(k,r.x,y0,rx,rx*.2,rgb(tone(r.x),.55*(1-u)),1.3))}
+    brim(q)}
   function buoy(t,dt){const f=t.b,C=BUDDY[t.who],[X,Y]=spot2(t),k=1-Math.exp(-dt*(f?40:7));if(t.bx==null){t.bx=X;t.by=Y}t.bx=mix(t.bx,f?f.x+t.dx:X,k);t.by=mix(t.by,f?f.y+t.dy-10:Y,k);
     const x=t.bx,y=t.by+(f?0:Math.sin(now*1.7+x*.05)*(t.low?1:2.2)),e=t.e||0;
     if(f){const[dx,dy]=spot2(t,true),b=onBin(f);if(!b&&y<dy-14)shine(.35,c=>{c.strokeStyle=rgb(mixc(C,WHITE,.3),.8);c.lineWidth=1.6;ring(c,dx,dy,11,11,rgb(mixc(C,WHITE,.3),.8),1.6);c.setLineDash([3,6]);c.beginPath();c.moveTo(x,y+20);c.lineTo(dx,dy-13);c.stroke();c.setLineDash([])});
@@ -290,9 +341,11 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();if(still)return;const[x
 cv.addEventListener('pointermove',e=>{const f=F[e.pointerId];if(!f)return;const[x,y]=spot(e);f.far+=Math.hypot(x-f.x,y-f.y);f.x=x;f.y=y;if(f.on==='speed')speed(x);else if(f.on==='take')T.move(f)});
 const lift=e=>{const f=F[e.pointerId];if(!f)return;if(e.type==='pointercancel')f.w=null;delete F[e.pointerId];if(f.on==='take')T.up(f);save()};
 cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
-// ---- keep it: the tunes stay on this device, under a key of their own
-const save=()=>{try{localStorage.setItem(KEEP,JSON.stringify({bpm,who,comet:T.data(),knows:T.knows()}))}catch(e){}};
-const recall=()=>{try{const d=JSON.parse(localStorage.getItem(KEEP)||'null');if(!d)return;if(d.bpm>=50&&d.bpm<=170)bpm=d.bpm;if(d.who>=0&&d.who<8)who=d.who|0;if(d.comet)T.data(d.comet);T.knows(d.knows)}catch(e){}};
+// ---- keep it: the tunes stay on this device, under a key of their own. BEFORE: where tunes made before the shared loop were kept. They are read once
+// and carried over; that copy is never written to, so it's still there if the page ever has to go back
+const save=()=>{try{localStorage.setItem(KEEP,JSON.stringify({loop:T.loop(),held:T.held(),bpm,who,comet:T.data(),knows:T.knows()}))}catch(e){}};
+const recall=()=>{try{let d=JSON.parse(localStorage.getItem(KEEP)||'null');if(!d){d=BEFORE&&JSON.parse(localStorage.getItem(BEFORE)||'null');if(d)d={...d,...T.carry(d.comet)}}if(!d)return;
+  if(d.bpm>=50&&d.bpm<=170)bpm=d.bpm;if(d.who>=0&&d.who<8)who=d.who|0;if(d.comet){T.loop(d.loop||0,d.held||0);T.data(d.comet)}T.knows(d.knows)}catch(e){}};
 // let go of everything, keep what was flown
 const rest=()=>{T.rest();for(const k in F)delete F[k];save()};
 const freeze=on=>{if(on&&!still){rest();still=performance.now();queue.length=0;paint()}else if(!on&&still){lost+=(performance.now()-still)/1000;still=0;last=now=secs();nextAt=now+.05;next=Math.ceil(pos)}};
@@ -306,13 +359,14 @@ function easeUp(t){const d=t-ease.at;ease.at=t;if(ease.done||d>400)return;ease.n
   const size=s=>{S=s;fit();T.world()};
   if(ease.was&&m>ease.was*.88){size(ease.from);ease.done=true;return}
   if(m>24&&S>1){ease.was=m;ease.from=S;size(S>1.5?1.5:1)}else ease.done=true}
-function tick(t){requestAnimationFrame(tick);if(document.hidden||still)return;const a=performance.now();clock();if(!hold)paint();cost.push(performance.now()-a);if(cost.length>240)cost.shift();easeUp(t)}
-let sizeT;addEventListener('resize',()=>{clearTimeout(sizeT);sizeT=setTimeout(()=>{fit();T.world();if(still)paint()},120)});
+const gone=()=>!cv.parentNode.clientWidth;   // the page is being taken away: nothing left to draw on
+function tick(t){requestAnimationFrame(tick);if(document.hidden||still||gone())return;const a=performance.now();clock();if(!hold)paint();cost.push(performance.now()-a);if(cost.length>240)cost.shift();easeUp(t)}
+let sizeT;addEventListener('resize',()=>{clearTimeout(sizeT);sizeT=setTimeout(()=>{if(gone())return;fit();T.world();if(still)paint()},120)});
 addEventListener('pagehide',rest);document.addEventListener('visibilitychange',()=>{if(document.hidden)rest()});
 async function begin(at){const f=document.fonts?document.fonts.load('900 30px Spartan').catch(()=>{}):0;const[a,b]=await Promise.all([pic(at+'cloud.jpg'),pic(at+'buddies.png')]);await f;CLOUD=pixels(a);SHEET=pixels(b);
   recall();fit();T.singer(who);T.world();last=now=secs();nextAt=now+.2;tick(0);for(let r=0;r<8;r++)load((who+r)%8).catch(()=>{})}
 // ---- in the app: it plays from the moment it opens; the pause bars and menu are the app's shared ones
-const KEEP='echo-pop-comet';
+const KEEP='echo-pop-comet-2',BEFORE='echo-pop-comet';
 Host.page({pause:freeze,clear(){T.clear();save()}});
 // if the picture memory is taken away while playing (old iPads), start again without the old-TV layer
 let leaving=false;addEventListener('pagehide',()=>{leaving=true},true);cv.addEventListener('webglcontextlost',()=>{if(leaving)return;try{sessionStorage.setItem('comet-flat','1')}catch(e){}rest();location.reload()});
