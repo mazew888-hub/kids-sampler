@@ -36,7 +36,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%}
 <div id="bg"></div><canvas id="c"></canvas><div id="haze"></div><div id="scan"></div><div id="crt"></div>
 <button id="pz" aria-label="Pause"></button>
 <div id="pmenu"><div class="ttl">PAUSED</div><div class="big2"><button class="big" id="pcont">CONTINUE</button><button class="big gold">PHOTO MODE</button></div>
-<div class="sm2"><button class="sm" id="pchan">CHANNELS</button><button class="sm" id="pclear">CLEAR</button></div></div>
+<div class="sm2"><button class="sm" id="pchan">LEVELS</button><button class="sm" id="pclear">CLEAR</button></div></div><script>document.getElementById('pchan').textContent=parent.MENU_WORD||'LEVELS'</script>
 <div id="rot">TURN ME UP!</div>
 <script>
 const P=parent!==window?parent:null;const PS=()=>P.eval('S');          // the app: sounds, beat clock, saving

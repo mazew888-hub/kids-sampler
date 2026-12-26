@@ -17,10 +17,15 @@ All instrument sounds are used under [Creative Commons Attribution 3.0](https://
 - **Dog:** "Dog barking mono" by haeldb (CC0), [OpenGameArt](https://opengameart.org/content/dog-barking-mono).
 - **Duck:** Mudchute farm recordings by Secretlondon, posted by qubodup (CC BY-SA 3.0),
   [OpenGameArt](https://opengameart.org/content/farm-animals). The cut duck quack in `sounds/duck/` is shared under the same licence.
+- **Djembe (Hand Drums level):** recordings by Jim Harney, [circAfrique](http://www.circafrique.com), from the circAfrique v4 drumkit
+  for Hydrogen (CC BY-SA 3.0), trimmed. `levels/play/sounds/h10` to `h32` are shared under the same licence.
 
 Notes are stored as `sounds/<instrument>/<midi>.mp3` (listed in `sounds/notes.json`); the app
 pitch-shifts to the notes in between.
 
-`toys/` holds Piano, Paint, Marble Run, Bounce, Build a Song and Bend a Buddy. Each runs as its own page over the app and
+`levels/` holds the play-test levels: rough, self-contained pages, each with its own ear guard, listed in `levels/list.js`
+(which also holds the one word the menu is called by). Their sounds and licences are in `levels/CREDITS.txt`.
+
+`toys/` holds Beat Rings, Piano, Paint, Marble Run, Bounce, Build a Song and Bend a Buddy. Each runs as its own page over the app and
 reaches it only through `toys/host.js` (shared sound engine, ear guard, the kid's own buddies). `toys/sounds/` are notes
 from the FluidR3 GM soundfont by Frank Wen (CC BY 3.0), trimmed and re-encoded.
