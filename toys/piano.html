@@ -37,21 +37,23 @@ const $=i=>document.getElementById(i),cv=$('c');
 // ---------- layout: the app's own Piano proportions, on the approved pixel grid ----------
 const L={};           // everything here is in "logical" (big) pixels
 let clock=0,paused=false,panel=0,started=false;
-const OPEN1=122,OPEN2=174;   // how far the sounds tray opens: first pull, second pull
+let OPEN1=122,OPEN2=174;   // how far the sounds tray opens: first pull, second pull. Sideways it is shorter, see geo()
+const TRY=false,COUNTS=[15,11,8];let sideN=15;try{if(TRY)sideN=+localStorage.getItem('ep_side_keys')||15}catch(e){}   // sideways: how many white keys. TRY: the test copy lets you flip between them
 // the phone's own safe edges. Only the app's page is sure to know them, so ask it
-function insets(){let x=0,b=0;try{const s=parent.getComputedStyle(parent.document.getElementById('fit'));x=Math.max(parseFloat(s.paddingLeft)||0,parseFloat(s.paddingRight)||0);b=parseFloat(s.paddingBottom)||0}catch(e){}return {x,b}}
+// (a page shown inside another app's frame is told about edges the frame already keeps clear of, so take those off)
+function insets(){let x=0,b=0;try{const s=parent.getComputedStyle(parent.document.getElementById('fit'));x=Math.max(parseFloat(s.paddingLeft)||0,parseFloat(s.paddingRight)||0);b=parseFloat(s.paddingBottom)||0}catch(e){}return {x:Math.max(0,x-(Math.max(screen.width,screen.height)-innerWidth)/2),b}}
 function layout(){
   const w=innerWidth,h=innerHeight,phone=Math.min(w,h)<600,dpr=Math.min(devicePixelRatio||1,phone?3:2);
   L.cell=Math.max(1,Math.round((phone?1.5:2)*dpr));if(phone&&w>h&&h/L.cell*dpr<222)L.cell=Math.max(1,L.cell-1);   // sideways in Safari the bars eat the height: slightly finer pixels keep the keys tall
   L.p=L.cell/dpr;           // device pixels / CSS pixels per big pixel
   L.W=Math.ceil(w/L.p);L.H=Math.ceil(h/L.p);L.phone=phone;
   cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
-  // a phone held sideways: taller keys, with just enough sky left for the sounds tray, and everything clear of the camera cutout, round corners and home bar
-  const side=L.side=phone&&w>h,ins=side?insets():{x:0,b:0};
-  L.kt=side?Math.max(Math.round(L.H*.58),OPEN1+12):Math.round(L.H*(phone?.745:.683));   // the piano is the horizon
-  L.mx=Math.max(Math.round(L.W*(phone?.056:.0415)),Math.ceil((ins.x+4)/L.p)*(side?1:0));L.kw=L.W-2*L.mx;
+  // a phone held sideways: the keys take half the screen, out to the camera cutout and down to the bottom edge. The letters sit just above the home bar
+  const side=L.side=phone&&w>h,ins=side?insets():{x:0,b:0};OPEN1=side?94:122;
+  L.kt=side?Math.max(Math.round(L.H*.46),OPEN1+12):Math.round(L.H*(phone?.745:.683));   // the piano is the horizon
+  L.mx=side?Math.max(Math.round(L.W*.026),Math.ceil((ins.x+2)/L.p)):Math.round(L.W*(phone?.056:.0415));L.kw=L.W-2*L.mx;
   L.px=side?Math.max(24,Math.ceil(ins.x/L.p)):10;L.py=10;   // the pause bars
-  L.sy=L.kt+2;L.sh=phone?8:12;L.ky=L.sy+L.sh+4;L.kh=L.H-L.ky-Math.max(phone?10:12,Math.ceil((ins.b+2)/L.p));L.n=(phone&&w<h)?8:15;
+  L.sy=L.kt+2;L.sh=phone?8:12;L.ky=L.sy+L.sh+4;L.kh=L.H-L.ky-(side?4:phone?10:12);L.n=side?sideN:phone?8:15;
 }
 // ---------- notes ----------
 const NOTE_COL=['#E5484D',null,'#F07B3F',null,'#F2B233','#8CC63F',null,'#2FB6A8',null,'#6C63E0',null,'#E8679A'],LET=['C','','D','','E','F','','G','','A','','B'];
@@ -81,7 +83,7 @@ function drawKey(g,k,lit){const dy=k.n>0?3:0,c=k.c;
   g.fillStyle=gr;keyShape(g,k,dy);g.fill();
   if(k.b){g.strokeStyle=css(mixc(BG,c,.6));g.lineWidth=1;g.stroke()}
   if(lit){g.globalAlpha=lit;const q=g.createLinearGradient(0,k.y,0,k.y+k.h);q.addColorStop(0,'#fff');q.addColorStop(.25,css(mixc(c,WHITE,.6)));q.addColorStop(1,css(mixc(c,WHITE,.12)));g.fillStyle=q;keyShape(g,k,dy);g.fill();g.globalAlpha=1}
-  if(!k.b){g.fillStyle=lit>.5?'#2a1a20':'rgba(255,255,255,.72)';g.fillText(LET[k.m%12],k.x+k.w/2+.5,k.y+k.h-8+dy);if(k.m===60)g.fillRect(k.x+(k.w>>1)-1,k.y+k.h-22+dy,2,2)}}
+  if(!k.b){g.fillStyle=lit>.5?'#2a1a20':'rgba(255,255,255,.72)';const z=L.side&&k.w>=36?2:1,ly=k.y+k.h-(z>1?11:L.side?9:8)+dy;if(z>1)g.font='16px EPPixel,monospace';g.fillText(LET[k.m%12],k.x+k.w/2+.5*z,ly);if(z>1)g.font='8px EPPixel,monospace';if(k.m===60)g.fillRect(k.x+(k.w>>1)-z,ly-14*z,2*z,2*z)}}
 // ---------- the app's own bars and smoke ----------
 let bubs=[],bpops=[],bubLook='clear',bubTick=0;let bars=[],held={},events=[],shards=[],hits=[],ripples=[],FL=null;
 function noteOn(id,k){if(held[id])noteOff(id);const b={c:k.c,x:(k.x+k.w/2)/L.W,w:k.w/L.W,top:0,bot:0,held:true,blk:!!k.b};bars.push(b);held[id]=b;if(INST[snd].id==='bubbles'){b.bub=1;b.f=440*Math.pow(2,(k.m-69)/12);newBubble(b)}
@@ -292,10 +294,12 @@ const box=(l,t,w,h,q,f,st,lw=1)=>{x.beginPath();x.roundRect(l,t,w,h,q);if(f){x.f
 const pic=(id,cx,cy,z,a=1)=>{const im=ICONIMG[id];x.globalAlpha=a;if(im&&im.complete&&im.naturalWidth)x.drawImage(im,Math.round(cx-z/2),Math.round(cy-z/2),z,z);x.globalAlpha=1};
 // where every control sits. Drawing and touching both read this, so they can't disagree.
 function geo(){const M=L.W/2,S=L.W<270,top=L.sy-Math.max(OPEN1,bl)+L.sh+5,ty=top+CH+15,cy=ty+27,g={top,ty,cy,S,M,row:top+CH/2+3};
-  g.e=look==='slider'?{l:S?38:M-74,w:S?78:128}:{l:S?10:M-104,w:S?108:132};g.r=S?L.W-39:look==='slider'?M+102:M+76;
+  // sideways: wide but not tall, so the name, Echo, Reset and More share one row under the sounds
+  if(L.side){g.cy=top+CH+21;g.ty=g.cy-1;g.row=top+CH/2+1}
+  g.e=look==='slider'?{l:S?38:M-74,w:S?78:128}:{l:S?10:M-104,w:S?108:132};g.r=S?L.W-39:look==='slider'?M+102:M+76;if(L.side){g.e={l:M-184,w:112};g.r=M+104}
   const m=lay2(),fy=m==='pull'?cy+42:g.row;{const sp=L.W<330,ls=[['cave','CAVE'],['hall','HALL'],['cathedral',sp?'CHURCH':'CATHEDRAL'],['water','WATER'],['radio','RADIO']],ws=ls.map(l=>sp?Math.max(34,l[1].length*8):l[1].length*8+16),gp=sp?Math.max(2,Math.min(8,(L.W-12-ws.reduce((a,b)=>a+b))/4)):8;let q=M-(ws.reduce((a,b)=>a+b)+gp*4)/2;
     g.fx=(m==='pull'||m==='flip'&&flip)?ls.map(([id,n],i)=>{const o={id,n,cx:q+ws[i]/2,cy:fy,hw:ws[i]/2};q+=ws[i]+gp;return o}):[]}
-  g.tab=m==='flip'?{cx:L.W-(S?27:M-108),cy:ty-3}:null;return g}
+  g.tab=L.side?{cx:M+164,cy:g.cy}:m==='flip'?{cx:L.W-(S?27:M-108),cy:ty-3}:null;return g}
 function drawFX(g){x.textAlign='center';x.font='8px EPPixel,monospace';const {l,w}=g.e,cy=g.cy,e=FX.echo,lit=e>.02;
   if(look==='slider'){pic('echo',l-(g.S?18:24),cy,g.S?22:26,lit?1:.55);box(l,cy-4,w,8,4,'#2a2130');if(lit){x.save();x.beginPath();x.roundRect(l,cy-4,w,8,4);x.clip();x.fillStyle=RB(l,l+w);x.fillRect(l,cy-4,w*e,8);x.restore()}
     const k=l+w*e;box(k-9,cy-9,18,18,9,'#05040a');box(k-8,cy-8,16,16,8,cf?'#fff':'#ffe9c2');box(k-3,cy-3,6,6,3,'#4b3d46')}
@@ -567,6 +571,8 @@ else{resize();let seen='';const size=()=>innerWidth+'x'+innerHeight,fresh=()=>{i
 
   document.fonts.load('8px EPPixel').then(()=>drawKeys()).catch(()=>{});requestAnimationFrame(loop);Host.ready();
   if(innerHeight<500)$('fold').click();
+  if(TRY){const d=document.createElement('div');d.id='try';d.innerHTML='<style>#try{position:fixed;left:max(14px,env(safe-area-inset-left,0px));top:10px;display:none;gap:6px;z-index:3}@media(orientation:landscape) and (max-height:599px){#try{display:flex}}#try button{height:44px;padding:0 12px;border:2px solid #8d7a68;border-radius:8px;background:#0a0816cc;color:#ffe9c2;font:8px EPPixel,monospace;touch-action:manipulation}#try button[aria-pressed=true]{background:#ffe9c2;color:#14101c}</style>'+['2 OCTAVES','1 1/2','1 OCTAVE'].map((t,i)=>`<button data-n="${COUNTS[i]}">${t}</button>`).join('');document.body.append(d);
+    const show=()=>d.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===sideN));d.onclick=e=>{const b=e.target.closest('button');if(!b)return;sideN=+b.dataset.n;try{localStorage.setItem('ep_side_keys',sideN)}catch(_){}allOff();resize();if(ctx)preload();show()};show();setInterval(()=>{d.style.visibility=paused||bl>4?'hidden':''},120)}
   window.__piano={bubbleSound:(...z)=>bubbleSound(...z),get master(){return master},popAudio:(...z)=>popAudio(...z),get topPop(){return topPop},setVoice(v){voice=v},get audio(){return {ctx,limiter,OUT,safeIn}},INST,pickSound,FX,applyFX,duck,onFrame,setRadio(v){radio=v;applyFX()},pianoOn,pianoOff,get s(){return {bl,blT,sc,snd,inst:INST[snd].id,n:INST.length,voices:Object.keys(pvoices).length,loaded:Object.fromEntries(Object.entries(sampleCache).map(([k,v])=>[k,Object.values(v).filter(b=>b&&b.duration).length])),limiter:!!limiter,base,FX:{...FX},look,radio,noteWhy,flip,cf:!!cf,geo:geo(),OPEN:OPEN1,GAP,bf,paused,bars:bars.length,shards:shards.length,voice,bubs:bubs.map(q=>({x:q.x,y:q.y,r:q.r})),bpops:bpops.length,ripples:ripples.length,held:Object.keys(held).length,L,keys,btns,st,ctx:ctx&&ctx.state}}}}
 }
 </script></body></html>
