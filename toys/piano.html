@@ -38,7 +38,6 @@ const $=i=>document.getElementById(i),cv=$('c');
 const L={};           // everything here is in "logical" (big) pixels
 let clock=0,paused=false,panel=0,started=false;
 let OPEN1=122,OPEN2=174;   // how far the sounds tray opens: first pull, second pull. Sideways it is shorter, see geo()
-const TRY=false,COUNTS=[15,11,8];let sideN=15;try{if(TRY)sideN=+localStorage.getItem('ep_side_keys')||15}catch(e){}   // sideways: how many white keys. TRY: the test copy lets you flip between them
 // the phone's own safe edges. Only the app's page is sure to know them, so ask it
 // (a page shown inside another app's frame is told about edges the frame already keeps clear of, so take those off)
 function insets(){let x=0,b=0;try{const s=parent.getComputedStyle(parent.document.getElementById('fit'));x=Math.max(parseFloat(s.paddingLeft)||0,parseFloat(s.paddingRight)||0);b=parseFloat(s.paddingBottom)||0}catch(e){}return {x:Math.max(0,x-(Math.max(screen.width,screen.height)-innerWidth)/2),b}}
@@ -53,7 +52,7 @@ function layout(){
   L.kt=side?Math.max(Math.round(L.H*.46),OPEN1+12):Math.round(L.H*(phone?.745:.683));   // the piano is the horizon
   L.mx=side?Math.max(Math.round(L.W*.026),Math.ceil((ins.x+2)/L.p)):Math.round(L.W*(phone?.056:.0415));L.kw=L.W-2*L.mx;
   L.px=side?Math.max(24,Math.ceil(ins.x/L.p)):10;L.py=10;   // the pause bars
-  L.sy=L.kt+2;L.sh=phone?8:12;L.ky=L.sy+L.sh+4;L.kh=L.H-L.ky-(side?4:phone?10:12);L.n=side?sideN:phone?8:15;
+  L.sy=L.kt+2;L.sh=phone?8:12;L.ky=L.sy+L.sh+4;L.kh=L.H-L.ky-(side?4:phone?10:12);L.n=phone&&!side?8:15;
 }
 // ---------- notes ----------
 const NOTE_COL=['#E5484D',null,'#F07B3F',null,'#F2B233','#8CC63F',null,'#2FB6A8',null,'#6C63E0',null,'#E8679A'],LET=['C','','D','','E','F','','G','','A','','B'];
@@ -83,7 +82,7 @@ function drawKey(g,k,lit){const dy=k.n>0?3:0,c=k.c;
   g.fillStyle=gr;keyShape(g,k,dy);g.fill();
   if(k.b){g.strokeStyle=css(mixc(BG,c,.6));g.lineWidth=1;g.stroke()}
   if(lit){g.globalAlpha=lit;const q=g.createLinearGradient(0,k.y,0,k.y+k.h);q.addColorStop(0,'#fff');q.addColorStop(.25,css(mixc(c,WHITE,.6)));q.addColorStop(1,css(mixc(c,WHITE,.12)));g.fillStyle=q;keyShape(g,k,dy);g.fill();g.globalAlpha=1}
-  if(!k.b){g.fillStyle=lit>.5?'#2a1a20':'rgba(255,255,255,.72)';const z=L.side&&k.w>=36?2:1,ly=k.y+k.h-(z>1?11:L.side?9:8)+dy;if(z>1)g.font='16px EPPixel,monospace';g.fillText(LET[k.m%12],k.x+k.w/2+.5*z,ly);if(z>1)g.font='8px EPPixel,monospace';if(k.m===60)g.fillRect(k.x+(k.w>>1)-z,ly-14*z,2*z,2*z)}}
+  if(!k.b){g.fillStyle=lit>.5?'#2a1a20':'rgba(255,255,255,.72)';const ly=k.y+k.h-(L.side?9:8)+dy;g.fillText(LET[k.m%12],k.x+k.w/2+.5,ly);if(k.m===60)g.fillRect(k.x+(k.w>>1)-1,ly-14,2,2)}}
 // ---------- the app's own bars and smoke ----------
 let bubs=[],bpops=[],bubLook='clear',bubTick=0;let bars=[],held={},events=[],shards=[],hits=[],ripples=[],FL=null;
 function noteOn(id,k){if(held[id])noteOff(id);const b={c:k.c,x:(k.x+k.w/2)/L.W,w:k.w/L.W,top:0,bot:0,held:true,blk:!!k.b};bars.push(b);held[id]=b;if(INST[snd].id==='bubbles'){b.bub=1;b.f=440*Math.pow(2,(k.m-69)/12);newBubble(b)}
@@ -571,8 +570,6 @@ else{resize();let seen='';const size=()=>innerWidth+'x'+innerHeight,fresh=()=>{i
 
   document.fonts.load('8px EPPixel').then(()=>drawKeys()).catch(()=>{});requestAnimationFrame(loop);Host.ready();
   if(innerHeight<500)$('fold').click();
-  if(TRY){const d=document.createElement('div');d.id='try';d.innerHTML='<style>#try{position:fixed;left:max(14px,env(safe-area-inset-left,0px));top:10px;display:none;gap:6px;z-index:3}@media(orientation:landscape) and (max-height:599px){#try{display:flex}}#try button{height:44px;padding:0 12px;border:2px solid #8d7a68;border-radius:8px;background:#0a0816cc;color:#ffe9c2;font:8px EPPixel,monospace;touch-action:manipulation}#try button[aria-pressed=true]{background:#ffe9c2;color:#14101c}</style>'+['2 OCTAVES','1 1/2','1 OCTAVE'].map((t,i)=>`<button data-n="${COUNTS[i]}">${t}</button>`).join('');document.body.append(d);
-    const show=()=>d.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===sideN));d.onclick=e=>{const b=e.target.closest('button');if(!b)return;sideN=+b.dataset.n;try{localStorage.setItem('ep_side_keys',sideN)}catch(_){}allOff();resize();if(ctx)preload();show()};show();setInterval(()=>{d.style.visibility=paused||bl>4?'hidden':''},120)}
   window.__piano={bubbleSound:(...z)=>bubbleSound(...z),get master(){return master},popAudio:(...z)=>popAudio(...z),get topPop(){return topPop},setVoice(v){voice=v},get audio(){return {ctx,limiter,OUT,safeIn}},INST,pickSound,FX,applyFX,duck,onFrame,setRadio(v){radio=v;applyFX()},pianoOn,pianoOff,get s(){return {bl,blT,sc,snd,inst:INST[snd].id,n:INST.length,voices:Object.keys(pvoices).length,loaded:Object.fromEntries(Object.entries(sampleCache).map(([k,v])=>[k,Object.values(v).filter(b=>b&&b.duration).length])),limiter:!!limiter,base,FX:{...FX},look,radio,noteWhy,flip,cf:!!cf,geo:geo(),OPEN:OPEN1,GAP,bf,paused,bars:bars.length,shards:shards.length,voice,bubs:bubs.map(q=>({x:q.x,y:q.y,r:q.r})),bpops:bpops.length,ripples:ripples.length,held:Object.keys(held).length,L,keys,btns,st,ctx:ctx&&ctx.state}}}}
 }
 </script></body></html>
