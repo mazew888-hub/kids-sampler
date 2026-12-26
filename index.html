@@ -85,7 +85,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>/* 19 Dec: with ?perf the build number shows bottom-left, so we know exactly which version the iPad is running */
-try{if(/[?&]perf\b/.test(location.search)){const d=document.createElement('div');d.textContent='v72';d.style.cssText='position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:2147483647;font:11px monospace;color:#9F9;opacity:.8;pointer-events:none';addEventListener('load',()=>{document.documentElement.appendChild(d);const bt=document.getElementById('boot');if(bt)bt.appendChild(d.cloneNode(true))})}}catch(e){}</script>
+try{if(/[?&]perf\b/.test(location.search)){const d=document.createElement('div');d.textContent='v73';d.style.cssText='position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:2147483647;font:11px monospace;color:#9F9;opacity:.8;pointer-events:none';addEventListener('load',()=>{document.documentElement.appendChild(d);const bt=document.getElementById('boot');if(bt)bt.appendChild(d.cloneNode(true))})}}catch(e){}</script>
 </head>
 <body>
 <!-- 18 Dec 01:23: the old cream "Echo Pop" splash is deleted (it flashed before the CRT start screen) -->
@@ -1348,7 +1348,8 @@ function sched(){
     if(cur==='paint')paintSched(s,t,dur);
     if(!muted('piano')){const L=S.pianoLoop;if(L&&L.notes&&L.notes.some(n=>Math.floor(n.st)===s))atSound(t,()=>hopLayer('piano'));loopSched(s,t,dur)}
     if(!muted('beats')){let any=false;S.pads.forEach((p,r)=>{if(p.beats[s]){hit(r,t);any=true}});if(any)atSound(t,()=>hopLayer('beats'))}
-    if(!muted('tunes')){let any=false;for(let r=0;r<8;r++)if(S.tunes[r][s]){hit(S.tunePad,t,SCALE[r]);any=true}if(any)atSound(t,()=>hopLayer('tunes'))}
+    if(!muted('tunes')&&MODES.some(m=>m.id==='tunes')){   /* a saved tune is kept but stays quiet while Tunes is off the menu: nothing would show it or stop it */
+      let any=false;for(let r=0;r<8;r++)if(S.tunes[r][s]){hit(S.tunePad,t,SCALE[r]);any=true}if(any)atSound(t,()=>hopLayer('tunes'))}
     atSound(t,()=>{now=s;paint();onStep(s)});
     step=(step+1)%STEPS;next+=dur;
   }
@@ -1850,11 +1851,11 @@ function djTapeStop(){const t0=S.tempo;let k=0;const r0=djMotor;$('djfx').queryS
     if(k>=14){clearInterval(iv);if(timer)stopTransport();S.tempo=t0;djMotor=false;DJX.pitch=Math.pow(2,(+$('djpitch').value)/12);renderDJ();$('djfx').querySelector('[data-k=stop]').classList.remove('on')}},80)}
 
 // ---------- modes tray ----------
-const MODES=[{id:'record',e:'🎤',n:'Record',d:'Catch new sounds'},{id:'beats',e:'🥁',n:'Beats',d:'Make a beat'},{id:'tunes',e:'🎵',n:'Tunes',d:'Make a tune'},
+const MODES=[{id:'record',e:'🎤',n:'Record',d:'Catch new sounds'},{id:'beats',e:'🥁',n:'Beats',d:'Make a beat'},
   {id:'piano',e:'🎹',n:'Piano',d:'Play with smoke'},{id:'drums',e:'🪘',n:'Drums',d:'Bash the pads'},
-  {id:'copy',e:'🦜',n:'Jam',d:'Make music together'},{id:'paint',e:'🖍️',n:'Paint Music',d:'Draw a song'},{id:'song',e:'📼',n:'Song Maker',d:'Make a mixtape'},
-  {id:'blocks',e:'🧱',n:'Build a Song',d:'Stack your loops'},{id:'bend',e:'🪀',n:'Bend a Buddy',d:'Pull a sound out of shape'}];
-// DJ and the first Bounce left the menu on 26 Dec 2026. Their code and anything saved with them are still here: add their lines back to MODES (and NEWP) to bring them back.
+  {id:'copy',e:'🦜',n:'Jam',d:'Make music together'},{id:'paint',e:'🖍️',n:'Paint Music',d:'Draw a song'},
+  {id:'blocks',e:'🧱',n:'Build a Song',d:'Stack your loops'}];
+// DJ, the first Bounce, Tunes (parked, wanted back one day), Song Maker and Bend a Buddy left the menu on 26 Dec 2026. Their code and anything saved with them are still here: add their lines back to MODES (and NEWP) to bring them back.
 let cur='record';let recHero=true; // the big mic buddy greets you every time the app opens
 // ---------- dock and shelves ----------
 const MODEICON={record:'mic',beats:'beats',tunes:'tunes',piano:'pianomode',drums:'drums',copy:'jam',paint:'paint',song:'song',dj:'dj'};
