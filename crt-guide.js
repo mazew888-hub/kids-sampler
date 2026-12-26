@@ -64,15 +64,15 @@ function coverClose(after){  // black halves slam together into a bright line th
   sw.querySelector('.fl').animate([{opacity:0},{opacity:.45,offset:.55},{opacity:0}],{duration:300,fill:'forwards'});
   ln.animate([{opacity:0,transform:'scaleX(1) scaleY(30)'},{opacity:1,transform:'scaleX(1) scaleY(1)',offset:.6},{opacity:1,transform:'scaleX(0) scaleY(1)'}],{duration:300,easing:'ease-in',fill:'forwards'}).onfinish=()=>after&&after()}
 let at=0;
-function open(){at=performance.now();ac();el.classList.remove('hide');draw();el.scrollTop=0;tone(900,1400,.06,.08,'square');sw.style.display='block';coverOpen()}
+function open(){document.body.classList.add('guide-on');at=performance.now();ac();el.classList.remove('hide');draw();el.scrollTop=0;tone(900,1400,.06,.08,'square');sw.style.display='block';coverOpen()}
 const back=()=>{try{const w=document.getElementById('np').contentWindow;w.levelBack&&w.levelBack()}catch(e){}};   // a play-test level holds its sound while the menu is open
 // closing (or picking the channel you're already on) JUST CLOSES: no tube switch-off (your v31 note; the switch-off is only for changing channel)
 function closeG(){tone(1400,700,.06,.06,'square');sw.style.display='none';try{CRT.sync()}catch(e){}
-  const a=el.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.985)'}],{duration:170,easing:'ease-in'});a.onfinish=()=>{el.classList.add('hide');back()}}
+  const a=el.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.985)'}],{duration:170,easing:'ease-in'});a.onfinish=()=>{el.classList.add('hide');document.body.classList.remove('guide-on');back()}}
 // the old TV switching off and on into the picked channel
 function switchTo(id,tileEl){if(id===cur){closeG();return}try{levelSound(id)}catch(e){}tone(320,60,.28,.18,'sawtooth');noise(.25,.06,4000);
   if(tileEl)tileEl.animate([{transform:'scale(1)'},{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:120,transformOrigin:'center'});
-  coverClose(()=>{el.classList.add('hide');if(id!==cur)show(id);try{CRT.sync()}catch(e){}
+  coverClose(()=>{el.classList.add('hide');document.body.classList.remove('guide-on');if(id!==cur)show(id);try{CRT.sync()}catch(e){}
     setTimeout(()=>{tone(80,140,.35,.12,'sine');noise(.2,.04,7000);coverOpen()},120)})}
 el.addEventListener('click',e=>{if(performance.now()-at<450)return;   // the tap that opened the menu: its click must not land on whatever the menu put there (CLOSE sits right over the LEVELS tag)
   const c=e.target.closest('[data-close]');if(c){closeG();return}const g=e.target.closest('[data-i]');if(!g)return;const id=ids[+g.dataset.i];if(SOON.includes(id)){tone(220,160,.12,.08,'square');g.animate([{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:180});return}switchTo(id,g)});

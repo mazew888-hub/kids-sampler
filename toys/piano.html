@@ -37,14 +37,21 @@ const $=i=>document.getElementById(i),cv=$('c');
 // ---------- layout: the app's own Piano proportions, on the approved pixel grid ----------
 const L={};           // everything here is in "logical" (big) pixels
 let clock=0,paused=false,panel=0,started=false;
+const OPEN1=122,OPEN2=174;   // how far the sounds tray opens: first pull, second pull
+// the phone's own safe edges. Only the app's page is sure to know them, so ask it
+function insets(){let x=0,b=0;try{const s=parent.getComputedStyle(parent.document.getElementById('fit'));x=Math.max(parseFloat(s.paddingLeft)||0,parseFloat(s.paddingRight)||0);b=parseFloat(s.paddingBottom)||0}catch(e){}return {x,b}}
 function layout(){
   const w=innerWidth,h=innerHeight,phone=Math.min(w,h)<600,dpr=Math.min(devicePixelRatio||1,phone?3:2);
-  L.cell=Math.max(1,Math.round((phone?1.5:2)*dpr));L.p=L.cell/dpr;           // device pixels / CSS pixels per big pixel
+  L.cell=Math.max(1,Math.round((phone?1.5:2)*dpr));if(phone&&w>h&&h/L.cell*dpr<222)L.cell=Math.max(1,L.cell-1);   // sideways in Safari the bars eat the height: slightly finer pixels keep the keys tall
+  L.p=L.cell/dpr;           // device pixels / CSS pixels per big pixel
   L.W=Math.ceil(w/L.p);L.H=Math.ceil(h/L.p);L.phone=phone;
   cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
-  L.kt=Math.round(L.H*(phone?.745:.683));                                     // the piano is the horizon
-  L.mx=Math.round(L.W*(phone?.056:.0415));L.kw=L.W-2*L.mx;
-  L.sy=L.kt+2;L.sh=phone?8:12;L.ky=L.sy+L.sh+4;L.kh=L.H-L.ky-(phone?10:12);L.n=(phone&&w<h)?8:15;
+  // a phone held sideways: taller keys, with just enough sky left for the sounds tray, and everything clear of the camera cutout, round corners and home bar
+  const side=L.side=phone&&w>h,ins=side?insets():{x:0,b:0};
+  L.kt=side?Math.max(Math.round(L.H*.58),OPEN1+12):Math.round(L.H*(phone?.745:.683));   // the piano is the horizon
+  L.mx=Math.max(Math.round(L.W*(phone?.056:.0415)),Math.ceil((ins.x+4)/L.p)*(side?1:0));L.kw=L.W-2*L.mx;
+  L.px=side?Math.max(24,Math.ceil(ins.x/L.p)):10;L.py=10;   // the pause bars
+  L.sy=L.kt+2;L.sh=phone?8:12;L.ky=L.sy+L.sh+4;L.kh=L.H-L.ky-Math.max(phone?10:12,Math.ceil((ins.b+2)/L.p));L.n=(phone&&w<h)?8:15;
 }
 // ---------- notes ----------
 const NOTE_COL=['#E5484D',null,'#F07B3F',null,'#F2B233','#8CC63F',null,'#2FB6A8',null,'#6C63E0',null,'#E8679A'],LET=['C','','D','','E','F','','G','','A','','B'];
@@ -265,7 +272,7 @@ function preview(){const k=keys.find(k=>k.m%12===0&&!k.b)||keys[0];pianoOn('prev
 // two things to compare: how Echo looks (slider / button that fills) and how the deeper effects appear (pull further / flip the row / not there)
 const look='fill';let flip=0,cf=null,echoWas=.6;
 const lay2=()=>L.sy>225?'pull':'flip';   // a sideways phone has no room for a second pull, so it flips instead
-const OPEN1=122,OPEN2=174,stops=()=>lay2()==='pull'?[0,OPEN1,OPEN2]:[0,OPEN1];
+const stops=()=>lay2()==='pull'?[0,OPEN1,OPEN2]:[0,OPEN1];
 const FXC={cave:['#E5484D','#3a1318'],hall:['#F07B3F','#3a1d10'],cathedral:['#A35BD6','#2a1638'],water:['#4B9BE8','#12263c'],radio:['#8CC63F','#22300f']};const CH=50;let CW=60,GAP=74,snd=0,heard=0;let bl=0,bv=0,blT=0,sc=0,scT=0,hint='handle',peekT=2.5,peek=0,bf=null,tick=0,opened=0;
 const strip=()=>L.sy-bl;
 function stepBlind(dt){const grab=bf&&bf.axis==='y',scroll=bf&&bf.axis==='x'&&bf.kind==='shelf';
@@ -340,12 +347,13 @@ function blindUp(cancel){const f=bf;bf=null;if(performance.now()-f.lt>90)f.vx=f.
     else if(f.hit)tapFX(f.hit);else if(f.cards){const n=Math.round(sc+(f.x0-L.W/2)/GAP);if(n>=0&&n<=m){if(n===snd){blT=0;blip(240)}else scT=n}}}
   if(!blT&&f.axis==='y')scT=Math.round(Math.max(0,Math.min(m,sc)))}
 // ---------- pause menu 5B ----------
-const CREAM='rgb(243,221,180)';let btns=[],pressed=null;
-function menu(){const H=L.H-L.kt,wide=Math.min(L.W-12,L.phone?252:340),l=(L.W-wide)/2,g=6,bw=(wide-g)/2,big=L.phone?38:44,sm=L.phone?28:28,tot=8+10+big+8+sm+6+sm,y=L.kt+Math.max(8,(H-tot)/2);
+const CREAM='rgb(243,221,180)';let btns=[],pressed=null,menuTop=0;
+function menu(){const H=L.H-L.kt,wide=Math.min(L.W-12,L.phone?252:340),l=(L.W-wide)/2,g=6,bw=(wide-g)/2,big=L.phone?38:44,sm=L.phone?28:28,tot=8+10+big+8+sm+6+sm,y=Math.min(L.kt+Math.max(8,(H-tot)/2),L.H-tot-14);menuTop=Math.min(L.kt,y-12);   // sideways the menu is taller than the keys, so it covers some sky
+
   const a=[['CONTINUE','rgb(120,240,170)'],['PHOTO MODE','rgb(255,214,110)'],['SOUNDS'],['RECORD + LOOP'],['EFFECTS'],[(parent.MENU_WORD||'LEVELS')]];
   btns=a.map(([t,c],i)=>{const r=i>>1,sw=r?bw-8:bw;return {t,c:c||'rgb(150,135,115)',tc:c||'rgb(200,185,160)',x:l+(i%2?wide-sw-(r?8:0):(r?8:0)),y:y+18+(r?big+8+(r-1)*(sm+6):0),w:sw,h:r?sm:big,sk:r?4:7}});return y}
-function drawMenu(){if(panel<=0)return;const off=Math.round((1-panel)*(L.H-L.kt)),y=menu()+off;
-  x.fillStyle='rgb(6,5,14)';x.fillRect(0,L.kt+off,L.W,L.H);x.fillStyle='rgb(70,60,70)';x.fillRect(0,L.kt+off,L.W,1);
+function drawMenu(){if(panel<=0)return;const y0=menu(),off=Math.round((1-panel)*(L.H-menuTop)),y=y0+off;
+  x.fillStyle='rgb(6,5,14)';x.fillRect(0,menuTop+off,L.W,L.H);x.fillStyle='rgb(70,60,70)';x.fillRect(0,menuTop+off,L.W,1);
   x.font='8px EPPixel,monospace';x.textAlign='center';x.textBaseline='top';x.fillStyle='rgb(255,233,194)';x.fillText('PAUSED',L.W>>1,y);
   for(const b of btns){const g=wigs[b.t]||0,wig=g?Math.round(Math.sin(g*50)*4*g/.35):0,X=Math.round(b.x)+wig,Y=Math.round(b.y)+off;x.beginPath();x.moveTo(X+b.sk,Y);x.lineTo(X+b.w,Y);x.lineTo(X+b.w-b.sk,Y+b.h);x.lineTo(X,Y+b.h);x.closePath();
     x.fillStyle=pressed===b.t?'rgb(46,36,40)':'rgb(14,10,14)';x.fill();x.strokeStyle=b.c;x.lineWidth=2;x.stroke();x.fillStyle=b.tc;x.fillText(b.t,Math.round(X+b.w/2),Y+(b.h>>1)-4)}
@@ -365,7 +373,7 @@ function drawOverlay(){x.clearRect(0,0,L.W,L.H);
       if(v>.012){x.globalAlpha=v;x.fillStyle=css(mixc(c,WHITE,.2));keyShape(x,k,0);x.fill();for(const o of keys)if(o.b&&Math.abs(o.m-k.m)===1)bl.add(o)}}x.globalAlpha=1;x.globalCompositeOperation='source-over';for(const o of bl)drawKey(x,o,o.lit||0)}
   drawBlind();
   // the approved pause button: two soft see-through bars, very corner
-  if(!paused){x.fillStyle='rgba(190,178,158,.72)';const gx=L.W-10,gy=10;x.fillRect(gx-5,gy-6,4,12);x.fillRect(gx+2,gy-6,4,12)}
+  if(!paused){x.fillStyle='rgba(190,178,158,.72)';const gx=L.W-L.px,gy=L.py;x.fillRect(gx-5,gy-6,4,12);x.fillRect(gx+2,gy-6,4,12)}
   if(!started){x.fillStyle='rgb(255,233,194)';x.fillText('TAP TO PLAY',L.W>>1,Math.round(L.kt*.55))}
   drawMenu()}
 // ---------- drawing: sky + stars + smoke + overlay on the pixel grid, then the approved TV treatment ----------
@@ -520,7 +528,7 @@ function setPause(on){if(on===paused)return;if(on){if(cf)echoUp(false);blT=0}pau
 function slideMap(px){const i=Math.max(0,Math.min(52-L.n,Math.round((px-L.mx)/L.kw*52-L.n/2)));if(allW[i]!==base){base=allW[i];buildKeys();if(ctx)preload()}}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();ac();lastTouch=performance.now();if(!started)started=true;const [px,py]=at(e);
   if(paused){pressed=null;if(panel>.9)for(const b of btns)if(px>b.x-3&&px<b.x+b.w+3&&py>b.y-3&&py<b.y+b.h+3)pressed=b.t;return}
-  if(px>L.W-52/L.p&&py<52/L.p){setPause(true);return}
+  if(px>L.W-L.px+10-52/L.p&&py<(L.side&&bl>30?Math.max(18,strip()+1):52/L.p)){setPause(true);return}
   try{cv.setPointerCapture(e.pointerId)}catch(_){}
   if(bl>30&&echoDown(e.pointerId,px,py))return;if(blindDown(e.pointerId,px,py))return;if(bl>0&&py>strip()-8&&py<L.ky-1)return;if(py>=L.kt&&py<L.ky-1)return;
   const f=F[e.pointerId]={x:px,y:py};
@@ -554,7 +562,9 @@ function resize(){layout();buildKeys();FL.resize();sizeGL()}
 layout();
 let ok=false;try{ok=setupGL()}catch(e){console.error(e)}
 if(!ok){$('err').style.display='grid';$('lab').style.display='none'}
-else{resize();addEventListener('resize',()=>{allOff();resize()});
+else{resize();let seen='';const size=()=>innerWidth+'x'+innerHeight,fresh=()=>{if(size()===seen)return;seen=size();allOff();resize();if(ctx)preload()};seen=size();   // turning the phone shows more keys: fetch their notes too
+  addEventListener('resize',()=>{fresh();for(const t of [120,400,900])setTimeout(fresh,t)});   // iPhones can report the old size at first while they turn
+
   document.fonts.load('8px EPPixel').then(()=>drawKeys()).catch(()=>{});requestAnimationFrame(loop);Host.ready();
   if(innerHeight<500)$('fold').click();
   window.__piano={bubbleSound:(...z)=>bubbleSound(...z),get master(){return master},popAudio:(...z)=>popAudio(...z),get topPop(){return topPop},setVoice(v){voice=v},get audio(){return {ctx,limiter,OUT,safeIn}},INST,pickSound,FX,applyFX,duck,onFrame,setRadio(v){radio=v;applyFX()},pianoOn,pianoOff,get s(){return {bl,blT,sc,snd,inst:INST[snd].id,n:INST.length,voices:Object.keys(pvoices).length,loaded:Object.fromEntries(Object.entries(sampleCache).map(([k,v])=>[k,Object.values(v).filter(b=>b&&b.duration).length])),limiter:!!limiter,base,FX:{...FX},look,radio,noteWhy,flip,cf:!!cf,geo:geo(),OPEN:OPEN1,GAP,bf,paused,bars:bars.length,shards:shards.length,voice,bubs:bubs.map(q=>({x:q.x,y:q.y,r:q.r})),bpops:bpops.length,ripples:ripples.length,held:Object.keys(held).length,L,keys,btns,st,ctx:ctx&&ctx.state}}}}
