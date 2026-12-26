@@ -56,7 +56,7 @@ function tom(f,vol,t=now(),len=.35){const o=ctx.createOscillator(),a=ctx.createG
 // ---------- one soft beat, the same speed on every instrument, so they fit together. The next chord is the guitar's: G D Em C ----------
 const BEAT=.6,TURN=8;let song=null;
 function toggleBeat(){song=song?null:{t0:now()+.15,k:0};return !!song}
-function beatTick(){if(!song)return;while(song.t0+song.k*BEAT/2<now()+.1){const t=song.t0+song.k*BEAT/2,b=song.k/2;if(t>now()-.05){if(song.k%2)drum('hat',t,.05);else drum(b%2?'clap':'kick',t,b%2?.12:.34)}song.k++}}
+function beatTick(){if(!song)return;while(song.t0+song.k*BEAT/2<now()+.1){const t=song.t0+song.k*BEAT/2,b=song.k/2;if(t>now()-.05){if(song.k%2)drum('hat',t,.05);else{drum(b%2?'clap':'kick',t,b%2?.16:.4);if(b%2===0)tom(230,.13,t,.09)}}song.k++}}
 const want=t=>{if(!song)return null;const b=(t-song.t0)/BEAT;if(b<0)return {now:0,b:0};const s=Math.floor(b/TURN);return {now:s%4,next:(s+1)%4,soon:b%TURN>TURN-2,b}};
 const blink=b=>.5+.5*Math.cos(b*Math.PI*2);
 // ---------- drawing helpers ----------
@@ -72,7 +72,7 @@ function open_(k){shut();it=PLAY[k];key=k;tint=it.hue;kick=0;load(it.files||{});
 function shut(){song=null;if(it&&it.shut)it.shut();quiet();it=key=null}
 const pt=(e,q=e)=>{const r=cv.getBoundingClientRect();return [q.clientX-r.left,q.clientY-r.top,e.pointerId]};
 const press=(x,y,id)=>{if(!it||y<TOP()-10)return;if(it.help&&$('say').textContent===it.help&&!it.keep)say('');it.down(x,y,id)};
-cv.addEventListener('pointerdown',e=>{e.preventDefault();if(!it||held)return;wake();const p=pt(e);try{cv.setPointerCapture(e.pointerId)}catch(x){}if(ctx.state==='running')press(...p);else{const go=q=>{if(q.pointerId!==p[2])return;removeEventListener('pointerup',go);ctx.resume().then(()=>{press(...p);it&&it.up&&it.up(p[2])}).catch(()=>{})};addEventListener('pointerup',go)}});   // iPhone only lets sound start when a tap ends, so the very first tap plays as it lifts
+cv.addEventListener('pointerdown',e=>{e.preventDefault();if(!it||held)return;wake();const p=pt(e);try{cv.setPointerCapture(e.pointerId)}catch(x){}if(ctx.state==='running')press(...p);else{const w=setTimeout(()=>{if(ctx&&ctx.state!=='running')say('Lift your finger to wake the sound.')},250),go=q=>{if(q.pointerId!==p[2])return;removeEventListener('pointerup',go);clearTimeout(w);ctx.resume().then(()=>{if($('say').textContent.startsWith('Lift your'))say(it?it.help:'');press(...pt(q));setTimeout(()=>it&&it.up&&it.up(p[2]),550)}).catch(()=>{})};addEventListener('pointerup',go)}});   // iPhone only lets sound start when a tap ends, so the very first tap plays as it lifts
 cv.addEventListener('pointermove',e=>{if(!it||!it.move||!ctx||ctx.state!=='running')return;const c=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const q of c.length?c.filter((_,i)=>i===c.length-1||i%3===0):[e])it.move(...pt(e,q))});
 for(const n of ['pointerup','pointercancel'])addEventListener(n,e=>it&&it.up&&it.up(e.pointerId));
 for(const n of ['touchstart','touchmove'])cv.addEventListener(n,e=>{if(e.cancelable&&ctx&&ctx.state==='running')e.preventDefault()},{passive:false});addEventListener('contextmenu',e=>e.preventDefault());
@@ -80,6 +80,6 @@ function start(){addEventListener('resize',size);size();setInterval(()=>{if(!ctx
   for(const k in PLAY){const b=document.createElement('button');b.innerHTML=`<i style="background:${PLAY[k].hue}"></i>`;b.append(PLAY[k].name);b.onclick=()=>open_(k);$('grid').append(b)}
   $('back').onclick=()=>{shut();say('');$('tools').innerHTML='';$('back').hidden=true;$('menu').hidden=false};
   if(PLAY[only])open_(only);else $('menu').hidden=false;
-  let last=0;(function loop(){requestAnimationFrame(loop);if(held||!it||document.hidden)return;const t=now(),p=performance.now(),dt=Math.min(.05,(p-last)/1000);last=p;g.clearRect(0,0,lo.width,lo.height);words=[];it.draw(t,dt);kick=Math.max(0,kick-dt*2);show(kick,tint,t,scene(it.place),()=>{for(const [s,x,y,z,a,c] of words){m.globalAlpha=a;word(s,x,y+z*.06,z,c)}m.globalAlpha=1})})()}
+  let last=0;(function loop(){requestAnimationFrame(loop);if(held||!it||document.hidden)return;const t=now(),p=performance.now(),dt=Math.min(.05,(p-last)/1000);last=p;g.clearRect(0,0,lo.width,lo.height);words=[];it.draw(t,dt);if(song){const b=(t-song.t0)/BEAT,w=(W-12)/4;for(let i=0;i<4;i++){const on=b>=0&&Math.floor(b)%4===i;bar(6+i*w,TOP()-10,w-6,7,INK,on?1-(b%1)*.45:.18)}}kick=Math.max(0,kick-dt*2);show(kick,tint,t,scene(it.place),()=>{for(const [s,x,y,z,a,c] of words){m.globalAlpha=a;word(s,x,y+z*.06,z,c)}m.globalAlpha=1})})()}
 // for the app around it: pause before the pause menu opens, resume after, close when the child leaves
 window.echoPlay={list:()=>Object.entries(PLAY).map(([k,v])=>[k,v.name]),open:open_,pause(){held=true;it&&it.shut&&it.shut();quiet();song=null;for(const b of $('tools').children)b.setAttribute('aria-pressed','false');ctx&&ctx.suspend();hush&&hush.pause()},resume(){held=false;ctx&&ctx.resume().catch(()=>{});hush&&hush.play().catch(()=>{})},close(){shut();held=true;ctx&&ctx.close();ctx=null;hush&&hush.pause()}};

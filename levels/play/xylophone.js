@@ -3,7 +3,7 @@
 const tall=()=>H>W,K=()=>10,A=()=>tall()?(H-TOP()-8)/K():(W-12)/K(),which=(x,y)=>cl(Math.floor(tall()?(H-8-y)/A():(x-6)/A()),0,9);
 const box=i=>{const a=A(),u=1-i*.055;if(tall()){const w=(W-16)*u;return [(W-w)/2,H-8-(i+1)*a+3,w,a-6]}const h=(H-TOP()-10)*u;return [6+i*a+3,TOP()+(H-TOP()-10-h)/2,a-6,h]};
 function strike(i,v){if(lift&&OFF_.includes(i))return;lit[i]=now();hit('x',N[i],v);thump(HU[i],.4)}
-PLAY.xylophone={name:'Xylophone',hue:'#ffb52e',place:'gaps',files:{x:N},help:'Tap a bar. Stay on it for a roll.',tools:[['Play along',toggleBeat],['Lift bars',()=>{lift=!lift;OFF_.forEach((i,k)=>{if(!lift)hit('x',N[i],.16,{t:now()+.26+k*.09,len:.3})});return lift}]],open(){at={};lift=false;up=N.map(()=>0)},shut(){at={};lift=false},
+PLAY.xylophone={name:'Xylophone',hue:'#ffb52e',place:'gaps',files:{x:N},help:'Tap a bar. Stay on it for a roll.',tools:[['Play along',toggleBeat],['Lift bars',()=>{lift=!lift;OFF_.forEach((i,k)=>{hit('x',N[i],lift?.3:.45,{t:now()+(lift?.02:.26)+k*.11,len:lift?.12:.4})});return lift}]],open(){at={};lift=false;up=N.map(()=>0)},shut(){at={};lift=false},
 down(x,y,id){const i=which(x,y);at[id]={i,next:now()+.36};strike(i,.8)},
 move(x,y,id){const f=at[id];if(!f)return;const z=which(x,y),s=Math.sign(z-f.i);if(!s)return;for(let i=f.i;i!==z;){i+=s;strike(i,.55)}f.i=z;f.next=now()+.36},up(id){delete at[id]},
 tick(){for(const f of Object.values(at)){if(f.next<now()-.3)f.next=now();if(now()>=f.next){strike(f.i,.36);f.next+=BEAT/6}}},
