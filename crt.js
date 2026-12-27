@@ -1247,9 +1247,23 @@ function tallPhone(v){const P=D.phone,top=Math.max(62,safeTopPx()/(innerWidth/P.
     slots:SL.map(q=>q[0]),lslot:SL.map(q=>q[1]),mic:mp(P.mic),bubble:mp(P.bubble),heroBubble:mp(P.heroBubble),tile:Object.assign({},P.tile,{x:hp[0],y:hp[1]}),
     hero:mp(P.hero),ui:P.ui.replace('translate(340.0 163.0) scale(1)',`translate(340.0 ${uy.toFixed(1)}) scale(1)`),
     btn:P.btn.map(q=>q.id==='undo'?Object.assign({},q,{y:uy}):q.id==='tile'?Object.assign({},q,{x:hp[0],y:hp[1]}):q)})}
+/* 27 Dec (Asher: the rainbow stopped going wall to wall): a phone screen that is short for its width (Safari's bars, the Claude app's bar, older
+   phones) used to shrink the whole picture and leave a gap at both walls. Now only the straight middle of the rainbow gets longer to fill the
+   width, like on iPad: corners stay round, the tail still leaves at the left wall, the heart keeps its place by that wall. */
+function fillPhone(q,w,h){const W=q.H*w/h,ex=W-q.W;if(!(ex>.5))return q;const a=WP.a,b=WP.b,X=x=>x<=a?x:x>=b?x+ex:a+(x-a)*(b-a+ex)/(b-a),mv=o=>Object.assign({},o,{x:X(o.x)});
+  const pts=q.pts.map(([x,y])=>[+X(x).toFixed(1),y]),c0=[0],c1=[0];for(let i=1;i<pts.length;i++){c0.push(c0[i-1]+Math.hypot(q.pts[i][0]-q.pts[i-1][0],q.pts[i][1]-q.pts[i-1][1]));c1.push(c1[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]))}
+  const arc=v=>{let i=c0.findIndex(c=>c>=v);if(i<=0)return v;return c1[i-1]+(v-c0[i-1])/(c0[i]-c0[i-1]||1)*(c1[i]-c1[i-1])},mid=o=>Object.assign({},o,{x:o.x+ex/2}),
+    ui=u=>`<g transform="translate(${(ex/2).toFixed(1)} 0)">${u}</g>`;
+  // the first buddy in the bottom row stays put (so the heart sits evenly between the wall and him); the others spread towards the right-hand curve
+  const x0=q.slots[4][0],x1=q.slots[7][0]+ex,slots=q.slots.map(([x,y],i)=>[i<4?X(x):x0+(x1-x0)*(i-4)/3,y]),
+    near=(x,y)=>{let bi=0,bd=1e9;pts.forEach((p,i)=>{const d=(p[0]-x)**2+(p[1]-y)**2;if(d<bd){bd=d;bi=i}});return c1[bi]};
+  return Object.assign({},q,{W,pts,rows:q.rows.map(r=>Object.assign({},r,{x0:X(r.x0),x1:X(r.x1)})),LA:arc(q.LA),LE1:arc(q.LE1),LE2:arc(q.LE2),LB:arc(q.LB),LEND:c1[c1.length-1],
+    slots,lslot:q.lslot.map((l,i)=>i<4?arc(l):near(slots[i][0],slots[i][1]+34)),mic:mv(q.mic),hero:mid(q.hero),heroBubble:mid(q.heroBubble),
+    ui:ui(q.ui.replace('translate(340.0 ',`translate(${(340+ex/2).toFixed(1)} `)),tag:ui(q.tag),tagPlain:ui(q.tagPlain),
+    btn:q.btn.map(o=>o.id==='tile'?o:o.id==='undo'?Object.assign({},o,{x:o.x+ex}):mid(o))})}
 let TALL=null;
 let WIDE=null;
-function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phonep',nl=n==='padp'?(WIDE&&WIDE.W===innerWidth&&WIDE.H===(window.fullH?fullH():innerHeight)?WIDE:(WIDE=widePhone(innerWidth,window.fullH?fullH():innerHeight))):(n==='pad'||n==='phonel')?D.sideways:(()=>{const t=(new URLSearchParams(location.search)).get('tall')||'b';if(t==='off')return D.phone;   /* 17 Dec 19:16: iPhone takes the iPad's spacing (B) */return TALL&&TALL._v===t?TALL:(TALL=Object.assign(tallPhone(t),{_v:t}))})(),sig=(nl===D.phone?'p':nl===TALL?'t':nl===WIDE?'w':'s')+innerWidth+'x'+(window.fullH?fullH():innerHeight);
+function pickLayout(){const n=(typeof LAYOUT!=='undefined'&&LAYOUT.name)||'phonep',nl=n==='padp'?(WIDE&&WIDE.W===innerWidth&&WIDE.H===(window.fullH?fullH():innerHeight)?WIDE:(WIDE=widePhone(innerWidth,window.fullH?fullH():innerHeight))):(n==='pad'||n==='phonel')?D.sideways:(()=>{const t=(new URLSearchParams(location.search)).get('tall')||'b';if(t==='off')return D.phone;   /* 17 Dec 19:16: iPhone takes the iPad's spacing (B) */const w=root.clientWidth||innerWidth,h=root.clientHeight||(window.fullH?fullH():innerHeight),v=t+w+'x'+h;return TALL&&TALL._v===v?TALL:(TALL=Object.assign({},fillPhone(tallPhone(t),w,h),{_v:v}))})(),sig=(nl===D.phone?'p':nl===TALL?'t':nl===WIDE?'w':'s')+innerWidth+'x'+(window.fullH?fullH():innerHeight);
   if(sig!==lastLay){lastLay=sig;L=nl;prep();fitLayers();Object.values(Lr).forEach(g=>{g.innerHTML='';g._h=null;g._k=null});micBuilt='';micLast='';micBG=null;micBox=null;budsBuilt='';imgClearAll();envFor=null;if(window.CRTLIB)CRTLIB.relayout&&CRTLIB.relayout()}}
 // ALIGNMENT GUARD (17 Dec, your note: the light at the rainbow's head sat off the rainbow): if the TV's size changes after it has
 // laid itself out (the iPhone home-screen app can do this), the canvases stretch but placed pictures don't. Re-lay out whenever it happens.
