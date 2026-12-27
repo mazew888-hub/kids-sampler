@@ -25,6 +25,10 @@ C.H.busy=e=>{if(A&&!DOWN.has(A.id))up({pointerId:A.id});   // its finger is gone
   return !!A&&(!e||A.id!==e.pointerId)};
 C.H.reset=()=>AWAY.clear();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){DOWN.clear();if(A)up({pointerId:A.id})}});
+// shaping (crt-shape.js): it can take a finger over before it drags, or hand one back when a buddy comes loose
+const MODE_GUM=()=>window.RECORD_SHAPE==='gum';
+C.H.take=()=>{const a=A;if(a&&(a.k==='edge'||a.moved))return false;if(a)clearTimeout(a.hold);A=null;return true};
+C.H.carry=(i,p,id)=>{A={k:'bud',i,x0:p.x,y0:p.y,x:p.x,y:p.y,t0:now(),moved:true,id};startDrag()};
 C.H.down=(p,e)=>{
   if(!S.take&&!S.pads.length)return false;
   const lifted=C.liftOn&&C.liftOn();
@@ -50,7 +54,7 @@ C.H.down=(p,e)=>{
 C.root.addEventListener('pointermove',e=>{if(!A||e.pointerId!==A.id)return;const p=C.pt(e);
   if(A.k==='edge'){const qx=C.liftOn&&C.liftOn()?C.unmapX(p.x):p.x,pd=S.pads[A.i],r=A.r,t=tOn(r,qx),prev=S.pads[A.i-1],next=S.pads[A.i+1];
     if(A.side==='s')pd.s=Math.max(prev&&!prev.lib?prev.e:0,Math.min(t,pd.e-.04));else pd.e=Math.min(next&&!next.lib?next.s:dur(),Math.max(t,pd.s+.04));C.draw();return}
-  if(A.k==='bud'){A.x=p.x;A.y=p.y;(A.hist=A.hist||[]).push([now(),p.x,p.y]);if(A.hist.length>8)A.hist.shift();if(!A.moved&&Math.hypot(p.x-A.x0,p.y-A.y0)>10){A.moved=true;clearTimeout(A.hold);startDrag()}if(A.moved)C.loop()}});
+  if(A.k==='bud'){A.x=p.x;A.y=p.y;(A.hist=A.hist||[]).push([now(),p.x,p.y]);if(A.hist.length>8)A.hist.shift();if(!A.moved&&Math.hypot(p.x-A.x0,p.y-A.y0)>10){clearTimeout(A.hold);const a=A;if(window.CRTSHAPE&&MODE_GUM()){A=null;CRTSHAPE.pull(a.i,p,a.id,a.x0,a.y0);return}A.moved=true;startDrag()}if(A.moved)C.loop()}});
 const up=e=>{if(!A||e.pointerId!==A.id)return;const a=A;A=null;
   // the row stays lifted after an edit, so you can lift your finger and touch again; tap empty space or a buddy to let it go
   if(a.k==='edge'){rebuild();renderAll();save();C.draw();if(C.liftOn&&C.liftOn())window.__editI=a.i;else C.editPulse&&C.editPulse(a.i);return}   // 17 Dec beat 12: no replay here; the edited buddy gets its burst when the rainbow drops (or now, if nothing is lifted)
