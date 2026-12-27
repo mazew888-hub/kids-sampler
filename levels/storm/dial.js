@@ -63,7 +63,7 @@ const sung=()=>voices.some(v=>!v.gone);   // is any note still under a finger?
 const NP=PLACES.length>1?PLACES.length:0;   // with one place there is nothing to switch, so no buttons for it
 const tools=()=>{const b=$('tools').children;for(let i=0;i<NP;i++)b[i].setAttribute('aria-pressed',String(spot===i));b[NP].setAttribute('aria-pressed',String(each))};
 const flip=n=>()=>{spot=n;made=null;tools();return true};let made=null;
-PLAY.dial={name:'Storm',hue:'#ff6a3d',place:'away',top:0,help:'Hold a key. Drag the light. Then throw it.',
+PLAY.dial={name:'Synth',hue:'#ff6a3d',place:'away',top:0,help:'Hold a key. Drag the light. Then throw it.',
 tools:[...PLACES.slice(0,NP).map((p,i)=>[p.name,flip(i)]),['Each key',()=>{each=!each;for(const v of voices)tune(v);say(each?'You shape the last key you played.':'You shape every key.');return each}],['Keep it',()=>{keepIt();return false}]],
 open(){one=[...START];own=N.map(()=>[...START]);each=false;spot=now_=0;made=null;lt=[0,1,2].map(i=>({out:i===0,go:false,vx:0,vy:0,x:0,y:0,hot:0,trail:[]}));last=2;kept=[];fingers={};level=N.map(()=>0);shown=[...START];tools();
   // an iPhone or iPad sends no click for a second finger, so a button tapped while a key is held answers to the finger lifting instead

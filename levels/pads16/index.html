@@ -1,14 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Drums</title><script src="../shim.js"></script><style>
+<title>Drums</title><script src="../shim.js"></script>
+<style>
 html,body{margin:0;height:100%;overflow:hidden;background:#07060d;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #crt{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
-nav{position:fixed;left:calc(env(safe-area-inset-left,0px) + 10px);top:calc(env(safe-area-inset-top,0px) + 6px);display:flex}
-nav button{width:52px;height:48px;border:0;background:none;color:#fff3dc;opacity:.5;font:600 19px/1 system-ui,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-nav [aria-pressed=true]{opacity:1;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:3px}
-@media (orientation:landscape){nav{flex-direction:column}}
 #kits button{position:fixed;border:0;padding:0;background:none;touch-action:none;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:3px solid #fff3dc;outline-offset:-3px}
-</style><style>@font-face{font-family:"League Spartan";font-weight:900;src:url(../../fonts/league-spartan-900.woff2) format("woff2")}</style><style>@media (orientation:landscape){nav{left:auto;right:8px;top:calc(env(safe-area-inset-top,0px) + 68px)}}</style></head><body><canvas id="v"></canvas><div id="crt"></div><nav aria-label="Three kinds of pad"></nav><div id="kits" role="group" aria-label="Drum kits"></div>
-<script src="../../ear-guard.js"></script><script src="pads.js"></script></body></html>
+</style></head><body><canvas id="v"></canvas><div id="crt"></div><div id="kits" role="group" aria-label="Drum kits"></div>
+<script src="../../ear-guard.js"></script><script src="mine.js"></script><script src="pads.js"></script></body></html>
