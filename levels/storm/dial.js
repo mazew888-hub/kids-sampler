@@ -60,6 +60,9 @@ function turn(i,v){v=cl(v);const s=cur();if(Math.abs(s[i]-v)<.0002)return;s[i]=v
 const seat=i=>W>=700?[W-104-(room-1-i)*54,34]:[34+i*54,96];   // where each kept sound sits
 function keepIt(){room=W>=700?Math.min(6,Math.floor((W-400)/54)):6;if(kept.length>=room){say('Full row. Throw one off to make room.');return}const s=[...cur()];kept.push({s,x:W/2,y:Y0()+30,born:now()});say('');for(const f of Object.values(fingers))if(f.v&&f.v.drone)return;if(!sung())end(play(last))}
 const sung=()=>voices.some(v=>!v.gone);   // is any note still under a finger?
+// a tap on a tile puts its pair of controls in your hand: its light wakes in the sky, at a place where you can hear it, and the sky then moves that light
+const WAKE=[[.3,.4],[.55,.35],[.45,.4]];
+function pick(i){now_=i;if(!out(i)){lt[i].out=true;const [x,y]=home(i);lt[i].x=x;lt[i].y=y;turn(PAIR[i][0],WAKE[i][0]);turn(PAIR[i][1],WAKE[i][1])}for(let j=0;j<2;j++)glow[PAIR[i][j]]=1;lt[i].hot=1;if(!sung())end(play(last));say('')}
 const NP=PLACES.length>1?PLACES.length:0;   // with one place there is nothing to switch, so no buttons for it
 const tools=()=>{const b=$('tools').children;for(let i=0;i<NP;i++)b[i].setAttribute('aria-pressed',String(spot===i));b[NP].setAttribute('aria-pressed',String(each))};
 const flip=n=>()=>{spot=n;made=null;tools();return true};let made=null;
@@ -74,11 +77,12 @@ down(x,y,id){const f={x0:x,y0:y,x,y};
   if(y<Y0()-6)return;
   // nearest light under the finger; a nest; or, in open sky, the last light used flies to the finger
   const busy=new Set(Object.values(fingers).map(q=>q.li)),d=i=>busy.has(i)?1e9:Math.hypot(at_(i)[0]-x,at_(i)[1]-y);let i=[0,1,2].reduce((a,b)=>d(b)<d(a)?b:a);
-  if(d(i)>46){const n=[0,1,2].find(i=>{const q=nest(i);return x>=q.x-6&&x<q.x+q.w+6&&y>=q.y-4&&y<=q.y+q.h+6});i=n!==undefined?n:!busy.has(now_)&&out(now_)?now_:[0,1,2].find(i=>!busy.has(i)&&out(i));if(i===undefined||busy.has(i))return;if(n!==undefined&&out(n)){now_=n;return}}
-  const [lx,ly]=at_(i),near=d(i)<=46;fingers[id]=f;f.li=now_=i;f.pair=PAIR[i];f.c=f.pair[0];f.from=out(i)?[lx,ly]:null;f.asleep=!out(i);f.ox=near?lx-x:0;f.oy=near?ly-y:0;f.vx=f.vy=0;f.pt=0;f.want={};lt[i].go=false;aim(f);
+  if(d(i)>46){const n=[0,1,2].find(i=>{const q=nest(i);return x>=q.x-6&&x<q.x+q.w+6&&y>=q.y-4&&y<=q.y+q.h+6});i=n!==undefined?n:!busy.has(now_)&&out(now_)?now_:[0,1,2].find(i=>!busy.has(i)&&out(i));if(i===undefined||busy.has(i))return;if(n!==undefined&&out(n)){pick(n);return}}
+  const [lx,ly]=at_(i),near=d(i)<=46;fingers[id]=f;f.li=now_=i;f.pair=PAIR[i];f.c=f.pair[0];f.from=out(i)?[lx,ly]:null;f.asleep=!out(i);if(f.asleep)f.tile=i;f.ox=near?lx-x:0;f.oy=near?ly-y:0;f.vx=f.vy=0;f.pt=0;f.want={};lt[i].go=false;aim(f);
   f.moved=now();if(!sung())f.v=play(last,true,true);f.next=now()+.75;f.long=cur()[2];for(const v of voices)if(!v.gone)tune(v)},
 move(x,y,id){const f=fingers[id];if(!f)return;f.x=x;f.y=y;if(f.k!==undefined){const k=keyAt(x,y);if(k!==f.k&&y>FY()-30){end(f.v);f.k=last=k;f.v=play(k)}return}if(f.c!==undefined)aim(f)},
-up(id){const f=fingers[id];if(!f)return;delete fingers[id];if(f.k!==undefined&&f.k===last&&!dialing()){const o=Object.values(fingers).filter(q=>q.k!==undefined).pop();if(o)last=o.k}if(f.v)end(f.v);
+up(id){const f=fingers[id];if(!f)return;delete fingers[id];if(f.tile!==undefined&&f.asleep){pick(f.tile);if(f.v)end(f.v);return}
+  if(f.k!==undefined&&f.k===last&&!dialing()){const o=Object.values(fingers).filter(q=>q.k!==undefined).pop();if(o)last=o.k}if(f.v)end(f.v);
   if(f.li!==undefined&&!f.asleep){const l=lt[f.li],v=Math.hypot(f.vx,f.vy),still=when()-f.pt>130;
     if(f.in&&f.x>=nest(f.li).x&&f.x<=nest(f.li).x+nest(f.li).w){l.out=false;for(const i of f.pair)turn(i,0)}   // back in its nest: off
     else{for(const i in f.want)turn(+i,f.want[i]);if(!still&&v>320){const k=cl(v*.22,70,300)/v;l.go=true;l.vx=f.vx*k;l.vy=f.vy*k}else if(f.li&&f.pair.every(i=>cur()[i]<.03)){l.out=false;for(const i of f.pair)turn(i,0)}}}   // thrown: it goes on by itself
@@ -98,7 +102,7 @@ draw(t,dt){const s=cur(),n=count(),P=PLACES[spot],held=new Set(Object.values(fin
   for(let k=0;k<n;k++)level[k]=held.has(k)?Math.max(.45+.55*shape(k)[2],level[k]-dt*2):level[k]*Math.exp(-dt/(ring(shape(k)[2])*.5+.03));const L=Math.max(...level.slice(0,n));phase+=dt*rate(shown[1])*2*Math.PI;
   if(E&&L>.004)E.an.getFloatTimeDomainData(wave);
   // nests
-  for(let i=0;i<3;i++){const {x:X,y:Y,w,h}=nest(i),o=out(i),me=i===now_,[hx,hy]=home(i),z=Math.min(20,(w-46)/6.6);bar(X,Y,w,h,P.key[0],.78);bar(X,Y+h-3,w,3,me?P.sun:P.key[1],me?.9:.5);light(hx,hy,13,13,()=>1,P.key[1],{lw:3,fill:0,a:o?.75:.9});{const [a,b]=PAIR[i].map(j=>CTL[j][0]),mid=X+(w+34)/2,al=me||o?1:.8;if(w<150){put(a,mid,Y+h/2-9,14,al);put(b,mid,Y+h/2+8,14,al)}else put(a+' + '+b,mid,Y+h/2-1,z,al)}}
+  for(let i=0;i<3;i++){const {x:X,y:Y,w,h}=nest(i),o=out(i),me=i===now_,[hx,hy]=home(i),z=Math.min(20,(w-46)/6.6);bar(X,Y,w,h,P.key[0],.78);if(me)bar(X,Y,w,h,P.sun,.3);bar(X,Y+h-3,w,3,me?P.sun:P.key[1],me?.9:.5);light(hx,hy,13,13,()=>1,P.key[1],{lw:3,fill:0,a:o?.75:.9});{const [a,b]=PAIR[i].map(j=>CTL[j][0]),mid=X+(w+34)/2,al=me||o?1:.8;if(w<150){put(a,mid,Y+h/2-9,14,al);put(b,mid,Y+h/2+8,14,al)}else put(a+' + '+b,mid,Y+h/2-1,z,al)}}
   // the names of what the light in hand does
   {const [a,b]=PAIR[now_],z=low()?18:26,f=Object.values(fingers).find(f=>f.li===now_),l=lt[now_];if(out(now_)){const by=FY()-(low()?26:61+cl((FY()-Y0())*.14,30,90))-z;put(CTL[a][0],q.r-34,by,z,.92);put(CTL[b][0],q.l+34,q.t+6,z,.92);if(f&&!f.asleep)for(let j=0;j<8;j++){const a=.3*(1-j/8);bar(l.x+(q.r-l.x)*j/8,l.y-1,(q.r-l.x)/8,2,P.sun,a);bar(l.x-1,l.y-(l.y-q.t)*(j+1)/8,2,(l.y-q.t)/8,P.sun,a)}if(f&&f.from)light(f.from[0],f.from[1],22,22,()=>1,P.sun,{lw:3,fill:0,a:.45})}}
   // the lights. Each one's edge is the real sound wave, wrapped round it
