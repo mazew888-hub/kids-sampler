@@ -1,0 +1,19 @@
+// The sound of a bolt. the owner picked tuned, the one that sings the note you play (27 Dec 2026, 09:25 UTC). ?thunder=none, rumble or crackle for the others.
+// All of them sit under the played note and go out through the ear guard with it. A new clap closer than 0.4 seconds to the last one is much softer, as the light in the sky is.
+// rumble: a soft crack, then low rolls that overlap and die away. crackle: a dry tear of sparks, gone in a fifth of a second. tuned: the roll rings on the note you played, so it is part of the tune.
+const THUNDER=(()=>{const kinds=['rumble','crackle','tuned'],R={kind:new URLSearchParams(location.search).get('thunder')??'tuned',kinds};let B=null,last=-9,now_=null;
+const bufs=()=>{if(B&&B.c===ctx)return B;const n=ctx.sampleRate*2.6|0,w=ctx.createBuffer(1,n,ctx.sampleRate),b=ctx.createBuffer(1,n,ctx.sampleRate),k=ctx.createBuffer(1,ctx.sampleRate*.3|0,ctx.sampleRate);let s=0,m=0;const W=w.getChannelData(0),D=b.getChannelData(0),K=k.getChannelData(0);
+  for(let i=0;i<n;i++){W[i]=Math.random()*2-1;s=(s+.05*W[i])/1.05;D[i]=s;m=Math.max(m,Math.abs(s))}for(let i=0;i<n;i++)D[i]/=m;
+  // the tear: a few dozen sparks, thick at first and then sparse, each a click a millisecond or so long
+  for(let j=0;j<46;j++){const at=Math.pow(Math.random(),1.9)*.2,a=(1-at/.24)*(.35+Math.random()*.65)*(j%2?1:-1),f=1400+Math.random()*2600;for(let i=0,p=at*ctx.sampleRate|0;i<ctx.sampleRate*.006&&p+i<K.length;i++)K[p+i]+=a*Math.sin(i/ctx.sampleRate*6.283*f)*Math.exp(-i/(ctx.sampleRate*.0011))}
+  return B={c:ctx,white:w,brown:b,tear:k}};
+// one burst of a noise through a filter: up quickly, then away
+const burst=(buf,t,{f,q=.7,type='lowpass',a,up=.012,down,to=0,rate=1})=>{const s=ctx.createBufferSource(),F=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=buf;s.playbackRate.value=rate;F.type=type;F.Q.value=q;F.frequency.setValueAtTime(f,t);if(to)F.frequency.exponentialRampToValueAtTime(to,t+down);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a,t+up);g.gain.setTargetAtTime(0,t+up,down/3.2);s.connect(F);F.connect(g);s.start(t,buf.duration>1?Math.random()*.6:0);s.stop(t+up+down*1.7);live.add(s);s.onended=()=>{live.delete(s);g.disconnect()};return g};
+// p: how strong the strike is (STRIKE.press), 0 to 1. A soft note only murmurs. Keys that land together make one clap between them, and it swells to the strongest
+R.hit=(hz_,p=1,kind=R.kind)=>{if(!kinds.includes(kind)||!ctx)return;const b=bufs(),t=ctx.currentTime,size=(.28+.92*p)*(1-.6*STRIKE.fine(p));if(now_&&now_.c===ctx&&t-now_.t<.07){if(size>now_.size)now_.out.gain.setTargetAtTime((now_.size=size)*now_.soft,t,.02);return}
+  const soft=t-last<.4?.3:1;if(soft===1)last=t;const v=soft*size,out=ctx.createGain();now_={c:ctx,t,out,size,soft};out.gain.value=v;out.connect(bus);setTimeout(()=>out.disconnect(),3500);
+  if(kind==='crackle'){const s=ctx.createBufferSource(),g=ctx.createGain(),h=ctx.createBiquadFilter();s.buffer=b.tear;s.playbackRate.value=.85+Math.random()*.4;h.type='lowpass';h.frequency.value=4200;g.gain.value=.27;s.connect(h);h.connect(g);g.connect(out);s.start(t);live.add(s);s.onended=()=>live.delete(s);burst(b.white,t,{f:900,to:260,a:.1,up:.003,down:.12,type:'bandpass',q:.8}).connect(out);return}
+  if(kind==='rumble'){burst(b.white,t,{f:1500,to:220,a:.075,up:.004,down:.16}).connect(out);for(const [d,a,f,l] of [[.02,.27,620,.45],[.2,.2,460,.55],[.46,.15,360,.65],[.8,.09,280,.75]])burst(b.brown,t+d*(.8+Math.random()*.4),{f,to:f*.45,a,up:.05,down:l}).connect(out);return}
+  let f=hz_;while(f>165)f/=2;const L=.6+.6*p;   // a big one also rolls on for longer
+  burst(b.white,t,{f:1300,to:300,a:.05,up:.004,down:.12}).connect(out);for(const [m,a,l,d] of [[1,1.1,1.1,0],[2,1.3,.95,.03],[3,.8,.7,.09],[4,.55,.5,.16]])burst(b.brown,t+d,{f:f*m,type:'bandpass',q:22,a:a*1.15,up:.03,down:l*L}).connect(out)};
+return R})();

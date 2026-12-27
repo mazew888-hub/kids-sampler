@@ -182,31 +182,52 @@ const INST=[
  {id:'bells',e:'🛎️',n:'Tubular bells',lo:60,hi:77,rel:4,rev:.32},
  {id:'videogame',e:'👾',n:'Video Game',lo:36,hi:96,hold:1,rel:.12,rev:.08,vol:.5},
  {id:'dreamy',e:'☁️',n:'Dreamy synth',lo:36,hi:96,hold:1,att:.18,rel:.9,rev:.38},
- {id:'choir',e:'👼',n:'Choir',lo:48,hi:81,hold:1,att:.09,rel:.55,rev:.38,lowVoice:{id:'oohs',below:55}},
+ {id:'choir',e:'👼',n:'Choir',lo:48,hi:81,hold:1,att:.09,rel:.55,rev:.38},
  {id:'trumpet',e:'🎺',n:'Trumpet',lo:52,hi:84,hold:1,att:.07,rel:.3,rev:.22,lp:6000,breath:1},
  {id:'steeldrums',e:'🛢️',n:'Steel drums',lo:48,hi:89,rel:2.6,rev:.32,tail:1},
  {id:'handpan',e:'🛸',n:'Handpan',lo:48,hi:77,rel:3.5,rev:.32,fx:1},
  {id:'harp',e:'🪕',n:'Harp',lo:28,hi:101,rel:3,rev:.26},
  {id:'flute',e:'🪈',n:'Flute',lo:60,hi:96,hold:1,att:.06,rel:.35,rev:.26,vib:14},
  {id:'cat',e:'🐱',n:'Cat',lo:60,hi:96,rel:.25,rev:.12},{id:'dog',e:'🐶',n:'Dog',lo:60,hi:96,rel:.2,rev:.1,tail:.22},{id:'duck',e:'🦆',n:'Duck',lo:60,hi:96,rel:.2,rev:.1,tail:.22},
- {id:'robot',e:'🤖',n:'Robot',fx:1,lo:48,hi:96,rel:.1},{id:'laser',e:'🚀',n:'Space laser',fx:1,lo:36,hi:96},{id:'bubbles',e:'🫧',n:'Bubbles',fx:1,lo:48,hi:96}].filter(i=>!['cat','dog','duck','laser'].includes(i.id));   // Asher, 23 Dec: animals and Space laser leave the scroll; their code and files stay for songs kids already saved
+ {id:'robot',e:'🤖',n:'Robot',fx:1,lo:48,hi:96,rel:.1},{id:'laser',e:'🚀',n:'Space laser',fx:1,lo:36,hi:96},{id:'bubbles',e:'🫧',n:'Bubbles',fx:1,lo:48,hi:96}].filter(i=>!['cat','dog','duck','laser','robot'].includes(i.id));   // The owner, 23 Dec: animals and Space laser leave the scroll, 27 Dec: Robot too; their code and files stay for songs kids already saved
 const SOUNDMAP=NOTES;
 const pickSound=i=>{if(i===snd)return;snd=i;blip(300+i*14);if(ctx)preloadRange()};
 const curInst=()=>INST[snd];
 const keySpan=()=>[Math.min(...keys.map(k=>k.m)),Math.max(...keys.map(k=>k.m))];
-function instShift(it){const [a,b]=keySpan();let best=0,bo=1e9;for(const k of [0,1,-1,2,-2]){const lo=a+12*k,hi=b+12*k,over=Math.max(0,it.lo-lo)+Math.max(0,hi-it.hi)+Math.abs(k)*.01;if(over<bo){bo=over;best=12*k}}return best}
+// Every key plays its own note, on every sound, wherever the keyboard is slid to. (Until v83 the whole keyboard hopped up or
+// down an octave to stay inside an instrument's comfortable range, so the two ends repeated notes the middle already had.)
+// Recordings that can't be trusted: silent files (organ, choir, oohs), broken or out-of-tune ones (steel drums at the top, violin's highest, cello's low E), Dreamy's
+// near-empty top, Piano's very last key, which is only a thump, and the lower glockenspiel, whose loudest ring is a fourth away from its key. The nearest good one is stretched instead.
+const KEEP={organ:n=>n<99,choir:n=>n<99,oohs:n=>n<99,steeldrums:n=>n<90,dreamy:n=>n<82,glockenspiel:n=>n>89,piano:n=>n<108,violin:n=>n<96,cello:n=>n!==40};
+for(const id in KEEP)NOTES[id]=NOTES[id].filter(KEEP[id]);
+// Past the end of a real instrument, its bigger or smaller cousin takes over
+const COUSIN={violin:{id:'cello',below:55},cello:{id:'violin',above:71},xylophone:{id:'marimba',below:65},glockenspiel:{id:'vibraphone',below:55},choir:{id:'oohs',below:55,vol:.9},bells:{id:'glockenspiel',above:84},vibraphone:{id:'glockenspiel',above:89},marimba:{id:'xylophone',above:96},flute:{id:'oohs',below:48}};
+const packFor=(it,m)=>{const c=COUSIN[it.id];return c&&(m<c.below||m>c.above)?c.id:it.id};
+// Metal bars have a second ring that is no note at all (5 or 10 times up). It fades fast on their own keys, but not once stretched down, so it is softened there
+const softRing=(w,m,f)=>w==='glockenspiel'&&m<85?f*2:w==='vibraphone'&&m<54?f*4:0;
+// Above an instrument's own top the notes get gently quieter, so the new high keys never pierce
+const topEase=(it,m)=>Math.max(.4,1-Math.max(0,m-it.hi)*.025);
+// Pure low tones vanish on a tablet's small speaker. This adds the overtones it can play; the ear fills in the deep note underneath
+const LOWADD={marimba:.6,vibraphone:.6,oohs:.6,handpan:.6,steeldrums:.6,bells:.45,dreamy:.4,videogame:.3,cello:.25,trumpet:.25},lowWaves={};
+function lowVoice(id,m,f,out,t,hold){const amt=Math.min(1,(54-m)/12)*(LOWADD[id]||0);if(amt<=0)return null;
+  if(!lowWaves[m]){const n=Math.ceil(700/f),re=new Float32Array(n+1),im=new Float32Array(n+1);let k=0,sum=0;for(let h=2;h<=n;h++)if(f*h>150){im[h]=1/(++k+.5);sum+=im[h]}for(let h=2;h<=n;h++)im[h]/=sum;lowWaves[m]=ctx.createPeriodicWave(re,im,{disableNormalization:true})}
+  const o=ctx.createOscillator(),e=ctx.createGain();o.setPeriodicWave(lowWaves[m]);o.frequency.value=f;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(amt,t+.012);if(!hold)e.gain.setTargetAtTime(0,t+.02,.45);
+  o.connect(e);e.connect(out);o.start(t);if(!hold)o.stop(t+4);return o}
 const sampleCache={};
 function sampleFor(id,m){const list=(SOUNDMAP&&SOUNDMAP[id])||[];let s=list[0]||60,bd=1e9;for(const n of list){const d=Math.abs(n-m);if(d<bd){bd=d;s=n}}return {s,semi:m-s}}
 let packFail=0;
 function loadNote(id,s){const c=sampleCache[id]||(sampleCache[id]={});if(c[s])return c[s];
-  c[s]=fetch('../sounds/'+id+'/'+s+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(x=>{packFail++;throw x}).then(ab=>new Promise((res,rej)=>ac().decodeAudioData(ab,res,rej))).then(b=>{levelNote(b);c[s]=(INST.find(x=>x.id===id)||{hold:1}).hold||id==='oohs'?loopify(b):b;return c[s]}).catch(x=>{const why=!x?'file did not arrive':(x.name||'decode')+' while opening it';c[s]={bad:1};setTimeout(()=>{if(c[s]&&c[s].bad)delete c[s]},4000);noteWhy=id+' '+s+': '+why;return null});
+  c[s]=fetch('../sounds/'+id+'/'+s+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(x=>{packFail++;throw x}).then(ab=>new Promise((res,rej)=>ac().decodeAudioData(ab,res,rej))).then(b=>{levelNote(b,id);c[s]=(INST.find(x=>x.id===id)||{hold:1}).hold||id==='oohs'?loopify(b):b;return c[s]}).catch(x=>{const why=!x?'file did not arrive':(x.name||'decode')+' while opening it';c[s]={bad:1};setTimeout(()=>{if(c[s]&&c[s].bad)delete c[s]},4000);noteWhy=id+' '+s+': '+why;return null});
   return c[s]}
-function levelNote(b){for(let ch=0;ch<b.numberOfChannels;ch++){const d=b.getChannelData(ch);let pk=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v}if(pk>.0001){const k=.62/pk;for(let i=0;i<d.length;i++)d[i]*=k}}}
+// every note at the same peak. Dreamy's files sit on a slow offset (no sound, all level) that swallowed their high notes, so that comes off first
+function levelNote(b,id){for(let ch=0;ch<b.numberOfChannels;ch++){const d=b.getChannelData(ch);if(id==='dreamy'){const k=1-Math.exp(-2*Math.PI*12/b.sampleRate);let lo=0;for(let i=0;i<d.length;i++){lo+=(d[i]-lo)*k;d[i]-=lo}}
+  let pk=0;for(let i=0;i<d.length;i++){const v=Math.abs(d[i]);if(v>pk)pk=v}if(pk>.0001){const k=.62/pk;for(let i=0;i<d.length;i++)d[i]*=k}
+  if(!ch){let i=0;while(i<d.length&&Math.abs(d[i])<.25)i++;b._on=Math.min(.5,i/b.sampleRate)}}}
 // a sustain loop late in the note; a linear crossfade (same tone both sides) so there's no swell or pulse at the seam
 function loopify(b){const sr=b.sampleRate,d=b.getChannelData(0),dur=d.length/sr,ls=Math.floor(sr*Math.max(.4,dur*.5)),le=Math.floor(sr*dur*.92),X=Math.floor(Math.min(sr*.45,(le-ls)*.45)),n=ac().createBuffer(1,le,sr),o=n.getChannelData(0);
-  o.set(d.subarray(0,le));for(let t=le-X;t<le;t++){const k=(t-(le-X))/X;o[t]=d[t]*(1-k)+d[t-(le-ls)]*k}n._ls=ls/sr;n._le=le/sr;return n}
+  o.set(d.subarray(0,le));for(let t=le-X;t<le;t++){const k=(t-(le-X))/X;o[t]=d[t]*(1-k)+d[t-(le-ls)]*k}n._ls=ls/sr;n._le=le/sr;n._on=b._on;return n}
 function preloadRange(){const it=curInst();if(!it||it.fx||it.pad!==undefined||!ctx)return;const seen=new Set();
-  for(let m=keySpan()[0]-1;m<=keySpan()[1]+1;m++){const fm=m+instShift(it),w=it.lowVoice&&fm<it.lowVoice.below?it.lowVoice.id:it.id,{s}=sampleFor(w,fm),k=w+s;if(!seen.has(k)){seen.add(k);loadNote(w,s)}}}
+  for(let m=keySpan()[0]-1;m<=keySpan()[1]+1;m++){const w=packFor(it,m),{s}=sampleFor(w,m),k=w+s;if(!seen.has(k)){seen.add(k);loadNote(w,s)}}}
 const fxGain=f=>f<150?1.35:f<300?1.15:f>1600?.55:f>900?.75:1;
 // --- synth voices (handpan, silly sounds)
 function fxVoice(id,f,out,t){const a=ctx;t=t||a.currentTime;const stops=[],timers=[];const osc=(type,fr,t0=t)=>{const o=a.createOscillator();o.type=type;o.frequency.value=fr;o.start(t0);stops.push(o);return o};
@@ -233,7 +254,8 @@ function fxVoice(id,f,out,t){const a=ctx;t=t||a.currentTime;const stops=[],timer
     o.frequency.setValueAtTime(f*(f<200?6:4),t);o.frequency.exponentialRampToValueAtTime(f,t+.17);bp.frequency.setValueAtTime(Math.min(6000,f*6),t);bp.frequency.exponentialRampToValueAtTime(Math.max(300,f*1.5),t+.17);
     o.connect(bp);bp.connect(lp);lp.connect(g);g.connect(G);env(g,.6,.003,.09);
     const sp=osc('sine',Math.min(5200,f*8)),sg=a.createGain();sp.connect(sg);sg.connect(G);env(sg,.18,.002,.035)}
-  else if(id==='bubbles'){const me=bubId,go=t0=>bubbleSound(voice,t0,f,G);   // a tap is one bubble; holding sends up a stream, and every bloop you hear is a bubble you see
+  else if(id==='bubbles'){const me=bubId,deep=f<131&&[[2,.7],[4,.45]].map(([k,v])=>{const g=a.createGain();g.gain.value=v*Math.min(1,Math.log2(131/f)+.3);g.connect(G);return [f*k,g]}),   // a very low bubble is too deep for a tablet's speaker, so two smaller ones of the same note rise with it
+    go=t0=>{bubbleSound(voice,t0,f,G);if(deep)for(const [h,g] of deep)bubbleSound(voice,t0,h,g)};   // a tap is one bubble; holding sends up a stream, and every bloop you hear is a bubble you see
     go(t);const next=()=>{const [a0,b0]=EVERY[voice];timers.push(setTimeout(()=>{go(a.currentTime+.01);onBubble&&onBubble(me);next()},a0+R()*b0))};timers.push(setTimeout(()=>{go(a.currentTime+.01);onBubble&&onBubble(me);next()},100))}
   return {stop(at){timers.forEach(x=>{clearInterval(x);clearTimeout(x)});stops.forEach(o=>{try{o.stop((at||a.currentTime)+.5)}catch(e){}})},sustain:id==='robot'||id==='bubbles'}}
 let revIn=null;
@@ -248,18 +270,20 @@ function onFrame(ab){const u=new Uint8Array(ab),BR=[0,32,40,48,56,64,80,96,112,1
 let noteWhy='';
 async function pianoOn(id,m,at,itOverride){const a=ac();if(!a)return;duck(at);pianoOff(id,true);const out=a.createGain();out.connect(master);const v={out};pvoices[id]=v;
   const it=itOverride||curInst(),t0=at||a.currentTime;v.it=it;
-  const fm=m+instShift(it),f=440*Math.pow(2,(fm-69)/12);
+  const f=440*Math.pow(2,(m-69)/12);
   if(it.rev){const sg=a.createGain();sg.gain.value=it.rev;out.connect(sg);sg.connect(reverb())}
-  if(it.fx){bubId=id;v.fx=fxVoice(it.id,f,out,t0);return}
-  const w=it.lowVoice&&fm<it.lowVoice.below?it.lowVoice.id:it.id;
-  const {s,semi}=sampleFor(w,fm);let b=sampleCache[w]&&sampleCache[w][s];if(b&&b.bad)b=null;else if(b&&b.then)b=await b;else if(!b)b=await loadNote(w,s);
+  if(it.fx){bubId=id;v.fx=fxVoice(it.id,f,out,t0);v.low=lowVoice(it.id,m,f,out,t0);return}
+  const w=packFor(it,m);
+  const {s,semi}=sampleFor(w,m);let b=sampleCache[w]&&sampleCache[w][s];if(b&&b.bad)b=null;else if(b&&b.then)b=await b;else if(!b)b=await loadNote(w,s);
   if(pvoices[id]!==v)return;
   if(!b){   // the recording failed: play a made sound instead, never silence
     v.backup=1;if(['cat','dog','duck'].includes(w)){v.fx=fxVoice(w,f,out,a.currentTime);return}const o=a.createOscillator();o.type='triangle';o.frequency.value=f;out.gain.setValueAtTime(0,a.currentTime);out.gain.linearRampToValueAtTime(.3,a.currentTime+.01);o.connect(out);o.start();v.src=o;return}
   noteWhy='';const src=a.createBufferSource();src.buffer=b;src.playbackRate.value=Math.pow(2,semi/12);
   if(b._le){src.loop=true;src.loopStart=b._ls;src.loopEnd=b._le}
-  let chain=src;if(it.lp){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=it.lp;lp.Q.value=.5;chain.connect(lp);chain=lp}
-  chain.connect(out);const st=Math.max(t0,a.currentTime);out.gain.setValueAtTime(0,st);out.gain.linearRampToValueAtTime((it.vol||1)*(w!==it.id?.45:1),st+(it.att||.004));src.start(st);v.src=src;
+  let chain=src;const cut=softRing(w,m,f)||it.lp;if(cut){const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=cut;lp.Q.value=.5;chain.connect(lp);chain=lp}
+  chain.connect(out);const st=Math.max(t0,a.currentTime);out.gain.setValueAtTime(0,st);out.gain.linearRampToValueAtTime((it.vol||1)*(w!==it.id&&COUSIN[it.id].vol||1)*topEase(it,m),st+(it.att||.004));
+  // a note stretched down also stretches its slow start, so skip ahead: every key answers as fast as the recording did
+  const rate=src.playbackRate.value;src.start(st,rate<1?(b._on||0)*(1-rate):0);v.src=src;v.low=lowVoice(w,m,f,out,st,it.hold);
   if(it.vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=5.3;lg.gain.setValueAtTime(0,st);lg.gain.linearRampToValueAtTime(it.vib,st+.45);l.connect(lg);lg.connect(src.detune);l.start(st);v.lfo=l}
   if(it.breath){const n=a.createBufferSource(),nb=a.createBuffer(1,a.sampleRate*.12,a.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/nd.length);
     n.buffer=nb;const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=Math.min(4000,f*3);bp.Q.value=1.2;const ng=a.createGain();ng.gain.value=.12;n.connect(bp);bp.connect(ng);ng.connect(out);n.start(st)}
@@ -267,7 +291,7 @@ async function pianoOn(id,m,at,itOverride){const a=ac();if(!a)return;duck(at);pi
 function pianoOff(id,now,at){const v=pvoices[id];if(!v)return;delete pvoices[id];if(v.oneShot)return;const a=ctx,t=Math.max(at||0,a.currentTime),it=v.it||{};
   const rel=now?.03:(it.fx&&!(v.fx&&v.fx.sustain))?(it.rel||1.4):(it.rel||.45);
   v.out.gain.cancelScheduledValues(t);v.out.gain.setValueAtTime(v.out.gain.value,t);v.out.gain.setTargetAtTime(0,t,rel/3.5);
-  setTimeout(()=>{try{v.src&&v.src.stop()}catch(e){}try{v.lfo&&v.lfo.stop()}catch(e){}if(v.fx)v.fx.stop(ctx.currentTime);v.out.disconnect()},(t-a.currentTime+rel*1.6)*1000+80)}
+  setTimeout(()=>{try{v.src&&v.src.stop()}catch(e){}try{v.lfo&&v.lfo.stop()}catch(e){}try{v.low&&v.low.stop()}catch(e){}if(v.fx)v.fx.stop(ctx.currentTime);v.out.disconnect()},(t-a.currentTime+rel*1.6)*1000+80)}
 function preview(){const k=keys.find(k=>k.m%12===0&&!k.b)||keys[0];pianoOn('preview',k.m);setTimeout(()=>pianoOff('preview'),350)}
 // ---------- the window blind: pull the keyboard map up, scroll the sounds behind it ----------
 // two things to compare: how Echo looks (slider / button that fills) and how the deeper effects appear (pull further / flip the row / not there)

@@ -1,0 +1,7 @@
+All drum sounds are CC0 (public domain), as marked by the packages they came from. No credit is required; thank you all the same.
+Real drums: menegass, Zajo, Neotone and hullum, from sonic-pi-samples.
+Drum machine: made in code for this app.
+Real junk: Kenney, OpenGameArt and Freesound authors, from the npm package game-sound-effects 0.2.6.
+Bare hands: tabla from sonic-pi-samples, tambourines from game-sound-effects, claves and woodblock from VCSL (Versilian Studios).
+Monster orchestra: timpani, bass drums and cellos from VSCO 2 Community Edition (Versilian Studios), bells and metal from game-sound-effects, cymbal from sonic-pi-samples.
+My sounds: the kid's own recordings, read from the app and never saved or changed.
