@@ -105,8 +105,8 @@ function holo(r,f){const id=r*200+f;if(HOLO[id])return HOLO[id];const c=canvas(1
 // Fling it, or drop it on the bin: it's gone, and leaves an ember for a few seconds, tap that to get it back. The bin's wipe leaves one too
 const Comet=(()=>{
   let key='',since=-9,lastP=0,ghosts=[],rings=[];const PALE=[214,246,240];
-  // loop: how many steps the whole sky is. held: the loop that tunes made before there was a shared one need to sound just as they did
-  let loop=16,held=0,was=-1;
+  // loop: how many steps the whole sky is
+  let loop=16,was=-1;
   // many: past three repeats only the first keeps its dots, so the sky stays open to fly in; the others are faint trails that light up as they sing
   // V: how many steps the width of the sky stands for. copies: how many times a tune is heard in one loop
   const V=t=>loop||t.n,many=t=>copies(t)>3,copies=t=>loop?Math.max(1,Math.round(loop/t.n)):1;
@@ -145,7 +145,7 @@ const Comet=(()=>{
   // the longest tune sets the loop, and every other repeats an even number of steps apart that fits it exactly. p: a tune's own length. n: how far apart it repeats
   // a loop a few beats longer is taken only if that leaves less silence in all
   const fits=(D,p)=>{for(let k=Math.floor(D/p);k>0;k--)if(D%k===0)return D/k;return D};
-  function relay(){if(!tunes.length)return;const top=Math.max(...tunes.map(t=>t.p));let D=top,best=1e9;const D1=[];for(let d=top;d<=Math.min(LONG,top+8);d+=2)D1.push(d);if(held>top+8&&tunes.some(t=>t.v))D1.push(held);for(const d of D1){let c=0;for(const t of tunes){const q=fits(d,t.p);c+=(q-t.p)*(t.p===top?2:1)+(q%2?2:0)}if(c<best){best=c;D=d}}
+  function relay(){if(!tunes.length)return;const top=Math.max(...tunes.map(t=>t.p));let D=top,best=1e9;for(let d=top;d<=Math.min(LONG,top+8);d+=2){let c=0;for(const t of tunes){const q=fits(d,t.p);c+=(q-t.p)*(t.p===top?2:1)+(q%2?2:0)}if(c<best){best=c;D=d}}
     if(loop)shift(Math.floor(pos/loop)*loop);loop=D;for(const t of tunes){const q=fits(D,t.p);t.o=mod(t.o||0,q);if(q!==t.n){t.n=q;trace(t)}}}
   function settle(){const z0=L.f===null&&L.off?L.off:pos;L0={x:L.x,y:L.y};const last0=L.notes[L.notes.length-1].s,ns=L.notes;let z=z0,k=Math.floor(ns[0].s);
     const len=k=>{let p=Math.max(4,2*Math.ceil((z-k-.3)/2));while(last0-k>=p)p+=2;return Math.min(LONG,p)};let p=len(k),o=0;
@@ -154,11 +154,11 @@ const Comet=(()=>{
     const at={};ns.forEach(a=>at[a.s]=a);const t={who:own,n:p,p,o,at:now,notes:Object.values(at).map(a=>({s:Math.max(0,a.s),l:a.l,len:a.len})),pts:[]},raw=L.pts.filter(q=>q.p>=0).map(q=>({p:q.p,x:L.x-(z-q.p)*pace()*1.6,y:yOf(q.l)}));trace(t,raw);
     room();t.bx=L0.x;t.by=sky;tunes.push(t);cur=t;sel=null;L=null;relay();if(!t.pts.some(a=>a.x!=null))trace(t,raw);
     const w=mod(next-t.o,t.n);if(w<1.5)for(const a of t.notes)if(a.s<w)say(own,a.l,.9,0,a.len*dur()*.92);save()}   // let go a hair late: the start still sounds
-  // tunes kept before there was a shared loop: each had a length of its own, whole bars of 8 steps, up to 64. If one loop holds them all, they sound
-  // exactly as they did. If not, every tune is still sung whole, in the loop that leaves the least silence. No note is ever dropped
-  function carry(d){const a=(Array.isArray(d)?d:[]).slice(0,MAX).map(t=>({...t,n:cl(Math.round((t.n||16)/8)*8,8,64)})),gcd=(x,y)=>y?gcd(y,x%y):x,top=Math.max(8,...a.map(t=>t.n));let D=a.reduce((l,t)=>l*t.n/gcd(l,t.n),8);
-    if(D>LONG){let best=1e9;for(let d=top;d<=LONG;d+=8){const c=a.reduce((c,t)=>c+(fits(d,t.n)-t.n)/t.n,0);if(c<best){best=c;D=d}}}
-    return{loop:D,held:D,comet:a.map(t=>({...t,p:t.n,n:fits(D,t.n),o:0,v:1,notes:(t.notes||[]).filter(a=>a&&isFinite(a.s)).map(a=>({...a,s:mod(+a.s,t.n)}))}))}}
+  // tunes made before there was a shared loop were rounded up to whole bars of 8 steps, up to 64, with silence at the end. v marks them until they're made snug
+  function carry(d){return(Array.isArray(d)?d:[]).map(t=>{if(!t)return t;const n=cl(Math.round((t.n||16)/8)*8,8,64);return{...t,n,p:n,o:0,v:1,notes:(t.notes||[]).filter(a=>a&&isFinite(a.s)).map(a=>({...a,s:mod(+a.s,n)}))}})}
+  // snug: it begins where the singing begins, after its longest silence, and comes round on the beat as soon as the singing stops. No note is dropped
+  function snug(t){const N=t.notes.slice().sort((a,b)=>a.s-b.s);let k=0,most=-1;N.forEach((a,i)=>{const e=N[(i+1)%N.length],d=N.length>1?mod(e.s-a.s,t.p):t.p,q=d-Math.min(a.len,d);if(q>most){most=q;k=Math.floor(e.s)}});
+    t.notes.forEach(a=>a.s=mod(a.s-k,t.p));const last=Math.max(...t.notes.map(a=>a.s));let p=Math.max(4,2*Math.ceil((Math.max(...t.notes.map(a=>a.s+a.len))-.3)/2));while(last>=p)p+=2;t.o=mod(t.o+k,loop||t.p);t.n=t.p=Math.min(t.p,p);t.v=0}
   // ---- floats: one for each tune, side by side on the water, two rows of eight at most
   const spot2=(t,low=t.low)=>{const i=tunes.indexOf(t),n=tunes.length,row=i>>3,c=Math.min(8,n-row*8),w=Math.min(48,(W-44)/8);return[W/2+((i&7)-(c-1)/2)*w,sky+(play-sky)*((low?.66:.2)+row*.2)]};
   const chirp=(t,a)=>a.forEach((l,i)=>say(t.who,l,.6,i*.09,.16)),splat=(x,y,c)=>{for(let i=0;i<3;i++)sea.push({x,y,t:now+i*.1,c,a:1})};
@@ -220,8 +220,8 @@ const Comet=(()=>{
         // a quick tap that slid a little is still a tap
         if(now-L.down<.3&&Math.hypot(f.x-f.x0,f.y-f.y0)<30&&f.far<40&&f.l0===1){f.w={l:L.notes[0].l,t:L.down};L=null;lay(f);return}
         end(pos);L.f=null;L.off=pos;L.up=now;if(now-L.down>.35)finish()}},
-    data(d){if(d){L=null;sel=cur=null;tunes=(Array.isArray(d)?d:[]).slice(0,MAX).map(t=>({who:t.who|0,n:cl(Math.round(t.n||16),2,LONG),low:!!t.low,o:t.o|0,p:cl(t.p||t.n||16,2,LONG),v:t.v?1:0,at:-9,notes:(t.notes||[]).filter(a=>a&&isFinite(a.s)&&isFinite(a.l)).map(a=>({s:+a.s,l:cl(a.l|0,0,7),len:cl(+a.len||1,.4,8)}))})).filter(t=>t.notes.length&&t.who>=0&&t.who<8);if(!loop||tunes.some(t=>loop%t.n))relay();tunes.forEach(t=>trace(t));next1()}else return tunes.map(t=>({who:t.who,n:t.n,o:t.o,p:t.p,v:t.v,low:t.low,notes:t.notes.map(a=>({s:a.s,l:a.l,len:a.len}))}))},
-    loop(v,h){if(v!==undefined){loop=cl(v|0,0,LONG);held=cl(h|0,0,LONG)}return loop},held:()=>held,carry,time,
+    data(d){if(d){L=null;sel=cur=null;tunes=(Array.isArray(d)?d:[]).slice(0,MAX).map(t=>({who:t.who|0,n:cl(Math.round(t.n||16),2,LONG),low:!!t.low,o:t.o|0,p:cl(t.p||t.n||16,2,LONG),v:t.v?1:0,at:-9,notes:(t.notes||[]).filter(a=>a&&isFinite(a.s)&&isFinite(a.l)).map(a=>({s:+a.s,l:cl(a.l|0,0,7),len:cl(+a.len||1,.4,8)}))})).filter(t=>t.notes.length&&t.who>=0&&t.who<8);if(tunes.some(t=>t.v)){tunes.forEach(t=>t.v&&snug(t));const b=tunes.reduce((a,t)=>t.p>a.p?t:a).o;tunes.forEach(t=>t.o=mod(t.o-b,loop||t.p));loop=0;relay()}else if(!loop||tunes.some(t=>loop%t.n))relay();tunes.forEach(t=>trace(t));next1()}else return tunes.map(t=>({who:t.who,n:t.n,o:t.o,p:t.p,v:t.v,low:t.low,notes:t.notes.map(a=>({s:a.s,l:a.l,len:a.len}))}))},
+    loop(v){if(v!==undefined)loop=cl(v|0,0,LONG);return loop},carry,time,
     knows(v){if(v!==undefined)knows=!!v;return knows},picked:()=>sel?[tunes.indexOf(sel.t),sel.t.notes.indexOf(sel.a)]:null,
     draw(dt){if(sel&&now-sel.late>6&&!Object.values(F).some(f=>f.e))sel=null;
       if(L){L.y=mix(L.y,L.to,1-Math.exp(-dt*30));const fy=(sky-34-L.y)/(sky-48-top())*7;if(L.f){L.pts.push({p:pos,l:cl(fy,-.3,7.3)});const h=Math.floor(pos*2);if(h!==half){half=h;const l=lev(L.y);if(!L.cur||l!==L.cur.l||h/2-L.cur.s>=4)note(l)}}
@@ -341,11 +341,11 @@ cv.addEventListener('pointerdown',e=>{e.preventDefault();if(still)return;const[x
 cv.addEventListener('pointermove',e=>{const f=F[e.pointerId];if(!f)return;const[x,y]=spot(e);f.far+=Math.hypot(x-f.x,y-f.y);f.x=x;f.y=y;if(f.on==='speed')speed(x);else if(f.on==='take')T.move(f)});
 const lift=e=>{const f=F[e.pointerId];if(!f)return;if(e.type==='pointercancel')f.w=null;delete F[e.pointerId];if(f.on==='take')T.up(f);save()};
 cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
-// ---- keep it: the tunes stay on this device, under a key of their own. BEFORE: where tunes made before the shared loop were kept. They are read once
-// and carried over; that copy is never written to, so it's still there if the page ever has to go back
-const save=()=>{try{localStorage.setItem(KEEP,JSON.stringify({loop:T.loop(),held:T.held(),bpm,who,comet:T.data(),knows:T.knows()}))}catch(e){}};
-const recall=()=>{try{let d=JSON.parse(localStorage.getItem(KEEP)||'null');if(!d){d=BEFORE&&JSON.parse(localStorage.getItem(BEFORE)||'null');if(d)d={...d,...T.carry(d.comet)}}if(!d)return;
-  if(d.bpm>=50&&d.bpm<=170)bpm=d.bpm;if(d.who>=0&&d.who<8)who=d.who|0;if(d.comet){T.loop(d.loop||0,d.held||0);T.data(d.comet)}T.knows(d.knows)}catch(e){}};
+// ---- keep it: the tunes stay on this device, under a key of their own. BEFORE: where tunes made before the shared loop were kept. They are read once,
+// made snug and carried over; that copy is never written to, so it's still there if the page ever has to go back
+const save=()=>{try{localStorage.setItem(KEEP,JSON.stringify({loop:T.loop(),bpm,who,comet:T.data(),knows:T.knows()}))}catch(e){}};
+const recall=()=>{try{let d=JSON.parse(localStorage.getItem(KEEP)||'null');if(!d){d=BEFORE&&JSON.parse(localStorage.getItem(BEFORE)||'null');if(d)d={...d,loop:0,comet:T.carry(d.comet)}}if(!d)return;
+  if(d.bpm>=50&&d.bpm<=170)bpm=d.bpm;if(d.who>=0&&d.who<8)who=d.who|0;if(d.comet){T.loop(d.loop||0);T.data(d.comet)}T.knows(d.knows)}catch(e){}};
 // let go of everything, keep what was flown
 const rest=()=>{T.rest();for(const k in F)delete F[k];save()};
 const freeze=on=>{if(on&&!still){rest();still=performance.now();queue.length=0;paint()}else if(!on&&still){lost+=(performance.now()-still)/1000;still=0;last=now=secs();nextAt=now+.05;next=Math.ceil(pos)}};

@@ -15,12 +15,12 @@ const storm=C=>({...C,make(w,h,s){
     // a key going down is a strike (strike.js). It drops out of the cloud over that key, leaning towards the light. Echo strikes again, smaller each time
     const top0=(i)=>{const [x]=tip(m,i);return x+Math.max(-.42*G0,Math.min(.42*G0,(sun.x-x)*.4))};
     s.keys.forEach((k,i)=>{if(k.held&&!m.live[i]){const seed=Math.floor(t*97)%997+i*13,soft=t-m.last<.4;if(!soft)m.last=t;m.live[i]={t0:t,seed};m.push=Math.min(1,(m.push||0)+.2);   // however fast the keys are hit, the sky lights up at most two or three times a second
-      m.shot.push({i,t0:t,seed,a:1,l:soft?.3:1,x0:top0(i)});for(let e=1;ec>.05&&e<4;e++)m.shot.push({i,t0:t+e*.34,seed:seed+e*7,a:ec*.7**e*.7,l:ec*.25*.6**e,x0:top0(i)})}else if(!k.held)m.live[i]=null});m.shot=m.shot.filter(b=>t-b.t0<STRIKE.LIFE).slice(-14);
+      const p=STRIKE.p;m.shot.push({i,t0:t,seed,p,a:1,l:(soft?.3:1)*(.5+.5*p)*(1-.65*STRIKE.fine(p)),x0:top0(i)});for(let e=1;ec>.05&&e<4;e++)m.shot.push({i,t0:t+e*.34,seed:seed+e*7,p,a:ec*.7**e*.7,l:ec*.25*.6**e,x0:top0(i)})}else if(!k.held)m.live[i]=null});for(const b of m.shot)if(b.a===1&&t-b.t0<.09&&STRIKE.p>b.p)b.p=STRIKE.p;m.shot=m.shot.filter(b=>t-b.t0<STRIKE.LIFE).slice(-14);   // keys that land together strike together, all as strong as the last one down
     // the more you play, the harder it blows: slow and brooding at rest, and it takes a few seconds to whip up and longer to calm down
     if(!m.on||m.odd){const dt=Math.max(0,Math.min(.2,t-m.at));m.at=t;m.push=(m.push||0)*Math.exp(-dt/2);m.churn+=(m.push-m.churn)*(1-Math.exp(-dt/(m.push>m.churn?.9:1.1)));CLOUDS.step(m.sky,dt,1+m.churn*5+wb*s.L*1.5,{rag:bz*s.L},!m.on)}
     const P=!m.on||m.odd||!m.P?m.P=s.lights.map(l=>[l.x,l.y,1/((l.main?rad*C.reach:rad*.36)**2),l.main?.98:.5]):m.P;
     // the strike lights the clouds from behind: far banks flare in flat steps shaped by their own lumps, near banks go black with a burning rim
-    const B=m.on&&!m.odd&&m.B?m.B:m.B=m.shot.map(b=>[b.x0,tip(m,b.i)[0],STRIKE.light(t-b.t0)*b.l,t-b.t0<.32?STRIKE.draw(null,{path:1,x0:b.x0,x1:tip(m,b.i)[0],y1:tip(m,b.i)[1],G:s.G,B:s.B,t:t-b.t0,seed:b.seed,a:b.a,sc:s.sc,C:C.strike}):null]).filter(b=>b[2]>.02).sort((a,b)=>b[2]-a[2]).slice(0,3),LW=1/(w*(s.two?.55:.36));
+    const B=m.on&&!m.odd&&m.B?m.B:m.B=m.shot.map(b=>[b.x0,tip(m,b.i)[0],STRIKE.light(t-b.t0)*b.l,t-b.t0<.32?STRIKE.draw(null,{path:1,x0:b.x0,x1:tip(m,b.i)[0],y1:tip(m,b.i)[1],G:s.G,B:s.B,t:t-b.t0,seed:b.seed,a:b.a,p:b.p,sc:s.sc,C:C.strike}):null]).filter(b=>b[2]>.02).sort((a,b)=>b[2]-a[2]).slice(0,3),LW=1/(w*(s.two?.55:.36));
     const d=m.im.data,first=!m.on;m.on=true;m.odd^=1;const np=P.length,nb=B.length,{banks,mw,H}=m.sky,h0=H|0,FR=[4,3,2,1,0].map(i=>banks[i]),R=m.R;
     for(let y=first?0:m.odd;y<F;y+=first?1:2){const tear=rd>.03&&s.L>.04&&rn(y>>2,t*16|0)<rd*.16?Math.round((rn(y>>2,t*16+3|0)-.5)*18*rd):0,yy=y<h0?y:h0-1,row=yy*mw;
       const haze=C.haze*Math.pow(Math.min(1,y/G),2.4);
@@ -58,13 +58,13 @@ const storm=C=>({...C,make(w,h,s){
     q.fillStyle=C.back;q.fillRect(0,g0,w,1);q.fillStyle=C.key[0];q.fillRect(0,bot,w,h-bot)},
   // the strike goes on the layer that glows
   over(q,s,m){const t=s.t,G=s.G;q.save();q.beginPath();q.rect(0,0,9999,s.B);q.clip();
-    s.keys.forEach((k,i)=>{const b=m.live[i];if(b&&t-b.t0>.4){const [x1,y1]=tip(m,i);STRIKE.held(q,{x1,y1,t:t-b.t0-.4,seed:b.seed,sc:s.sc,C:C.strike})}});
-    for(const b of m.shot){const [x1,y1]=tip(m,b.i);STRIKE.draw(q,{x0:b.x0,x1,y1,G,B:s.B,t:t-b.t0,seed:b.seed,a:b.a,sc:s.sc,C:C.strike})}
+    s.keys.forEach((k,i)=>{const b=m.live[i];if(b&&t-b.t0>.4){const [x1,y1]=tip(m,i);STRIKE.held(q,{x1,y1,t:t-b.t0-.4,seed:b.seed,sc:s.sc*(.5+.5*STRIKE.p),C:C.strike})}});
+    for(const b of m.shot){const [x1,y1]=tip(m,b.i);STRIKE.draw(q,{x0:b.x0,x1,y1,G,B:s.B,t:t-b.t0,seed:b.seed,a:b.a,p:b.p,sc:s.sc,C:C.strike})}
     // every light lies on the wet floor as a broken column
-    s.lights.forEach((l,i)=>{const c=i?C.moons[(i-1)%2]:C.sun,W=(i?4:10)*s.sc;q.fillStyle=c;for(let y=Math.round(G)+2;y<s.B-1;y++){const k=(y-G)/(s.B-G),a=(i?.4:.75)*(1-k*.6);if(rn(y,Math.floor(t*7)+i)<.3)continue;const ww=W*(.35+rn(y,Math.floor(t*7)+i+3)*.9);q.globalAlpha=a;q.fillRect(Math.round(l.x-ww+Math.sin(y*1.9+t*3)*2),y,Math.round(ww*2),1)}});
+    s.lights.forEach((l,i)=>{const c=i?l.c:C.sun,W=(i?4:10)*s.sc;q.fillStyle=c;for(let y=Math.round(G)+2;y<s.B-1;y++){const k=(y-G)/(s.B-G),a=(i?.4:.75)*(1-k*.6);if(rn(y,Math.floor(t*7)+i)<.3)continue;const ww=W*(.35+rn(y,Math.floor(t*7)+i+3)*.9);q.globalAlpha=a;q.fillRect(Math.round(l.x-ww+Math.sin(y*1.9+t*3)*2),y,Math.round(ww*2),1)}});
     {const l=s.lights[0];STRIKE.knot(q,{x:l.x,y:l.y,t,sc:s.sc,L:s.L,big:bgOf(s),C:C.strike})}
     q.restore()}});
-const LOOK={grain:4,sun:'#ff7a34',moons:['#ffb060','#3fc4b4'],lit:'#ff8a3c',spark:'#ffbe86',key:['#0d0f18','#4d7f86'],tint:'#1f5a5c',haze:.27,reach:.62,
+const LOOK={grain:4,sun:'#ff7a34',moons:['#ffb060','#3fc4b4','#ff4668','#a9b4ff'],lit:'#ff8a3c',spark:'#ffbe86',key:['#0d0f18','#4d7f86'],tint:'#1f5a5c',haze:.27,reach:.62,
   cool:[[0,'#0b0a12'],[.1,'#131a26'],[.24,'#12303c'],[.42,'#1b5b61'],[.6,'#379a94'],[.8,'#a4dccb'],[1,'#fff6e6']],hot:[[0,'#1a0c10'],[.12,'#40141a'],[.28,'#8a2614'],[.45,'#dc480f'],[.62,'#ff7a2c'],[.8,'#ffb878'],[1,'#fff4de']],hot2:[[0,'#0c1016'],[.12,'#0f2c34'],[.28,'#11575c'],[.45,'#1a908c'],[.62,'#46c6b6'],[.8,'#b0ead0'],[1,'#fff2dc']],
   rain:'#7fd0c6',rainHot:'#ffb27c',back:'#0f2a32',black:'#05060b',fog:'50,150,146',strike:{core:'#fffaf0',mid:'#ff9a48',hug:'#e2500f',water:'#6fd6ca',deep:'#2b979a',back:'#1a636a'}};
 return [storm({...LOOK,name:'Storm',teal:true,reach:.92})]})();

@@ -171,6 +171,7 @@ const LOOK = (() => {
   const draw = S => { const { now, t } = S; clock = t; px.fill(0); gg.globalCompositeOperation = 'source-over'; gg.clearRect(0, 0, glow.width, glow.height); gg.globalCompositeOperation = 'lighter'; gg.lineCap = gg.lineJoin = 'round'; veil = 1;
     { let n = 0; for (const q of S.parts) for (const h of q.ec || []) if (now - h.t < 600) n++; crowd += (1 / (1 + .07 * Math.max(0, n - 3)) - crowd) * .1; }
     weather(now); w8.set(live); luna(S, now); ground(S, now); for (const q of S.parts) eclipse(q, now); wg.putImageData(wi, 0, 0); eg.globalAlpha = 1; eg.drawImage(wc, 0, 0); answer(now); clear_(S); front(); warm(S, now); pieces(S, now);
+    if (S.hint) { const h = S.hint, e = h.p[h.p.length - 1]; wire(h.p, HOT, .5 * h.a, 2); beam(h.p, 5 * U, LAMP, .3 * h.a); if (h.tip) halo(e[0], e[1], 22 * U, LAMP, .35); }
     if (S.cur) { wire(S.cur, HOT, .9, 2); beam(S.cur, 5 * U, LAMP, .4); const e = S.cur[S.cur.length - 1]; halo(e[0], e[1], 26 * U, LAMP, .4); }
     veil = 1 - .6 * (S.rise ? Math.min(1, 2 * Math.sin(cl(S.rise.t / 1700) * Math.PI)) : 0); origin(S, t); sink = true; for (const m of S.marbles) if (m.y < dunes[SEA].y[cl(m.x | 0, 0, W - 1)] + 2 * S.R) marble(m, t, S.R); sink = false; veil = 1;
     if (S.rise) FOUND.arrive(S.rise); for (const l of S.shelf) FOUND.sit(S, l, now); if (S.sweep) mist(S.sweep.y, S.sweep.a, now / 1000); if (S.hand) glove(S.hand); pg.putImageData(img, 0, 0);
