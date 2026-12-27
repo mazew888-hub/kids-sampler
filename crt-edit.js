@@ -53,13 +53,23 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){DOWN.clear
 // shaping (crt-shape.js): it can take a finger over before it drags, or hand one back when a buddy comes loose
 const MODE_GUM=()=>window.RECORD_SHAPE==='gum';
 C.H.take=()=>{const a=A;if(a&&(a.k==='edge'||a.moved))return false;if(a)clearTimeout(a.hold);A=null;return true};
+// HOLD STILL TO PICK HIM UP (Asher, 27 Dec: "Hold"). No words: from the first moment he starts to float up off the rainbow, his shadow stays behind and the
+// bin peeks out, so a press that lasts shows what it is about to do. Move early and it's a stretch. Once he's off, he's on your finger: carry him to the bin,
+// throw him, or let go without moving and it is still today's heart.
+const RISE=.62;
+function riseUp(a){a.hold=setTimeout(()=>{if(A!==a||a.moved)return;AWAY.add(a.i);syncAway();
+    a.rise=C.addFx(99,(k,t)=>{if(A!==a||a.off)return '';const u=Math.min(1,(t-a.t0-.14)/(RISE-.14)),e=u*u*(3-2*u),[x,y]=L().slots[a.i],b=L().bud,sh=Math.sin(t*46)*1.1*u;
+      return binSVG(.55*Math.max(0,u-.35)/.65,.2)+`<ellipse cx="${x.toFixed(1)}" cy="${(y+b*.46).toFixed(1)}" rx="${(b*(.44-.12*e)).toFixed(1)}" ry="${(b*.08).toFixed(1)}" fill="#000" opacity="${(.55*u).toFixed(2)}"/><g transform="translate(${(x+sh).toFixed(1)} ${(y-b*.42*e).toFixed(1)}) scale(${(1+.18*e).toFixed(3)} ${(1+.18*e+.06*Math.sin(Math.PI*u)).toFixed(3)})">${C.budOf(a.i,b,'big','o')}</g>`});
+    a.hold=setTimeout(()=>{if(A!==a||a.moved)return;riseOff(a,true);a.moved=true;a.off=true;a.ox=a.x;a.oy=a.y;startDrag();const [x,y]=L().slots[a.i];C.sparks(x,y,COLORS[colOf(a.i)][0]);C.shock(x,y,.35,1400,a.i)},(RISE-.14)*1000)},140)}
+function riseOff(a,keep){if(a.rise){a.rise.dur=1e-4;a.rise=null;if(!keep){AWAY.delete(a.i);syncAway()}}}
 C.H.carry=(i,p,id)=>{A={k:'bud',i,x0:p.x,y0:p.y,x:p.x,y:p.y,t0:now(),moved:true,id};startDrag()};
 C.H.down=(p,e)=>{
   if(!S.take&&!S.pads.length)return false;
   const lifted=C.liftOn&&C.liftOn();
   // buddy on the shelf (tapping a buddy while a row is lifted plays it AND lets the row go)
-  for(let i=0;i<Math.min(8,S.pads.length);i++){const [sx,sy]=L().slots[i];if(C.near(p,sx,sy,L().bud*.6)){if(lifted)C.letGo();A={k:'bud',i,x0:p.x,y0:p.y,x:p.x,y:p.y,t0:now(),moved:false,id:e.pointerId};
-      A.hold=setTimeout(()=>{if(A&&A.k==='bud'&&!A.moved)favourite(A.i),A=null},650);
+  const up_=lifted&&MODE_GUM()?C.liftExtent():null;   // a lifted row hangs down over their heads: up there the finger means the row, not a buddy
+  for(let i=0;i<Math.min(8,S.pads.length);i++){const [sx,sy]=L().slots[i];if(up_&&p.y<up_.y1&&p.x>up_.x0&&p.x<up_.x1&&p.y<sy-L().bud*.2)continue;if(C.near(p,sx,sy,L().bud*.6)){if(lifted)C.letGo();A={k:'bud',i,x0:p.x,y0:p.y,x:p.x,y:p.y,t0:now(),moved:false,id:e.pointerId};
+      if(MODE_GUM())riseUp(A);else A.hold=setTimeout(()=>{if(A&&A.k==='bud'&&!A.moved)favourite(A.i),A=null},650);
       C.M.hop=q12(now());return true}}
   if(!S.take)return false;
   // with a row lifted, touches on it are read through the lifted picture; anywhere else lets it go
@@ -79,12 +89,12 @@ C.H.down=(p,e)=>{
   return lifted};
 C.root.addEventListener('pointermove',e=>{if(!A||e.pointerId!==A.id)return;const p=C.pt(e);
   if(A.k==='edge'){slideEdge(p);return}
-  if(A.k==='bud'){A.x=p.x;A.y=p.y;(A.hist=A.hist||[]).push([now(),p.x,p.y]);if(A.hist.length>8)A.hist.shift();if(!A.moved&&Math.hypot(p.x-A.x0,p.y-A.y0)>10){clearTimeout(A.hold);const a=A;if(window.CRTSHAPE&&MODE_GUM()){A=null;CRTSHAPE.pull(a.i,p,a.id,a.x0,a.y0);return}A.moved=true;startDrag()}if(A.moved)C.loop()}});
+  if(A.k==='bud'){A.x=p.x;A.y=p.y;(A.hist=A.hist||[]).push([now(),p.x,p.y]);if(A.hist.length>8)A.hist.shift();if(!A.moved&&Math.hypot(p.x-A.x0,p.y-A.y0)>(MODE_GUM()?12:10)){clearTimeout(A.hold);riseOff(A);const a=A;if(window.CRTSHAPE&&MODE_GUM()){A=null;CRTSHAPE.pull(a.i,p,a.id,a.x0,a.y0);return}A.moved=true;startDrag()}if(A.moved)C.loop()}});
 const up=e=>{if(!A||e.pointerId!==A.id)return;const a=A;A=null;
   // the row stays lifted after an edit, so you can lift your finger and touch again; tap empty space or a buddy to let it go
   if(a.k==='edge'){rebuild();renderAll();save();C.draw();if(C.liftOn&&C.liftOn())window.__editI=a.i;else C.editPulse&&C.editPulse(a.i);return}   // 17 Dec beat 12: no replay here; the edited buddy gets its burst when the rainbow drops (or now, if nothing is lifted)
   if(a.k==='tap'){const sp=snapPart(a.t);if(sp){snap();if(LIFT){if(LIFT.fx)LIFT.fx.dur=1e-4;LIFT=null}const at=S.pads.filter(q=>q.e<=sp[0]+1e-6).length;S.pads.splice(at,0,newPad(sp[0],sp[1],S.pads.length));clampSel();rebuild();hit(at);renderAll();save();const mv=[];for(let j=at+1;j<Math.min(8,S.pads.length);j++)mv.push([j,j-1]);C.draw();   /* SPEED: the new part sounds the moment it exists, before the redraw + save */C.react('laugh',900);{const q=C.bulgePt(a.x0,a.r.y);C.sparks(q[0],q[1],COLORS[colOf(at)][0])}if(at<8)C.rideNew(at,mv)}return}
-  if(a.k==='bud'){clearTimeout(a.hold);if(!a.moved){C.poke(a.i);return}endDrag(a)}};
+  if(a.k==='bud'){clearTimeout(a.hold);riseOff(a);if(a.off&&Math.hypot(a.x-a.ox,a.y-a.oy)<14*(L().k||1)){clearDrag();C.addFx(.2,k=>binSVG(1-k));AWAY.delete(a.i);syncAway();favourite(a.i);return}if(!a.moved){C.poke(a.i);return}endDrag(a)}};
 C.dbg=()=>A;C.root.addEventListener('pointerup',up);C.root.addEventListener('pointercancel',up);
 // ---------- the part you're editing: an ARCADE TARGET LOCK (rule: keep the function, restyle it as arcade light; no phone-app UI) ----------
 // the part you touch lights up on the screen and grows a little; blinking corner brackets snap in around it (locked on);

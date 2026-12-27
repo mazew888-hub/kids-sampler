@@ -1,7 +1,8 @@
 // Echo Pop: shaping a buddy's sound ON Record, where he stands (Asher, 27 Dec: "Having a whole nother area is just overcomplicating it").
 // THREE SAMPLES, nothing picked. Off unless window.RECORD_SHAPE is set:
 //   'fresh'  the newest buddy lands big and stays big until you do something else: pull him while he's big
-//   'gum'    pull any buddy, any time: his feet stick and he stretches; pull past his limit and he comes loose, and it's today's drag (bin, throw)
+//   'gum'    ASHER'S PICK, 27 Dec: pull any buddy, any time. His feet stick and he stretches until the finger lifts; past his limit he resists and holds.
+//            To move or bin him: hold still, he rises and lifts off, then carry him (crt-edit.js, riseUp)
 //   'pinch'  two fingers on any buddy; one finger does exactly what it does today
 // Up = higher, down = lower, out = longer, in = shorter, through himself (pinch: a half turn) = backwards, a flick = wobbly.
 // The sound is bent by toys/bend-core.js and kept by tuneSound(), so every mode plays it.
@@ -40,8 +41,8 @@ function paint(t){const e=E;if(!e)return '';if(C.M.mode!=='rest'||e.i>=S.pads.le
   for(const q of ['w','h']){if(e.held&&e.held.moved)e.d[q]=T[q],e.v[q]=0;else{e.v[q]+=((T[q]-e.d[q])*620-e.v[q]*20)*dt;e.d[q]=clamp(e.d[q]+e.v[q]*dt,.3,2.6)}}
   e.v.z+=((e.zT-e.z)*700-e.v.z*30)*dt;e.z+=e.v.z*dt;if(!e.held)e.dx*=Math.exp(-dt*16);
   if(e.out&&t-e.outT>.42){setTimeout(()=>{if(E===e)finish(true)});}
-  const l=L(),u=l.bud*.8*e.z,[x0,y0]=l.slots[e.i],half=u*e.d.w/2+8,x=clamp(x0+e.dx,half,Math.max(half,l.W-half)),y=y0+l.bud*.4,sing=t-e.beat<.2||t<(e.singT||0);e.x=x;e.y=y;e.half=half;e.top=y-u*e.d.h;
-  const s=e.s,[e0,m0]=C.faceKeys(e.i),f=e.held&&e.held.moved?(s.back?['spiral','wobble']:s.h>1.25?['big','o']:s.h<.8?['half','o']:s.w>1.3?['squeeze','o']:s.w<.75?['round','o']:['big','laugh']):sing?['big','laugh']:[e0,m0];
+  const l=L(),u=l.bud*.8*e.z,[x0,y0]=l.slots[e.i],half=u*e.d.w/2+8,x=(e.strain||0)*1.6*Math.sin(t*70)+clamp(x0+e.dx,half,Math.max(half,l.W-half)),y=y0+l.bud*.4,sing=t-e.beat<.2||t<(e.singT||0);e.x=x;e.y=y;e.half=half;e.top=y-u*e.d.h;
+  const s=e.s,[e0,m0]=C.faceKeys(e.i),f=e.held&&e.held.moved?(e.strain>.35?['squeeze','O']:s.back?['spiral','wobble']:s.h>1.25?['big','o']:s.h<.8?['half','o']:s.w>1.3?['squeeze','o']:s.w<.75?['round','o']:['big','laugh']):sing?['big','laugh']:[e0,m0];
   return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(l.bud/200*e.z).toFixed(4)})">${shapeSVG(colOf(e.i),{w:e.d.w,h:e.d.h,back:s.back},f[0],f[1],s.wob?7*Math.sin(t*34):0,true)}</g>`}
 const word=s=>s.back?'BACKWARDS!':[s.h>1.04?'HIGH':s.h<.96?'LOW':'',s.w>1.04?'LONG':s.w<.96?'SHORT':''].filter(Boolean).join(' + ')||'JUST YOU!';
 let said='';const tell=w=>{if(w!==said){said=w;C.bubble(w)}};
@@ -53,12 +54,13 @@ function begin(e){e.held.moved=true;said='';C.react('looking',60000);C.SFX.pop()
 function pull1(p){const e=E,h=e.held,u=unit(),dx=p.x-h.x,dy=p.y-h.y;
   if(!h.side){const off=(h.x-e.x)/(e.half*2||1);h.side=Math.abs(off)>.2?Math.sign(off):Math.abs(dx)>4?Math.sign(dx):0}
   const w=h.s0.w+(h.side||0)*dx/u,H_=h.s0.h-dy/u;
-  if(!e.fresh&&(Math.abs(w)>3||H_>2.5||H_<-.5)){const i=e.i;E.held=null;finish(true);C.bubble('');C.SFX.pop();C.H.carry(i,p,h.ids[0]);return}       // past his limit: he comes loose, sound untouched
+  // a stretch stays a stretch until the finger lifts (Asher, 27 Dec). Past his limit he only pushes back: no snap, no change of mode
+  e.strain=clamp(Math.max(Math.abs(w)-2.2,H_-1.75,.5-H_)/.5,0,1);
   e.s.back=w<0?!h.s0.back:h.s0.back;e.s.w=near1(Math.abs(w),.4,2.2);e.s.h=near1(H_,.5,1.75);e.dx=h.side*(w-h.s0.w)/2*u;tell(word(e.s))}
 function pull2(){const e=E,h=e.held,[a,b]=h.ids.map(id=>P.get(id));if(!a||!b)return;const u=unit(),X=Math.abs(a.x-b.x),Y=Math.abs(a.y-b.y),an=Math.atan2(b.y-a.y,b.x-a.x);let turn=an-h.an;while(turn>Math.PI)turn-=2*Math.PI;while(turn<-Math.PI)turn+=2*Math.PI;h.turn+=turn;h.an=an;
   if(Math.abs(h.turn)>2){h.turn=0;h.flip=!h.flip;h.X=X;h.Y=Y;h.s0={...h.s0,w:e.s.w,h:e.s.h};C.SFX.hop()}
   if(Math.abs(h.turn)<.6||h.flip){e.s.w=near1(h.s0.w+(X-h.X)/u,.4,2.2);e.s.h=near1(h.s0.h+(Y-h.Y)/u,.5,1.75)}e.s.back=h.flip?!h.s0.back:h.s0.back;tell(word(e.s))}
-function letGo(ts){const e=E,h=e.held;e.held=null;liveOff();
+function letGo(ts){const e=E,h=e.held;e.held=null;e.strain=0;liveOff();
   if(!h.moved){hit(e.i);e.singT=now()+.35;e.v.h=6;return}
   const a=h.hist[0],z=h.hist[h.hist.length-1],v=a&&z&&z[0]>a[0]&&ts-z[0]<60?Math.hypot(z[1]-a[1],z[2]-a[2])/((z[0]-a[0])/1000)/(L().bud/52):0;
   if(v>900)e.s.wob=clamp(v/2200,.5,1);e.s.w=clamp(e.s.w,.4,2.2);e.s.h=clamp(e.s.h,.5,1.75);
