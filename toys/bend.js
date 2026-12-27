@@ -1,18 +1,21 @@
-// Bend a buddy. PROPOSED sample, not in the app. One verb: pull him. Up = higher, down = lower, out = longer, in = shorter, through himself = backwards, a flick = wobbly.
+// Tuning: bend a buddy. Opened from the menu, or straight out of Record (tuneFrom, called by crt.js). What you pull is saved with the buddy, so every mode plays it that way. One verb: pull him. Up = higher, down = lower, out = longer, in = shorter, through himself = backwards, a flick = wobbly.
 // The recording throws its sounds down Record's rainbow on the beat. A buddy nobody touches sings and rolls on to his shelf; one you grab stays until you leave him alone.
 {
+const { Slices, flipped, bake, bendOf, plain, GH } = BEND;
 const cv = document.getElementById('c'), g = cv.getContext('2d'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COL = ART.BUD.map(b => b[0]), INK = ART.INK, BT = 60 / 112;                                             // one beat, seconds
 const PATS = [[0], [0, 4, 8, 11, 12], [2, 6, 10, 14], [3, 7], [14], [2, 6, 10, 13, 14], [5, 13], [15]];           // where each buddy sings in the loop, 16 half-beats
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = k => k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2, rgba = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
+let from = null, camT = 0, landed = false;                                                                         // from: where Record's rainbow is, when we roll in from there
 let W, H, k, P, bg, YS, S1, S2, R1, MIC, XL, XR, path = [], len = 0, dStage, dSlot = [], dRow = [], slots = [];
 let ctx = null, bus, band, solo, mode = 'start', T0 = 0, buds = [], queue = [], flights = [], cur = -1, leave = 0, held = null, kept = false, touched = false, everPulled = false, done = false, rec = null, note = '', noteT = -9, rings = [], live = null, step = 0, playing = [], hopT = -9, micFace = 'tapme', throwT = 0, seatT = 0;
 const now = () => ctx ? ctx.currentTime : performance.now() / 1000, beat = t => (t - T0) / BT, atBeat = b => T0 + b * BT;
 
 // ---------- pictures: the app's own faces, mic and TV, as images ----------
 const PIC = {}, pic = (key, inner, box = '-100 -100 200 200', s = 400) => { if (!PIC[key]) { const i = new Image(), [, , w, h] = box.split(' ').map(Number); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s * h / w}" viewBox="${box}">${inner}</svg>`); PIC[key] = i; } return PIC[key].complete && PIC[key].naturalWidth ? PIC[key] : null; };
-const TONGUE = ART.MO.tongue.replace('-6z" fill="#F6D3A1"', '-6z" fill="' + COL[2] + '"');                       // a tongue is the buddy's own colour (decided 23 Dec); the app's art still has it cream
-const face = (e, m) => pic(e + '|' + m, ART.EY[e] + (m === 'tongue' ? TONGUE : ART.MO[m]));
+// an open mouth is one solid shape, no inside and no tongue (Asher, 24 Dec), and big eyes push it down a little so the two never touch
+const mouth = m => m === 'tongue' ? `<path d="M-16 29 q16 7 32 0 q-1 20 -16 20 q-15 0 -16 -20z" fill="${INK}"/>` : ART.MO[m].replace(/<path[^>]*fill="#1E1D20"\/>/g, '');
+const face = (e, m) => pic(e + '|' + m, ART.EY[e] + (e === 'big' && m === 'laugh' ? `<g transform="translate(0 9)">${mouth(m)}</g>` : mouth(m)));
 const micPic = f => pic('mic' + f, `<g fill="#1D1C20" stroke="#F3C48A" stroke-width="7" stroke-linejoin="round"><circle r="88"/><g transform="rotate(6)"><path d="${ART.HANDLE}"/><rect x="-44" y="76" width="88" height="22" rx="11"/></g></g>${ART.MIC[f].split('#1E1D20').join('#1D1C20')}`, '-150 -120 300 390', 600);
 const tvPic = () => pic('tv', ART.TV, '-18 -20 38 38', 120);
 for (const [, e, m] of ART.BUD) face(e, m); for (const [e, m] of [['arcs', 'laugh'], ['spiral', 'wobble'], ['big', 'o'], ['half', 'o'], ['squeeze', 'o'], ['round', 'tiny'], ['big', 'eek']]) face(e, m); for (const f in ART.MIC) micPic(f); tvPic();
@@ -21,18 +24,24 @@ for (const [, e, m] of ART.BUD) face(e, m); for (const [e, m] of [['arcs', 'laug
 const at = d => { d = clamp(d, 0, len - .01); let a = 0, b = path.length - 1; while (b - a > 1) { const m = (a + b) >> 1; path[m].d <= d ? a = m : b = m; } const p = path[a], q = path[b], f = (d - p.d) / (q.d - p.d || 1); return { x: p.x + (q.x - p.x) * f, y: p.y + (q.y - p.y) * f, nx: p.nx, ny: p.ny }; };
 const near = (x, y) => path.reduce((m, p) => (p.x - x) ** 2 + (p.y - y) ** 2 < (m.x - x) ** 2 + (m.y - y) ** 2 ? p : m).d;
 const build = () => {
-  P = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; k = Math.min(W / 390, H / 720); cv.width = W * P; cv.height = H * P;
+  W = innerWidth; P = Math.min(from && W > 600 ? 1.5 : 2, devicePixelRatio || 1); H = innerHeight; k = Math.min(W / 390, H / 720); cv.width = W * P; cv.height = H * P;
   XL = 32 * k; XR = W - 32 * k; YS = .545 * H; S1 = .71 * H; S2 = .855 * H; R1 = .62 * H; MIC = { x: 84 * k, y: .27 * H, s: .52 * k };
   const R = 32 * k, X0 = MIC.x - 14 * k; path = []; len = 0; let x = X0, y = MIC.y + 90 * k * .52, dx = 0, dy = 1;
   const add = (nx, ny, tx, ty) => { const l = path.length ? Math.hypot(nx - x, ny - y) : 0; len += l; path.push({ x: nx, y: ny, d: len, nx: ty, ny: -tx }); x = nx; y = ny; };
   const line = (tx, ty) => { const n = Math.max(1, Math.ceil(Math.hypot(tx - x, ty - y) / 6)), sx = x, sy = y; for (let i = 1; i <= n; i++) add(sx + (tx - sx) * i / n, sy + (ty - sy) * i / n, dx, dy); };
   const turn = s => { const a0 = Math.atan2(dy, dx), ox = x - Math.sin(a0) * R * s, oy = y + Math.cos(a0) * R * s, b0 = Math.atan2(y - oy, x - ox); for (let i = 1; i <= 14; i++) { const a = b0 + s * Math.PI / 2 * i / 14; add(ox + Math.cos(a) * R, oy + Math.sin(a) * R, -s * Math.sin(a), s * Math.cos(a)); } const a1 = a0 + s * Math.PI / 2; dx = Math.round(Math.cos(a1)); dy = Math.round(Math.sin(a1)); };
-  add(x, y, 0, 1); line(x, R1 - R); turn(-1); line(XR - R, R1); turn(1); line(XR, H + YS - R); turn(1); line(XL + R, H + YS); turn(-1); line(XL, H + S1 - R); turn(-1); line(XR - R, H + S1); turn(1); line(XR, H + S2 - R); turn(1); line(-60, H + S2);
+  if (from) {                                                                                                        // Record hangs up and to the right: its rainbow runs off its left edge and in at our right edge
+    const TY = H + .06 * H, ox = W, oy = TY - from.yR, q = from.pts.filter((p, i) => p[0] > 0 && i % 5 === 0); from.x = ox; from.y = oy;
+    if (q.length) { x = q[0][0] + ox; y = q[0][1] + oy; q.forEach((p, i) => { const a = q[Math.max(0, i - 1)], z = q[Math.min(q.length - 1, i + 1)], l = Math.hypot(z[0] - a[0], z[1] - a[1]) || 1; add(p[0] + ox, p[1] + oy, (z[0] - a[0]) / l, (z[1] - a[1]) / l); }); } else { x = W + 90 * k; y = TY; }
+    dx = -1; dy = 0; line(XR + R, TY); turn(-1); }
+  else { add(x, y, 0, 1); line(x, R1 - R); turn(-1); line(XR - R, R1); turn(1); }
+  line(XR, H + YS - R); turn(1); line(XL + R, H + YS); turn(-1); line(XL, H + S1 - R); turn(-1); line(XR - R, H + S1); turn(1); line(XR, H + S2 - R); turn(1); line(-60, H + S2);
   dStage = near(W / 2, H + YS); slots = Array.from({ length: 8 }, (_, i) => ({ x: W / 2 + (i % 4 - 1.5) * Math.min(66 * k, (W - 110 * k) / 4), y: H + (i < 4 ? S1 : S2) - 16 * k })); dSlot = slots.map(s => near(s.x, s.y + 16 * k));
-  bg = document.createElement('canvas'); bg.width = W * P; bg.height = 2 * H * P; const b = bg.getContext('2d'); b.scale(P, P); b.lineJoin = 'round';
-  const lane = o => { b.beginPath(); path.forEach((p, i) => b[i ? 'lineTo' : 'moveTo'](p.x + p.nx * o, p.y + p.ny * o)); };
+  bg = document.createElement('canvas'); const over = from ? 80 * k : 0; bg.width = (W + over) * P; bg.height = (from ? 1 : 2) * H * P; const b = bg.getContext('2d'); b.scale(P, P); if (from) b.translate(0, -H); const seen = path.filter(p => p.x < W + 160 * k && (!from || p.y > H)); b.lineJoin = 'round';
+  const lane = o => { b.beginPath(); seen.forEach((p, i) => b[i ? 'lineTo' : 'moveTo'](p.x + p.nx * o, p.y + p.ny * o)); };
   for (const glow of [1, 0]) ART.LANES.forEach((c, i) => { lane((1 - i) * 10 * k); b.strokeStyle = c; b.lineWidth = 10 * k + .4; b.shadowColor = c; b.shadowBlur = glow ? 16 * k * P : 0; b.globalAlpha = glow ? .8 : 1; b.stroke(); }); b.globalAlpha = 1; b.shadowBlur = 0;
-  for (const b of buds) b.spr = null; };
+  if (from) { const q = b.createLinearGradient(W, 0, W + over, 0); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(1, '#000'); b.globalCompositeOperation = 'destination-out'; b.fillStyle = q; b.fillRect(W, H, over + 1, H); b.globalCompositeOperation = 'source-over'; }   // melts into Record's own rainbow, so there is no seam
+  for (const b of buds) b.spr = null; for (const i of queue) if (buds[i]) buds[i].qd = Math.min(buds[i].qd, dWait()); };
 
 // ---------- one buddy, any shape. The app's box (same rim, fill and glow), rebuilt at the new size so the rim never gets fat or thin ----------
 const pinch = hh => clamp((hh / 80 - 1) * 9, 0, 9);
@@ -42,14 +51,13 @@ const buddy = (c, x, feet, size, col, sh, f, o = {}) => { const s = size / 200, 
   body(c, hw, hh, o.wob); c.fillStyle = '#1E1D20'; c.shadowColor = col; c.shadowBlur = 34 * s * P; c.fill(); c.shadowBlur = 0; c.lineWidth = 13;
   for (const [ox, cc, a] of [[Math.max(.9, size / 30) / s, 'rgb(246,48,15)', .5], [-Math.max(.9, size / 30) / s, 'rgb(59,79,138)', .35]]) { c.save(); c.translate(ox * .7, 0); c.globalAlpha = a; c.strokeStyle = cc; c.stroke(); c.restore(); }
   c.fillStyle = rgba(col, o.lit ? .5 : .32); c.fill(); c.strokeStyle = col; c.shadowColor = col; c.shadowBlur = 16 * s * P; c.stroke(); c.shadowBlur = 0;
-  const im = face(...f); if (im) { const fx = Math.min(sh.w ** (sh.w > 1 ? .4 : .75), (hw - 13 - pinch(hh)) / 58), fy = Math.min(sh.h ** .75, (hh - 11) / 60), up = o.up ?? (sh.h > 1.12 ? 1 : 0), lo = Math.min(4, hh - 15 - 56 * fy), dy = !o.act ? -6 : lo + (Math.min(lo, -(hh - 30) + 24 * fy) - lo) * up; c.scale(sh.back ? -1 : 1, 1); c.shadowColor = INK; c.shadowBlur = 5 * s * P; c.drawImage(im, (f[0] === 'cur' ? -121 : -112) * fx, dy - 112 * fy, 224 * fx, 224 * fy); }
+  const im = face(...f); if (im) { const fy = Math.min(sh.h ** .75, (hh - 11) / 60), fx = Math.min(sh.w ** (sh.w > 1 ? .4 : .75), (hw - 13 - pinch(hh)) / 58, fy * 1.06), up = o.up ?? (sh.h > 1.12 ? 1 : 0), lo = Math.min(4, hh - 15 - 56 * fy), dy = !o.act ? -6 : lo + (Math.min(lo, -(hh - 30) + 24 * fy) - lo) * up; c.scale(sh.back ? -1 : 1, 1); c.shadowColor = INK; c.shadowBlur = 5 * s * P; c.drawImage(im, (f[0] === 'cur' ? -121 : -112) * fx, dy - 112 * fy, 224 * fx, 224 * fy); }
   c.restore(); };
 
 // ---------- what a shape means for the sound ----------
-const bendOf = s => ({ semi: s.h > 1 ? Math.min(12, (s.h - 1) / .75 * 12) : Math.max(-12, (s.h - 1) / .5 * 12), len: clamp(s.w, .4, 2.2), back: s.back, wob: s.wob });
 const words = s => [s.h > 1.02 ? 'HIGH' : s.h < .98 ? 'LOW' : '', s.w > 1.02 ? 'LONG' : s.w < .98 ? 'SHORT' : ''].filter(Boolean).join(' + ') || (s.back ? '' : s.wob ? '' : 'JUST LIKE YOU MADE IT');
 const label = s => [words(s), s.back ? 'BACKWARDS' : '', s.wob ? 'WOBBLY' : ''].filter(Boolean).slice(-2).join(' + ');
-const faceOf = (b, t) => { const s = b.s; let f = [ART.BUD[b.look][1], ART.BUD[b.look][2]]; if (b.i === cur && touched) f = s.w < .75 ? ['round', 'tiny'] : s.back ? ['spiral', 'wobble'] : s.wob ? ['big', 'eek'] : s.h > 1.25 ? ['big', 'o'] : s.h < .8 ? ['half', 'o'] : s.w > 1.3 ? ['squeeze', 'o'] : ['arcs', 'laugh'];
+const faceOf = (b, t) => { const s = b.s; let f = [ART.BUD[b.look][1], ART.BUD[b.look][2]]; if (b.i === cur && touched) f = s.w < .75 ? ['round', 'o'] : s.back ? ['spiral', 'wobble'] : s.wob ? ['big', 'eek'] : s.h > 1.25 ? ['big', 'o'] : s.h < .8 ? ['half', 'o'] : s.w > 1.3 ? ['squeeze', 'o'] : ['arcs', 'laugh'];
   if (!b.f) { b.f = f; b.fT = t; } if (f.join() !== b.f.join() && t - b.fT > .55) { b.f = f; b.fT = t; b.spr = null; } return b.f; };
 
 // ---------- sound ----------
@@ -79,8 +87,8 @@ const tick = () => { if (mode !== 'tune') return; const t = ctx.currentTime;
   band.gain.setTargetAtTime(held ? .22 : cur >= 0 ? .42 : .75, t, .06); };
 
 // ---------- the flow ----------
-const load = (list, t) => { buds = list.map((o, i) => ({ i, c: o.c ?? i, look: o.look ?? i, x: o.y, xr: flipped(o.y), at: o.at, to: o.to, s: { w: 1, h: 1, back: false, wob: 0 }, d: { w: 1, h: 1, vw: 0, vh: 0 }, there: false, seated: false, hop: -9, px: 0, py: 0, shift: 0 })); buds.forEach(rebake);
-  const x0 = MIC.x + 40 * k, x1 = XR - 40 * k; dRow = buds.map(b => near(x0 + (x1 - x0) * (b.at + b.to) / 2, R1));
+const load = (list, t) => { buds = list.map((o, i) => ({ i, c: o.c ?? i, look: o.look ?? i, x: o.y, xr: flipped(o.y), at: o.at, to: o.to, s: o.s ? { ...o.s } : { w: 1, h: 1, back: false, wob: 0 }, d: { w: o.s ? o.s.w : 1, h: o.s ? o.s.h : 1, vw: 0, vh: 0 }, twin: !!o.twin, there: false, seated: false, hop: -9, px: 0, py: 0, shift: 0 })); buds.forEach(rebake);
+  const x0 = MIC.x + 40 * k, x1 = XR - 40 * k; dRow = buds.map(b => from ? (from.at[b.i] ? near(from.at[b.i][0] + from.x, from.at[b.i][1] + from.y) : 0) : near(x0 + (x1 - x0) * (b.at + b.to) / 2, R1));
   buds.forEach(b => b.qd = dRow[b.i]); queue = buds.map(b => b.i); flights = []; cur = -1; touched = kept = done = false; live = null; step = 0; T0 = throwT = t; mode = 'tune'; hopT = t; micFace = 'yay'; whoosh(t); launch(t + .03, atBeat(1)); };
 const launch = (t0, t1) => { const i = queue.shift(); if (i === undefined) return; flights.push({ i, d0: buds[i].qd, d1: dStage, t0, t1, in: true, first: i === 0 }); };
 const arrive = (f, t) => { const b = buds[f.i]; flights = flights.filter(q => q !== f); if (f.in) { if (cur >= 0) seat(t); cur = f.i; touched = kept = false; b.there = true; b.from = Math.round(beat(t) * 2); b.land = t; leave = f.recall ? Infinity : atBeat(Math.round(beat(t)) + 2); if (b.off === undefined || b.off < t) say(b, t); ripple(W / 2, H + YS, b.c, 1); }
@@ -100,8 +108,23 @@ const update = t => { if (mode !== 'tune') return;
     for (const q of ['w', 'h']) { const to = s[q] * (s.wob && !pull ? 1 + s.wob * .1 * Math.sin(t * 34 + (q === 'w' ? 0 : Math.PI)) : 1); if (pull && held.moved) { d[q] = to; d['v' + q] = 0; } else { d['v' + q] += ((to - d[q]) * 620 - d['v' + q] * 17) * dt; d[q] = clamp(d[q] + d['v' + q] * dt, .3, 2.5); } }
     const z = Math.exp(-dt * 16); b.px *= z; b.py *= z; if (!pull) { const to = Math.min(0, roomR(b.s.w)); b.shift = to + (b.shift - to) * z; } } };
 
+// the kid's own buddies, as they made them, each with the shape it was left in
+const resample = (y, a, b) => a === b ? Float32Array.from(y) : Float32Array.from({ length: Math.floor(y.length * b / a) }, (_, i) => { const p = i * a / b, j = Math.floor(p); return y[j] + ((y[j + 1] || 0) - y[j]) * (p - j); });
+const APP = parent !== self && parent.rawSound ? parent : null;
+const mine = sr => { try { return parent.eval('S').pads.slice(0, 8).map((p, i) => { const r = parent.rawSound(p); return { y: resample(r.y, r.rate, sr), c: parent.colOf(i), look: parent.faceOf(i) % 8, s: p.tune, twin: p.twin }; }); } catch (e) { return []; } };
+const throwIn = () => { const sr = ctx.sampleRate, m = APP ? mine(sr) : [], list = m.length ? m : WORDS.map(w => ({ y: makeWord(w, sr) })), n = list.length; load(list.map((o, i) => ({ ...o, at: i / n + .012, to: (i + 1) / n - .012 })), now() + .01); };
+// straight out of Record: the camera whips down the same rainbow, and Record is pushed off the screen by the same amount in the same frame
+window.tuneFrom = f => { from = f; build(); audio(); hushOn(); throwIn(); camT = performance.now(); document.documentElement.classList.add('over'); requestAnimationFrame(frame); };
+const land = () => { landed = true; document.documentElement.classList.remove('over'); from.done(); from.pts = []; from.at = []; };
+// OPEN PICK for Asher: does pulling change the buddy, or make a new one and keep both? One switch, both built
+const keepBoth = () => { try { return localStorage.getItem('ep_tune_keep') === '1'; } catch (e) { return false; } };
+const keepShape = (b, t) => { if (!APP) return b; if (!keepBoth() || b.twin) { APP.tuneSound(b.i, b.s); return b; }
+  if (plain(b.s)) return b; const r = APP.tuneTwin(b.i, b.s); if (!r) return b; if (r.full) { b.twin = true; note = 'OLD ONE IS IN YOUR HEARTS'; noteT = t; touched = false; return b; }
+  const n = { ...b, i: r.i, c: r.c, look: r.look % 8, twin: true, spr: null, f: null }, old = parent.eval('S').pads[b.i].tune; buds.push(n); cur = n.i;       // the bent one is a new buddy in a new colour; the old one hops back to its shelf as it was
+  b.s = old ? { ...old } : { w: 1, h: 1, back: false, wob: 0 }; b.d = { w: b.s.w, h: b.s.h, vw: 0, vh: 0 }; b.v = null; b.f = null; b.there = false; b.seated = true; b.land = b.hop = t; rebake(b); ripple(slots[b.i].x, slots[b.i].y, b.c, 1); return n; };
+
 let opening = false;
-const ours = async () => { if (opening) return; opening = true; audio(); hushOn(); const ok = await runs(ctx); opening = false; if (!ok) { note = 'TAP AGAIN!'; noteT = now(); return; } const sr = ctx.sampleRate; const kids = Host.kids(sr), n = kids.length || 8; load((kids.length ? kids.map(b => ({ y: b.y.slice(0, Math.floor(sr * 2.5)), c: b.c, look: b.f })) : WORDS.map(w => ({ y: makeWord(w, sr) }))).map((o, i) => ({ ...o, at: i / n + .012, to: (i + 1) / n - .012 })), now() + .01); };
+const ours = async () => { if (opening) return; opening = true; audio(); hushOn(); const ok = await runs(ctx); opening = false; if (!ok) { note = 'TAP AGAIN!'; noteT = now(); return; } throwIn(); };
 
 // ---------- fingers ----------
 const TAGS = () => mode === 'start' || mode === 'ask' ? [{ id: 'tv', x: W / 2, y: .86 * H, w: 174, t: parent.MENU_WORD || 'LEVELS', tv: true }] : mode === 'tune' ? [{ id: 'again', x: W / 2 - 96 * k, y: .945 * H, w: 106, t: 'AGAIN?', dim: true }, { id: 'tv', x: W / 2 + 60 * k, y: .945 * H, w: 174, t: parent.MENU_WORD || 'LEVELS', tv: true }] : [];
@@ -123,9 +146,9 @@ const recallFlight = (f, t) => { flights = flights.filter(z => z !== f && !(z.in
 let hot = null;
 cv.addEventListener('pointermove', e => { if (!held || e.pointerId !== held.id) return; const p = xy(e), t = now(); held.now = p; if (!held.moved && Math.hypot(p.x - held.x, p.y - held.y) > 7) { held.moved = everPulled = touched = true; held.x = p.x; held.y = p.y; buds[cur].v && buds[cur].v.stop(t); live = { b: held.b, t: t + .01, g: new Slices(held.b.x, held.b.xr, ctx.sampleRate, () => bendOf(held.b.s)) }; }
   if (held.moved) { reshape(p); const te = e.timeStamp / 1000; held.hist.push([te, p.x, p.y]); while (held.hist.length > 2 && te - held.hist[0][0] > .08) held.hist.shift(); if (held.still === undefined || Math.hypot(p.x - held.sx, p.y - held.sy) > 5) { held.still = t; held.sx = p.x; held.sy = p.y; } } });
-const drop = e => { const h = hot; hot = null; if (h && !held) { if (h === 'mic') return ours(); if (h === 'again') { if (ctx) for (const b of buds) b.v && b.v.stop(now()); mode = 'start'; micFace = 'tapme'; buds = []; flights = []; cur = -1; live = null; backT = now(); return; } if (h === 'tv') { Host.channels(); return; } }
-  if (!held || e.pointerId !== held.id) return; const { b, moved, hist } = held, t = now(); held = null;
-  if (moved) { const a = hist[0], z = hist[hist.length - 1], v = a && z && z[0] > a[0] && e.timeStamp / 1000 - z[0] < .06 ? Math.hypot(z[1] - a[1], z[2] - a[2]) / (z[0] - a[0]) / k : 0; b.s.wob = v > 900 ? clamp(v / 2200, .5, 1) : b.s.wob; b.s.w = clamp(b.s.w, .4, 2.2); b.s.h = clamp(b.s.h, .5, 1.75); b.d.vw += v / 260; b.d.vh -= v / 260; live = null; rebake(b); b.off = 0; b.from = Math.ceil(beat(t) * 2); ripple(W / 2, H + YS, b.c, 1); }
+const drop = e => { const h = hot; hot = null; if (h && !held) { if (h === 'mic') return ours(); if (h === 'again') { if (from && APP) { APP.show('record'); APP.CRT && APP.CRT.again && APP.CRT.again(); return; } if (ctx) for (const b of buds) b.v && b.v.stop(now()); mode = 'start'; micFace = 'tapme'; buds = []; flights = []; cur = -1; live = null; backT = now(); return; } if (h === 'tv') { Host.channels(); return; } }
+  if (!held || e.pointerId !== held.id) return; let { b, moved, hist } = held; const t = now(); held = null;
+  if (moved) { const a = hist[0], z = hist[hist.length - 1], v = a && z && z[0] > a[0] && e.timeStamp / 1000 - z[0] < .06 ? Math.hypot(z[1] - a[1], z[2] - a[2]) / (z[0] - a[0]) / k : 0; b.s.wob = v > 900 ? clamp(v / 2200, .5, 1) : b.s.wob; b.s.w = clamp(b.s.w, .4, 2.2); b.s.h = clamp(b.s.h, .5, 1.75); b.d.vw += v / 260; b.d.vh -= v / 260; live = null; rebake(b); b = keepShape(b, t); b.off = 0; b.from = Math.ceil(beat(t) * 2); ripple(W / 2, H + YS, b.c, 1); }
   else { b.off = 0; b.hop = t; say(b, t); b.from = Math.ceil(beat(t) + .3) * 2; }
   leave = queue.length || flights.some(f => f.in) ? atBeat(Math.ceil(beat(t)) + 4) : Infinity; };
 cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop); cv.addEventListener('contextmenu', e => e.preventDefault());
@@ -133,7 +156,8 @@ cv.addEventListener('keydown', e => { if (e.key === 'Enter' && mode === 'start')
 
 // ---------- drawing ----------
 let backT = -9; const flightK = (f, t) => { const q = clamp((t - f.t0) / (f.t1 - f.t0), 0, 1); return q ** (f.first ? .75 : 1.35); };
-const camera = t => { const d = calm ? .01 : .3; if (mode === 'tune') { const q = clamp((t - throwT) / d, 0, 1), over = q >= 1 && !calm ? Math.sin(clamp((t - throwT - d) / .22, 0, 1) * Math.PI) * -.012 : 0; return { y: ease(q) - over, w: q > 0 && q < 1 && !calm ? Math.sin(Math.PI * q) : 0 }; } const q = clamp((t - backT) / d, 0, 1); return { y: 1 - ease(q), w: q > 0 && q < 1 && !calm ? Math.sin(Math.PI * q) : 0 }; };
+const WHIP = calm ? .01 : .42;
+const camera = t => { const d = calm ? .01 : .3; if (from) { const s = (performance.now() - camT) / 1000, q = clamp(s / WHIP, 0, 1), e = ease(q), over = q >= 1 && !calm ? Math.sin(clamp((s - WHIP) / .22, 0, 1) * Math.PI) * .012 : 0; return { x: from.x * (1 - e), y: (from.y + (H - from.y) * e) / H + over, w: q > 0 && q < 1 && !calm ? Math.sin(Math.PI * q) : 0, end: q >= 1 }; } if (mode === 'tune') { const q = clamp((t - throwT) / d, 0, 1), over = q >= 1 && !calm ? Math.sin(clamp((t - throwT - d) / .22, 0, 1) * Math.PI) * -.012 : 0; return { y: ease(q) - over, w: q > 0 && q < 1 && !calm ? Math.sin(Math.PI * q) : 0 }; } const q = clamp((t - backT) / d, 0, 1); return { y: 1 - ease(q), w: q > 0 && q < 1 && !calm ? Math.sin(Math.PI * q) : 0 }; };
 const glowText = (s, x, y, size, a = 1, c = INK, flat) => { g.save(); g.globalAlpha = a; g.font = `900 ${size}px SP`; g.textAlign = 'center'; g.textBaseline = 'middle'; if (!flat) { g.fillStyle = '#E5571F'; g.fillText(s, x + size * .1, y + size * .1); g.fillStyle = '#F6B41C'; g.fillText(s, x + size * .05, y + size * .05); } g.fillStyle = c; g.shadowColor = '#F0A050'; g.shadowBlur = 12 * P * k; g.fillText(s, x, y); g.restore(); };
 const drawTag = (q, lit) => { const w = q.w * k, h = (q.dim ? 36 : 44) * k, s = 9 * k, { x, y } = q; g.save(); g.globalAlpha = q.dim && !lit ? .55 : 1; g.beginPath(); g.moveTo(x - w / 2 + s, y - h / 2); g.lineTo(x + w / 2, y - h / 2); g.lineTo(x + w / 2 - s, y + h / 2); g.lineTo(x - w / 2, y + h / 2); g.closePath(); g.lineJoin = 'round'; g.fillStyle = '#1E1D20'; g.shadowColor = '#F0A050'; g.shadowBlur = (lit ? 30 : 13) * k * P; g.fill(); g.shadowBlur = 0;
   if (q.tv) { g.save(); g.clip(); g.translate(x, y); g.rotate(-20 * Math.PI / 180); ART.LANES.forEach((c, i) => { g.fillStyle = rgba(c, lit ? .85 : .5); g.fillRect(-w, (i - 1.5) * 13 * k, 2 * w, 13 * k); }); g.restore(); } g.strokeStyle = INK; g.lineWidth = 3.4 * k; g.stroke(); g.restore();
@@ -151,11 +175,11 @@ const react = (b, t) => { const v = t - b.hop, A = b.hopA || 1; let sx = 1, sy =
 const small = s => ({ w: s.w ** .5, h: s.h ** .55, back: s.back });
 const sprite = (b, t) => { const f = faceOf(b, t); if (!b.spr || !b.ok) { const z = 56 * k, q = document.createElement('canvas'); q.width = 130 * k * P; q.height = 120 * k * P; const c = q.getContext('2d'); c.scale(P, P); buddy(c, 65 * k, 96 * k, z, COL[b.c], small(b.s), f); b.spr = q; b.ok = !!face(...f); } return b.spr; };
 let lastPose = -1, pose = {};
-const frame = () => { const t = now(); update(t); const cam = camera(t), cy = cam.y * H, t12 = Math.floor(t * 12); g.setTransform(P, 0, 0, P, 0, 0); g.clearRect(0, 0, W, H);
+const frame = () => { const t = now(); update(t); const cam = camera(t), cx = cam.x || 0, cy = cam.y * H, t12 = Math.floor(t * 12); g.setTransform(P, 0, 0, P, 0, 0); g.clearRect(0, 0, W, H); if (from && !landed) { if (cam.end) land(); else from.move(from.x - cx, from.y - cy); }
   const recX = mode === 'rec' && rec ? MIC.x + 40 * k + (XR - 80 * k - MIC.x) * Math.min(1, rec.n / ctx.sampleRate / 7) : 0, bare = mode !== 'tune' && cy < 1;                         // on Record the rainbow only exists where the voice has already been
-  if (!bare || recX) { g.save(); if (bare) { g.beginPath(); g.rect(0, 0, recX, R1 + 60 * k); g.clip(); } g.drawImage(bg, 0, clamp(cy, 0, H) * P, W * P, H * P, 0, 0, W, H); g.restore(); }
-  g.save(); g.translate(0, -cy);
-  if (cy < H) { // Record's end of the rainbow
+  if (from) g.drawImage(bg, -cx, H - cy, bg.width / P, H); else if (!bare || recX) { g.save(); if (bare) { g.beginPath(); g.rect(0, 0, recX, R1 + 60 * k); g.clip(); } g.drawImage(bg, 0, clamp(cy, 0, H) * P, W * P, H * P, 0, 0, W, H); g.restore(); }
+  g.save(); g.translate(-cx, -cy);
+  if (cy < H && !from) { // Record's end of the rainbow
     const x0 = MIC.x + 40 * k, x1 = XR - 40 * k; if (mode === 'rec' && rec) { const n = rec.lv.length, f = Math.min(1, rec.n / ctx.sampleRate / 7), m = Math.max(.03, ...rec.lv); g.strokeStyle = INK; g.lineWidth = 2 * k; g.beginPath(); const st = Math.max(1, Math.floor(n / 90)); for (let i = 0; i < n; i += st) { const x = x0 + (x1 - x0) * f * i / n, a = Math.max(1, rec.lv[i] / m * 34 * k); g.moveTo(x, R1 - a); g.lineTo(x, R1 + a); } g.stroke(); g.globalCompositeOperation = 'lighter'; light(x0 + (x1 - x0) * f, R1, (34 + 60 * (rec.lv[n - 1] || 0) / m) * k, '#F0A050'); g.globalCompositeOperation = 'source-over'; }
     for (const b of buds) soundOn(x0 + (x1 - x0) * (b.at + b.to) / 2, R1, Math.max(5 * k, (x1 - x0) * (b.to - b.at)), b.env, COL[b.c], false, .9, null);
     const im = micPic(micFace), v = Math.floor((t - hopT) * 12) / 12, hop = v >= 0 && v < .5 ? -Math.sin(v / .5 * Math.PI) * 16 * k : 0, z = MIC.s * (mode === 'rec' && rec ? 1 + .05 * Math.min(1, (rec.lv[rec.lv.length - 1] || 0) * 8) : 1); if (im) { g.save(); g.translate(MIC.x, MIC.y + hop); g.scale(z, z); g.shadowColor = '#F0A050'; g.shadowBlur = 16 * k * P; g.drawImage(im, -150, -120, 300, 390); g.restore(); }
@@ -172,12 +196,14 @@ const frame = () => { const t = now(); update(t); const cam = camera(t), cy = ca
     g.globalCompositeOperation = 'source-over'; }
   g.restore();
   // the whip: the rainbow's own three colours stretch into upright streaks as the camera flies down it (from the colour-bar wipe in the UI notes)
-  if (cam.w > 0) { g.save(); g.globalCompositeOperation = 'lighter'; const N = 9; for (let i = 0; i < N; i++) { const x = ((i * .618) % 1) * W, w = (3 + (i * 7 % 5) * 2.6) * k * (1 + cam.w * 1.6), L = H * (.5 + (i * 5 % 4) * .2), y = ((i * .37 + cam.y * (1.4 + i % 3 * .5) * (mode === 'tune' ? -1 : 1)) % 1.6 + 1.6) % 1.6 * H - L * .5; ART.LANES.forEach((c, j) => { const q = g.createLinearGradient(0, y, 0, y + L); q.addColorStop(0, rgba(c, 0)); q.addColorStop(.5, rgba(c, .5 * cam.w)); q.addColorStop(1, rgba(c, 0)); g.fillStyle = q; g.fillRect(x + (j - 1) * w, y, w, L); }); } g.restore(); }
+  if (cam.w > 0) { g.save(); g.globalCompositeOperation = 'lighter'; if (from) { g.translate(W / 2, H / 2); g.rotate(Math.atan2(from.x, H - from.y)); g.scale(1.5, 1.35); g.translate(-W / 2, -H / 2); } const N = 9; for (let i = 0; i < N; i++) { const x = ((i * .618) % 1) * W, w = (3 + (i * 7 % 5) * 2.6) * k * (1 + cam.w * 1.6), L = H * (.5 + (i * 5 % 4) * .2), y = ((i * .37 + cam.y * (1.4 + i % 3 * .5) * (mode === 'tune' ? -1 : 1)) % 1.6 + 1.6) % 1.6 * H - L * .5; ART.LANES.forEach((c, j) => { const q = g.createLinearGradient(0, y, 0, y + L); q.addColorStop(0, rgba(c, 0)); q.addColorStop(.5, rgba(c, .5 * cam.w)); q.addColorStop(1, rgba(c, 0)); g.fillStyle = q; g.fillRect(x + (j - 1) * w, y, w, L); }); } g.restore(); }
   if (cam.w === 0 && (mode === 'tune' ? cam.y > .9 : cam.y < .1)) { for (const q of TAGS()) drawTag(q, q.id === hot || (q.tv && done && (beat(t) % 1) < .35));
     if (mode === 'tune') { const y = .115 * H; if (ctx && ctx.state !== 'running') glowText('TAP FOR SOUND!', W / 2, y, 24 * k); else if (t - noteT < 2.2 && note) glowText(note, W / 2, y, 21 * k); else if (cur >= 0 && touched) { const s = label(buds[cur].s); glowText(s, W / 2, y, Math.min(25, 420 / s.length) * k); } else if (!everPulled && t > T0 + BT * .95) glowText('PULL ME!', W / 2, y, 30 * k); else if (done && cur < 0) glowText('TAP A BUDDY', W / 2, y, 21 * k); } }
   requestAnimationFrame(frame); };
-addEventListener('resize', build); document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) { ctx.suspend(); hush && hush.pause(); } else { ctx.resume().catch(() => {}); hush && hush.play().catch(() => {}); } });
-build(); document.fonts.load('900 20px SP').then(() => requestAnimationFrame(frame), () => requestAnimationFrame(frame));
+addEventListener('resize', () => { if (W) build(); }); document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) { ctx.suspend(); hush && hush.pause(); } else { ctx.resume().catch(() => {}); hush && hush.play().catch(() => {}); } });
+if (!/rec/.test(location.search)) { build(); document.fonts.load('900 20px SP').then(() => requestAnimationFrame(frame), () => requestAnimationFrame(frame)); } else document.fonts.load('900 20px SP').catch(() => {});   // coming from Record: load quietly and draw nothing until tuneFrom
 Host.ready();
+// only in the play-test sample (window.TUNE_TEST): a switch for the open pick
+if (APP && APP.TUNE_TEST) { const b = document.createElement('button'), say = () => b.textContent = keepBoth() ? 'TEST: makes a NEW buddy' : 'TEST: CHANGES the buddy'; b.style.cssText = 'position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:9;min-height:44px;padding:0 12px;border:1.5px dashed #9a938a;border-radius:8px;background:#151417cc;color:#d8d0c4;font:600 13px system-ui,sans-serif'; b.onclick = () => { try { localStorage.setItem('ep_tune_keep', keepBoth() ? '0' : '1'); } catch (e) {} say(); }; say(); document.body.append(b); }
 window.__t = { get s() { return { mode, cur, queue: [...queue], done, seated: buds.filter(b => b.seated).length, shape: cur >= 0 ? buds[cur].s : null, pull: !!live }; }, get W() { return { W, H, k, YS, slots }; }, words: () => words, buds: () => buds, get out() { return bus; }, get ctx() { return ctx; } };
 }

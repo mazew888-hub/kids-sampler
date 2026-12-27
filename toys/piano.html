@@ -190,6 +190,8 @@ const INST=[
  {id:'flute',e:'🪈',n:'Flute',lo:60,hi:96,hold:1,att:.06,rel:.35,rev:.26,vib:14},
  {id:'cat',e:'🐱',n:'Cat',lo:60,hi:96,rel:.25,rev:.12},{id:'dog',e:'🐶',n:'Dog',lo:60,hi:96,rel:.2,rev:.1,tail:.22},{id:'duck',e:'🦆',n:'Duck',lo:60,hi:96,rel:.2,rev:.1,tail:.22},
  {id:'robot',e:'🤖',n:'Robot',fx:1,lo:48,hi:96,rel:.1},{id:'laser',e:'🚀',n:'Space laser',fx:1,lo:36,hi:96},{id:'bubbles',e:'🫧',n:'Bubbles',fx:1,lo:48,hi:96}].filter(i=>!['cat','dog','duck','laser'].includes(i.id));   // Asher, 23 Dec: animals and Space laser leave the scroll; their code and files stay for songs kids already saved
+// the kid's own buddies, tuned the way they left them, right after the piano. The app does the pitching (shiftedPad), so a note keeps its length
+const MINE=(()=>{try{const P=parent;return P.eval('S').pads.slice(0,8).map((_,i)=>({id:'mine'+i,n:'Buddy '+(i+1),pad:i,lo:48,hi:84,rel:.4,rev:.16,svg:P.buddySVG(i)}))}catch(e){return []}})();INST.splice(1,0,...MINE);
 const SOUNDMAP=NOTES;
 const pickSound=i=>{if(i===snd)return;snd=i;blip(300+i*14);if(ctx)preloadRange()};
 const curInst=()=>INST[snd];
@@ -251,6 +253,8 @@ async function pianoOn(id,m,at,itOverride){const a=ac();if(!a)return;duck(at);pi
   const fm=m+instShift(it),f=440*Math.pow(2,(fm-69)/12);
   if(it.rev){const sg=a.createGain();sg.gain.value=it.rev;out.connect(sg);sg.connect(reverb())}
   if(it.fx){bubId=id;v.fx=fxVoice(it.id,f,out,t0);return}
+  if(it.pad!==undefined){if(!parent.eval('bufs').length)parent.rebuild();const semi=Math.max(-12,Math.min(24,fm-60)),sh=semi?parent.shiftedPad(it.pad,semi):{buf:parent.eval('bufs')[it.pad],rate:1};if(!sh||!sh.buf)return;
+    const src=a.createBufferSource();src.buffer=sh.buf;src.playbackRate.value=sh.rate;src.connect(out);src.start(Math.max(t0,a.currentTime));v.src=src;v.oneShot=1;src.onended=()=>setTimeout(()=>out.disconnect(),2500);return}
   const w=it.lowVoice&&fm<it.lowVoice.below?it.lowVoice.id:it.id;
   const {s,semi}=sampleFor(w,fm);let b=sampleCache[w]&&sampleCache[w][s];if(b&&b.bad)b=null;else if(b&&b.then)b=await b;else if(!b)b=await loadNote(w,s);
   if(pvoices[id]!==v)return;
@@ -284,7 +288,7 @@ function stepBlind(dt){const grab=bf&&bf.axis==='y',scroll=bf&&bf.axis==='x'&&bf
   if((blT||bl>30)&&!cf)pickSound(Math.max(0,Math.min(INST.length-1,Math.round(sc))));
   if(!bf&&blT&&heard!==snd&&Math.abs(sc-snd)<.12){heard=snd;if(!Object.keys(held).length)preview()}
   const n=Math.floor(bl/18);if(n!==tick&&grab)blip(150+n*18);tick=n}
-const FXI={"echo": "<path d=\"M9 20a5 5 0 0 1 10 0M5 20a9 9 0 0 1 18 0M13 20a1 1 0 0 1 2 0\"/><circle class=\"f\" cx=\"29\" cy=\"20\" r=\"3\"/><circle cx=\"29\" cy=\"20\" r=\"7\" opacity=\".5\"/>", "cave": "<path d=\"M3 34c2-14 8-24 17-24s15 10 17 24z\"/><path d=\"M14 34c0-6 3-10 6-10s6 4 6 10\"/><path d=\"M12 14l1 4M26 13l-1 4M19 10v4\"/>", "water": "<path d=\"M3 15q4-4 8 0t8 0 8 0 8 0\"/><circle cx=\"14\" cy=\"26\" r=\"4\"/><circle cx=\"25\" cy=\"30\" r=\"2.5\"/><circle cx=\"27\" cy=\"22\" r=\"1.6\"/>", "hall": "<path d=\"M4 7h32M6 7v27M34 7v27\"/><path d=\"M6 8c8 2 9 10 3 17M34 8c-8 2-9 10-3 17\"/><path d=\"M10 34h20l-3-6H13z\"/>", "cathedral": "<path d=\"M8 36V18C8 11 14 7 20 3c6 4 12 8 12 15v18z\"/><path d=\"M20 13v23M13 36V24c0-4 3-6 7-8 4 2 7 4 7 8v12\"/><circle class=\"f\" cx=\"20\" cy=\"11\" r=\"1.8\"/>", "radio": "<rect x=\"5\" y=\"13\" width=\"30\" height=\"21\" rx=\"4\"/><path d=\"M11 13L27 5\"/><circle cx=\"26\" cy=\"24\" r=\"5.5\"/><circle class=\"f\" cx=\"26\" cy=\"24\" r=\"1.6\"/><path d=\"M10 20h7M10 24h7M10 28h7\"/>"};Object.assign(ICONS,FXI);const ICONIMG={};for(const it of [...INST,...Object.keys(FXI).map(id=>({id}))]){const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 40 40" fill="none" stroke="#ffe9c2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><style>.f{fill:#ffe9c2}</style>'+ICONS[it.id]+'</svg>');ICONIMG[it.id]=im}
+const FXI={"echo": "<path d=\"M9 20a5 5 0 0 1 10 0M5 20a9 9 0 0 1 18 0M13 20a1 1 0 0 1 2 0\"/><circle class=\"f\" cx=\"29\" cy=\"20\" r=\"3\"/><circle cx=\"29\" cy=\"20\" r=\"7\" opacity=\".5\"/>", "cave": "<path d=\"M3 34c2-14 8-24 17-24s15 10 17 24z\"/><path d=\"M14 34c0-6 3-10 6-10s6 4 6 10\"/><path d=\"M12 14l1 4M26 13l-1 4M19 10v4\"/>", "water": "<path d=\"M3 15q4-4 8 0t8 0 8 0 8 0\"/><circle cx=\"14\" cy=\"26\" r=\"4\"/><circle cx=\"25\" cy=\"30\" r=\"2.5\"/><circle cx=\"27\" cy=\"22\" r=\"1.6\"/>", "hall": "<path d=\"M4 7h32M6 7v27M34 7v27\"/><path d=\"M6 8c8 2 9 10 3 17M34 8c-8 2-9 10-3 17\"/><path d=\"M10 34h20l-3-6H13z\"/>", "cathedral": "<path d=\"M8 36V18C8 11 14 7 20 3c6 4 12 8 12 15v18z\"/><path d=\"M20 13v23M13 36V24c0-4 3-6 7-8 4 2 7 4 7 8v12\"/><circle class=\"f\" cx=\"20\" cy=\"11\" r=\"1.8\"/>", "radio": "<rect x=\"5\" y=\"13\" width=\"30\" height=\"21\" rx=\"4\"/><path d=\"M11 13L27 5\"/><circle cx=\"26\" cy=\"24\" r=\"5.5\"/><circle class=\"f\" cx=\"26\" cy=\"24\" r=\"1.6\"/><path d=\"M10 20h7M10 24h7M10 28h7\"/>"};Object.assign(ICONS,FXI);const ICONIMG={};for(const it of [...INST,...Object.keys(FXI).map(id=>({id}))]){const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(it.svg?it.svg.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" '):'<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 40 40" fill="none" stroke="#ffe9c2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><style>.f{fill:#ffe9c2}</style>'+ICONS[it.id]+'</svg>');ICONIMG[it.id]=im}
 function drawCard(i,cx,cy){const it=INST[i],on=Math.max(0,1-Math.abs(i-sc)),w=CW*(.82+.18*on),h=CH*(.82+.18*on),l=Math.round(cx-w/2),t=Math.round(cy-h/2),im=ICONIMG[it.id],z=Math.round(26+7*on);
   x.globalAlpha=1;x.fillStyle=on>.5?'#241a26':'#120d18';x.beginPath();x.roundRect(l,t,w,h,7);x.fill();x.lineWidth=on>.5?2:1;x.strokeStyle=on>.5?'#ffe9c2':'#5d5058';x.stroke();
   x.globalAlpha=.5+.5*on;if(im.complete&&im.naturalWidth)x.drawImage(im,Math.round(cx-z/2),Math.round(cy-z/2),z,z);x.globalAlpha=1}
@@ -515,7 +519,7 @@ function soundState(){if(!ctx)return ['off','Sound: not started. Tap the screen.
   if(performance.now()-clockAt>700)return ['bad','Sound: stuck. Tap Test.'];
   if((packFail&&!Object.values(sampleCache[INST[snd].id]||{}).some(b=>b&&b.duration)))return ['bad','Sound: on, but the recordings did not load'];
   if(noteWhy)return ['bad','Backup sound. '+noteWhy];
-  return ['ok','Sound: on'+((INST[snd].fx||Object.values(sampleCache[INST[snd].id]||{}).some(b=>b&&b.duration))?'':', loading notes')]}
+  return ['ok','Sound: on'+((INST[snd].fx||INST[snd].pad!==undefined||Object.values(sampleCache[INST[snd].id]||{}).some(b=>b&&b.duration))?'':', loading notes')]}
 setInterval(()=>{if(ctx&&!an&&limiter){an=ctx.createAnalyser();an.fftSize=1024;anBuf=new Float32Array(1024);limiter.connect(an)}
   let p=0;if(an){an.getFloatTimeDomainData(anBuf);for(const v of anBuf)p=Math.max(p,Math.abs(v))}const [k,t]=soundState();
   $('stxt').textContent=t;$('stxt').className=k;$('lvl').style.width=Math.min(100,Math.round(Math.sqrt(p)*110))+'%';
