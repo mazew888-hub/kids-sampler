@@ -824,7 +824,11 @@ function renderBulge(t){const c=CV.BUL,dt=Math.min(.05,Math.max(0,t-(BUL.lt||t))
   if(!bowBG||bowBG.width!==c.width)bowBG=micBG&&micBG.width===c.width?micBG:screenBG();const PT=mk('pt',c.width,HH),px_=PT.getContext('2d');px_.globalCompositeOperation='source-over';px_.clearRect(0,0,PT.width,PT.height);
   px_.drawImage(bowBG,XA,Y0,XW,HH,XA,0,XW,HH);px_.globalCompositeOperation='destination-in';px_.drawImage(CLc,0,0,CW,CH,0,8*Lk*S_,c.width,HH);px_.globalCompositeOperation='source-over';
   x.setTransform(1,0,0,1,0,0);if(c._band)x.clearRect(c._band[2],c._band[0],c._band[3],c._band[1]);x.clearRect(XA,Y0,XW,HH);c._band=[Y0,HH,XA,XW];
-  x.globalAlpha=.6*Math.min(1,BUL.k);x.drawImage(PT,XA,0,XW,HH,XA,Y0,XW,HH);x.globalAlpha=1;{const qa=Math.max(0,Math.floor(XA/kxq)),qw=Math.min(QW-qa,Math.ceil(XW/kxq)+2);x.imageSmoothingEnabled=false;x.drawImage(FRc,qa,0,qw,QH,qa*kxq,Y0,qw*kxq,HH);x.imageSmoothingEnabled=true}
+  /* 27 Dec (Asher: the rainbow and its waveforms showed in their old place at the same time): the parts are see-through, so the row left behind shone
+     through the lifted one. Put bare screen over exactly the stretch that is up; on the way down, only over what hasn't been laid back yet. */
+  {const py=Math.max(Y0,Math.floor(oy+(y-h)*S_)),ph=Math.min(Y0+HH,Math.ceil(oy+(y+h)*S_))-py,X=s=>Math.round(ox+(r.x0+sg*s)*S_),wipe=(s0,s1)=>{const a=Math.min(X(s0),X(s1)),w=Math.abs(X(s1)-X(s0));if(w>0&&ph>0)x.drawImage(bowBG,a,py,w,ph,a,py,w,ph)};
+    if(!BUL.rel)wipe(0,LF.Lr);else{let from=null;for(let s=0;s<LF.Lr;s+=4){const up=LF.w[Math.min(LF.N,Math.round(s/LF.Lr*LF.N))]-1>=.004*BUL.A;if(up&&from==null)from=s;if(!up&&from!=null){wipe(from,s);from=null}}if(from!=null)wipe(from,LF.Lr)}}
+  x.globalAlpha=Math.min(1,BUL.k);x.drawImage(PT,XA,0,XW,HH,XA,Y0,XW,HH);x.globalAlpha=1;{const qa=Math.max(0,Math.floor(XA/kxq)),qw=Math.min(QW-qa,Math.ceil(XW/kxq)+2);x.imageSmoothingEnabled=false;x.drawImage(FRc,qa,0,qw,QH,qa*kxq,Y0,qw*kxq,HH);x.imageSmoothingEnabled=true}
   x.drawImage(FBc,XA,0,XW,HH,XA,Y0,XW,HH)}
 // when the row lands back, a pulse of light leaves its downstream end and runs on toward the buddies
 /* 17 Dec beat 12 (voice): an edit SETS when the lifted rainbow drops back down. Then the energy runs along the rainbow to the buddy
