@@ -56,7 +56,7 @@ function paintLook(s,P,B,K){const m=P.length/2,c=INK[s.c],U=Math.max(1,L.W/260),
   for(let i=0;i<m;i+=st){const x=P[i*2],y=P[i*2+1];brush(x,y,.7*U,c,.75*K);if(!(i%4))lightOn(B,x,y,2*V,c,.25*K)}
   for(const [x,y] of lamps(s,P)){lightOn(B,x,y,8*V,c,.2*K);lightOn(B,x,y,4.5*V,c,.6*K);brush(x,y,3.3*U,c,K);brush(x,y,1.7*U,hot,K)}}
 function lamps(s,P){const o=[];for(const [k] of s.notes||[]){const X=X_((k+.5)/16);let b=-1,d=99;for(let i=0;i<P.length;i+=4){const e=Math.abs(P[i]-X);if(e<d){d=e;b=i}}if(b>=0&&d<14)o.push([P[b],P[b+1]])}return o}   // one lamp for each note the line will play
-function bake(s){if(SET.look){s.rawP=s.rawP||s.pts;s.pts=smooth(s.rawP)}else if(s.rawP)s.pts=s.rawP;const P=s.pts,keep=I;I=baseI;paintLook(s,P,baseG,1);I=keep;let lx=-9,ly=-9;for(let i=0;i<P.length;i+=2){const x=Math.round(P[i]),y=Math.round(P[i+1]);if(x===lx&&y===ly)continue;lx=x;ly=y;clearFog(x,y);if(cols[x])cols[x].push([y,s.c])}}
+function bake(s){if(SET.look){s.rawP=s.rawP||s.pts;s.pts=smooth(s.rawP)}else if(s.rawP)s.pts=s.rawP;const P=s.pts,keep=I;I=baseI;paintLook(s,P,baseG,1);I=keep;let lx=-9,ly=-9;for(let i=0;i<P.length;i+=2){const x=Math.round(P[i]),y=Math.round(P[i+1]);if(x===lx&&y===ly)continue;lx=x;ly=y;clearFog(x,y);if(cols[x]&&!s.ring)cols[x].push([y,s.c])}}
 function rebake(){baseI.fill(0);baseG.fill(0);cols.forEach(c=>c.length=0);for(const s of strokes)if(!live.has(s))bake(s)}
 let flare=null,flareAt=2;   // now and then one small spot on one line catches the light, swells and sinks back. Only ever one at a time.
 function glints(){if(!SET.look)return;if(!flare&&clock>flareAt){const o=strokes.filter(s=>!live.has(s)&&s.pts.length>120);if(o.length){const s=o[Math.floor(Math.random()*o.length)];flare={s,i:Math.floor(s.pts.length/2*(.12+.76*Math.random())),t:clock}}else flareAt=clock+1}
@@ -85,9 +85,22 @@ const hitY=(s,k)=>{const x=X_((k+.5)/16);let b=-1,d=99;for(let i=0;i<s.pts.lengt
 // the loop keeps time by the sound clock, never by the pictures: on a slow iPad the drawing may stutter but the beat must not
 const AHEAD=.14;
 function beat(){const t=Sound.time(),was=beatAt;beatAt=t;if(t<0||was<0||!playing||grab||paused)return;pos+=Math.max(0,t-was)/loop();
-  for(let w;(w=(next/16-pos)*loop())<AHEAD;next++)if(w>-.04)slice(next%16,Math.max(0,w))}   // a note missed by more than a blink is left out, not squashed onto the next one
+  for(let w;(w=(next/16-pos)*loop())<AHEAD;next++)if(w>-.04)slice(next%16,Math.max(0,w),next)}   // a note missed by more than a blink is left out, not squashed onto the next one
 setInterval(()=>beat(),25);
-function slice(k,wait){let any=false;for(const s of strokes)for(const [c,semi] of s.notes)if(c===k){Sound.hit(s.c,semi,s.vol,wait);pulse[s.c]=clock+(wait||0);any=true;const y=hitY(s,k);if(y>=0)stir(X_((k+.5)/16),y,14,-26,22,70,.16)}return any}
+function slice(k,wait,abs){let any=ringPlay(abs===undefined?Math.floor(pos)*16+k:abs,wait);for(const s of strokes)for(const [c,semi] of s.notes)if(c===k){Sound.hit(s.c,semi,s.vol,wait);pulse[s.c]=clock+(wait||0);any=true;const y=hitY(s,k);if(y>=0)stir(X_((k+.5)/16),y,14,-26,22,70,.16)}return any}
+// ---------- LOOPS: a line that comes back to where it began goes round and round by itself, in time. Small ones are quick, big ones slow ----------
+function closeUp(s){const P=s.pts,m=P.length/2;let len=0,x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=1;i<m;i++){len+=Math.hypot(P[i*2]-P[i*2-2],P[i*2+1]-P[i*2-1]);x0=Math.min(x0,P[i*2]);x1=Math.max(x1,P[i*2]);y0=Math.min(y0,P[i*2+1]);y1=Math.max(y1,P[i*2+1])}
+  if(Math.min(x1-x0,y1-y0)<L.W*.06||Math.hypot(P[0]-P[m*2-2],P[1]-P[m*2-1])>len*.16)return;
+  s.raw.push(s.raw[0].slice());along(P,P[m*2-2],P[m*2-1],P[0],P[1]);s.ring={n:len<L.W*.9?8:len<L.W*2.1?16:32}}
+// one note every second slice, wherever the runner is by then
+function ringNotes(s){if(!s.ring)return;const R=s.raw,D=[0];for(let i=1;i<R.length;i++)D.push(D[i-1]+Math.hypot((R[i][0]-R[i-1][0])*(L.x1-L.x0),(R[i][1]-R[i-1][1])*L.y1));const h=s.ring.n/2;s.notes=[];
+  s.ring.semi=Array.from({length:h},(_,j)=>{const d=j/h*D[D.length-1];let i=1;while(i<R.length-1&&D[i]<d)i++;const q=(d-D[i-1])/((D[i]-D[i-1])||1);return SCALE[note(R[i-1][1]+(R[i][1]-R[i-1][1])*q)]})}
+function ringAt(s,ph){const m=s.pts.length/2,i=Math.min(m-1,Math.floor(ph*m));return i}
+function ringPlay(abs,wait){let any=false;if(abs%2)return any;for(const s of strokes)if(s.ring){const h=s.ring.n/2,j=(abs/2)%h,i=ringAt(s,j/h);Sound.hit(s.c,s.ring.semi[j],s.vol,wait);pulse[s.c]=clock+(wait||0);s.ring.hit=clock+(wait||0);any=true;stir(s.pts[i*2],s.pts[i*2+1],0,-26,22,70,.16)}return any}
+function runners(){const at=(Math.floor(pos)+(grab?scratchX:pos%1))*16;for(const s of strokes){if(!s.ring||live.has(s))continue;const P=s.pts,m=P.length/2,i0=ringAt(s,(at%s.ring.n)/s.ring.n),T=Math.min(m*.6,L.W*1.2)|0,U=Math.max(1,L.W/260),near=Math.exp(-Math.max(0,clock-(s.ring.hit||-9))*7);
+    for(let q=T-T%3;q>=0;q-=3){const i=(i0-q+m)%m,g=Math.pow(1-q/T,1.8);if(g<.06)continue;for(let k=6;k>0;k--)dot(P[i*2]+k*1.5*g,P[i*2+1]-k*3.4*g*(1+.5*near),DUP[s.c][k])}
+    for(let q=T-T%4;q>=0;q-=4){const i=(i0-q+m)%m,g=Math.pow(1-q/T,1.3);brush(P[i*2],P[i*2+1],(1+3.2*g)*U,mix(INK[s.c],[255,255,255],.3*g),.35+.65*g);if(!(q%8))lightOn(G,P[i*2],P[i*2+1],3+2*g,INK[s.c],.32*g)}   // the runner is a fat drop of the buddy's own colour with a long tail
+    const x=Math.round(P[i0*2]),y=Math.round(P[i0*2+1]),w=4+Math.round(2*near);for(let j=-w;j<=w;j++)for(let i=-w;i<=w;i++)if(Math.abs(i)+Math.abs(j)<w*1.6)dot(x+i,y+j,mix(INK[s.c],[255,255,255],.75))}}
 function drawHead(){   // the approved hit: colour-shifting copies pushed upwards, and a crosshair where the line meets the playhead
   const x=headX(),TL=33,T=[160,255,230];
   for(let q=0;q<TL;q+=2){const a=Math.pow(1-q/TL,2.2)*.28;if(x-q>L.x0)for(let y=0;y<L.y1/2;y++){const i=(y*L.gw+((x-q)>>1))*4;if(i>=0){G[i]=Math.max(G[i],120*a);G[i+1]=Math.max(G[i+1],255*a);G[i+2]=Math.max(G[i+2],230*a)}}}
@@ -208,7 +221,7 @@ function play(on){playing=on;if(on){pos=0;next=0}else{Sound.quiet();grab=null}}
 let pop=[],popT=-9;
 function wipe(){const bx=L.W*.92,by=L.H*.94;pop=[];popT=clock;for(const s of new Set([...strokes,...live.keys()]))for(let i=0;i<s.pts.length;i+=2){const x=s.pts[i],y=s.pts[i+1];pop.push([x,y,s.c,Math.hypot(x-bx,y-by)])}pop.length&&Sound.blip();strokes.length=0;live.clear();baseI.fill(0);baseG.fill(0);mT.fill(0);mDirty=true;cols.forEach(c=>c.length=0);Sound.quiet()}
 function setPause(on){paused=on;$('pmenu').classList.toggle('on',on);if(on){Sound.quiet();F.clear();grab=null;for(const s of live.keys())finish(s)}}
-function finish(s){if(s.done)return;tail(s);s.done=true;s.e0=s.e;notes(s);strokes.push(s)}
+function finish(s){if(s.done)return;tail(s);closeUp(s);s.done=true;s.e0=s.e;notes(s);ringNotes(s);strokes.push(s)}
 cv.addEventListener('pointerdown',e=>{if(paused)return;const [x,y]=at(e);lastTouch=clock;try{cv.setPointerCapture(e.pointerId)}catch(_){}
   const uy=y/L.H*563,ux=x/L.W*260;
   if(x>L.W-56/L.p&&y<62/L.p+PZ/L.p){setPause(true);return}
@@ -246,7 +259,7 @@ function step(dt){clock+=dt;
   if(L.max&&!slid&&!F.size&&hid<SET.n&&clock-lastTouch>=3&&clock-bumpT>=3)bumpT=clock;if(F.size)bumpT=Math.min(bumpT,clock-3);
   I.set(baseI);G.set(baseG);
   for(const s of live.keys()){const down=!s.done;if(down)s.e=Math.max(.45,s.e-dt*.5);else{s.e-=dt*(.12+1.1*s.e);if(s.e<=.02){live.delete(s);if(strokes.includes(s))bake(s);paintLook(s,s.pts,G,1);continue}}drawLive(s,down)}
-  glints();if(pop.length)drawPop();drawWords(dt);if(headOn())drawHead();drawBuddies();{const held=[...F.values()].some(f=>f.k==='meter');Sound.machine(SET.drag,(tf-60)/110,held,clock-moved,dt);Mt.draw(dt,tf,held)}drawBar();if(fogOn)fogStep(dt)}
+  glints();if(pop.length)drawPop();drawWords(dt);if(headOn()){drawHead();runners()}drawBuddies();{const held=[...F.values()].some(f=>f.k==='meter');Sound.machine(SET.drag,(tf-60)/110,held,clock-moved,dt);Mt.draw(dt,tf,held)}drawBar();if(fogOn)fogStep(dt)}
 function frame(ms){requestAnimationFrame(frame);meter(ms);const dt=clamp((ms-then)/1000,0,.05);then=ms;if(paused)return;step(dt);render()}
 async function start(){if(!initGL()){$('err').style.display='grid';return}
   await new FontFace('EPPixel','url(data:font/woff2;base64,'+FONT64+')').load().then(f=>document.fonts.add(f)).catch(()=>{});makeWords();
