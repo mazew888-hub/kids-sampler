@@ -84,7 +84,7 @@ const handleY=()=>SET.handle?L.y1-2:14;
 const hitY=(s,k)=>{const x=X_((k+.5)/16);let b=-1,d=99;for(let i=0;i<s.pts.length;i+=6){const e=Math.abs(s.pts[i]-x);if(e<d){d=e;b=s.pts[i+1]}}return d<14?b:-1};
 // the loop keeps time by the sound clock, never by the pictures: on a slow iPad the drawing may stutter but the beat must not
 const AHEAD=.14;
-function beat(){const t=Sound.time(),was=beatAt;beatAt=t;if(t<0||was<0||!playing||grab||paused)return;pos+=Math.max(0,t-was)/loop();
+function beat(){const t=Sound.time(),was=beatAt;beatAt=t;if(t<0||was<0||!playing||grab||paused||document.hidden)return;pos+=Math.max(0,t-was)/loop();
   for(let w;(w=(next/16-pos)*loop())<AHEAD;next++)if(w>-.04)slice(next%16,Math.max(0,w),next)}   // a note missed by more than a blink is left out, not squashed onto the next one
 setInterval(()=>beat(),25);
 function slice(k,wait,abs){let any=ringPlay(abs===undefined?Math.floor(pos)*16+k:abs,wait);for(const s of strokes)for(const [c,semi] of s.notes)if(c===k){Sound.hit(s.c,semi,s.vol,wait);pulse[s.c]=clock+(wait||0);any=true;const y=hitY(s,k);if(y>=0)stir(X_((k+.5)/16),y,14,-26,22,70,.16)}return any}
@@ -222,6 +222,7 @@ let pop=[],popT=-9;
 function wipe(){const bx=L.W*.92,by=L.H*.94;pop=[];popT=clock;for(const s of new Set([...strokes,...live.keys()]))for(let i=0;i<s.pts.length;i+=2){const x=s.pts[i],y=s.pts[i+1];pop.push([x,y,s.c,Math.hypot(x-bx,y-by)])}pop.length&&Sound.blip();strokes.length=0;live.clear();baseI.fill(0);baseG.fill(0);mT.fill(0);mDirty=true;cols.forEach(c=>c.length=0);Sound.quiet()}
 function setPause(on){paused=on;$('pmenu').classList.toggle('on',on);if(on){Sound.quiet();F.clear();grab=null;for(const s of live.keys())finish(s)}}
 function finish(s){if(s.done)return;tail(s);closeUp(s);s.done=true;s.e0=s.e;notes(s);ringNotes(s);strokes.push(s)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)Sound.quiet()});   // nobody is looking: the music waits where it was
 cv.addEventListener('pointerdown',e=>{if(paused)return;const [x,y]=at(e);lastTouch=clock;try{cv.setPointerCapture(e.pointerId)}catch(_){}
   const uy=y/L.H*563,ux=x/L.W*260;
   if(x>L.W-56/L.p&&y<62/L.p+PZ/L.p){setPause(true);return}
