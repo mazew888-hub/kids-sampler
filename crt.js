@@ -491,14 +491,14 @@ function bubble(t){say=t;sayT=now();loop()}
 function drawStatic(){prep();const hero=M.mode==='hero',quiet=hero||FRESHOPEN||['count','leap','intro'].includes(M.mode);
   if(M.mode==='rec'||M.mode==='stopped')return;
   if(M.mode==='rewind')return;
-  const unlit=!FRESHOPEN&&['count','leap'].includes(M.mode);   // 17 Dec 19:24 (C): the rainbow STAYS through the poof and count, unlit; recording lights it up
-  if(unlit&&!BASE.rbDim){BASE.rbDim=1;BASE.rbDimT=now()}else if(!unlit)BASE.rbDim=0;
+  const unlit=(!FRESHOPEN&&['count','leap'].includes(M.mode))||waiting();   // 17 Dec 19:24 (C): the rainbow STAYS through the poof and count, unlit; recording lights it up
+  if(unlit&&!BASE.rbDim){BASE.rbDim=1;BASE.rbDimT=now()-(waiting()?.4:0)}else if(!unlit)BASE.rbDim=0;
   rbDirty=true;rbWant=(S.take&&!quiet)||unlit?Infinity:null;drawRB(rbWant);
   if(S.take&&!quiet){const [cov,wash,hand]=parts(),br=bars();set('PT',cov+wash+br+hand);BASE.ptBox=cov+wash+hand;BASE.ptBars=br}else{set('PT','');BASE.ptBox=BASE.ptBars=''}
   // startup = only him + TAP ME! (and his dashed ring); the CHANNELS tag fades in faintly after a few seconds for anyone who came to play something else
   const rg='';
   const uiOn=M.mode==='rest'&&!FRESHOPEN&&!!S.pads.length;UIS.on=uiOn;
-  const chanOn=GOTTAKE&&!['count','leap','rec','intro','rewind',FEEL()==='b'?'':'hero','stopped'].includes(M.mode);UIS.chan=chanOn;
+  const chanOn=GOTTAKE&&!['count','leap','rec','intro','rewind','hero','stopped'].includes(M.mode);UIS.chan=chanOn;
   set('UI',hero?(chanOn?L.tag:rg):uiOn?(UIS.tile?tileSVG():'')+L.ui+L.tag:(chanOn?L.tag:'')+(UIS.early&&!['count','leap','rec','intro','rewind'].includes(M.mode)?tileSVG():''));   /* 19 Dec: once the rainbow is built, CHANNELS is always there (it went missing on iPad) */
   if(BASE.tag){BASE.tag='';BASE.dirty=true}
   set('TOP',litSVG());drawBuddies();loop()}
@@ -561,7 +561,7 @@ function react(id,ms=800){if(id==='laugh'){if(now()-lastHa>6&&Math.random()<.3){
 function wake(){const t=now(),was=M.mode==='rest'&&t-MOOD.lastInt>25;MOOD.lastInt=t;if(was)react('curious',700)}
 function blinkOr(t,id){if(!MOOD.blinkAt)MOOD.blinkAt=t+3;if(t>MOOD.blinkAt){if(t<MOOD.blinkAt+.13)return 'blink';MOOD.blinkAt=t+2.5+Math.random()*3.5}return id}
 function moodFace(t,base){if(FXF.id&&t<FXF.until)return FXF.id;FXF.id=null;
-  if(M.mode==='hero'&&!TK.hold)return blinkOr(t,'tapme');
+  if(M.mode==='hero')return blinkOr(t,'tapme');
   if(M.mode==='rec'||TK.hold){const v=LIVE.level||0,want=D.MICF.p_bean_oh&&v>.55?'p_bean_oh':D.MICF.p_bean_oo&&v>.28?'p_bean_oo':['listen1','listen2','listen3'][Math.floor(t/1.4)%3];if(!LIVE.mf||t-LIVE.mfT>.18){if(want!==LIVE.mf){LIVE.mf=want;LIVE.mfT=t}}return LIVE.mf}   // each mouth shape holds at least .18 s so he doesn't twitch   // 17 Dec: he mouths along with the voice
   if(M.mode==='count')return 'ready';
   if(M.mode==='rest'&&base==='happy'){const idle=t-MOOD.lastInt;if(idle>25)return 'sleepy';return blinkOr(t,idle<4?'rest_ready':'rest')}
@@ -606,7 +606,7 @@ function micPose(t){const c=L.mic;let x=c.x,y=c.y,s=c.s,sx=1,sy=1,rot=0,f=face;
   if(FEEL()==='b'&&TK.hold){const v=LIVE.level||0;rot=Math.sin(q12(t)*37)*v*5;y-=v*6;f='listen'}
   if(M.mode==='rec'){const v=Math.min(1,LIVE.level),tq=q12(t);y-=v*6;rot=Math.sin(tq*37)*v*5;f='listen'}
   if(t-M.hop<.33){const k=(q12(t)-M.hop)/.33,A=M.hopA??1;y-=16*A*s/.36*Math.sin(Math.PI*k)}
-  {const big=FEEL()==='c'?M.mode==='rec':FEEL()==='b'&&TK.hold&&!TK.hold.hero;if(big||leanK){const p=leanPose(t,{x,y,s},big);x=p.x;y=p.y;s=p.s}}
+  {const big=FEEL()==='c'?M.mode==='rec':FEEL()==='b'&&TK.hold;if(big||leanK){const p=leanPose(t,{x,y,s},big);x=p.x;y=p.y;s=p.s}}
   return {x,y,s,sx,sy,rot,f:moodFace(t,f)}}
 let safeProbe=null;function safeTop(){if(!safeProbe){safeProbe=document.createElement('div');safeProbe.style.cssText='position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';document.body.appendChild(safeProbe)}return ((safeProbe.offsetHeight||0)-FIT.oy)/FIT.s}
 // 17 Dec beat 5: pop jump (boot) -> small compression -> BIG jump with real hang time out to his spot (head round, body squashes)
@@ -717,8 +717,8 @@ function frameInner(){if(root.classList.contains('hide'))return;const t=now();
   const lvOn=M.mode==='rec'||M.mode==='stopped'||CV.LV._keep;if(CV.LV._on!==lvOn){CV.LV._on=lvOn;CV.LV.style.display=lvOn?'':'none';clearTimeout(CV.LV._z);if(!lvOn)CV.LV._z=setTimeout(()=>{if(!CV.LV._on)sleepCV('LV')},900)}
   guard('live',()=>{if(M.mode==='rec'||M.mode==='stopped')drawLive(t);else if(M.mode==='rewind')rewindFrame(t);else if(rbDirty)drawRB(rbWant)});
   PERF.mark('start');healBuddies(t);guard('rainbow and buttons',()=>{try{composeBase(t)}catch(e){BASE.dirty=true;throw e}});PERF.mark('base');guard('lifted row',()=>renderBulge(t));PERF.mark('liftedRow');guard('smoke',()=>renderPoof(t));PERF.mark('poof');
-  if(M.mode==='hero'&&!FLOW.busy&&!TK.hold){const n=Math.floor((t-heroT0)/1.5);if(n!==heroPulse&&t-heroT0>.6){heroPulse=n;const H=L.hero,cs=[BL,YE,OR];
-      [0,1].forEach(j=>addFx(1.3,k=>k<j*.14?'':ring(H.x,H.y,(96+110*eout((k-j*.14)/(1-j*.14)))*H.s/.95,cs[(n+j)%3],4*(1-k)+1,.6*(1-k))));M.hop=q12(t);M.hopA=.25}}
+  if((M.mode==='hero'||waiting())&&!FLOW.busy&&!TK.hold){const n=Math.floor((t-heroT0)/1.5);if(n!==heroPulse&&t-heroT0>.6){heroPulse=n;const H=M.mode==='hero'?L.hero:L.mic,cs=[BL,YE,OR];
+      [0,1].forEach(j=>addFx(1.3,k=>k<j*.14?'':ring(H.x,H.y,(96+110*eout((k-j*.14)/(1-j*.14)))*H.s/.95,cs[(n+j)%3],4*(1-k)+1,.6*(1-k))));M.hop=q12(t);M.hopA=M.mode==='hero'?.25:.6}}
   const p=micPose(t);guard('mic',()=>{try{placeMic(p.x,p.y,p.s,faceNow(t,p.f),p.sx,p.sy,p.rot,FT.F,micFX(t),p.bx??1,p.by??1,p.mb||null)}catch(e){micLast='';throw e}});if(CV.MICC.style.visibility==='hidden'&&micLast)CV.MICC.style.visibility='';
   {const u=M.mode==='leap'?q12(t-M.t0):-1,on=u>.2&&u<.78;let tr='',op='';
     if(on){const n=Math.floor(u*12);const r=k=>{const v=Math.sin(n*12.9898+k*78.233)*43758.5453;return v-Math.floor(v)};
@@ -1136,35 +1136,35 @@ async function talkOpen(){if(TK.stream||TK.opening)return;TK.opening=true;const 
   catch(e){GOTTAKE=true;react('grumpy',2600);bubble('I NEED EARS!')}
   clearTimeout(ask);TK.opening=false;if(TK.stream&&say==='TAP ALLOW!')bubble('HOLD ME!');revive()}
 function talkClose(){if(!TK.stream)return;TK.stream.getTracks().forEach(t=>t.stop());try{TK.src.disconnect();TK.sp.disconnect();TK.mute.disconnect()}catch(e){}TK.sp.onaudioprocess=null;TK.stream=null;TK.ring=[];TK.hold=null;LIVE.level=0;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}
-function talkReady(){FLOW.busy=false;GOTTAKE=true;talkOpen();bakeBuds();M.from={x:L.mic.x,y:L.mic.y,s:L.mic.s};M.dest='';M.mode='intro';M.t0=now();drawStatic();SFX.hop();
-  setTimeout(()=>{if(M.mode!=='intro')return;M.mode='hero';heroT0=now();drawStatic();SFX.land();bubble('HOLD ME!')},1000)}
+const waiting=()=>FEEL()==='b'&&M.mode==='rest'&&FRESHOPEN;   // nothing recorded yet: he is already in his spot, the rainbow is there but unlit
+function talkReady(){FLOW.busy=false;GOTTAKE=true;face='happy';M.dest='';M.mode='rest';heroT0=now();heroPulse=-1;talkOpen();bakeBuds();drawStatic();bubble('HOLD ME!')}
 const freeCol=()=>{if(FRESHOPEN)return 0;const u=S.pads.map((_,i)=>colOf(i));for(let c=0;c<8;c++)if(!u.includes(c))return c;return S.pads.length%8};
 function talkDown(e){if(TK.hold)return;if(!FRESHOPEN&&S.pads.length>=8){bubble('FULL HOUSE!');SFX.hop();S.pads.forEach((_,i)=>{BUD.react[i]={t0:now(),side:1}});loop();return}
   if(!TK.stream||TK.ctx!==ac()){if(TK.stream)talkClose();talkOpen();return}
-  singCancel++;rollRun++;bubble('');TK.hold={id:e.pointerId,ts:e.timeStamp,t0:now(),hero:M.mode==='hero',ci:freeCol(),top:0};TK.ring=TK.ring.slice(-4);dispatchEvent(new Event('ep-hold'));
-  const h=TK.hold;TK.fx=addFx(600,(q,t)=>holdSVG(h,t));if(h.hero)M.hop=q12(now());setTimeout(()=>{if(TK.hold===h)talkUp()},8000)}
-function blobAt(h){return h.hero?[L.hero.x+236*L.k/1.4,L.hero.y-150*L.k/1.4]:[L.W*.53,L.mic.y+48*L.k/1.4]}
-function holdSVG(h,t){const m=h.hero?{x:L.hero.x,y:L.hero.y,r:100*L.hero.s}:{x:L.mic.x+LEAN[0]*L.k/1.4,y:L.mic.y+LEAN[1]*L.k/1.4,r:96*L.mic.s*1.85},[bx,by]=blobAt(h),u=t-h.t0,lv=LIVE.level||0,g=eout(Math.min(1,u/1.6)),z=(.35+1.05*g)*(1+.22*lv);let o='';
+  singCancel++;rollRun++;bubble('');TK.hold={id:e.pointerId,ts:e.timeStamp,t0:now(),first:FRESHOPEN,ci:freeCol(),top:0};TK.ring=TK.ring.slice(-4);dispatchEvent(new Event('ep-hold'));
+  const h=TK.hold;TK.fx=addFx(600,(q,t)=>holdSVG(h,t));setTimeout(()=>{if(TK.hold===h)talkUp()},8000)}
+function blobAt(){return [L.W*.53,L.mic.y+48*L.k/1.4]}
+function holdSVG(h,t){const m={x:L.mic.x+LEAN[0]*L.k/1.4,y:L.mic.y+LEAN[1]*L.k/1.4,r:96*L.mic.s*1.85},[bx,by]=blobAt(),u=t-h.t0,lv=LIVE.level||0,g=eout(Math.min(1,u/1.6)),z=(.35+1.05*g)*(1+.22*lv);let o='';
   const dx=bx-m.x,dy=by-m.y,l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,r1=l-L.bud*.5*z;
   [BL,YE,OR].forEach((c,j)=>{let d='';for(let k=0;k<=28;k++){const s=m.r+(r1-m.r)*k/28,env=Math.sin(Math.PI*k/28),off=(j-1)*11*(1+lv*1.6)*env+lv*26*env*Math.sin(s*.055-t*24+j*.7);d+=(k?'L':'M')+(m.x+ux*s-uy*off).toFixed(1)+' '+(m.y+uy*s+ux*off).toFixed(1)}o+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="22" opacity="${(.12+.12*lv).toFixed(2)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`});
   return o+budAt(h.ci,bx,by,z*(1+.07*Math.sin(q12(t)*26)*lv),z*(1-.07*Math.sin(q12(t)*26)*lv),lv>.3,Math.sin(q12(t)*19)*6*lv)}
 function talkUp(lost,ts){const h=TK.hold;if(!h||h.up)return;h.up=true;const held=ts?(ts-h.ts)/1000:now()-h.t0;setTimeout(()=>{TK.hold=null;LIVE.level=0;if(TK.fx)TK.fx.dur=1e-6;
   if(held<.2||lost){bubble('HOLD ME!');react('curious',700);SFX.tap();return}
   const n=TK.ring.reduce((q,d)=>q+d.length,0);let y=new Float32Array(n),o=0;for(const d of TK.ring){y.set(d,o);o+=d.length}TK.ring=[];
-  let pk=0;for(const v of y)pk=Math.max(pk,Math.abs(v));if(pk<.012){bubble('LOUDER!');react('listen2',900);const [x,yy]=blobAt(h);poof(x,yy+L.bud*.5,0,-1,{free:1,quiet:1,col:COLORS[h.ci][0],s:.8});return}
+  let pk=0;for(const v of y)pk=Math.max(pk,Math.abs(v));if(pk<.012){bubble('LOUDER!');react('listen2',900);const [x,yy]=blobAt();poof(x,yy+L.bud*.5,0,-1,{free:1,quiet:1,col:COLORS[h.ci][0],s:.8});return}
   const R=TK.rate,w=Math.round(R*.01);let a=-1,b=0;for(let k=0;k*w<n;k++){let s=0;for(let i=k*w;i<Math.min(n,(k+1)*w);i++)s+=y[i]*y[i];if(Math.sqrt(s/w)>Math.max(.004,pk*.06)){if(a<0)a=k;b=k}}
   y=y.slice(Math.max(0,(Math.max(0,a)*w-.02*R)|0),Math.min(n,((b+1)*w+.07*R)|0));for(let i=0;i<y.length;i++)y[i]*=.9/pk;
   if(FRESHOPEN||!S.take){snap();S.take={rate:R,data:new Float32Array(0)};S.pads=[];FRESHOPEN=false}else snap();
   if(S.take.rate!==R){const q=S.take.rate/R,z=new Float32Array(Math.max(1,(y.length*q)|0));for(let i=0;i<z.length;i++)z[i]=y[Math.min(y.length-1,(i/q)|0)];y=z}
   const r=S.take.rate,s=S.pads.reduce((m,p)=>p.lib?m:Math.max(m,p.e+.18),.1),e=s+y.length/r,all=new Float32Array(Math.max(Math.ceil((e+.1)*r),r*6,S.take.data.length));all.set(S.take.data);all.set(y,Math.floor(s*r));
   S.take={rate:r,data:all};recHero=false;GOTTAKE=true;const i=S.pads.length,p=newPad(s,e,i);p.c=h.ci;S.pads.push(p);
-  const run=++singCancel;arrived=S.pads.map((_,k)=>k!==i);if(h.hero){M.mode='leap';M.t0=now()}
+  const run=++singCancel;arrived=S.pads.map((_,k)=>k!==i);if(h.first)UIS.tile=false;
   envFor=null;rebuild();renderAll();save();drawStatic();
   // out he comes, saying what you said
-  const [bx,by]=blobAt(h),d=bufs[i]?bufs[i].duration:.4,T0=now(),stay=Math.max(d,.3),[sx,sy]=L.slots[i],syl=bufs[i]?syllables(bufs[i]):[0],col=COLORS[h.ci][0];hit(i);flash(bx,by,30,190,.3);burst(bx,by,L.bud*.7,L.bud*1.9,14,.45);addFx(.5,q=>ring(bx,by,L.bud*(.6+1.6*eout(q)),col,9*(1-q)+1,1-q));shake={t:now(),a:1.4};
+  const [bx,by]=blobAt(),d=bufs[i]?bufs[i].duration:.4,T0=now(),stay=Math.max(d,.3),[sx,sy]=L.slots[i],syl=bufs[i]?syllables(bufs[i]):[0],col=COLORS[h.ci][0];hit(i);flash(bx,by,30,190,.3);burst(bx,by,L.bud*.7,L.bud*1.9,14,.45);addFx(.5,q=>ring(bx,by,L.bud*(.6+1.6*eout(q)),col,9*(1-q)+1,1-q));shake={t:now(),a:1.4};
   addFx(stay+.46,(q,t)=>{const u=t-T0;if(u<stay){const since=u-Math.max(0,...syl.filter(v=>v<=u)),k=Math.max(0,1-since/.22);return budAt(h.ci,bx,by-26*k,1.4*(1-.12*k),1.4*(1+.18*k),since<.2,Math.sin(q12(t)*9)*4)}
     const k=q12(u-stay)/.46,e_=ease(Math.min(1,k));return budAt(h.ci,bx+(sx-bx)*e_,by+(sy-by)*e_-120*Math.sin(Math.PI*Math.min(1,k)),(1.4-.4*e_)*.9,(1.4-.4*e_)*1.12,true,(sx<bx?-1:1)*16*Math.sin(Math.PI*Math.min(1,k)))});
-  const land=Math.max((stay+.46)*1000,h.hero?1080:0);if(h.hero)setTimeout(()=>{if(M.mode==='leap'){M.mode='rest';drawStatic();revealUI()}},1060);
+  const land=(stay+.46)*1000;if(h.first)setTimeout(()=>{if(M.mode==='rest'&&run===singCancel)revealUI();else{UIS.tile=true;drawStatic()}},land+120);
   setTimeout(()=>{SFX.land();sparks(sx,sy+22,col);landSquash(i);shock(sx,sy,.5,1400,i);if(run===singCancel&&!TK.hold)bubble(S.pads.length>=8?'FULL HOUSE!':'AGAIN?')},land)},130)}
 // the sample's switch: start again, clean, in another version (only while nothing is being recorded)
 function pickFeel(v){if(!['rest','hero','sing'].includes(M.mode)||FLOW.busy||TK.hold)return false;try{if(FEEL()==='b')talkClose()}catch(e){}window.RECORD_FEEL=v;singCancel++;rollRun++;if(POP.fx)POP.fx.dur=1e-6;POP.list=[];fx=[];arrived=null;lit={};leanK=0;M.dest='';M.mode='rest';FRESHOPEN=true;LIVE.pulses=[];bubble('');drawStatic();startFlow({landed:true});return true}
@@ -1181,7 +1181,7 @@ root.addEventListener('pointerdown',e=>{ac();wake();const p=pt(e);
   if(H.busy&&H.busy(e)){for(let i=0;i<Math.min(8,S.pads.length);i++)if(near(p,L.slots[i][0],L.slots[i][1],L.bud*.6)&&(!arrived||arrived[i]!==false))poke(i);return}   // 24 Dec: another finger is already holding something: this one can play buddies, nothing else
   const m=M.mode==='hero'?L.hero:L.mic,onMic=near(p,m.x,m.y,104*m.s)||(Math.abs(p.x-m.x)<48*m.s&&p.y>m.y&&p.y<m.y+260*m.s);if(onMic){if(FEEL()==='b'){talkDown(e);return}SFX.tap();startFlow();return}
   const b=hitButton(p);
-  if(M.mode==='hero'&&!(FEEL()==='b'&&b==='chan'))return;
+  if(M.mode==='hero')return;
   if(b==='wand'){if(S.take)magicSplit();return}
   if(b==='undo'){$('undo').onclick();return}
   if(b==='fx'){$('dkFx').click();return}
@@ -1281,7 +1281,7 @@ let lookedAt=0;setInterval(()=>{const t=now();if(document.hidden||root.classList
 let away=false,awayT=0;
 function leaveRecord(){talkClose();clearTimeout(awayT);awayT=setTimeout(()=>{if(!root.classList.contains('hide')||!['rest','hero'].includes(M.mode))return;away=true;
   for(const k in CV)drop(CV[k]);micLast='';BASE.dirty=true},1200)}
-function backToRecord(){if(FEEL()==='b'&&['rest','hero'].includes(M.mode)&&!document.getElementById('boot'))talkOpen();clearTimeout(awayT);if(away){away=false;for(const k in CV)if(!LAZY[k]||CV[k]._awake)size(k);micLast='';BASE.dirty=true}[500,1500,4000].forEach(ms=>setTimeout(revive,ms))}
+function backToRecord(){if(FEEL()==='b'&&M.mode==='rest'&&!document.getElementById('boot'))talkOpen();clearTimeout(awayT);if(away){away=false;for(const k in CV)if(!LAZY[k]||CV[k]._awake)size(k);micLast='';BASE.dirty=true}[500,1500,4000].forEach(ms=>setTimeout(revive,ms))}
 function sync(){pickLayout();const on=visible(),was=!root.classList.contains('hide');root.classList.toggle('hide',!on);if(on&&!was)backToRecord();else if(!on&&was)leaveRecord();document.documentElement.classList.toggle('tv',on);
   // the strip under the iPhone home bar shows the page colour, not our screen: keep it the tube's edge colour while the TV is on
   {const bg=on?'#151417':'';document.documentElement.style.background=bg;document.body.style.background=bg}
