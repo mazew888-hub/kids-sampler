@@ -22,6 +22,8 @@ const act2=id=>{P.document.getElementById(id).onclick();follow()};
 const say=(r,v)=>P.hit(r,0,0,v);
 // how the hills answer a finger. 0: when it lifts, as in v76. 1: the moment it lands. 2: the same, and the ground swells a third as much while the beat runs
 const FEEL=()=>P.BEATS_FEEL??1;
+// how a hill moves on a hit. Off, as in v76: it leaps to its height between two pictures and its top can split in two. On: it rises over about four pictures and keeps one top
+const EVEN=()=>P.BEATS_EVEN??true;
 let paused=false,back=false;
 Host.page({pause(on){paused=on;if(on){back=!!run;if(run)act2('play');for(const k in FP)delete FP[k]}else{last=performance.now();if(back&&!run)act2('play')}},clear(){act2('clear')}});
 
@@ -187,10 +189,10 @@ const CR=[[657.6, 657.6, 657.6, 657.6, 657.5, 657.5, 657.4, 657.4, 657.3, 657.2,
 const zz=()=>PT.map(r=>r.map(()=>0)),on=PT.map(r=>r.slice()),onv=zz(),en=zz(),pk=zz(),hh=zz(),hv=zz(),lx=zz(),lv=zz(),pe=new Float32Array(8);
 const pluck=(r,i,v)=>{hv[r][i]+=v*WV[r][3]*WV[r][1]*6.28};
 // the band shoves a hill as it crosses. The hill jumps, then rings run out along the ridge at that hill's own wavelength and die away
-const RT=zz().map(r=>r.map(()=>9)),RA=zz(),RW=new Float32Array(8*W);
+const RT=zz().map(r=>r.map(()=>9)),HS=zz(),HV=zz(),ES=zz(),EV=zz(),RA=zz(),RW=new Float32Array(8*W);
 const shove=(r,i,v)=>{hh[r][i]+=v*WV[r][3]*.4;pluck(r,i,v);RA[r][i]=v;RT[r][i]=0};
-const rings=dt=>{RW.fill(0);for(let r=0;r<8;r++){const w=WV[r],K=6.283/w[0],om=w[1]*6.283,sp=w[0]*w[1],A=5+w[3]*.42;for(let i=0;i<8;i++){const t=RT[r][i]+=dt;if(t>2.4)continue;const k=RA[r][i]*A*Math.exp(-t*(.9+w[1]*.22));if(Math.abs(k)<.15)continue;
-  for(let x=Math.max(0,cx(r)-135|0),e=Math.min(W-1,cx(r)+135);x<=e;x++){const d=x+.5-cx(r),D=Math.abs(d),g=cl((sp*t*1.5-D)/(w[0]*.5));if(g<=0)continue;RW[i*W+x]+=k*g*(1-Math.exp(-d*d/420))*Math.exp(-d*d/5200)*Math.sin(om*t-K*D)}}}};
+const rings=dt=>{const even=EVEN();RW.fill(0);for(let r=0;r<8;r++){const w=WV[r],K=6.283/w[0],om=w[1]*6.283,sp=w[0]*w[1],A=5+w[3]*.42;for(let i=0;i<8;i++){const t=RT[r][i]+=dt;if(t>2.4)continue;const k=RA[r][i]*A*Math.exp(-t*(.9+w[1]*.22));if(Math.abs(k)<.15)continue;
+  for(let x=Math.max(0,cx(r)-135|0),e=Math.min(W-1,cx(r)+135);x<=e;x++){const d=x+.5-cx(r),D=Math.abs(d),g=cl((sp*t*1.5-D)/(w[0]*.5));if(g<=0)continue;RW[i*W+x]+=k*g*(even?1-Math.exp(-Math.pow(D/(w[4]*1.7),4)):1-Math.exp(-d*d/420))*Math.exp(-d*d/5200)*Math.sin(om*t-K*D)}}}};
 // one swell rolls from the front row to the horizon. A row dips as it comes, tops out exactly on its beat, and sinks as the next one rises
 let RU=0;const roll=i=>{const u=((step-i)%8+8)%8;return u>4.5?u-8:u},lamp=u=>u<0?Math.pow(Math.cos(Math.min(1,-u)*Math.PI/2),2):Math.exp(-1.15*u*u),heave=u=>15*Math.cos(u*2.75)*Math.exp(-u*u/1.7);
 // ---- the buddies' acting, 12 drawn frames a second. Hit first for everyone: crouch, land the new face, spring back.
@@ -231,8 +233,10 @@ function tick(ms,man){if(!man){requestAnimationFrame(tick);if(hold)return}if(doc
   const S=Math.min(4,Math.ceil(dt/.006)),h=dt/S;for(let s=0;s<S;s++)for(let r=0;r<8;r++){const w=WV[r],om=w[1]*6.283,ks=om*om;for(let i=0;i<8;i++){let F=-ks*hh[r][i]-hv[r][i]*(1.1+w[1]*.55),G=-260*lx[r][i]-lv[r][i]*7;
     for(const id in FP){const f=FP[id];if(f.moved<8||f.ctl||f.g!==i)continue;const dx=f.x-cx(r),q=Math.exp(-dx*dx/1100);if(q<.05)continue;const want=cl(f.y0-f.y+16*Math.min(1,Math.abs(f.vx)/140),-46,62)*q;F+=(want*1.22-hh[r][i])*5200*q-hv[r][i]*70*q;G+=(cl(dx,-30,30)*q-lx[r][i])*2400*q-lv[r][i]*50*q}
     hv[r][i]+=F*h;hh[r][i]=cl(hh[r][i]+hv[r][i]*h,-50,74);lv[r][i]+=G*h;lx[r][i]=cl(lx[r][i]+lv[r][i]*h,-26,26)}}
+  const even=EVEN(),ease=(A,V,g,r,i,w)=>{const d=A[r][i]-g,e=Math.exp(-w*dt),k=(V[r][i]+w*d)*dt;V[r][i]=(V[r][i]-w*k)*e;A[r][i]=g+(d+k)*e};
+  for(let r=0;r<8;r++)for(let i=0;i<8;i++)if(even){let w=55;for(const id in FP){const f=FP[id];if(!f.ctl&&f.g===i&&f.moved>=8&&Math.abs(f.x-cx(r))<60)w=220}ease(HS,HV,hh[r][i],r,i,w);ease(ES,EV,en[r][i],r,i,55)}else{HS[r][i]=hh[r][i];ES[r][i]=en[r][i];HV[r][i]=EV[r][i]=0}
   const tq=Math.floor(real*12)/12;rings(dt);for(let k=0;k<8;k++){const o=k*W,ru=roll(k);for(let x=0;x<W;x++){let b=0,v=0,a=0;const r0=Math.round(x/PW-.5);for(let r=Math.max(0,r0-2);r<=Math.min(7,r0+2);r++){const o1=on[r][k],w=WV[r],d=x+.5-cx(r)-lx[r][k]*Math.exp(-Math.pow((x+.5-cx(r))/30,2)),d0=x+.5-cx(r),K=6.283/w[0];
-      if(Math.abs(d0)<75){b+=o1*(1+.3*en[r][k])*(Math.exp(-d*d/(2*w[4]*w[4]))+(w[0]<70?.13*Math.sin(Math.abs(d)*K-real*w[1]*1.6)*Math.exp(-d*d/(2*w[2]*w[2])):0));const am=hh[r][k]+o1*Math.sin(real*w[1]*2.1+r)*w[3]*(.055+.07*RU);a+=am*Math.cos(d*K)*Math.exp(-d*d/(2*w[2]*w[2]))}
+      if(Math.abs(d0)<75){b+=o1*(1+.3*ES[r][k])*(Math.exp(-d*d/(2*w[4]*w[4]))+(w[0]<70?.13*Math.sin(Math.abs(d)*K-real*w[1]*1.6)*Math.exp(-d*d/(2*w[2]*w[2]))*(even?1-Math.exp(-d*d/(1.4*w[4]*w[4])):1):0));const am=HS[r][k]+o1*Math.sin(real*w[1]*2.1+r)*w[3]*(.055+.07*RU);a+=even&&am<0?am*Math.exp(-d*d/(2*w[4]*w[4])):am*Math.cos(d*K)*Math.exp(-d*d/(2*w[2]*w[2]))}
       if(Math.abs(d0)<36)v+=(1-cl(o1))*Math.exp(-d0*d0/150)}LT[o+x]=CR[k][x]-Math.min(b,1.6)*(32-k*1.1)+v*5.5-a-RW[o+x]-(RU>.01?RU*(FEEL()>1?.33:1)*(1-k*.045)*heave(ru+.2*Math.sin(x/58+k*1.7+tq*.9)):0)+Math.sin(tq*.7+k*1.3+x/60)*1.1}for(let r=0;r<8;r++)pk[r][k]=crest(k,cx(r)+lx[r][k])}
   HB.push(LT.slice(0,8*W));if(HB.length>14)HB.shift();for(let k=1;k<4;k++)LT.set(HB[Math.max(0,HB.length-1-Math.round(k*.055/Math.max(dt,.008)))],k*8*W);
   for(const id in FP){const f=FP[id];f.vx=mix(f.vx,(f.x-f.px)/dt,.5);f.vy=mix(f.vy,(f.y-f.py)/dt,.5);f.px=f.x;f.py=f.y}
