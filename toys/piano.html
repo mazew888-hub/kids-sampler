@@ -189,7 +189,7 @@ const INST=[
  {id:'harp',e:'🪕',n:'Harp',lo:28,hi:101,rel:3,rev:.26},
  {id:'flute',e:'🪈',n:'Flute',lo:60,hi:96,hold:1,att:.06,rel:.35,rev:.26,vib:14},
  {id:'cat',e:'🐱',n:'Cat',lo:60,hi:96,rel:.25,rev:.12},{id:'dog',e:'🐶',n:'Dog',lo:60,hi:96,rel:.2,rev:.1,tail:.22},{id:'duck',e:'🦆',n:'Duck',lo:60,hi:96,rel:.2,rev:.1,tail:.22},
- {id:'robot',e:'🤖',n:'Robot',fx:1,lo:48,hi:96,rel:.1},{id:'laser',e:'🚀',n:'Space laser',fx:1,lo:36,hi:96},{id:'bubbles',e:'🫧',n:'Bubbles',fx:1,lo:48,hi:96}].filter(i=>!['cat','dog','duck','laser','robot'].includes(i.id));   // Asher, 23 Dec: animals and Space laser leave the scroll, 27 Dec: Robot too; their code and files stay for songs kids already saved
+ {id:'robot',e:'🤖',n:'Robot',fx:1,lo:48,hi:96,rel:.1},{id:'laser',e:'🚀',n:'Space laser',fx:1,lo:36,hi:96},{id:'bubbles',e:'🫧',n:'Bubbles',fx:1,lo:48,hi:96}].filter(i=>!['cat','dog','duck','laser','robot'].includes(i.id));   // The owner, 23 Dec: animals and Space laser leave the scroll, 27 Dec: Robot too; their code and files stay for songs kids already saved
 const SOUNDMAP=NOTES;
 const pickSound=i=>{if(i===snd)return;snd=i;blip(300+i*14);if(ctx)preloadRange()};
 const curInst=()=>INST[snd];
