@@ -20,6 +20,8 @@ const follow=()=>{const[o,t,p,h,pads]=look();if(!!run!==o){run=o?1:0;shown=-1;if
 const act2=id=>{P.document.getElementById(id).onclick();follow()};
 // a tap plays the buddy at once. While the beat runs the app has already played it; at rest the beat goes on softly, like a heartbeat
 const say=(r,v)=>P.hit(r,0,0,v);
+// how the hills answer a finger. 0: when it lifts, as in v76. 1: the moment it lands. 2: the same, and the ground swells a third as much while the beat runs
+const FEEL=()=>P.BEATS_FEEL??1;
 let paused=false,back=false;
 Host.page({pause(on){paused=on;if(on){back=!!run;if(run)act2('play');for(const k in FP)delete FP[k]}else{last=performance.now();if(back&&!run)act2('play')}},clear(){act2('clear')}});
 
@@ -231,7 +233,7 @@ function tick(ms,man){if(!man){requestAnimationFrame(tick);if(hold)return}if(doc
     hv[r][i]+=F*h;hh[r][i]=cl(hh[r][i]+hv[r][i]*h,-50,74);lv[r][i]+=G*h;lx[r][i]=cl(lx[r][i]+lv[r][i]*h,-26,26)}}
   const tq=Math.floor(real*12)/12;rings(dt);for(let k=0;k<8;k++){const o=k*W,ru=roll(k);for(let x=0;x<W;x++){let b=0,v=0,a=0;const r0=Math.round(x/PW-.5);for(let r=Math.max(0,r0-2);r<=Math.min(7,r0+2);r++){const o1=on[r][k],w=WV[r],d=x+.5-cx(r)-lx[r][k]*Math.exp(-Math.pow((x+.5-cx(r))/30,2)),d0=x+.5-cx(r),K=6.283/w[0];
       if(Math.abs(d0)<75){b+=o1*(1+.3*en[r][k])*(Math.exp(-d*d/(2*w[4]*w[4]))+(w[0]<70?.13*Math.sin(Math.abs(d)*K-real*w[1]*1.6)*Math.exp(-d*d/(2*w[2]*w[2])):0));const am=hh[r][k]+o1*Math.sin(real*w[1]*2.1+r)*w[3]*(.055+.07*RU);a+=am*Math.cos(d*K)*Math.exp(-d*d/(2*w[2]*w[2]))}
-      if(Math.abs(d0)<36)v+=(1-cl(o1))*Math.exp(-d0*d0/150)}LT[o+x]=CR[k][x]-Math.min(b,1.6)*(32-k*1.1)+v*5.5-a-RW[o+x]-(RU>.01?RU*(1-k*.045)*heave(ru+.2*Math.sin(x/58+k*1.7+tq*.9)):0)+Math.sin(tq*.7+k*1.3+x/60)*1.1}for(let r=0;r<8;r++)pk[r][k]=crest(k,cx(r)+lx[r][k])}
+      if(Math.abs(d0)<36)v+=(1-cl(o1))*Math.exp(-d0*d0/150)}LT[o+x]=CR[k][x]-Math.min(b,1.6)*(32-k*1.1)+v*5.5-a-RW[o+x]-(RU>.01?RU*(FEEL()>1?.33:1)*(1-k*.045)*heave(ru+.2*Math.sin(x/58+k*1.7+tq*.9)):0)+Math.sin(tq*.7+k*1.3+x/60)*1.1}for(let r=0;r<8;r++)pk[r][k]=crest(k,cx(r)+lx[r][k])}
   HB.push(LT.slice(0,8*W));if(HB.length>14)HB.shift();for(let k=1;k<4;k++)LT.set(HB[Math.max(0,HB.length-1-Math.round(k*.055/Math.max(dt,.008)))],k*8*W);
   for(const id in FP){const f=FP[id];f.vx=mix(f.vx,(f.x-f.px)/dt,.5);f.vy=mix(f.vy,(f.y-f.py)/dt,.5);f.px=f.x;f.py=f.y}
   for(const b of B)b.lit*=Math.exp(-dt*3);act();
@@ -275,9 +277,12 @@ const toggle=(r,i)=>{const p=PS().pads[r];if(!p)return;const v=PT[r][i]=p.beats[
 cv.addEventListener('pointerdown',ev=>{ev.preventDefault();if(paused)return;P.ac();const[x,y]=P2(ev);if(x>W-66&&y<112){$('#hpz').click();return}const f=FP[ev.pointerId]={x,y,px:x,py:y,vx:0,vy:0,moved:0};try{cv.setPointerCapture(ev.pointerId)}catch(e){}
   if(y>750){f.ctl=x<92?'play':x<300?'speed':'bin';if(f.ctl==='play'){act2('play');star=null;pe.fill(0)}else if(f.ctl==='speed')setSpeed(x);else{act2('clear');follow();B.forEach(b=>{b.next=0;star=null;play(b,'wow',1)})}}
   else if(y<330){f.ctl='sky';skyDown(f)}
+  else if(y<=684&&FEEL()){const s=spot(x,y);f.x0=x;f.yd=y;f.now=1;
+    // an empty spot gets its beat at once. A hill that is already up jumps and sings at once, and goes flat on lifting, unless the finger pulled it
+    if(s){const[r,i]=s;if(PT[r][i]){f.flat=s;fire(r,i,.9);say(r,.9)}else toggle(r,i)}}
   else if(y>684){f.ctl='bud';const r=cl(Math.floor(x/PW),0,NB-1),b=B[r];b.lit=1;sing(b,Math.floor(real*3)%8,1,1);say(r,.9);pluck(r,0,.5)}});
 cv.addEventListener('pointermove',ev=>{const f=FP[ev.pointerId];if(!f)return;const[x,y]=P2(ev);f.moved+=Math.hypot(x-f.x,y-f.y);f.x=x;f.y=y;if(f.ctl==='speed')setSpeed(x)});
-const up=ev=>{P.ac();const f=FP[ev.pointerId];if(!f)return;if(!f.ctl&&f.moved<12&&ev.type==='pointerup'){const s=spot(f.x,f.y);if(s)toggle(...s)}if(f.ctl==='sky'&&ev.type==='pointerup')skyUp(f);delete FP[ev.pointerId]};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});for(const g of['gesturestart','gesturechange'])cv.addEventListener(g,e=>e.preventDefault());
+const up=ev=>{P.ac();const f=FP[ev.pointerId];if(!f)return;if(f.flat&&ev.type==='pointerup'&&Math.hypot(f.x-f.x0,f.y-f.yd)<14&&PT[f.flat[0]][f.flat[1]])toggle(...f.flat);if(!f.now&&!f.ctl&&f.moved<12&&ev.type==='pointerup'){const s=spot(f.x,f.y);if(s)toggle(...s)}if(f.ctl==='sky'&&ev.type==='pointerup')skyUp(f);delete FP[ev.pointerId]};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});for(const g of['gesturestart','gesturechange'])cv.addEventListener(g,e=>e.preventDefault());
 // two fingers on a laptop's trackpad arrive as a sideways scroll
 cv.addEventListener('wheel',e=>{const[,y]=P2(e);if(y<330&&Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();sp.w=cl(sp.w-e.deltaX*.012,-14,14)}},{passive:false});
 
