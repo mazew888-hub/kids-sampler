@@ -9,8 +9,6 @@ window.LEVELS=[
   ['guitar','GUITAR','levels/guitar/index.html',o(-7,6,7.5)+o(1,-1,5)+p('M4 -5 L16 -17 M13 -18 L18 -13')+dot(-6,5,2.4)],
   ['pass','PASS IT ON','levels/music3/pass.html',o(-13,6,5)+o(13,6,5)+p('M-9 -4 Q0 -17 9 -6 M10 -12 L10 -5 L3 -6')],
   ['gaps','FILL THE GAPS','levels/music3/gaps.html',sq(-20,-8,12,16,2)+sq(8,-8,12,16,2)+dot(-4,8,1.7)+dot(0,8,1.7)+dot(4,8,1.7)+p('M0 -15 V-1 M-4 -5 L0 -1 L4 -5')],
-  ['away','TAKE IT AWAY','levels/music3/away.html',sq(-17,-9,8,22)+sq(-4,-9,8,22)+p('M13 12 V-8 M8 -4 L13 -10 L18 -4')],
-  ['shapes','SOUND SHAPES','levels/shapes/index.html',o(-11,0,6)+p('M9 -13 L11.6 -4.6 L20 -4 L13.4 1 L16 9 L9 4 L2 9 L4.6 1 L-2 -4 L6.4 -4.6 Z')],
   ['projector','PROJECTOR','levels/projector/index.html',sq(-8,7,16,8)+p('M-6 5 L-15 -15 M6 5 L15 -15')+dot(-3.5,-8,2)+dot(3.5,-8,2)+p('M-3 -2 Q0 1 3 -2')],
   ['omnichord','OMNICHORD','levels/play/index.html?play=omnichord',dot(-15,-10,3)+dot(-6,-10,3)+dot(-15,0,3)+dot(-6,0,3)+dot(-15,10,3)+dot(-6,10,3)+p('M3 -11 H18 M3 -4 H18 M3 4 H18 M3 11 H18')],
   ['theremin','THEREMIN','levels/bigger/index.html?play=theremin2',sq(-15,6,24,9)+p('M5 6 V-17 M-15 9 Q-21 9 -21 4 T-15 -1')+p('M12 -10 Q16 -6 12 -2 M17 -13 Q22 -6 17 1')],
@@ -23,5 +21,5 @@ window.LEVELS=[
   ['comet','TUNES','toys/tunes.html',p('M-19 12 Q-8 14 -3 2 T10 -9')+o(14,-11,5)+dot(-12,10,2.6)+dot(-3,2,2.6)+p('M-19 -8 H-12 M-15.5 -11.5 V-4.5')],
   ['radio','RADIO','levels/radio/index.html',sq(-16,-7,32,20,3)+o(-6,3,5)+p('M5 -1 H11 M5 6 H11 M-10 -7 L7 -17')],
 ];
-window.LEVEL_ORDER='record sky guitar piano omnichord drums handdrums theremin beats pass kalimba copy pads synth paint xylophone gaps handbells away shapes blocks comet projector radio'.split(' ');
+window.LEVEL_ORDER='record sky guitar piano omnichord drums handdrums theremin beats pass kalimba copy pads synth paint xylophone gaps handbells blocks comet projector radio'.split(' ');
 })();
