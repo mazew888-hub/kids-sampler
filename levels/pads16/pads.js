@@ -7,7 +7,7 @@ function wake(){if(!ctx){try{if(navigator.audioSession)navigator.audioSession.ty
 for(const n of ['touchend','click'])addEventListener(n,wake,true);
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden){ctx.suspend();hush&&hush.pause()}else{ctx.resume().catch(()=>{});hush&&hush.play().catch(()=>{})}});
 let clock=null;const now=()=>clock!==null&&!(ctx instanceof OfflineAudioContext)?clock:ctx?ctx.currentTime:0,log=[];
-const KITS=[['L','Real drums'],['M','Drum machine'],['J','Junkyard']],IDS=[];for(const [k] of KITS)for(let i=0;i<16;i++)IDS.push(k+i);
+const KITS=[['L','Real drums'],['M','Drum machine']],IDS=[];for(const [k] of KITS)for(let i=0;i<16;i++)IDS.push(k+i);
 {const off=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);for(const id of IDS)fetch('sounds/'+id+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((y,x)=>off.decodeAudioData(b,y,x))).then(q=>{const d=q.getChannelData(0);let p=0,s=0;for(const v of d)p=Math.max(p,Math.abs(v));while(Math.abs(d[s])<p*.03)s++;BUF[id]={b:q,at:Math.max(0,s/q.sampleRate-.001)}}).catch(()=>{})}
 // a pad cuts its own last hit short, and a closed hat shuts the open one, as on a real machine
 // ---------- three sliders. Each one treats the four rows differently, so moving it changes who leads, not only how it sounds ----------
@@ -65,7 +65,7 @@ function layout(){const wide=W>H*1.05,safe=Math.max(10,Math.min(W,H)*.022);let P
   if(wide){P=Math.min(H-safe*2,W*.72,(W-66-safe*1.8)/1.312);k=Math.max(46,P*.092);slab={w:P+3.36*k+safe*.8,h:P};slab.x=W-68-slab.w;slab.y=(H-P)/2;x0=slab.x+3.36*k+safe*.8;y0=slab.y}
   else{P=Math.min(W-safe*2,H*.7);k=Math.max(44,P*.088);slab={w:P,h:P+3*k+safe*.8};slab.x=(W-P)/2;slab.y=H-safe-slab.h;x0=slab.x;y0=slab.y+3*k+safe*.8}
   const pad=P*.026,gap=P*.024,s=(P-2*pad-3*gap)/4;pads=[];for(let i=0;i<16;i++)pads.push({i:LAYS[lay].who[i],at:i,x:x0+pad+(i%4)*(s+gap),y:y0+pad+(3-(i>>2))*(s+gap),s,c:LAYS[lay].hue[i],t:-9,v:0,fx:.5,fy:.5,held:0});
-  const kx=slab.x+safe*.8,ks=k*1.02;keys=[0,1,2].map(i=>wide?{x:kx+i*k*1.12,y:slab.y+P-pad-ks,s:ks}:{x:slab.x+pad,y:slab.y+pad+i*k,s:k*.92});
+  const kx=slab.x+safe*.8,ks=k*1.02;keys=[0,1].map(i=>wide?{x:kx+i*k*1.12,y:slab.y+P-pad-ks,s:ks}:{x:slab.x+pad,y:slab.y+pad+i*k,s:k*.92});
   bars=[0,1,2].map(i=>wide?{i,up:true,x:kx+i*k*1.12,y:slab.y+pad,w:ks,h:P-2*pad-ks-gap*1.6}:{i,up:false,x:slab.x+pad+k+gap,y:slab.y+pad+i*k,w:P-2*pad-k-gap,h:k*.92});
   world=wide?{x:slab.x*.1,y:H*.62,R:H*.36}:{x:W*.36,y:slab.y*.72,R:Math.min(W*.42,slab.y*.62)};sprites(s);
   [...document.getElementById('kits').children].forEach((b,i)=>Object.assign(b.style,{left:keys[i].x+'px',top:keys[i].y+'px',width:keys[i].s+'px',height:keys[i].s+'px'}))}
