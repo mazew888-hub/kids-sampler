@@ -21,5 +21,5 @@ window.LEVELS=[
   ['radio','RADIO','levels/radio/index.html',sq(-16,-7,32,20,3)+o(-6,3,5)+p('M5 -1 H11 M5 6 H11 M-10 -7 L7 -17')],
 ];
 window.LEVELS_EITHER=['pads16','storm'];   // these play upright and sideways, so nobody is asked to turn the iPad
-window.LEVEL_ORDER='sky piano comet pads16 beats record paint radio blocks xylophone guitar theremin copy synth omnichord handdrums kalimba handbells gaps pass'.split(' ');
+window.LEVEL_ORDER='record sky piano comet pads16 beats paint radio blocks xylophone guitar theremin copy synth omnichord handdrums kalimba handbells gaps pass'.split(' ');
 })();
