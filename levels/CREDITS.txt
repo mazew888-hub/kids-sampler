@@ -7,6 +7,7 @@ Sounds in the play-test levels
 - play/ (bass, kalimba, handbells from tubular bells, xylophone): FluidR3 GM soundfont by Frank Wen, CC BY 3.0, via midi-js-soundfonts.
 - play/sounds/h10 to h32 (hand drums): djembe recordings by Jim Harney, circAfrique (www.circAfrique.com), from the circAfrique v4 drumkit for Hydrogen, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Trimmed and re-encoded; these nine files stay under that same licence.
 - pads16/sounds: recordings by menegass, Zajo, Neotone and hullum (freesound, from the sonic-pi-samples package), CC0; the drum machine is made in code.
+- storm: all sound is made in code.
 - Omnichord, drum pads, synth, theremin and ocarina are made in code. The tune in Handbells is Twinkle Twinkle Little Star, traditional.
 Licence: https://creativecommons.org/licenses/by/3.0/
 Fonts: Press Start 2P and League Spartan, SIL Open Font License.

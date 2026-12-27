@@ -15,11 +15,12 @@ window.LEVELS=[
   ['handdrums','HAND DRUMS','levels/play/index.html?play=handdrums',p('M-18 -9 Q-9 -15 0 -9 Q-9 -3 -18 -9 Q-17 6 -13 13 H-5 Q-1 6 0 -9 M3 -2 Q11 -8 19 -2 Q11 4 3 -2 Q4 8 7 13 H15 Q18 8 19 -2')],
   ['synth','SYNTH','levels/bigger/index.html?play=synth2',sq(-18,-13,36,26,3)+p('M-13 -4 Q-8 -13 -3 -4 T7 -4')+dot(13,-4,2.5)+p('M-12 13 V5 M-4 13 V5 M4 13 V5 M12 13 V5')],
   ['pads16','DRUMS','levels/pads16/index.html',[-16,-7,2,11].map(x=>[-15,-6,3,12].map(y=>sq(x-1,y-2,6,6,1)).join('')).join('')+dot(5,4,2)],
+  ['storm','STORM','levels/storm/index.html',p('M-12 3 Q-19 3 -19 -3 Q-19 -9 -12 -9 Q-9 -17 0 -17 Q9 -17 11 -9 Q19 -9 19 -3 Q19 3 12 3 M2 -5 L-5 5 H3 L-3 16')],
   ['xylophone','XYLOPHONE','levels/play/index.html?play=xylophone',p('M-15 -13 V13 M-8 -11 V11 M-1 -9 V9 M6 -7 V7 M4 -15 L17 -6')+dot(3,-16,3)],
   ['handbells','HANDBELLS','levels/play/index.html?play=handbells',p('M-6 -16 V-9 M-13 8 Q-11 6 -11 0 Q-11 -9 -6 -9 Q-1 -9 -1 0 Q-1 6 1 8 Z M11 -11 V-5 M5 10 Q7 8 7 2 Q7 -5 11 -5 Q15 -5 15 2 Q15 8 17 10 Z')+dot(-6,12)+dot(11,14)],
   ['comet','TUNES','toys/tunes.html',p('M-19 12 Q-8 14 -3 2 T10 -9')+o(14,-11,5)+dot(-12,10,2.6)+dot(-3,2,2.6)+p('M-19 -8 H-12 M-15.5 -11.5 V-4.5')],
   ['radio','RADIO','levels/radio/index.html',sq(-16,-7,32,20,3)+o(-6,3,5)+p('M5 -1 H11 M5 6 H11 M-10 -7 L7 -17')],
 ];
 window.LEVELS_EITHER=['pads16','storm'];   // these play upright and sideways, so nobody is asked to turn the iPad
-window.LEVEL_ORDER='record sky piano comet pads16 beats paint radio blocks xylophone guitar theremin copy synth omnichord handdrums kalimba handbells gaps pass'.split(' ');
+window.LEVEL_ORDER='record sky piano comet pads16 storm beats paint radio blocks xylophone guitar theremin copy synth omnichord handdrums kalimba handbells gaps pass'.split(' ');
 })();
