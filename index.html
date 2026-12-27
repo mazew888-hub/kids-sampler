@@ -85,7 +85,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>/* 19 Dec: with ?perf the build number shows bottom-left, so we know exactly which version the iPad is running */
-try{if(/[?&]perf\b/.test(location.search)){const d=document.createElement('div');d.textContent='v78';d.style.cssText='position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:2147483647;font:11px monospace;color:#9F9;opacity:.8;pointer-events:none';addEventListener('load',()=>{document.documentElement.appendChild(d);const bt=document.getElementById('boot');if(bt)bt.appendChild(d.cloneNode(true))})}}catch(e){}</script>
+try{if(/[?&]perf\b/.test(location.search)){const d=document.createElement('div');d.textContent='v79';d.style.cssText='position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:2147483647;font:11px monospace;color:#9F9;opacity:.8;pointer-events:none';addEventListener('load',()=>{document.documentElement.appendChild(d);const bt=document.getElementById('boot');if(bt)bt.appendChild(d.cloneNode(true))})}}catch(e){}</script>
 </head>
 <body>
 <!-- 18 Dec 01:23: the old cream "Echo Pop" splash is deleted (it flashed before the CRT start screen) -->
@@ -1852,10 +1852,11 @@ function djTapeStop(){const t0=S.tempo;let k=0;const r0=djMotor;$('djfx').queryS
 
 // ---------- modes tray ----------
 const MODES=[{id:'record',e:'🎤',n:'Record',d:'Catch new sounds'},{id:'beats',e:'🥁',n:'Beats',d:'Make a beat'},
-  {id:'piano',e:'🎹',n:'Piano',d:'Play with smoke'},{id:'drums',e:'🪘',n:'Drums',d:'Bash the pads'},
+  {id:'piano',e:'🎹',n:'Piano',d:'Play with smoke'},
   {id:'copy',e:'🦜',n:'Jam',d:'Make music together'},{id:'paint',e:'🖍️',n:'Paint Music',d:'Draw a song'},
   {id:'blocks',e:'🧱',n:'Build a Song',d:'Stack your loops'}];
 // DJ, the first Bounce, Tunes (parked, wanted back one day), Song Maker and Bend a Buddy left the menu on 26 Dec 2026. Their code and anything saved with them are still here: add their lines back to MODES (and NEWP) to bring them back.
+// The old Drums (drums.html) left on 27 Dec 2026, when the sixteen pads (levels/pads16) took its place. It saved nothing. To bring it back, add {id:'drums',e:'🪘',n:'Drums',d:'Bash the pads'} here and its id to LEVEL_ORDER.
 let cur='record';let recHero=true; // the big mic buddy greets you every time the app opens
 // ---------- dock and shelves ----------
 const MODEICON={record:'mic',beats:'beats',tunes:'tunes',piano:'pianomode',drums:'drums',copy:'jam',paint:'paint',song:'song',dj:'dj'};
@@ -1981,7 +1982,7 @@ function levelSound(id){const u=NEWP[id];lvShut(lvReady);lvReady=null;if(!u||!/^
   try{const A=(window.AudioContext||window.webkitAudioContext).prototype.constructor;try{lvReady=new A({latencyHint:'interactive'})}catch(e){lvReady=new A()}lvReady.resume().catch(()=>{})}catch(e){lvReady=null}}
 function takeLevelSound(){const c=lvReady;lvReady=null;if(!c||c.state==='closed')return null;return lvUsed=c}
 function newPage(t){const f=document.getElementById('np');if(!f)return;const u=NEWP[t];if(!u||!f.src.endsWith(u)){lvShut(lvUsed);lvUsed=null}
-  document.body.classList.toggle('np-side',u==='toys/piano.html');
+  document.body.classList.toggle('np-side',u==='toys/piano.html');document.body.classList.toggle('np-any',(window.LEVELS_EITHER||[]).includes(t));
   if(u){try{stopTransport()}catch(e){}if(!f.src.endsWith(u))f.src=u;f.style.display='block';document.body.classList.add('np-on')}else{document.body.classList.remove('np-on');if(f.style.display!=='none'){f.style.display='none';f.src='about:blank'}}}
 /* the app underneath is hidden while a new page is up: drawing it cost Drums ~2/3 of its frame rate */
 function newPageChannels(){[...document.body.children].forEach(x=>{const z=getComputedStyle(x).zIndex;if(z==='70'||z==='80')x.classList.add('npkeep')});try{CRTGUIDE.open()}catch(e){}}   /* the Channels screen sits above the page (z 70/80 vs 60) */
@@ -1990,7 +1991,8 @@ function newPageChannels(){[...document.body.children].forEach(x=>{const z=getCo
 /* (user 19 Dec 08:32) 'Turn me back up should be everywhere for now': app-wide, above every page */
 #rot{position:fixed;inset:0;z-index:95;display:none;flex-direction:column;align-items:center;justify-content:center;gap:min(7vh,40px);background:radial-gradient(ellipse at 50% 60%,#1B1036,#07040C 70%)}
 @media (orientation:landscape){#rot{display:flex}}
-@media (orientation:landscape) and (max-height:599px){body.np-side:not(.guide-on) #rot{display:none}}   /* 26 Dec: Piano plays on a phone held sideways; the menu and every other level still ask to be turned up */
+@media (orientation:landscape) and (max-height:599px){body.np-side:not(.guide-on) #rot{display:none}}   /* 26 Dec: Piano plays on a phone held sideways; the menu and most other levels still ask to be turned up */
+@media (orientation:landscape){body.np-any:not(.guide-on) #rot{display:none}}   /* 27 Dec: levels drawn for both ways round (LEVELS_EITHER in levels/list.js) */
 #rot .rl{font-family:EPPixel,monospace;font-weight:400;font-size:min(7vh,40px);letter-spacing:.08em;color:#FFF3DC;text-shadow:0 0 1px #FFF,0 0 3px rgba(255,231,194,.7),0 0 9px rgba(246,180,28,.4),0 2px 0 #1A0A26;animation:rlb 1.6s ease-in-out infinite}
 #rot .rb{width:min(38vh,240px);height:min(38vh,240px);animation:rtilt 1.6s cubic-bezier(.5,0,.3,1) infinite;transform-origin:50% 60%}
 #rot .rb img{width:100%;height:100%;filter:drop-shadow(0 0 14px rgba(59,167,211,.55))}
