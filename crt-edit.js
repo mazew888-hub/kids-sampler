@@ -17,31 +17,37 @@ function binSVG(k,lid=0,sx=1,sy=1,dy=0){if(k<=0)return '';const [x,y]=binXY(),s=
   `<g transform="translate(${x} ${y+(24+dy)*q}) scale(${(s*sx).toFixed(3)} ${(s*sy).toFixed(3)}) translate(0 -24)"><g fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">`+
   `<path d="M-15 -8 L-12 24 H12 L15 -8Z" fill="#1E1D20"/><path d="M-5 -1 V17 M5 -1 V17"/>`+
   `<g transform="translate(18 -13) rotate(${(34*lid).toFixed(1)})"><path d="M-36 0 H0"/><path d="M-23 0 V-4 H-13 V0"/></g></g></g>`}
-// ---------- sliding an end along the WHOLE rainbow (27 Dec, Asher: "one end can't move up or down the bend") ----------
-// It used to be locked to the row it was on. Now the finger is read as a place along the rainbow, both rows and the bend between them, so sideways,
-// up and down all work. A row that is up is read through its lifted picture; the finger has to be clearly nearer the other row before the end hops over.
-const rowOf=d=>{const l=L();return l.rows.length===1||d<=l.LE1?l.rows[0]:d>=l.LE2?l.rows[1]:null};
-function alongOf(p,d0){const l=L(),B=C.BUL,ex=B.held&&C.liftOn()?C.liftExtent():null,k=l.k||1;
-  // (the lifted row hangs over the bend, so past the row's end only a finger level with the row still means the row; higher or lower means the bend)
-  const past=ex&&l.rows.length>1&&p.x>Math.max(l.rows[0].x1,l.rows[1].x0)-4*k;
-  if(ex&&p.y>=ex.y0&&p.y<=ex.y1&&(!past||Math.abs(p.y-B.row.y)<26*k)){const r=B.row,s=Math.abs(C.unmapX(p.x)-r.x0);return (r===l.rows[0]?l.LA:l.LE2)+Math.min(s,Math.abs(r.x1-r.x0))}
-  let near=d0,nd=1e9,far=d0,fd=1e9;for(let d=l.LA;d<=l.LB;d+=2){const q=C.at(d),z=Math.hypot(q[0]-p.x,q[1]-p.y);if(z<fd){fd=z;far=d}if(Math.abs(d-d0)<=110*k&&z<nd){nd=z;near=d}}
-  return fd+30*k<nd?far:near}
+// ---------- an end can live on either row (27 Dec, Asher: "a way for that light edge to go from the top, jump down to the bottom... or from the
+// bottom back up to the top"). It used to be locked to the row it was on. The two rows are one recording cut in half; the bend between them stays plain
+// rainbow and holds no sound. The edge HOPS to the other row when the finger goes there, or runs off the end of the row by the bend.
+const mid=()=>L().rows[0].f1*dur(),perU=()=>{const r=L().rows[0];return (r.f1-r.f0)*dur()/Math.abs(r.x1-r.x0)};   // seconds in one step sideways
+const isUp=r=>C.BUL.held&&C.liftOn()&&C.BUL.row===r,timeAt=(r,p)=>tOn(r,isUp(r)?C.unmapX(p.x):p.x);
+function wantRow(p){const l=L(),R=l.rows;if(R.length<2)return A.r;const k=l.k||1,end=isUp(A.r)?C.bulgePt(R[0].x1,A.r.y)[0]:R[0].x1,out=Math.min(Math.max(end+2*k,Math.min(end+24*k,l.W-22*k)),l.W-6*k),gap=R[1].y-R[0].y;
+  if(p.x<R[0].x1-16*k)A.ready=true;
+  const near=p.y<(R[0].y+R[1].y)/2?R[0]:R[1];
+  if(A.off&&(near===A.r||p.x<R[0].x1))A.off=false;                                      // the finger has caught up with it, or come back in
+  if(A.off)return A.r;
+  if(A.ready&&p.x>out&&Math.abs(p.y-A.r.y)<gap*.35){A.off=true;A.ready=false;return A.r===R[0]?R[1]:R[0]}   // ran off the end: hop once, then wait for the finger
+  return Math.abs(p.y-(R[0].y+R[1].y)/2)<gap*.12?A.r:near}                               // the middle belongs to whichever row it is already on, so it never flickers
 // how far an end may go: never into another sound, never so short that its two bars can't be told apart
-function limits(i,side){const pd=S.pads[i],r=L().rows[0],tiny=Math.min(pd.e-pd.s,Math.max(.04,8*(r.f1-r.f0)*dur()/Math.abs(r.x1-r.x0)));let lo=0,hi=dur();
+function limits(i,side){const pd=S.pads[i],tiny=Math.min(pd.e-pd.s,Math.max(.04,8*perU()));let lo=0,hi=dur();
   S.pads.forEach((q,j)=>{if(j===i||q.lib)return;if(q.e<=pd.s+.002)lo=Math.max(lo,q.e);if(q.s>=pd.e-.002)hi=Math.min(hi,q.s)});
   return side==='s'?[Math.min(lo,pd.s),pd.e-tiny]:[pd.s+tiny,Math.max(hi,pd.e)]}
-function slideEdge(p){const pd=S.pads[A.i];if(!pd)return;const d0=alongOf(A.p,A.d),d1=alongOf(p,d0),t0=C.TofL(d0),t1=C.TofL(d1),dt=t1-t0,off=t1-(A.t+dt);
-  A.t+=dt;A.t+=off*(1-Math.exp(-Math.hypot(p.x-A.p.x,p.y-A.p.y)/(45*(L().k||1))));A.p=p;A.d=d1;                  // moves exactly as far as the finger, and closes any gap to it on the way (never a jump when a row lifts)
-  const [lo,hi]=A.lim,v=Math.max(lo,Math.min(hi,A.t));if(A.side==='s')pd.s=v;else pd.e=v;
-  const l=L(),r=rowOf(d1),B=C.BUL,slack=14*(l.k||1);if(r){if(B.row!==r||!B.held)C.bulge(true,p.x,r.y)}else if(B.held&&d1>l.LE1+slack&&d1<l.LE2-slack)C.letGo();   // on the bend the row lies down, so you can see where the end is
-  C.draw()}
-function grabEdge(i,side,p,q,id,lifted){const pd=S.pads[i];snap();A={k:'edge',i,side,lifted,id,p,d:C.LofT(q.t),t:pd[side],lim:limits(i,side)};liftPart(i,side)}
-// is the finger on a sound's stretch of the bend? then the nearer of its ends there (or the only one that can be reached that way)
-function bendHit(p){const l=L();if(l.rows.length<2)return null;let d=0,bd=1e9;for(let x=l.LE1;x<=l.LE2;x+=2){const q=C.at(x),z=Math.hypot(q[0]-p.x,q[1]-p.y);if(z<bd){bd=z;d=x}}if(bd>46*l.k)return null;
-  let best=null,m=28*l.k;S.pads.forEach((pd,i)=>{if(pd.lib||!C.bendOf(i))return;const b=C.bendOf(i);for(const [x,s,real] of [[b.La,'s',b.starts],[b.Lb,'e',b.ends]])if(real&&Math.abs(x-d)<m){m=Math.abs(x-d);best={i,side:s}}});
-  if(!best)S.pads.forEach((pd,i)=>{if(pd.lib||best)return;const b=C.bendOf(i);if(b&&d>=b.La-4&&d<=b.Lb+4)best={i,side:Math.abs(C.LofT(pd.s)-d)<=Math.abs(C.LofT(pd.e)-d)?'s':'e'}});
-  return best&&{...best,d}}
+// the part of a row this end may stand on. A sliver left over on the other row would be too thin to see, so there is none: it's a proper piece or nothing
+function span(r){const R=L().rows,[lo,hi]=A.lim;if(R.length<2)return [lo,hi];const m=mid(),s=9*perU(),top=r===R[0];
+  return top?[lo,Math.min(hi,A.side==='s'?m-s:m)]:[Math.max(lo,A.side==='e'?m+s:m),hi]}
+const edgeXY=(r,t)=>{const x=r.x0+(t/dur()-r.f0)/(r.f1-r.f0)*(r.x1-r.x0),q=isUp(r)?C.bulgePt(x,r.y):[x,r.y,1];return q};
+function slideEdge(p){const pd=S.pads[A.i];if(!pd)return;const to=wantRow(p);let hopped=false;
+  if(to!==A.r){const [a,b]=((o)=>{A.r=to;const s=span(to);A.r=o;return s})(A.r);if(b-a>=0){const from=edgeXY(A.r,pd[A.side]);A.r=to;A.ready=false;hopped=true;A.o=0;A.t=timeAt(to,p);
+      const v=Math.max(a,Math.min(b,A.t));hop(from,edgeXY(to,v),A.i);C.bulge(true,p.x,to.y)}}
+  if(!hopped){const t0=timeAt(A.r,A.p);A.o=(A.t-t0)*Math.exp(-Math.hypot(p.x-A.p.x,p.y-A.p.y)/(45*(L().k||1)));A.t=timeAt(A.r,p)+A.o}   // as far as the finger goes, closing any gap to it on the way
+  A.p=p;const [a,b]=span(A.r);if(b>=a)pd[A.side]=Math.max(a,Math.min(b,A.t));
+  if(!C.BUL.held&&!C.BUL.next)C.bulge(true,p.x,A.r.y);C.draw()}
+// the hop itself: a quick arc of light from one row to the other, a squash as it lands
+function hop(a,b,i){const col=COLORS[colOf(i)][0],k=L().k||1,h=50*k;if(LIFT)LIFT.hopT=now()+.2;C.H.hop={i,side:A.side,till:now()+.195};C.SFX.hop();
+  C.addFx(.2,q=>{let o='';for(let g=3;g>=0;g--){const u=Math.max(0,q-g*.1),e=ease(Math.min(1,u)),x=a[0]+(b[0]-a[0])*e-34*k*Math.sin(Math.PI*e),y=a[1]+(b[1]-a[1])*e,s=.55+.45*Math.abs(1-2*e),w=(g?5:4)*k*(1+.6*(1-s));
+      o+=`<rect x="${(x-w/2).toFixed(1)}" y="${(y-h*s).toFixed(1)}" width="${w.toFixed(1)}" height="${(2*h*s).toFixed(1)}" rx="${(w/2).toFixed(1)}" fill="${g?col:'#FFFFFF'}" opacity="${(g?.4-.1*g:1).toFixed(2)}"/>`}return o});
+  setTimeout(()=>{C.H.hop=null;C.draw();C.SFX.tap();C.sparks(b[0],b[1],col);C.addFx(.22,q=>`<rect x="${(b[0]-(16-12*q)*k).toFixed(1)}" y="${(b[1]-h*(.8+.3*q)).toFixed(1)}" width="${((32-24*q)*k).toFixed(1)}" height="${(2*h*(.8+.3*q)).toFixed(1)}" rx="${(4*k).toFixed(1)}" fill="${col}" opacity="${(.55*(1-q)).toFixed(2)}"/>`)},200)}
 // ---------- gestures ----------
 // ONE FINGER HOLDS, THE OTHERS PLAY (24 Dec). A second finger or a palm used to take over the gesture, and the buddy the first finger was
 // carrying stayed hidden for good. Now a gesture belongs to the finger that started it until that finger lifts.
@@ -76,15 +82,14 @@ C.H.down=(p,e)=>{
   let q=p,sc=1;
   if(lifted){const ex=C.liftExtent(),r=C.BUL.row;
     if(ex&&p.x>=ex.x0&&p.x<=ex.x1&&p.y>=ex.y0&&p.y<=ex.y1){sc=C.liftScale();q={x:C.unmapX(p.x),y:r.y}}
-    else{const h=bendHit(p);C.letGo();if(h)grabEdge(h.i,h.side,p,{t:C.TofL(h.d)},e.pointerId,true);return true}}
-  else{const h=bendHit(p),d=h&&h.d;if(h&&d>L().LE1+10*L().k&&d<L().LE2-10*L().k){grabEdge(h.i,h.side,p,{t:C.TofL(d)},e.pointerId,false);return true}}
+    else{C.letGo();return true}}
   // part edges
   let best=null,bd=28*L().k/sc;
   S.pads.forEach((pd,i)=>{if(pd.lib)return;for(const g of C.segsOf(i)){if(Math.abs(q.y-g.cy)>56*L().k)continue;
     for(const [x,k,real] of [[g.xa,'s',g.starts],[g.xb,'e',g.ends]]){if(!real)continue;const d=Math.abs(q.x-x);if(d<bd){bd=d;best={i,side:k,r:g.r}}}}});
   if(!best)S.pads.forEach((pd,i)=>{if(pd.lib||best)return;for(const g of C.segsOf(i)){if(Math.abs(q.y-g.cy)>56*L().k)continue;const lo=Math.min(g.xa,g.xb),hi=Math.max(g.xa,g.xb);
     if(q.x>=lo-4&&q.x<=hi+4){const ds=Math.abs(q.x-g.xa),de=Math.abs(q.x-g.xb);best={i,side:(ds<=de&&g.starts)||!g.ends?'s':'e',r:g.r};break}}});
-  if(best){const r=best.r,d=(r===L().rows[0]?L().LA:L().LE2)+Math.abs(Math.max(Math.min(r.x0,r.x1),Math.min(Math.max(r.x0,r.x1),q.x))-r.x0);grabEdge(best.i,best.side,p,{t:C.TofL(d)},e.pointerId,lifted);C.bulge(true,q.x,r.y);return true}
+  if(best){snap();const pd=S.pads[best.i];A={k:'edge',i:best.i,side:best.side,r:best.r,lifted,id:e.pointerId,p,t:pd[best.side],o:0,ready:p.x<L().W-36*(L().k||1)};A.lim=limits(A.i,A.side);liftPart(A.i,A.side);C.bulge(true,q.x,best.r.y);return true}
   const r=rowAt(q);if(r){const t=tOn(r,q.x);const inside=S.pads.findIndex(z=>!z.lib&&t>=z.s&&t<=z.e);if(inside<0){A={k:'tap',r,x0:q.x,t,id:e.pointerId};return true}}
   return lifted};
 C.root.addEventListener('pointermove',e=>{if(!A||e.pointerId!==A.id)return;const p=C.pt(e);
@@ -109,7 +114,9 @@ function liftPart(i,side){const col=COLORS[colOf(i)][0],t0=now();C.SFX.blip(1);C
   LIFT.fx=C.addFx(99,(k,t)=>{const lf=LIFT;if(!lf||lf.i!==i)return '';const up=(A&&A.k==='edge'&&A.i===i)||(C.liftOn&&C.liftOn()&&lf.i===i),v=t-lf.t0,u=up?Math.min(1,v/.12):1-Math.min(1,(t-(lf.tUp||t))/.14);
     if(!up&&!lf.tUp)lf.tUp=t;if(!up&&u<=0){LIFT=null;return ''}
     const z=1+.08*u,blink=Math.floor(t*8)%2===0,K=L().k;let o='';
-    for(const g of C.segsOf(i)){const P_=(x,y)=>C.bulgePt?C.bulgePt(x,y):[x,y,1],M_=x=>{const q=P_(x,g.cy);return [q[0],q[2]]},lo0=Math.min(g.xa,g.xb),hi0=Math.max(g.xa,g.xb),pc=P_((lo0+hi0)/2,g.cy),bs=pc[2],lo=M_(lo0)[0],hi=M_(hi0)[0],cx=(lo+hi)/2,w=(hi-lo)*z,hh=58*K*z*bs,cy=pc[1],x0=cx-w/2,x1=cx+w/2;
+    if(t<(lf.hopT||0))return '';                                                        // mid-hop there is only the hop to look at
+    for(const g of C.segsOf(i)){if(!(lf.side==='s'?g.starts:g.ends))continue;           // locked on to the row the moving edge is on; the rest of the sound just sits there
+      const P_=(x,y)=>C.bulgePt?C.bulgePt(x,y):[x,y,1],M_=x=>{const q=P_(x,g.cy);return [q[0],q[2]]},lo0=Math.min(g.xa,g.xb),hi0=Math.max(g.xa,g.xb),pc=P_((lo0+hi0)/2,g.cy),bs=pc[2],lo=M_(lo0)[0],hi=M_(hi0)[0],cx=(lo+hi)/2,w=(hi-lo)*z,hh=58*K*z*bs,cy=pc[1],x0=cx-w/2,x1=cx+w/2;
       // lit up: the part's colour glows brighter on the glass
       o+=`<rect x="${x0.toFixed(1)}" y="${(cy-hh).toFixed(1)}" width="${w.toFixed(1)}" height="${(2*hh).toFixed(1)}" fill="${col}" opacity="${(.28*u).toFixed(2)}"/>`;
       // corner brackets snap in from wide to tight, then blink
@@ -119,11 +126,6 @@ function liftPart(i,side){const col=COLORS[colOf(i)][0],t0=now();C.SFX.blip(1);C
       for(const [x,sd,real] of [[cx+(M_(g.xa)[0]-cx)*z,'s',g.starts],[cx+(M_(g.xb)[0]-cx)*z,'e',g.ends]]){if(!real||sd!==lf.side)continue;const hl=hh*.9,ar=7*K,ao=(blink?1:.45)*u;
         o+=`<rect x="${(x-6*K).toFixed(1)}" y="${(cy-hl).toFixed(1)}" width="${(12*K).toFixed(1)}" height="${(2*hl).toFixed(1)}" fill="${col}" opacity="${(.5*u).toFixed(2)}"/><rect x="${(x-1.8*K).toFixed(1)}" y="${(cy-hl).toFixed(1)}" width="${(3.6*K).toFixed(1)}" height="${(2*hl).toFixed(1)}" fill="#FFFFFF" opacity="${u.toFixed(2)}"/>`+
           `<path d="M${(x-10*K).toFixed(1)} ${(cy-ar).toFixed(1)} l${(-ar).toFixed(1)} ${ar.toFixed(1)} l${ar.toFixed(1)} ${ar.toFixed(1)}Z M${(x+10*K).toFixed(1)} ${(cy-ar).toFixed(1)} l${ar.toFixed(1)} ${ar.toFixed(1)} l${(-ar).toFixed(1)} ${ar.toFixed(1)}Z" fill="#FFFFFF" opacity="${ao.toFixed(2)}"/>`}}
-    const b=C.bendOf(i);if(b){let w='';for(let d=b.La;d<b.Lb;d+=4){const q=C.at(d);w+=(w?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}{const q=C.at(b.Lb);w+=(w?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}
-      o+=`<path d="${w}" fill="none" stroke="${col}" stroke-width="${(100*K).toFixed(1)}" stroke-linejoin="round" opacity="${(.28*u).toFixed(2)}"/>`;
-      for(const [d,sd,real] of [[b.La,'s',b.starts],[b.Lb,'e',b.ends]]){if(!real||sd!==lf.side)continue;const q=C.at(d),hl=56*K,ar=7*K;
-        o+=`<g transform="translate(${q[0].toFixed(1)} ${q[1].toFixed(1)}) rotate(${(C.angL(d)*180/Math.PI).toFixed(1)})"><rect x="${(-6*K).toFixed(1)}" y="${(-hl).toFixed(1)}" width="${(12*K).toFixed(1)}" height="${(2*hl).toFixed(1)}" fill="${col}" opacity="${(.5*u).toFixed(2)}"/><rect x="${(-1.8*K).toFixed(1)}" y="${(-hl).toFixed(1)}" width="${(3.6*K).toFixed(1)}" height="${(2*hl).toFixed(1)}" fill="#FFFFFF" opacity="${u.toFixed(2)}"/>`+
-          `<path d="M${(-10*K).toFixed(1)} ${(-ar).toFixed(1)} l${(-ar).toFixed(1)} ${ar.toFixed(1)} l${ar.toFixed(1)} ${ar.toFixed(1)}Z M${(10*K).toFixed(1)} ${(-ar).toFixed(1)} l${ar.toFixed(1)} ${ar.toFixed(1)} l${(-ar).toFixed(1)} ${ar.toFixed(1)}Z" fill="#FFFFFF" opacity="${(blink?1:.45)*u}"/></g>`}}
     return o})}
 // ---------- drag a buddy ----------
 let D=null;  // drag drawing state
